@@ -1,0 +1,636 @@
+{
+ "contents": {
+  "singleColumnMusicWatchNextResultsRenderer": {
+   "tabbedRenderer": {
+    "watchNextTabbedResultsRenderer": {
+     "tabs": [
+      {
+       "tabRenderer": {
+        "title": "Nächster Titel",
+        "content": {
+         "musicQueueRenderer": {}
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "continuationContents": {
+  "playlistPanelContinuation": {
+   "contents": [
+    {
+     "playlistPanelVideoWrapperRenderer": {
+      "primaryRenderer": {
+       "playlistPanelVideoRenderer": {
+        "title": {
+         "runs": [
+          {
+           "text": "Beispiel 96"
+          }
+         ]
+        },
+        "longBylineText": {
+         "runs": [
+          {
+           "text": "Beispiel 97",
+           "navigationEndpoint": {
+            "browseEndpoint": {
+             "browseId": "UCartist0000000000000017",
+             "browseEndpointContextSupportedConfigs": {
+              "browseEndpointContextMusicConfig": {
+               "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+              }
+             }
+            }
+           }
+          },
+          {
+           "text": " • "
+          },
+          {
+           "text": "Beispiel 98",
+           "navigationEndpoint": {
+            "browseEndpoint": {
+             "browseId": "MPREb_album000013",
+             "browseEndpointContextSupportedConfigs": {
+              "browseEndpointContextMusicConfig": {
+               "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+              }
+             }
+            }
+           }
+          },
+          {
+           "text": " • "
+          },
+          {
+           "text": "2014"
+          }
+         ]
+        },
+        "thumbnail": {
+         "thumbnails": [
+          {
+           "url": "https://yt3.googleusercontent.com/IMG_27=w60-h60-l90-rj",
+           "width": 60,
+           "height": 60
+          },
+          {
+           "url": "https://yt3.googleusercontent.com/IMG_27=w544-h544-l90-rj",
+           "width": 544,
+           "height": 544
+          }
+         ]
+        },
+        "lengthText": {
+         "runs": [
+          {
+           "text": "3:10"
+          }
+         ]
+        },
+        "selected": false,
+        "navigationEndpoint": {
+         "watchEndpoint": {
+          "videoId": "vid00000024",
+          "playlistId": "RDAMVMALsvdSA9tOU",
+          "index": 50,
+          "params": "PARAMS_41",
+          "playlistSetVideoId": "SET_6",
+          "watchEndpointMusicSupportedConfigs": {
+           "watchEndpointMusicConfig": {
+            "hasPersistentPlaylistPanel": true,
+            "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+           }
+          }
+         }
+        },
+        "videoId": "vid00000024",
+        "shortBylineText": {
+         "runs": [
+          {
+           "text": "Beispiel 97"
+          }
+         ]
+        },
+        "menu": {
+         "menuRenderer": {
+          "topLevelButtons": []
+         }
+        },
+        "playlistSetVideoId": "SET_6",
+        "canReorder": true
+       }
+      },
+      "counterpart": [
+       {
+        "counterpartRenderer": {
+         "playlistPanelVideoRenderer": {
+          "title": {
+           "runs": [
+            {
+             "text": "Beispiel 96"
+            }
+           ]
+          },
+          "longBylineText": {
+           "runs": [
+            {
+             "text": "Beispiel 99"
+            },
+            {
+             "text": " • "
+            },
+            {
+             "text": "Beispiel 100"
+            },
+            {
+             "text": " • "
+            },
+            {
+             "text": "Beispiel 101"
+            }
+           ]
+          },
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "url": "https://i.ytimg.com/vi/vid00000025/hqdefault.jpg",
+             "width": 400,
+             "height": 225
+            },
+            {
+             "url": "https://i.ytimg.com/vi/vid00000025/hq720.jpg",
+             "width": 853,
+             "height": 479
+            }
+           ]
+          },
+          "lengthText": {
+           "runs": [
+            {
+             "text": "3:29"
+            }
+           ]
+          },
+          "selected": false,
+          "navigationEndpoint": {
+           "watchEndpoint": {
+            "videoId": "vid00000025",
+            "playlistId": "RDAMVMALsvdSA9tOU",
+            "params": "PARAMS_42",
+            "playlistSetVideoId": "SET_6",
+            "watchEndpointMusicSupportedConfigs": {
+             "watchEndpointMusicConfig": {
+              "hasPersistentPlaylistPanel": true,
+              "musicVideoType": "MUSIC_VIDEO_TYPE_OMV"
+             }
+            }
+           }
+          },
+          "videoId": "vid00000025",
+          "shortBylineText": {
+           "runs": [
+            {
+             "text": "Beispiel 99"
+            }
+           ]
+          },
+          "menu": {
+           "menuRenderer": {
+            "topLevelButtons": []
+           }
+          },
+          "playlistSetVideoId": "SET_6",
+          "canReorder": true
+         }
+        },
+        "segmentMap": {
+         "segment": [
+          {
+           "primaryVideoStartTimeMilliseconds": "0",
+           "counterpartVideoStartTimeMilliseconds": "13030",
+           "durationMilliseconds": "189966"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "playlistPanelVideoWrapperRenderer": {
+      "primaryRenderer": {
+       "playlistPanelVideoRenderer": {
+        "title": {
+         "runs": [
+          {
+           "text": "Beispiel 102"
+          }
+         ]
+        },
+        "longBylineText": {
+         "runs": [
+          {
+           "text": "Beispiel 103",
+           "navigationEndpoint": {
+            "browseEndpoint": {
+             "browseId": "UCartist0000000000000018",
+             "browseEndpointContextSupportedConfigs": {
+              "browseEndpointContextMusicConfig": {
+               "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+              }
+             }
+            }
+           }
+          },
+          {
+           "text": " • "
+          },
+          {
+           "text": "Beispiel 104",
+           "navigationEndpoint": {
+            "browseEndpoint": {
+             "browseId": "MPREb_album000014",
+             "browseEndpointContextSupportedConfigs": {
+              "browseEndpointContextMusicConfig": {
+               "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+              }
+             }
+            }
+           }
+          },
+          {
+           "text": " • "
+          },
+          {
+           "text": "2012"
+          }
+         ]
+        },
+        "thumbnail": {
+         "thumbnails": [
+          {
+           "url": "https://yt3.googleusercontent.com/IMG_28=w60-h60-l90-rj",
+           "width": 60,
+           "height": 60
+          },
+          {
+           "url": "https://yt3.googleusercontent.com/IMG_28=w544-h544-l90-rj",
+           "width": 544,
+           "height": 544
+          }
+         ]
+        },
+        "lengthText": {
+         "runs": [
+          {
+           "text": "4:25"
+          }
+         ]
+        },
+        "selected": false,
+        "navigationEndpoint": {
+         "watchEndpoint": {
+          "videoId": "vid00000026",
+          "playlistId": "RDAMVMALsvdSA9tOU",
+          "index": 51,
+          "params": "PARAMS_41",
+          "playlistSetVideoId": "SET_7",
+          "watchEndpointMusicSupportedConfigs": {
+           "watchEndpointMusicConfig": {
+            "hasPersistentPlaylistPanel": true,
+            "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+           }
+          }
+         }
+        },
+        "videoId": "vid00000026",
+        "shortBylineText": {
+         "runs": [
+          {
+           "text": "Beispiel 103"
+          }
+         ]
+        },
+        "menu": {
+         "menuRenderer": {
+          "topLevelButtons": []
+         }
+        },
+        "playlistSetVideoId": "SET_7",
+        "canReorder": true
+       }
+      },
+      "counterpart": [
+       {
+        "counterpartRenderer": {
+         "playlistPanelVideoRenderer": {
+          "title": {
+           "runs": [
+            {
+             "text": "Beispiel 102"
+            }
+           ]
+          },
+          "longBylineText": {
+           "runs": [
+            {
+             "text": "Beispiel 103"
+            },
+            {
+             "text": " • "
+            },
+            {
+             "text": "Beispiel 105"
+            },
+            {
+             "text": " • "
+            },
+            {
+             "text": "Beispiel 106"
+            }
+           ]
+          },
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "url": "https://i.ytimg.com/vi/vid00000027/hqdefault.jpg",
+             "width": 400,
+             "height": 225
+            },
+            {
+             "url": "https://i.ytimg.com/vi/vid00000027/hq720.jpg",
+             "width": 853,
+             "height": 479
+            }
+           ]
+          },
+          "lengthText": {
+           "runs": [
+            {
+             "text": "4:26"
+            }
+           ]
+          },
+          "selected": false,
+          "navigationEndpoint": {
+           "watchEndpoint": {
+            "videoId": "vid00000027",
+            "playlistId": "RDAMVMALsvdSA9tOU",
+            "params": "PARAMS_43",
+            "playlistSetVideoId": "SET_7",
+            "watchEndpointMusicSupportedConfigs": {
+             "watchEndpointMusicConfig": {
+              "hasPersistentPlaylistPanel": true,
+              "musicVideoType": "MUSIC_VIDEO_TYPE_OMV"
+             }
+            }
+           }
+          },
+          "videoId": "vid00000027",
+          "shortBylineText": {
+           "runs": [
+            {
+             "text": "Beispiel 103"
+            }
+           ]
+          },
+          "menu": {
+           "menuRenderer": {
+            "topLevelButtons": []
+           }
+          },
+          "playlistSetVideoId": "SET_7",
+          "canReorder": true
+         }
+        },
+        "segmentMap": {
+         "segment": [
+          {
+           "primaryVideoStartTimeMilliseconds": "115",
+           "counterpartVideoStartTimeMilliseconds": "17500",
+           "durationMilliseconds": "265500"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "playlistPanelVideoWrapperRenderer": {
+      "primaryRenderer": {
+       "playlistPanelVideoRenderer": {
+        "title": {
+         "runs": [
+          {
+           "text": "Beispiel 107"
+          }
+         ]
+        },
+        "longBylineText": {
+         "runs": [
+          {
+           "text": "Beispiel 79",
+           "navigationEndpoint": {
+            "browseEndpoint": {
+             "browseId": "UCartist0000000000000013",
+             "browseEndpointContextSupportedConfigs": {
+              "browseEndpointContextMusicConfig": {
+               "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+              }
+             }
+            }
+           }
+          },
+          {
+           "text": " • "
+          },
+          {
+           "text": "Beispiel 108",
+           "navigationEndpoint": {
+            "browseEndpoint": {
+             "browseId": "MPREb_album000015",
+             "browseEndpointContextSupportedConfigs": {
+              "browseEndpointContextMusicConfig": {
+               "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+              }
+             }
+            }
+           }
+          },
+          {
+           "text": " • "
+          },
+          {
+           "text": "2015"
+          }
+         ]
+        },
+        "thumbnail": {
+         "thumbnails": [
+          {
+           "url": "https://yt3.googleusercontent.com/IMG_29=w60-h60-l90-rj",
+           "width": 60,
+           "height": 60
+          },
+          {
+           "url": "https://yt3.googleusercontent.com/IMG_29=w544-h544-l90-rj",
+           "width": 544,
+           "height": 544
+          }
+         ]
+        },
+        "lengthText": {
+         "runs": [
+          {
+           "text": "4:24"
+          }
+         ]
+        },
+        "selected": false,
+        "navigationEndpoint": {
+         "watchEndpoint": {
+          "videoId": "vid00000028",
+          "playlistId": "RDAMVMALsvdSA9tOU",
+          "index": 52,
+          "params": "PARAMS_41",
+          "playlistSetVideoId": "SET_8",
+          "watchEndpointMusicSupportedConfigs": {
+           "watchEndpointMusicConfig": {
+            "hasPersistentPlaylistPanel": true,
+            "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+           }
+          }
+         }
+        },
+        "videoId": "vid00000028",
+        "shortBylineText": {
+         "runs": [
+          {
+           "text": "Beispiel 79"
+          }
+         ]
+        },
+        "menu": {
+         "menuRenderer": {
+          "topLevelButtons": []
+         }
+        },
+        "playlistSetVideoId": "SET_8",
+        "canReorder": true
+       }
+      },
+      "counterpart": [
+       {
+        "counterpartRenderer": {
+         "playlistPanelVideoRenderer": {
+          "title": {
+           "runs": [
+            {
+             "text": "Beispiel 107"
+            }
+           ]
+          },
+          "longBylineText": {
+           "runs": [
+            {
+             "text": "Beispiel 79"
+            },
+            {
+             "text": " • "
+            },
+            {
+             "text": "Beispiel 109"
+            },
+            {
+             "text": " • "
+            },
+            {
+             "text": "Beispiel 110"
+            }
+           ]
+          },
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "url": "https://i.ytimg.com/vi/vid00000029/hqdefault.jpg",
+             "width": 400,
+             "height": 225
+            },
+            {
+             "url": "https://i.ytimg.com/vi/vid00000029/sddefault.jpg",
+             "width": 640,
+             "height": 360
+            }
+           ]
+          },
+          "lengthText": {
+           "runs": [
+            {
+             "text": "5:16"
+            }
+           ]
+          },
+          "selected": false,
+          "navigationEndpoint": {
+           "watchEndpoint": {
+            "videoId": "vid00000029",
+            "playlistId": "RDAMVMALsvdSA9tOU",
+            "params": "PARAMS_44",
+            "playlistSetVideoId": "SET_8",
+            "watchEndpointMusicSupportedConfigs": {
+             "watchEndpointMusicConfig": {
+              "hasPersistentPlaylistPanel": true,
+              "musicVideoType": "MUSIC_VIDEO_TYPE_OMV"
+             }
+            }
+           }
+          },
+          "videoId": "vid00000029",
+          "shortBylineText": {
+           "runs": [
+            {
+             "text": "Beispiel 79"
+            }
+           ]
+          },
+          "menu": {
+           "menuRenderer": {
+            "topLevelButtons": []
+           }
+          },
+          "playlistSetVideoId": "SET_8",
+          "canReorder": true
+         }
+        },
+        "segmentMap": {
+         "segment": [
+          {
+           "primaryVideoStartTimeMilliseconds": "0",
+           "counterpartVideoStartTimeMilliseconds": "30312",
+           "durationMilliseconds": "263939"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "playlistId": "RDAMVMALsvdSA9tOU",
+   "isInfinite": true,
+   "continuations": [
+    {
+     "nextRadioContinuationData": {
+      "continuation": "CONT_8"
+     }
+    }
+   ],
+   "numItemsToShow": 25
+  }
+ }
+}

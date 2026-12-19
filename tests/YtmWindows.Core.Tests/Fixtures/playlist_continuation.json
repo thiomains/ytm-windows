@@ -1,0 +1,14 @@
+{
+  "onResponseReceivedActions": [{ "appendContinuationItemsAction": { "continuationItems": [
+    { "musicResponsiveListItemRenderer": {
+      "playlistItemData": { "videoId": "vid00000003" },
+      "flexColumns": [
+        { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [{ "text": "Dritter Song" }] } } },
+        { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [
+          { "text": "Künstler D", "navigationEndpoint": { "browseEndpoint": { "browseId": "UCd", "browseEndpointContextSupportedConfigs": { "browseEndpointContextMusicConfig": { "pageType": "MUSIC_PAGE_TYPE_ARTIST" } } } } }
+        ] } } }
+      ],
+      "fixedColumns": [{ "musicResponsiveListItemFixedColumnRenderer": { "text": { "runs": [{ "text": "4:00" }] } } }]
+    } }
+  ] } }]
+}

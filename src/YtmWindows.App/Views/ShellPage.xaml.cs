@@ -1,0 +1,427 @@
+﻿using System.Collections.Specialized;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Navigation;
+using YtmWindows.App.Helpers;
+using YtmWindows.App.Services;
+using YtmWindows.App.ViewModels;
+using YtmWindows.Core;
+using YtmWindows.Core.Models;
+using YtmWindows.Core.Playback;
+
+namespace YtmWindows.App.Views;
+
+public sealed partial class ShellPage : Page
+{
+    private readonly PlaybackService _playback = App.Services.GetRequiredService<PlaybackService>();
+    private readonly LikeService _likes = App.Services.GetRequiredService<LikeService>();
+    private readonly YouTubeMusicApi _api = App.Services.GetRequiredService<YouTubeMusicApi>();
+    private readonly DispatcherQueueTimer _errorTimer;
+    private bool _syncingSelection;
+
+    public ShellViewModel VM { get; } = App.Services.GetRequiredService<ShellViewModel>();
+    public static ShellPage? Current { get; private set; }
+
+    public ShellPage()
+    {
+        InitializeComponent();
+        Current = this;
+        _errorTimer = DispatcherQueue.CreateTimer();
+        _errorTimer.Interval = TimeSpan.FromSeconds(6);
+        _errorTimer.Tick += (_, _) => { ErrorBar.IsOpen = false; _errorTimer.Stop(); };
+
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
+        VM.Playlists.CollectionChanged += OnPlaylistsChanged;
+
+        // Leertaste = Wiedergabe/Pause (außer beim Tippen)
+        var space = new KeyboardAccelerator { Key = Windows.System.VirtualKey.Space };
+        space.Invoked += (_, e) =>
+        {
+            if (e.Element is TextBox or AutoSuggestBox) return;
+            e.Handled = true;
+            _playback.TogglePlayPause();
+        };
+        KeyboardAccelerators.Add(space);
+
+        // Strg+F = ins Suchfeld, vorhandener Text markiert (Tippen ersetzt ihn)
+        var find = new KeyboardAccelerator { Key = Windows.System.VirtualKey.F, Modifiers = Windows.System.VirtualKeyModifiers.Control };
+        find.Invoked += (_, e) =>
+        {
+            e.Handled = true;
+            SearchBox.Focus(FocusState.Keyboard);
+            Ui.FindDescendant<TextBox>(SearchBox)?.SelectAll();
+        };
+        KeyboardAccelerators.Add(find);
+        KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        VM.Account = e.Parameter as Account;
+        _ = VM.LoadPlaylistsAsync();
+        Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>().First();
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        App.MainWindow.SetTitleBar(TopBar);
+        TopBar.SizeChanged += (_, _) => UpdateTitleBar();
+        Player.SizeChanged += (_, _) => UpdateTitleBar();
+        _playback.Error += OnPlaybackError;
+        _likes.Failed += OnLikeFailed;
+        UpdateTitleBar();
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        _playback.Error -= OnPlaybackError;
+        _likes.Failed -= OnLikeFailed;
+        VM.Playlists.CollectionChanged -= OnPlaylistsChanged;
+        if (Current == this) Current = null;
+    }
+
+    private void UpdateTitleBar()
+    {
+        CaptionColumn.Width = new GridLength(Math.Max(140, App.MainWindow.CaptionButtonsWidth + 16));
+        // Erst nach dem Layout sind die Positionen gültig
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => App.MainWindow.SetPassthrough(Player.InteractiveElements));
+    }
+
+    public void ShowError(string message) => ShowBar(message, InfoBarSeverity.Error);
+
+    /// <summary>Kurze Bestätigung (z. B. „Link kopiert“) in derselben Leiste.</summary>
+    public void ShowInfo(string message) => ShowBar(message, InfoBarSeverity.Success);
+
+    private void ShowBar(string message, InfoBarSeverity severity)
+    {
+        ErrorBar.Severity = severity;
+        ErrorBar.Message = message;
+        ErrorBar.IsOpen = true;
+        _errorTimer.Stop();
+        _errorTimer.Start();
+    }
+
+    private void OnPlaybackError(object? sender, string message) => ShowError(message);
+
+    private void OnLikeFailed(object? sender, LikeFailedEventArgs e) =>
+        ShowError("Die Bewertung konnte nicht gespeichert werden. " + Ui.ErrorText(e.Error));
+
+    // ---------- Suche ----------
+
+    /// <summary>Getippter Text sucht nach 250 ms Pause Vorschläge (die vorige Anfrage wird abgebrochen).</summary>
+    private void SearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
+        if (MusicLinks.Parse(sender.Text) is null) _ = VM.UpdateSuggestionsAsync(sender.Text);
+        else VM.CancelSuggestions(); // eine eingefügte Adresse braucht keine Vorschläge
+    }
+
+    /// <summary>Leeres Feld fokussiert: zuletzt gesuchte Begriffe zeigen.</summary>
+    private async void SearchBox_GotFocus(object sender, RoutedEventArgs e)
+    {
+        if (SearchBox.Text.Length > 0 || SearchBox.IsSuggestionListOpen) return;
+        await VM.UpdateSuggestionsAsync("");
+        if (SearchBox.Text.Length == 0 && VM.Suggestions.Count > 0 && SearchBox.FocusState != FocusState.Unfocused)
+            SearchBox.IsSuggestionListOpen = true;
+    }
+
+    private void Suggestion_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);
+
+    private async void RemoveSuggestion_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not SearchSuggestionViewModel entry) return;
+        if (await VM.RemoveHistoryAsync(entry) is { } error) ShowError(error);
+        if (VM.Suggestions.Count == 0) SearchBox.IsSuggestionListOpen = false;
+    }
+
+    /// <summary>
+    /// Enter oder Klick: ein direkter Treffer öffnet bzw. spielt wie jeder Regal-Eintrag (<see cref="Open"/>),
+    /// ein Textvorschlag sucht nach seiner Anfrage, sonst wird nach dem getippten Text gesucht.
+    /// </summary>
+    private void SearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        VM.CancelSuggestions();
+        var chosen = args.ChosenSuggestion as SearchSuggestionViewModel;
+        // Eingefügte Adresse: direkt öffnen, ohne zu suchen (landet so auch nicht im Suchverlauf)
+        if (chosen is null && MusicLinks.Parse(args.QueryText) is { } link)
+        {
+            sender.Text = "";
+            OpenLink(link);
+            return;
+        }
+        if (chosen?.Hit is { } hit)
+        {
+            Open(hit.Item);
+            return;
+        }
+        var query = (chosen?.Suggestion?.Query ?? args.QueryText).Trim();
+        if (query.Length == 0) return;
+        OpenSearch(new SearchArgs(query));
+    }
+
+    /// <summary>
+    /// Esc leert das Feld; ist es schon leer, geht der Fokus zurück an die Seite. Als PreviewKeyDown, weil die
+    /// AutoSuggestBox Esc sonst selbst verbraucht; eine offene Vorschlagsliste schließt sie aber weiter selbst.
+    /// </summary>
+    private void SearchBox_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != Windows.System.VirtualKey.Escape || SearchBox.IsSuggestionListOpen) return;
+        e.Handled = true;
+        if (SearchBox.Text.Length > 0) SearchBox.Text = "";
+        else ContentFrame.Focus(FocusState.Programmatic);
+    }
+
+    // ---------- Navigation ----------
+
+    public void OpenTrackList(TrackListArgs args) =>
+        ContentFrame.Navigate(typeof(TrackListPage), args, new EntranceNavigationTransitionInfo());
+
+    /// <summary>
+    /// Zentrale Navigation für Regal-Einträge: Titel spielen (mit Mix dahinter), persönliche Mixe ohne eigene
+    /// Seite (Supermix & Co.) spielen über next, alle anderen Kacheln öffnen ihre Seite (<see cref="OpenPage"/>).
+    /// </summary>
+    public void Open(ShelfItem item)
+    {
+        switch (item)
+        {
+            case SongItem { Track: { IsAvailable: true } track }:
+                _playback.PlayWithMix(track);
+                break;
+            case TileItem { MixPlaylistId: { } mixId }:
+                _ = _playback.PlayMixAsync(new MixEndpoint(mixId, Params: MixIds.Params));
+                break;
+            case TileItem tile:
+                OpenPage(tile);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Seite einer Kachel: Künstler und Profile (UC…) zeigen die Künstlerseite; Album, Playlist, Mix (VL…, auch
+    /// „Als Liste öffnen“ bei Supermix & Co.) und Mediathek-Künstler (MPLA…, die gespeicherten Titel) die Titelliste.
+    /// </summary>
+    public void OpenPage(TileItem tile)
+    {
+        if (tile.Item.BrowseId.StartsWith("UC")) OpenArtist(tile.Item.BrowseId, tile.Item.Title);
+        else OpenTrackList(new TrackListArgs(tile.Item.BrowseId, tile.Item.Title, tile.Item.Thumbnails));
+    }
+
+    public void OpenArtist(string browseId, string? name = null) =>
+        Navigate(typeof(ArtistPage), new ArtistArgs(browseId, name));
+
+    /// <summary>Ziel einer ins Suchfeld eingefügten Adresse: Titel und Mixe spielen, Seiten öffnen.</summary>
+    private void OpenLink(MusicLink link)
+    {
+        switch (link)
+        {
+            case SongLink song:
+                _ = _playback.PlayMixAsync(new MixEndpoint(MixIds.ForSong(song.VideoId), song.VideoId));
+                break;
+            case MixLink mix:
+                _ = _playback.PlayMixAsync(new MixEndpoint(mix.PlaylistId, Params: MixIds.Params));
+                break;
+            case PageLink { BrowseId: var id }:
+                if (id.StartsWith("UC")) OpenArtist(id);
+                else _ = OpenLinkedPageAsync(id);
+                break;
+        }
+    }
+
+    private async Task OpenLinkedPageAsync(string browseId)
+    {
+        try { browseId = await _api.ResolvePageAsync(browseId); }
+        catch (Exception ex) { Log.Error($"Link zu {browseId} nicht auflösbar", ex); } // die Seite meldet ihren Fehler selbst
+        OpenTrackList(new TrackListArgs(browseId));
+    }
+
+    /// <summary>Klick auf einen Künstler- oder Albumnamen (<see cref="NameLinks"/>).</summary>
+    public void OpenName(string browseId, string name)
+    {
+        if (browseId.StartsWith("UC")) OpenArtist(browseId, name);
+        else OpenTrackList(new TrackListArgs(browseId, name));
+    }
+
+    /// <summary>Feeds mit „Mehr“-Ziel, die die App als Kachelraster zeigen kann (dazu alle MPAD…-Diskografien).</summary>
+    private static readonly string[] GridFeeds =
+        ["FEmusic_mixed_for_you", "FEmusic_new_releases_albums", "FEmusic_moods_and_genres_category"];
+
+    private static bool IsGridPage(string browseId) => browseId.StartsWith("MPAD") || GridFeeds.Contains(browseId);
+
+    /// <summary>
+    /// Ob die App eine Browse-Seite zeigen kann. Kachelraster (<see cref="IsGridPage"/>), Titellisten (VL…, auch mit
+    /// Params) und der Verlauf (bis 3C.4 als Titelliste) ja; Künstler-Unterseiten mit Params (Liveauftritte,
+    /// Playlists) liefern eine leere Antwort, die übrigen Website-Feeds (FEmusic_…) zeigt die App noch nicht.
+    /// </summary>
+    public static bool CanOpenPage(string browseId, string? @params = null) =>
+        IsGridPage(browseId) || browseId.StartsWith("VL") || browseId == YouTubeMusicApi.HistoryBrowseId
+        || !browseId.StartsWith("FE") && @params is null;
+
+    /// <summary>Ob ein „Mehr“-Knopf etwas tun kann; sonst wird er ausgeblendet.</summary>
+    public static bool CanOpen(MoreLink more) => more.IsPlay || more.BrowseId is { } id && CanOpenPage(id, more.Params);
+
+    /// <summary>
+    /// „Alle abspielen“ startet die Liste über next; „Mehr“, „Alle anzeigen“ und „Verlauf“ öffnen ein Kachelraster,
+    /// die Titelliste oder die Künstlerseite.
+    /// </summary>
+    /// <param name="title">Überschrift des Regals, für die neue Seite.</param>
+    public void OpenMore(MoreLink more, string? title = null)
+    {
+        if (!CanOpen(more)) return;
+        if (more.PlayEndpoint is { } play)
+            _ = _playback.PlayMixAsync(play);
+        else if (more.BrowseId is { } id)
+        {
+            if (id.StartsWith("UC"))
+                OpenArtist(id, title);
+            else if (IsGridPage(id))
+                ContentFrame.Navigate(typeof(ShelfGridPage), new ShelfGridArgs(id, more.Params, title),
+                    new EntranceNavigationTransitionInfo());
+            else if (id == YouTubeMusicApi.HistoryBrowseId)
+                OpenTrackList(new TrackListArgs(id, "Verlauf"));
+            else
+                OpenTrackList(new TrackListArgs(id, title, null, more.Params));
+        }
+    }
+
+    /// <summary>
+    /// Suchergebnis zeigen (ohne Params „Alle“, sonst Filterliste bzw. ursprüngliche Anfrage einer Korrektur).
+    /// <paramref name="replace"/>: ersetzt eine gerade gezeigte Suche im Verlauf (Filterwechsel).
+    /// </summary>
+    public void OpenSearch(SearchArgs args, bool replace = false)
+    {
+        var fromSearch = ContentFrame.Content is SearchPage;
+        if (!Navigate(typeof(SearchPage), args)) return;
+        var back = ContentFrame.BackStack;
+        if (replace && fromSearch && back.Count > 0 && back[^1].SourcePageType == typeof(SearchPage))
+        {
+            back.RemoveAt(back.Count - 1);
+            Nav.IsBackEnabled = ContentFrame.CanGoBack;
+        }
+    }
+
+    /// <summary>
+    /// Speichert ein Album oder eine Playlist in der Mediathek bzw. entfernt sie; bei Playlists lädt danach die
+    /// Seitenleiste neu. false, wenn es nicht geklappt hat (Fehler wird angezeigt).
+    /// </summary>
+    public async Task<bool> SetSavedAsync(string playlistId, bool save)
+    {
+        try
+        {
+            await _api.SetSavedAsync(playlistId, save);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Speichern von {playlistId} fehlgeschlagen", ex);
+            ShowError("Die Mediathek konnte nicht geändert werden. " + Ui.ErrorText(ex));
+            return false;
+        }
+        ShowInfo(save ? "In der Mediathek gespeichert." : "Aus der Mediathek entfernt.");
+        if (!playlistId.StartsWith("OLAK")) _ = VM.LoadPlaylistsAsync(); // Alben stehen nicht in der Seitenleiste
+        return true;
+    }
+
+    /// <summary>„Mix starten“ für einen Regal-Eintrag: Song, Album, Playlist oder Künstler (Menüs folgen in 2G).</summary>
+    public void StartMix(ShelfItem item)
+    {
+        switch (item)
+        {
+            case SongItem { Track: { IsAvailable: true } track }:
+                _playback.PlayWithMix(track);
+                break;
+            case TileItem { Item: var tile } t:
+                _ = StartMixAsync(tile.BrowseId, t.PlayPlaylistId);
+                break;
+        }
+    }
+
+    /// <summary>„Mix starten“ für eine Seite (Album MPRE…, Playlist VL…, Künstler UC…/MPLA…).</summary>
+    public async Task StartMixAsync(string browseId, string? playPlaylistId = null)
+    {
+        try
+        {
+            if (await _api.GetMixAsync(browseId, playPlaylistId) is { } mix) await _playback.PlayMixAsync(mix);
+            else ShowError("Für diese Seite gibt es keinen Mix.");
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Mix zu {browseId} nicht ermittelbar", ex);
+            ShowError("Der Mix konnte nicht gestartet werden. " + Ui.ErrorText(ex));
+        }
+    }
+
+    private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (_syncingSelection || args.SelectedItemContainer is not { Tag: { } tag }) return;
+        switch (tag)
+        {
+            case "home": Navigate(typeof(HomePage), null); break;
+            case "playlists": Navigate(typeof(LibraryPage), LibrarySection.Playlists); break;
+            case "albums": Navigate(typeof(LibraryPage), LibrarySection.Albums); break;
+            case "artists": Navigate(typeof(LibraryPage), LibrarySection.Artists); break;
+            case "liked": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LikedMusicBrowseId, "Lieblingssongs")); break;
+            case LibraryItem p: Navigate(typeof(TrackListPage), new TrackListArgs(p.BrowseId, p.Title, p.Thumbnails)); break;
+        }
+    }
+
+    private bool Navigate(Type page, object? parameter)
+    {
+        if (ContentFrame.Content?.GetType() == page && Equals(CurrentParameter, parameter)) return false;
+        return ContentFrame.Navigate(page, parameter, new EntranceNavigationTransitionInfo());
+    }
+
+    private object? CurrentParameter { get; set; }
+
+    private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
+    {
+        CurrentParameter = e.Parameter;
+        Nav.IsBackEnabled = ContentFrame.CanGoBack;
+        // Suchfeld zeigt die Anfrage der gezeigten Suche (auch nach „Zurück“), auf anderen Seiten ist es leer
+        SearchBox.Text = e.Parameter is SearchArgs search ? search.Query : "";
+        // Seitenleiste passend markieren (auch nach "Zurück")
+        object? match = e.SourcePageType == typeof(HomePage) ? Item("home") : e.Parameter switch
+        {
+            LibrarySection.Playlists => Item("playlists"),
+            LibrarySection.Albums => Item("albums"),
+            LibrarySection.Artists => Item("artists"),
+            TrackListArgs { BrowseId: YouTubeMusicApi.LikedMusicBrowseId } => Item("liked"),
+            TrackListArgs a => Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag is LibraryItem p && p.BrowseId == a.BrowseId),
+            _ => null,
+        };
+        _syncingSelection = true;
+        Nav.SelectedItem = match;
+        _syncingSelection = false;
+    }
+
+    private NavigationViewItem? Item(string tag) =>
+        Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => tag.Equals(i.Tag));
+
+    private void Nav_BackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
+    {
+        if (ContentFrame.CanGoBack) ContentFrame.GoBack();
+    }
+
+    private void OnPlaylistsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        var start = Nav.MenuItems.IndexOf(PlaylistsHeader) + 1;
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+        {
+            while (Nav.MenuItems.Count > start) Nav.MenuItems.RemoveAt(start);
+            return;
+        }
+        if (e.Action != NotifyCollectionChangedAction.Add || e.NewItems is null) return;
+        foreach (LibraryItem p in e.NewItems)
+        {
+            Nav.MenuItems.Add(new NavigationViewItem
+            {
+                Content = p.Title,
+                Tag = p,
+                Icon = new FontIcon { Glyph = "\uE8D6" },
+            });
+        }
+    }
+}

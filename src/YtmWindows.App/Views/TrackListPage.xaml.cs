@@ -1,0 +1,91 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Navigation;
+using Windows.System;
+using YtmWindows.App.Helpers;
+using YtmWindows.App.ViewModels;
+using YtmWindows.Core;
+
+namespace YtmWindows.App.Views;
+
+public sealed partial class TrackListPage : Page
+{
+    private TrackListArgs? _args;
+    public TrackListViewModel VM { get; } = App.Services.GetRequiredService<TrackListViewModel>();
+
+    public TrackListPage() => InitializeComponent();
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        VM.Attach();
+        if (e.Parameter is TrackListArgs args)
+        {
+            _args = args;
+            // Zum Verlauf gibt es keinen Mix
+            MixButton.Visibility = args.BrowseId == YouTubeMusicApi.HistoryBrowseId ? Visibility.Collapsed : Visibility.Visible;
+            ArtistButton.Visibility = args.BrowseId.StartsWith("MPLA") ? Visibility.Visible : Visibility.Collapsed;
+            _ = VM.LoadAsync(args);
+        }
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e) => VM.Detach();
+
+    private void List_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is TrackItemViewModel item) VM.PlayFrom(item);
+    }
+
+    private void List_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);
+
+    private void List_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Enter && List.SelectedItem is TrackItemViewModel item)
+        {
+            VM.PlayFrom(item);
+            e.Handled = true;
+        }
+    }
+
+    private void Row_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = true;
+    }
+
+    private void Row_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = false;
+    }
+
+    private void Like_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) VM.ToggleLike(item);
+    }
+
+    // Doppelklick auf den Daumen soll den Titel nicht abspielen
+    private void Like_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) => e.Handled = true;
+
+    private void Mix_Click(object sender, RoutedEventArgs e)
+    {
+        if (_args is not null) _ = ShellPage.Current?.StartMixAsync(_args.BrowseId);
+    }
+
+    private async void Save_Click(object sender, RoutedEventArgs e)
+    {
+        if (VM.Save is not { } save || ShellPage.Current is not { } shell) return;
+        var saved = !VM.IsSaved;
+        VM.IsSaved = saved;
+        if (!await shell.SetSavedAsync(save.PlaylistId, saved) && VM.Save == save) VM.IsSaved = !saved;
+    }
+
+    private void Artist_Click(object sender, RoutedEventArgs e)
+    {
+        if (_args is not null) ShellPage.Current?.OpenArtist(_args.BrowseId[4..], VM.Title);
+    }
+
+    private void Retry_Click(object sender, RoutedEventArgs e)
+    {
+        if (_args is not null) _ = VM.LoadAsync(_args);
+    }
+}

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="YtmWindows.App.Controls.ShelfView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <!-- Waagerechte Reihen: Spalten werden von oben nach unten gefüllt, gescrollt wird nur über die Pfeile -->
+        <ItemsPanelTemplate x:Key="OneRowPanel">
+            <ItemsWrapGrid Orientation="Vertical" MaximumRowsOrColumns="1" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="TwoRowPanel">
+            <ItemsWrapGrid Orientation="Vertical" MaximumRowsOrColumns="2" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="FourRowPanel">
+            <ItemsWrapGrid Orientation="Vertical" MaximumRowsOrColumns="4" />
+        </ItemsPanelTemplate>
+
+        <!-- Zeilen im Song-Raster mit fester Breite, damit mehrere Spalten nebeneinander passen -->
+        <Style x:Key="SongGridItemStyle" TargetType="GridViewItem" BasedOn="{StaticResource DefaultGridViewItemStyle}">
+            <Setter Property="Width" Value="360" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Spacing="6">
+        <!-- Kopf: Strapline, Titel, „Alle anzeigen“ und Pfeile -->
+        <Grid ColumnSpacing="8" Margin="6,0,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Bottom">
+                <TextBlock x:Name="StraplineText" FontSize="12" CharacterSpacing="40"
+                           Style="{StaticResource SecondaryTextStyle}" />
+                <HyperlinkButton x:Name="TitleLink" Padding="0" Click="TitleLink_Click"
+                                 Foreground="{ThemeResource TextFillColorPrimaryBrush}">
+                    <TextBlock x:Name="TitleLinkText" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                </HyperlinkButton>
+                <TextBlock x:Name="TitleText" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+            <Button x:Name="MoreButton" Grid.Column="1" Style="{StaticResource FlatButtonStyle}" Padding="12,5"
+                    VerticalAlignment="Bottom" Click="MoreButton_Click">
+                <TextBlock x:Name="MoreText" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrandTextBrush}" />
+            </Button>
+            <StackPanel x:Name="Arrows" Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
+                <Button x:Name="PrevButton" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
+                        Click="Prev_Click" ToolTipService.ToolTip="Zurück">
+                    <FontIcon Glyph="&#xE76B;" FontSize="12" />
+                </Button>
+                <Button x:Name="NextButton" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
+                        Click="Next_Click" ToolTipService.ToolTip="Weiter">
+                    <FontIcon Glyph="&#xE76C;" FontSize="12" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Karussell, Kurzwahl, Song-Raster -->
+        <GridView
+            x:Name="RowView"
+            SelectionMode="None"
+            IsItemClickEnabled="True"
+            ItemClick="Items_ItemClick"
+            ContextRequested="Items_ContextRequested"
+            ScrollViewer.HorizontalScrollMode="Disabled"
+            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+            ScrollViewer.VerticalScrollMode="Disabled"
+            ScrollViewer.VerticalScrollBarVisibility="Disabled"
+            Loaded="RowView_Loaded" />
+
+        <!-- Senkrechte Liste -->
+        <ListView
+            x:Name="ListView"
+            SelectionMode="None"
+            IsItemClickEnabled="True"
+            ItemClick="Items_ItemClick"
+            ContextRequested="Items_ContextRequested"
+            ItemTemplate="{StaticResource ShelfRowTemplate}"
+            ItemContainerStyle="{StaticResource TrackRowStyle}"
+            ScrollViewer.VerticalScrollMode="Disabled"
+            ScrollViewer.VerticalScrollBarVisibility="Disabled" />
+
+        <!-- Kachelraster über die ganze Breite -->
+        <GridView
+            x:Name="WrapView"
+            SelectionMode="None"
+            IsItemClickEnabled="True"
+            ItemClick="Items_ItemClick"
+            ContextRequested="Items_ContextRequested"
+            ItemTemplateSelector="{StaticResource TileTemplateSelector}"
+            ScrollViewer.VerticalScrollMode="Disabled"
+            ScrollViewer.VerticalScrollBarVisibility="Disabled" />
+    </StackPanel>
+</UserControl>

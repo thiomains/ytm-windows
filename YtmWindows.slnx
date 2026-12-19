@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/YtmWindows.App/YtmWindows.App.csproj">
+      <Platform Solution="*|Any CPU" Project="x64" />
+    </Project>
+    <Project Path="src/YtmWindows.Core/YtmWindows.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/YtmWindows.Core.Tests/YtmWindows.Core.Tests.csproj" />
+  </Folder>
+</Solution>

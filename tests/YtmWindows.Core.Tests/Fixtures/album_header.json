@@ -1,0 +1,151 @@
+{
+ "contents": {
+  "twoColumnBrowseResultsRenderer": {
+   "tabs": [
+    {
+     "tabRenderer": {
+      "content": {
+       "sectionListRenderer": {
+        "contents": [
+         {
+          "musicResponsiveHeaderRenderer": {
+           "title": {
+            "runs": [
+             {
+              "text": "A Rush of Blood to the Head"
+             }
+            ]
+           },
+           "subtitle": {
+            "runs": [
+             {
+              "text": "Album"
+             },
+             {
+              "text": " • "
+             },
+             {
+              "text": "2002"
+             }
+            ]
+           },
+           "buttons": [
+            {
+             "musicPlayButtonRenderer": {
+              "playNavigationEndpoint": {
+               "watchEndpoint": {
+                "videoId": "GOrADSEKb_k",
+                "playlistId": "OLAK5uy_l3yCl4IOFKJ4vpj2jl6_gL3gZQOJPVP3w"
+               }
+              }
+             }
+            },
+            {
+             "menuRenderer": {
+              "items": [
+               {
+                "menuNavigationItemRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "Zufallsmix abspielen"
+                   }
+                  ]
+                 },
+                 "icon": {
+                  "iconType": "MUSIC_SHUFFLE"
+                 },
+                 "navigationEndpoint": {
+                  "watchPlaylistEndpoint": {
+                   "playlistId": "OLAK5uy_l3yCl4IOFKJ4vpj2jl6_gL3gZQOJPVP3w",
+                   "params": "wAEB8gECKAE%3D"
+                  }
+                 }
+                }
+               },
+               {
+                "menuNavigationItemRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "Mix starten"
+                   }
+                  ]
+                 },
+                 "icon": {
+                  "iconType": "MIX"
+                 },
+                 "navigationEndpoint": {
+                  "watchPlaylistEndpoint": {
+                   "playlistId": "RDAMPLOLAK5uy_l3yCl4IOFKJ4vpj2jl6_gL3gZQOJPVP3w",
+                   "params": "wAEB"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "secondaryContents": {
+    "sectionListRenderer": {
+     "contents": [
+      {
+       "musicCarouselShelfRenderer": {
+        "contents": [
+         {
+          "musicTwoRowItemRenderer": {
+           "title": {
+            "runs": [
+             {
+              "text": "The New Abnormal",
+              "navigationEndpoint": {
+               "clickTrackingParams": "CLcBEKCzAhgAIhMIxaP7r5TemAMV0tFJBx1wHhY2ygEEbn9MNw==",
+               "browseEndpoint": {
+                "browseId": "MPREb_Yjuw9jDLBok",
+                "params": "ggMrGilPTEFLNXV5X21iY3VpbGlwUW1DbVdTbEh1MXlVbDBibzI0eXhHR2hCTQ%3D%3D",
+                "browseEndpointContextSupportedConfigs": {
+                 "browseEndpointContextMusicConfig": {
+                  "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                 }
+                }
+               }
+              }
+             }
+            ]
+           },
+           "menu": {
+            "menuRenderer": {
+             "items": [
+              {
+               "menuNavigationItemRenderer": {
+                "navigationEndpoint": {
+                 "watchPlaylistEndpoint": {
+                  "playlistId": "RDAMPLOLAK5uy_mbcuilipQmCmWSlHu1yUl0bo24yxGGhBM",
+                  "params": "wAEB"
+                 }
+                }
+               }
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

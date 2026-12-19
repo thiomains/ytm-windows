@@ -1,0 +1,88 @@
+using System.Net;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using YtmWindows.App.Services;
+using YtmWindows.App.ViewModels;
+using YtmWindows.Core;
+using YtmWindows.Core.Auth;
+using YtmWindows.Core.InnerTube;
+using YtmWindows.Core.Streams;
+
+namespace YtmWindows.App;
+
+public partial class App : Application
+{
+    public static string DataDirectory { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YtmWindows");
+
+    public static IServiceProvider Services { get; private set; } = null!;
+    public static MainWindow MainWindow { get; private set; } = null!;
+
+    public App()
+    {
+        InitializeComponent();
+        UnhandledException += (_, e) =>
+        {
+            Log.Error("Unbehandelte Ausnahme", e.Exception);
+            e.Handled = true;
+        };
+    }
+
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        // Datenordner aus der Zeit vor der Umbenennung übernehmen (Sitzung, WebView2-Profil, yt-dlp)
+        var oldData = Path.Combine(Path.GetDirectoryName(DataDirectory)!, "YTMusic");
+        if (Directory.Exists(oldData) && !Directory.Exists(DataDirectory))
+        {
+            try { Directory.Move(oldData, DataDirectory); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // alte App läuft noch: neu anfangen
+        }
+        Directory.CreateDirectory(DataDirectory);
+        Log.FilePath = Path.Combine(DataDirectory, "log.txt");
+        Log.Info("Start");
+        // Eigener WebView2-Profilordner statt neben der EXE
+        Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", Path.Combine(DataDirectory, "WebView2"));
+
+        Services = ConfigureServices();
+        MainWindow = new MainWindow();
+        MainWindow.Activate();
+        _ = MainWindow.StartAsync();
+    }
+
+    private static ServiceProvider ConfigureServices()
+    {
+        var s = new ServiceCollection();
+        s.AddSingleton(_ => new HttpClient(new SocketsHttpHandler
+        {
+            AutomaticDecompression = DecompressionMethods.All,
+            UseCookies = false,
+            PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+        })
+        { Timeout = TimeSpan.FromSeconds(30) });
+
+        s.AddSingleton<ISessionStore>(_ => new DpapiSessionStore(Path.Combine(DataDirectory, "session.bin")));
+        s.AddSingleton<SessionService>();
+        s.AddSingleton(sp => new InnerTubeClient(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<SessionService>())
+        {
+            DumpDirectory = Environment.GetEnvironmentVariable("YTM_DUMP") == "1"
+                ? Path.Combine(DataDirectory, "dumps") : null,
+        });
+        s.AddSingleton<YouTubeMusicApi>();
+        s.AddSingleton<LikeService>();
+
+        s.AddSingleton(sp => new YtDlpManager(sp.GetRequiredService<HttpClient>(), Path.Combine(DataDirectory, "bin")));
+        s.AddSingleton(sp => new YtDlpResolver(sp.GetRequiredService<YtDlpManager>(),
+            sp.GetRequiredService<SessionService>(), Path.Combine(DataDirectory, "tmp")));
+        s.AddSingleton(sp => new StreamUrlCache(sp.GetRequiredService<YtDlpResolver>()));
+        s.AddSingleton<PlaybackService>();
+
+        s.AddSingleton<ShellViewModel>();
+        s.AddTransient<HomeViewModel>();
+        s.AddTransient<SearchViewModel>();
+        s.AddTransient<ArtistViewModel>();
+        s.AddTransient<ShelfGridViewModel>();
+        s.AddTransient<LibraryViewModel>();
+        s.AddTransient<TrackListViewModel>();
+        return s.BuildServiceProvider();
+    }
+}

@@ -1,0 +1,126 @@
+using System.Runtime.InteropServices;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI;
+using Microsoft.UI.Input;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media.Animation;
+using Windows.Foundation;
+using Windows.Graphics;
+using Windows.UI;
+using YtmWindows.App.Views;
+using YtmWindows.Core;
+using YtmWindows.Core.Auth;
+using YtmWindows.Core.Models;
+
+namespace YtmWindows.App;
+
+public sealed partial class MainWindow : Window
+{
+    private readonly SessionService _session = App.Services.GetRequiredService<SessionService>();
+    private readonly YouTubeMusicApi _api = App.Services.GetRequiredService<YouTubeMusicApi>();
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        ConfigureWindow();
+        _session.SignedOut += (_, _) => DispatcherQueue.TryEnqueue(() => ShowLogin());
+    }
+
+    public double Scale => Content?.XamlRoot?.RasterizationScale ?? GetDpiForWindow(Win32Interop.GetWindowFromWindowId(AppWindow.Id)) / 96.0;
+
+    /// <summary>Rechter Rand, den die Fenster-Schaltflächen belegen (in DIPs).</summary>
+    public double CaptionButtonsWidth => AppWindow.TitleBar.RightInset / Scale;
+
+    private void ConfigureWindow()
+    {
+        ExtendsContentIntoTitleBar = true;
+        var tb = AppWindow.TitleBar;
+        tb.PreferredHeightOption = TitleBarHeightOption.Tall;
+        tb.ButtonBackgroundColor = Colors.Transparent;
+        tb.ButtonInactiveBackgroundColor = Colors.Transparent;
+        tb.ButtonForegroundColor = Colors.White;
+        tb.ButtonInactiveForegroundColor = Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF);
+        tb.ButtonHoverBackgroundColor = Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF);
+        tb.ButtonHoverForegroundColor = Colors.White;
+        tb.ButtonPressedBackgroundColor = Color.FromArgb(0x10, 0xFF, 0xFF, 0xFF);
+
+        var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
+        if (File.Exists(icon)) AppWindow.SetIcon(icon);
+
+        var scale = GetDpiForWindow(Win32Interop.GetWindowFromWindowId(AppWindow.Id)) / 96.0;
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
+        var w = Math.Min((int)(1360 * scale), area.Width);
+        var h = Math.Min((int)(880 * scale), area.Height);
+        AppWindow.MoveAndResize(new RectInt32(area.X + (area.Width - w) / 2, area.Y + (area.Height - h) / 2, w, h));
+        if (AppWindow.Presenter is OverlappedPresenter p)
+        {
+            p.PreferredMinimumWidth = (int)(960 * scale);
+            p.PreferredMinimumHeight = (int)(600 * scale);
+        }
+    }
+
+    public async Task StartAsync()
+    {
+        var session = _session.Load();
+        if (session is { HasAuthCookies: true })
+        {
+            try
+            {
+                var account = await _api.GetAccountAsync();
+                if (account is not null)
+                {
+                    ShowShell(account);
+                    return;
+                }
+                ShowLogin("Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.");
+                return;
+            }
+            catch (HttpRequestException ex)
+            {
+                Log.Error("Keine Verbindung beim Start", ex);
+                ShowShell(null); // offline: Oberfläche trotzdem zeigen
+                return;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Kontoabfrage fehlgeschlagen", ex);
+            }
+        }
+        ShowLogin();
+    }
+
+    public void ShowLogin(string? message = null)
+    {
+        Splash.Visibility = Visibility.Collapsed;
+        SetPassthrough([]);
+        RootFrame.Navigate(typeof(LoginPage), message, new DrillInNavigationTransitionInfo());
+        RootFrame.BackStack.Clear();
+    }
+
+    public void ShowShell(Account? account)
+    {
+        Splash.Visibility = Visibility.Collapsed;
+        RootFrame.Navigate(typeof(ShellPage), account, new DrillInNavigationTransitionInfo());
+        RootFrame.BackStack.Clear();
+    }
+
+    /// <summary>Bereiche innerhalb der Titelleiste, die Klicks bekommen sollen (Knöpfe, Regler).</summary>
+    public void SetPassthrough(IEnumerable<FrameworkElement> elements)
+    {
+        var scale = Scale;
+        var rects = elements
+            .Where(e => e.Visibility == Visibility.Visible && e.ActualWidth > 0 && e.XamlRoot is not null)
+            .Select(e =>
+            {
+                var b = e.TransformToVisual(null).TransformBounds(new Rect(0, 0, e.ActualWidth, e.ActualHeight));
+                return new RectInt32((int)Math.Round(b.X * scale), (int)Math.Round(b.Y * scale),
+                    (int)Math.Round(b.Width * scale), (int)Math.Round(b.Height * scale));
+            })
+            .ToArray();
+        InputNonClientPointerSource.GetForWindowId(AppWindow.Id).SetRegionRects(NonClientRegionKind.Passthrough, rects);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
+}

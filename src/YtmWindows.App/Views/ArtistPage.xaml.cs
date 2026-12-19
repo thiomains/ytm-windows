@@ -1,0 +1,163 @@
+using System.ComponentModel;
+using System.Numerics;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI;
+using Microsoft.UI.Composition;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Navigation;
+using YtmWindows.App.Helpers;
+using YtmWindows.App.Services;
+using YtmWindows.App.ViewModels;
+using YtmWindows.Core.Models;
+
+namespace YtmWindows.App.Views;
+
+/// <summary>
+/// Künstlerseite (2F) bzw. Profil: Kopfbild, Zufallsmix und Mix, darunter Top-Songs und Regale. Bleibt im
+/// Frame zwischengespeichert, „Zurück“ zum selben Künstler lädt nicht neu.
+/// </summary>
+public sealed partial class ArtistPage : Page
+{
+    private readonly PlaybackService _playback = App.Services.GetRequiredService<PlaybackService>();
+    public ArtistViewModel VM { get; } = App.Services.GetRequiredService<ArtistViewModel>();
+    private SpriteVisual? _banner;
+
+    public ArtistPage()
+    {
+        InitializeComponent();
+        NavigationCacheMode = NavigationCacheMode.Enabled;
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        VM.PropertyChanged += OnViewModelChanged;
+        VM.Attach();
+        if (e.Parameter is not ArtistArgs args) return;
+        if (args == VM.Args && (VM.HasContent || VM.IsLoading)) return;
+        Scroller.ChangeView(null, 0, null, true);
+        CollapseDescription();
+        _ = VM.LoadAsync(args);
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        VM.PropertyChanged -= OnViewModelChanged;
+        VM.Detach();
+    }
+
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ArtistViewModel.BannerUrl)) SetBanner(VM.BannerUrl);
+    }
+
+    /// <summary>
+    /// Kopfbild über die Komposition, weil nur sie eine Deckkraft-Maske kann: das Bild wird nach unten
+    /// durchsichtig und läuft so ins Mica aus.
+    /// </summary>
+    private void SetBanner(string? url)
+    {
+        var compositor = ElementCompositionPreview.GetElementVisual(BannerHost).Compositor;
+        // Das Visual bleibt angehängt und bekommt nur ein anderes Bild: SetElementChildVisual(…, null) entfernt es
+        // nicht, das Bild des vorigen Künstlers bliebe stehen.
+        if (_banner is null)
+        {
+            _banner = compositor.CreateSpriteVisual();
+            _banner.RelativeSizeAdjustment = Vector2.One;
+            ElementCompositionPreview.SetElementChildVisual(BannerHost, _banner);
+        }
+        _banner.Brush = null;
+        if (url is null || !Uri.TryCreate(url.StartsWith("//") ? "https:" + url : url, UriKind.Absolute, out var uri))
+            return;
+        var image = compositor.CreateSurfaceBrush(LoadedImageSurface.StartLoadFromUri(uri));
+        image.Stretch = CompositionStretch.UniformToFill;
+        image.VerticalAlignmentRatio = 0.25f;
+
+        var mask = compositor.CreateLinearGradientBrush();
+        mask.StartPoint = new Vector2(0, 0);
+        mask.EndPoint = new Vector2(0, 1);
+        mask.ColorStops.Add(compositor.CreateColorGradientStop(0f, ColorHelper.FromArgb(230, 255, 255, 255)));
+        mask.ColorStops.Add(compositor.CreateColorGradientStop(0.5f, ColorHelper.FromArgb(150, 255, 255, 255)));
+        mask.ColorStops.Add(compositor.CreateColorGradientStop(1f, ColorHelper.FromArgb(0, 255, 255, 255)));
+
+        var brush = compositor.CreateMaskBrush();
+        brush.Source = image;
+        brush.Mask = mask;
+        _banner.Brush = brush;
+    }
+
+    private void Description_Click(object sender, RoutedEventArgs e)
+    {
+        var expand = DescriptionText.MaxLines != 0;
+        DescriptionText.MaxLines = expand ? 0 : 2;
+        DescriptionToggle.Content = expand ? "Weniger" : "Mehr";
+    }
+
+    private void CollapseDescription()
+    {
+        DescriptionText.MaxLines = 2;
+        DescriptionToggle.Content = "Mehr";
+    }
+
+    private void Shuffle_Click(object sender, RoutedEventArgs e) => Play(VM.Details?.Header?.Shuffle);
+    private void Mix_Click(object sender, RoutedEventArgs e) => Play(VM.Details?.Header?.Mix);
+
+    private void Play(MixEndpoint? endpoint)
+    {
+        if (endpoint is not null) _ = _playback.PlayMixAsync(endpoint);
+    }
+
+    /// <summary>Abonnieren sofort, Abbestellen nach Rückfrage (wie im Web).</summary>
+    private void Subscribe_Click(object sender, RoutedEventArgs e)
+    {
+        if (!VM.IsSubscribed)
+        {
+            _ = SetSubscribedAsync(true);
+            return;
+        }
+        var end = new MenuFlyoutItem { Text = "Abo beenden", Icon = new FontIcon { Glyph = "\uE74D" } };
+        end.Click += (_, _) => _ = SetSubscribedAsync(false);
+        new MenuFlyout { Items = { end } }.ShowAt((FrameworkElement)sender);
+    }
+
+    private async Task SetSubscribedAsync(bool subscribe)
+    {
+        if (await VM.SetSubscribedAsync(subscribe) is { } error) ShellPage.Current?.ShowError(error);
+    }
+
+    private void Songs_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is TrackItemViewModel item) ShellPage.Current?.Open(new SongItem(item.Track));
+    }
+
+    private void AllSongs_Click(object sender, RoutedEventArgs e)
+    {
+        if (VM.Details?.TopSongs?.More is { BrowseId: { } id } more)
+            ShellPage.Current?.OpenTrackList(new TrackListArgs(id, VM.Name, null, more.Params));
+    }
+
+    private void Row_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = true;
+    }
+
+    private void Row_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = false;
+    }
+
+    private void Like_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) VM.ToggleLike(item);
+    }
+
+    private void Items_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);
+
+    private void Retry_Click(object sender, RoutedEventArgs e)
+    {
+        if (VM.Args is { } args) _ = VM.LoadAsync(args);
+    }
+}

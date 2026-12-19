@@ -1,0 +1,823 @@
+{
+ "contents": [
+  {
+   "sectionListRenderer": {
+    "contents": [
+     {
+      "musicShelfRenderer": {
+       "contents": [
+        {
+         "historySuggestionRenderer": {
+          "icon": {
+           "iconType": "SEARCH_HISTORY"
+          },
+          "suggestion": {
+           "runs": [
+            {
+             "text": "coldplay",
+             "bold": true
+            }
+           ]
+          },
+          "navigationEndpoint": {
+           "searchEndpoint": {
+            "query": "coldplay"
+           }
+          },
+          "serviceEndpoint": {
+           "feedbackEndpoint": {
+            "feedbackToken": "TOKEN",
+            "uiActions": {
+             "hideEnclosingContainer": true
+            },
+            "actions": [
+             {
+              "hideEnclosingAction": {}
+             },
+             {
+              "addToToastAction": {
+               "item": {
+                "notificationTextRenderer": {
+                 "successResponseText": {
+                  "runs": [
+                   {
+                    "text": "Das Element wurde aus deinem Verlauf entfernt."
+                   }
+                  ]
+                 }
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        {
+         "searchSuggestionRenderer": {
+          "suggestion": {
+           "runs": [
+            {
+             "text": "coldplay",
+             "bold": true
+            },
+            {
+             "text": " viva la vida"
+            }
+           ]
+          },
+          "navigationEndpoint": {
+           "searchEndpoint": {
+            "query": "coldplay viva la vida"
+           }
+          },
+          "icon": {
+           "iconType": "SEARCH"
+          }
+         }
+        },
+        {
+         "searchSuggestionRenderer": {
+          "suggestion": {
+           "runs": [
+            {
+             "text": "coldplay",
+             "bold": true
+            },
+            {
+             "text": " yellow"
+            }
+           ]
+          },
+          "navigationEndpoint": {
+           "searchEndpoint": {
+            "query": "coldplay yellow"
+           }
+          },
+          "icon": {
+           "iconType": "SEARCH"
+          }
+         }
+        },
+        {
+         "searchSuggestionRenderer": {
+          "suggestion": {
+           "runs": [
+            {
+             "text": "coldplay",
+             "bold": true
+            },
+            {
+             "text": " clocks"
+            }
+           ]
+          },
+          "navigationEndpoint": {
+           "searchEndpoint": {
+            "query": "coldplay clocks"
+           }
+          },
+          "icon": {
+           "iconType": "SEARCH"
+          }
+         }
+        },
+        {
+         "searchSuggestionRenderer": {
+          "suggestion": {
+           "runs": [
+            {
+             "text": "coldplay",
+             "bold": true
+            },
+            {
+             "text": " fix you"
+            }
+           ]
+          },
+          "navigationEndpoint": {
+           "searchEndpoint": {
+            "query": "coldplay fix you"
+           }
+          },
+          "icon": {
+           "iconType": "SEARCH"
+          }
+         }
+        },
+        {
+         "searchSuggestionRenderer": {
+          "suggestion": {
+           "runs": [
+            {
+             "text": "coldplay",
+             "bold": true
+            },
+            {
+             "text": " christmas lights"
+            }
+           ]
+          },
+          "navigationEndpoint": {
+           "searchEndpoint": {
+            "query": "coldplay christmas lights"
+           }
+          },
+          "icon": {
+           "iconType": "SEARCH"
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemRenderer": {
+          "thumbnail": {
+           "musicThumbnailRenderer": {
+            "thumbnail": {
+             "thumbnails": [
+              {
+               "url": "https://lh3.googleusercontent.com/IOKuXtp8PCQ_Fc-vaRKm3sKIXBxFV51gZheLTH5br-YGnWHFQf_Jywcuk7wbprYRoEbQyS_XZY6-nMJX=w60-h60-p-l90-rj",
+               "width": 60,
+               "height": 60
+              },
+              {
+               "url": "https://lh3.googleusercontent.com/IOKuXtp8PCQ_Fc-vaRKm3sKIXBxFV51gZheLTH5br-YGnWHFQf_Jywcuk7wbprYRoEbQyS_XZY6-nMJX=w120-h120-p-l90-rj",
+               "width": 120,
+               "height": 120
+              }
+             ]
+            },
+            "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_CIRCLE",
+            "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FILL"
+           }
+          },
+          "flexColumns": [
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Coldplay"
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+            }
+           },
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "497 Mio. Zuschauer/Monat"
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+            }
+           }
+          ],
+          "menu": {
+           "menuRenderer": {
+            "topLevelButtons": []
+           }
+          },
+          "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+          "navigationEndpoint": {
+           "browseEndpoint": {
+            "browseId": "UCIaFw5VBEK8qaW6nRpx_qnw",
+            "browseEndpointContextSupportedConfigs": {
+             "browseEndpointContextMusicConfig": {
+              "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+             }
+            }
+           }
+          },
+          "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_MEDIUM"
+         }
+        },
+        {
+         "musicResponsiveListItemRenderer": {
+          "thumbnail": {
+           "musicThumbnailRenderer": {
+            "thumbnail": {
+             "thumbnails": [
+              {
+               "url": "https://yt3.googleusercontent.com/I7N7aaBK0qhf1WPucGBsYR3sOTZLeai5YNe9y2pRCMTsu3XQ8ELNRXkynrb_Mi3w8iebfxmsc05uWrjntg=w60-h60-l90-rj",
+               "width": 60,
+               "height": 60
+              },
+              {
+               "url": "https://yt3.googleusercontent.com/I7N7aaBK0qhf1WPucGBsYR3sOTZLeai5YNe9y2pRCMTsu3XQ8ELNRXkynrb_Mi3w8iebfxmsc05uWrjntg=w120-h120-l90-rj",
+               "width": 120,
+               "height": 120
+              }
+             ]
+            },
+            "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+            "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT"
+           }
+          },
+          "overlay": {
+           "musicItemThumbnailOverlayRenderer": {
+            "content": {
+             "musicPlayButtonRenderer": {
+              "playNavigationEndpoint": {
+               "watchEndpoint": {
+                "videoId": "ALsvdSA9tOU",
+                "watchEndpointMusicSupportedConfigs": {
+                 "watchEndpointMusicConfig": {
+                  "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "contentPosition": "MUSIC_ITEM_THUMBNAIL_OVERLAY_CONTENT_POSITION_CENTERED",
+            "displayStyle": "MUSIC_ITEM_THUMBNAIL_OVERLAY_DISPLAY_STYLE_PERSISTENT"
+           }
+          },
+          "flexColumns": [
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Viva La Vida",
+                "navigationEndpoint": {
+                 "watchEndpoint": {
+                  "videoId": "ALsvdSA9tOU",
+                  "watchEndpointMusicSupportedConfigs": {
+                   "watchEndpointMusicConfig": {
+                    "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+            }
+           },
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Titel"
+               },
+               {
+                "text": " • "
+               },
+               {
+                "text": "Coldplay",
+                "navigationEndpoint": {
+                 "browseEndpoint": {
+                  "browseId": "UCIaFw5VBEK8qaW6nRpx_qnw",
+                  "browseEndpointContextSupportedConfigs": {
+                   "browseEndpointContextMusicConfig": {
+                    "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "text": " • "
+               },
+               {
+                "text": "2 Mrd. Wiedergaben"
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+            }
+           },
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Viva La Vida",
+                "navigationEndpoint": {
+                 "browseEndpoint": {
+                  "browseId": "MPREb_eWjia3Zrd7e",
+                  "browseEndpointContextSupportedConfigs": {
+                   "browseEndpointContextMusicConfig": {
+                    "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_MEDIUM"
+            }
+           }
+          ],
+          "menu": {
+           "menuRenderer": {
+            "topLevelButtons": []
+           }
+          },
+          "playlistItemData": {
+           "videoId": "ALsvdSA9tOU"
+          },
+          "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+          "navigationEndpoint": {
+           "watchEndpoint": {
+            "videoId": "ALsvdSA9tOU",
+            "watchEndpointMusicSupportedConfigs": {
+             "watchEndpointMusicConfig": {
+              "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemRenderer": {
+          "thumbnail": {
+           "musicThumbnailRenderer": {
+            "thumbnail": {
+             "thumbnails": [
+              {
+               "url": "https://yt3.googleusercontent.com/7RK5kFu8RjjulsxsPCJ55wmJLchKaaIRAYih0ldj--RGbnOOdA0U2vmLWyVfjPW82nR-Dwm2r8PhEi61=w60-h60-l90-rj",
+               "width": 60,
+               "height": 60
+              },
+              {
+               "url": "https://yt3.googleusercontent.com/7RK5kFu8RjjulsxsPCJ55wmJLchKaaIRAYih0ldj--RGbnOOdA0U2vmLWyVfjPW82nR-Dwm2r8PhEi61=w120-h120-l90-rj",
+               "width": 120,
+               "height": 120
+              }
+             ]
+            },
+            "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+            "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT"
+           }
+          },
+          "overlay": {
+           "musicItemThumbnailOverlayRenderer": {
+            "content": {
+             "musicPlayButtonRenderer": {
+              "playNavigationEndpoint": {
+               "watchEndpoint": {
+                "videoId": "9qnqYL0eNNI",
+                "watchEndpointMusicSupportedConfigs": {
+                 "watchEndpointMusicConfig": {
+                  "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "contentPosition": "MUSIC_ITEM_THUMBNAIL_OVERLAY_CONTENT_POSITION_CENTERED",
+            "displayStyle": "MUSIC_ITEM_THUMBNAIL_OVERLAY_DISPLAY_STYLE_PERSISTENT"
+           }
+          },
+          "flexColumns": [
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Yellow",
+                "navigationEndpoint": {
+                 "watchEndpoint": {
+                  "videoId": "9qnqYL0eNNI",
+                  "watchEndpointMusicSupportedConfigs": {
+                   "watchEndpointMusicConfig": {
+                    "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+            }
+           },
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Titel"
+               },
+               {
+                "text": " • "
+               },
+               {
+                "text": "Coldplay",
+                "navigationEndpoint": {
+                 "browseEndpoint": {
+                  "browseId": "UCIaFw5VBEK8qaW6nRpx_qnw",
+                  "browseEndpointContextSupportedConfigs": {
+                   "browseEndpointContextMusicConfig": {
+                    "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "text": " • "
+               },
+               {
+                "text": "2,5 Mrd. Wiedergaben"
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+            }
+           },
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Parachutes",
+                "navigationEndpoint": {
+                 "browseEndpoint": {
+                  "browseId": "MPREb_oBucXyijinj",
+                  "browseEndpointContextSupportedConfigs": {
+                   "browseEndpointContextMusicConfig": {
+                    "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_MEDIUM"
+            }
+           }
+          ],
+          "menu": {
+           "menuRenderer": {
+            "topLevelButtons": []
+           }
+          },
+          "playlistItemData": {
+           "videoId": "9qnqYL0eNNI"
+          },
+          "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+          "navigationEndpoint": {
+           "watchEndpoint": {
+            "videoId": "9qnqYL0eNNI",
+            "watchEndpointMusicSupportedConfigs": {
+             "watchEndpointMusicConfig": {
+              "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemRenderer": {
+          "thumbnail": {
+           "musicThumbnailRenderer": {
+            "thumbnail": {
+             "thumbnails": [
+              {
+               "url": "https://yt3.googleusercontent.com/-5tnsyG-BDCZj2gipRW710kLtHWPDVmlvt2BMwJ4StWqrfMxRUYvLsirYPClRDg1qnDU3avAgVn66eS20A=w60-h60-l90-rj",
+               "width": 60,
+               "height": 60
+              },
+              {
+               "url": "https://yt3.googleusercontent.com/-5tnsyG-BDCZj2gipRW710kLtHWPDVmlvt2BMwJ4StWqrfMxRUYvLsirYPClRDg1qnDU3avAgVn66eS20A=w120-h120-l90-rj",
+               "width": 120,
+               "height": 120
+              }
+             ]
+            },
+            "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+            "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT"
+           }
+          },
+          "overlay": {
+           "musicItemThumbnailOverlayRenderer": {
+            "content": {
+             "musicPlayButtonRenderer": {
+              "playNavigationEndpoint": {
+               "watchEndpoint": {
+                "videoId": "8Xv_Hg8o1fw",
+                "watchEndpointMusicSupportedConfigs": {
+                 "watchEndpointMusicConfig": {
+                  "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "contentPosition": "MUSIC_ITEM_THUMBNAIL_OVERLAY_CONTENT_POSITION_CENTERED",
+            "displayStyle": "MUSIC_ITEM_THUMBNAIL_OVERLAY_DISPLAY_STYLE_PERSISTENT"
+           }
+          },
+          "flexColumns": [
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Clocks",
+                "navigationEndpoint": {
+                 "watchEndpoint": {
+                  "videoId": "8Xv_Hg8o1fw",
+                  "watchEndpointMusicSupportedConfigs": {
+                   "watchEndpointMusicConfig": {
+                    "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+            }
+           },
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Titel"
+               },
+               {
+                "text": " • "
+               },
+               {
+                "text": "Coldplay",
+                "navigationEndpoint": {
+                 "browseEndpoint": {
+                  "browseId": "UCIaFw5VBEK8qaW6nRpx_qnw",
+                  "browseEndpointContextSupportedConfigs": {
+                   "browseEndpointContextMusicConfig": {
+                    "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "text": " • "
+               },
+               {
+                "text": "1 Mrd. Wiedergaben"
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+            }
+           },
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "A Rush of Blood to the Head",
+                "navigationEndpoint": {
+                 "browseEndpoint": {
+                  "browseId": "MPREb_U4m9ZEeYxdi",
+                  "browseEndpointContextSupportedConfigs": {
+                   "browseEndpointContextMusicConfig": {
+                    "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_MEDIUM"
+            }
+           }
+          ],
+          "menu": {
+           "menuRenderer": {
+            "topLevelButtons": []
+           }
+          },
+          "playlistItemData": {
+           "videoId": "8Xv_Hg8o1fw"
+          },
+          "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+          "navigationEndpoint": {
+           "watchEndpoint": {
+            "videoId": "8Xv_Hg8o1fw",
+            "watchEndpointMusicSupportedConfigs": {
+             "watchEndpointMusicConfig": {
+              "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemRenderer": {
+          "thumbnail": {
+           "musicThumbnailRenderer": {
+            "thumbnail": {
+             "thumbnails": [
+              {
+               "url": "https://yt3.googleusercontent.com/5A8HNW2FmsutZWsPRyXGvaGKt1bAPmNm4HUnwzlceEZ4Nv52oGSIpnxXn8TZlFXCASRzBwfoSBrkaKTV=w60-h60-l90-rj",
+               "width": 60,
+               "height": 60
+              },
+              {
+               "url": "https://yt3.googleusercontent.com/5A8HNW2FmsutZWsPRyXGvaGKt1bAPmNm4HUnwzlceEZ4Nv52oGSIpnxXn8TZlFXCASRzBwfoSBrkaKTV=w120-h120-l90-rj",
+               "width": 120,
+               "height": 120
+              }
+             ]
+            },
+            "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+            "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT"
+           }
+          },
+          "overlay": {
+           "musicItemThumbnailOverlayRenderer": {
+            "content": {
+             "musicPlayButtonRenderer": {
+              "playNavigationEndpoint": {
+               "watchEndpoint": {
+                "videoId": "Oncu0bgdcXU",
+                "watchEndpointMusicSupportedConfigs": {
+                 "watchEndpointMusicConfig": {
+                  "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "contentPosition": "MUSIC_ITEM_THUMBNAIL_OVERLAY_CONTENT_POSITION_CENTERED",
+            "displayStyle": "MUSIC_ITEM_THUMBNAIL_OVERLAY_DISPLAY_STYLE_PERSISTENT"
+           }
+          },
+          "flexColumns": [
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Fix You",
+                "navigationEndpoint": {
+                 "watchEndpoint": {
+                  "videoId": "Oncu0bgdcXU",
+                  "watchEndpointMusicSupportedConfigs": {
+                   "watchEndpointMusicConfig": {
+                    "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+            }
+           },
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Titel"
+               },
+               {
+                "text": " • "
+               },
+               {
+                "text": "Coldplay",
+                "navigationEndpoint": {
+                 "browseEndpoint": {
+                  "browseId": "UCIaFw5VBEK8qaW6nRpx_qnw",
+                  "browseEndpointContextSupportedConfigs": {
+                   "browseEndpointContextMusicConfig": {
+                    "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "text": " • "
+               },
+               {
+                "text": "1,2 Mrd. Wiedergaben"
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+            }
+           },
+           {
+            "musicResponsiveListItemFlexColumnRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "X&Y",
+                "navigationEndpoint": {
+                 "browseEndpoint": {
+                  "browseId": "MPREb_YJxrZdhPD1C",
+                  "browseEndpointContextSupportedConfigs": {
+                   "browseEndpointContextMusicConfig": {
+                    "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             },
+             "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_MEDIUM"
+            }
+           }
+          ],
+          "menu": {
+           "menuRenderer": {
+            "topLevelButtons": []
+           }
+          },
+          "playlistItemData": {
+           "videoId": "Oncu0bgdcXU"
+          },
+          "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+          "navigationEndpoint": {
+           "watchEndpoint": {
+            "videoId": "Oncu0bgdcXU",
+            "watchEndpointMusicSupportedConfigs": {
+             "watchEndpointMusicConfig": {
+              "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+             }
+            }
+           }
+          }
+         }
+        }
+       ],
+       "shelfDivider": {
+        "musicShelfDividerRenderer": {
+         "hidden": true
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

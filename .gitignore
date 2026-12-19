@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Raw API responses can contain personal data
+dumps/
+
+# Local notes and AI assistant files stay local
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.claude/
+docs/plan.md

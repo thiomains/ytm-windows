@@ -1,0 +1,26 @@
+{
+  "contents": { "twoColumnBrowseResultsRenderer": {
+    "tabs": [{ "tabRenderer": { "content": { "sectionListRenderer": { "contents": [{
+      "musicResponsiveHeaderRenderer": {
+        "title": { "runs": [{ "text": "Das Album" }] },
+        "straplineTextOne": { "runs": [{ "text": "Die Band", "navigationEndpoint": { "browseEndpoint": { "browseId": "UCband" } } }] },
+        "subtitle": { "runs": [{ "text": "Album" }, { "text": " • " }, { "text": "2019" }] },
+        "thumbnail": { "musicThumbnailRenderer": { "thumbnail": { "thumbnails": [{ "url": "https://lh3.googleusercontent.com/alb=w544-h544-l90-rj", "width": 544, "height": 544 }] } } }
+      }
+    }] } } } }],
+    "secondaryContents": { "sectionListRenderer": { "contents": [
+      { "musicShelfRenderer": { "contents": [
+        { "musicResponsiveListItemRenderer": {
+          "playlistItemData": { "videoId": "albtrack001" },
+          "flexColumns": [
+            { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [{ "text": "Intro" }] } } },
+            { "musicResponsiveListItemFlexColumnRenderer": { "text": {} } },
+            { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [{ "text": "12.345 Wiedergaben" }] } } }
+          ],
+          "fixedColumns": [{ "musicResponsiveListItemFixedColumnRenderer": { "text": { "runs": [{ "text": "1:10" }] } } }]
+        } }
+      ] } },
+      { "musicCarouselShelfRenderer": { "contents": [{ "musicTwoRowItemRenderer": { "title": { "runs": [{ "text": "Andere Version" }] } } }] } }
+    ] } }
+  } }
+}

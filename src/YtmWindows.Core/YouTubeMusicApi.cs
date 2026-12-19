@@ -1,0 +1,287 @@
+using System.Text.Json.Nodes;
+using YtmWindows.Core.InnerTube;
+using YtmWindows.Core.Models;
+using YtmWindows.Core.Parsing;
+using YtmWindows.Core.Playback;
+
+namespace YtmWindows.Core;
+
+public enum LibrarySection { Playlists, Albums, Artists }
+
+/// <summary>Höhere API über dem InnerTube-Client.</summary>
+public sealed class YouTubeMusicApi(InnerTubeClient client)
+{
+    public const string LikedMusicBrowseId = "VLLM";
+
+    public static string BrowseIdFor(LibrarySection section) => section switch
+    {
+        LibrarySection.Playlists => "FEmusic_liked_playlists",
+        LibrarySection.Albums => "FEmusic_liked_albums",
+        LibrarySection.Artists => "FEmusic_library_corpus_track_artists",
+        _ => throw new ArgumentOutOfRangeException(nameof(section)),
+    };
+
+    public async Task<Account?> GetAccountAsync(CancellationToken ct = default)
+    {
+        using var doc = await client.PostAsync("account/account_menu", ct: ct).ConfigureAwait(false);
+        return MusicParser.ParseAccount(doc.RootElement);
+    }
+
+    public async Task<Page<LibraryItem>> GetLibraryAsync(LibrarySection section, ContinuationToken? continuation = null,
+        CancellationToken ct = default)
+    {
+        using var doc = continuation is null
+            ? await client.BrowseAsync(BrowseIdFor(section), ct).ConfigureAwait(false)
+            : await client.ContinueAsync("browse", continuation, ct).ConfigureAwait(false);
+        return MusicParser.ParseLibraryPage(doc.RootElement);
+    }
+
+    /// <summary>Lädt alle Seiten eines Mediathek-Bereichs nacheinander.</summary>
+    public async IAsyncEnumerable<IReadOnlyList<LibraryItem>> GetAllLibraryAsync(LibrarySection section,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+    {
+        ContinuationToken? next = null;
+        var seen = new HashSet<string>();
+        do
+        {
+            var page = await GetLibraryAsync(section, next, ct).ConfigureAwait(false);
+            yield return page.Items;
+            next = page.Continuation;
+            if (next is not null && !seen.Add(next.Token)) break; // Schutz vor Endlosschleifen
+        } while (next is not null);
+    }
+
+    public const string HomeBrowseId = "FEmusic_home";
+
+    /// <summary>
+    /// Startseite: Stimmungs-Chips, Regale und Fortsetzung. Mit <paramref name="chipParams"/> (aus
+    /// <see cref="Chip.Params"/>) den Feed eines Chips, mit <paramref name="continuation"/> die nächsten Regale.
+    /// Die Fortsetzung kennt den gewählten Chip selbst.
+    /// </summary>
+    public async Task<ShelfPage> GetHomeAsync(string? chipParams = null, ContinuationToken? continuation = null,
+        CancellationToken ct = default)
+    {
+        using var doc = continuation is null
+            ? await client.BrowseAsync(HomeBrowseId, chipParams, ct).ConfigureAwait(false)
+            : await client.ContinueAsync("browse", continuation, ct).ConfigureAwait(false);
+        return MusicParser.ParseShelfPage(doc.RootElement);
+    }
+
+    /// <summary>
+    /// Suche: ohne <paramref name="params"/> „Alle“ (Top-Ergebnis, Regale), mit den Params eines Filter-Chips
+    /// (<see cref="Chip.Params"/>) dessen Liste, mit denen einer Korrektur die ursprüngliche Anfrage.
+    /// </summary>
+    public async Task<SearchPage> SearchAsync(string query, string? @params = null, CancellationToken ct = default)
+    {
+        var body = new JsonObject { ["query"] = query };
+        if (!string.IsNullOrEmpty(@params)) body["params"] = @params;
+        using var doc = await client.PostAsync("search", body, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParseSearchPage(doc.RootElement);
+    }
+
+    /// <summary>Weitere Treffer einer Filterliste (<see cref="Shelf.Continuation"/>).</summary>
+    public async Task<Page<ShelfItem>> SearchMoreAsync(ContinuationToken continuation, CancellationToken ct = default)
+    {
+        using var doc = await client.ContinueAsync("search", continuation, ct).ConfigureAwait(false);
+        return MusicParser.ParseSearchContinuation(doc.RootElement);
+    }
+
+    /// <summary>Vorschläge beim Tippen; mit leerer Eingabe der eigene Suchverlauf.</summary>
+    public async Task<SearchSuggestions> GetSearchSuggestionsAsync(string input, CancellationToken ct = default)
+    {
+        using var doc = await client.PostAsync("music/get_search_suggestions", new JsonObject { ["input"] = input }, ct: ct)
+            .ConfigureAwait(false);
+        return MusicParser.ParseSearchSuggestions(doc.RootElement);
+    }
+
+    /// <summary>
+    /// Eintrag aus dem Suchverlauf entfernen (<see cref="SearchSuggestion.FeedbackToken"/>). true, wenn YouTube ihn
+    /// als verarbeitet meldet.
+    /// </summary>
+    public async Task<bool> RemoveSearchHistoryAsync(string feedbackToken, CancellationToken ct = default)
+    {
+        var body = new JsonObject { ["feedbackTokens"] = new JsonArray(feedbackToken) };
+        using var doc = await client.PostAsync("feedback", body, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParseFeedbackProcessed(doc.RootElement);
+    }
+
+    public const string HistoryBrowseId = "FEmusic_history";
+
+    /// <summary>Künstler- oder Profilseite (UC…).</summary>
+    public async Task<ArtistDetails> GetArtistAsync(string browseId, CancellationToken ct = default)
+    {
+        using var doc = await client.BrowseAsync(browseId, ct).ConfigureAwait(false);
+        return MusicParser.ParseArtist(doc.RootElement);
+    }
+
+    /// <summary>„Mehr“-Seite (Alben, Singles, Mixe für dich …): Raster oder Regale.</summary>
+    public async Task<ShelfPage> GetShelfPageAsync(string browseId, string? @params = null, CancellationToken ct = default)
+    {
+        using var doc = await client.BrowseAsync(browseId, @params, ct).ConfigureAwait(false);
+        return MusicParser.ParseShelfPage(doc.RootElement);
+    }
+
+    /// <summary>Abonniert einen Kanal oder beendet das Abo.</summary>
+    public async Task SetSubscriptionAsync(ArtistSubscription subscription, bool subscribe, CancellationToken ct = default)
+    {
+        var body = new JsonObject { ["channelIds"] = new JsonArray(subscription.ChannelId) };
+        if (subscribe && subscription.Params is { } @params) body["params"] = @params;
+        var endpoint = subscribe ? "subscription/subscribe" : "subscription/unsubscribe";
+        using var _ = await client.PostAsync(endpoint, body, ct: ct).ConfigureAwait(false);
+    }
+
+    public async Task<TrackListPage> GetTrackListAsync(string browseId, string? @params = null, CancellationToken ct = default)
+    {
+        using var doc = await client.BrowseAsync(browseId, @params, ct).ConfigureAwait(false);
+        return browseId == HistoryBrowseId
+            ? MusicParser.ParseHistory(doc.RootElement)
+            : MusicParser.ParseTrackListPage(doc.RootElement);
+    }
+
+    /// <summary>
+    /// Alle Titel eines Albums oder einer Playlist samt Fortsetzungen, für „Als Nächstes abspielen“ und
+    /// „In die Wiedergabeliste“ im Kachel-Menü.
+    /// </summary>
+    public async Task<IReadOnlyList<Track>> GetAllTracksAsync(string browseId, CancellationToken ct = default)
+    {
+        var page = await GetTrackListAsync(browseId, ct: ct).ConfigureAwait(false);
+        var tracks = page.Tracks.Items.ToList();
+        var next = page.Tracks.Continuation;
+        var seen = new HashSet<string>();
+        while (next is not null && seen.Add(next.Token))
+        {
+            var more = await GetTrackListContinuationAsync(next, page.Header, ct).ConfigureAwait(false);
+            tracks.AddRange(more.Items);
+            next = more.Continuation;
+        }
+        return tracks;
+    }
+
+    /// <summary>
+    /// Wiedergabeliste ab einem Titel über den next-Endpunkt. Ohne <paramref name="playlistId"/> wird der
+    /// Mix zum Titel (RDAMVM + videoId) geladen. <paramref name="params"/> stammt aus Abspiel-Links der Antworten.
+    /// </summary>
+    public async Task<UpNext> GetUpNextAsync(string? videoId, string? playlistId = null, string? @params = null,
+        CancellationToken ct = default)
+    {
+        if (videoId is null && playlistId is null) throw new ArgumentException("videoId oder playlistId ist nötig.");
+        var body = NextBody(playlistId ?? "RDAMVM" + videoId, @params);
+        if (videoId is not null) body["videoId"] = videoId;
+        using var doc = await client.PostAsync("next", body, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParseUpNext(doc.RootElement);
+    }
+
+    /// <summary>
+    /// Wiedergabeliste ohne Playlist, wie das Web sie für „Alle abspielen“ an Song-Rastern schickt:
+    /// nur der erste Titel und <paramref name="params"/> (enthält die Titel des Regals).
+    /// </summary>
+    public async Task<UpNext> GetQueueAsync(string videoId, string? @params, CancellationToken ct = default)
+    {
+        var body = NextBody(null, @params);
+        body["videoId"] = videoId;
+        using var doc = await client.PostAsync("next", body, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParseUpNext(doc.RootElement);
+    }
+
+    /// <summary>Weitere Titel einer Wiedergabeliste (Mixe sind endlos).</summary>
+    public async Task<UpNext> GetUpNextContinuationAsync(string? playlistId, ContinuationToken token,
+        CancellationToken ct = default)
+    {
+        var body = NextBody(playlistId, null);
+        body["continuation"] = token.Token;
+        using var doc = await client.PostAsync("next", body, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParseUpNext(doc.RootElement);
+    }
+
+    /// <summary>
+    /// Ziel für „Mix starten“ zu einer Seite: Playlists (VL…) und Alben mit bekannter Playlist ohne Abruf,
+    /// sonst aus dem Kopf der Seite (Künstler: Mix-Knopf, Album: „Mix starten“ bzw. Abspiel-Knopf).
+    /// <paramref name="playPlaylistId"/> ist die Playlist hinter dem Abspiel-Knopf einer Kachel (bei Künstlern ignoriert).
+    /// </summary>
+    public async Task<MixEndpoint?> GetMixAsync(string browseId, string? playPlaylistId = null, CancellationToken ct = default)
+    {
+        var isArtist = browseId.StartsWith("UC") || browseId.StartsWith("MPLA");
+        if (!isArtist && !string.IsNullOrEmpty(playPlaylistId))
+            return new MixEndpoint(MixIds.ForPlaylist(playPlaylistId), Params: MixIds.Params);
+        if (browseId.StartsWith("VL")) return new MixEndpoint(MixIds.ForPlaylist(browseId), Params: MixIds.Params);
+
+        // Künstler aus der Mediathek (MPLA + Kanal-ID) haben den Mix-Knopf nur auf der Künstlerseite
+        var id = browseId.StartsWith("MPLA") ? browseId[4..] : browseId;
+        using var doc = await client.BrowseAsync(id, ct).ConfigureAwait(false);
+        return MusicParser.ParseMixEndpoint(doc.RootElement);
+    }
+
+    /// <summary>Statistik-URLs eines Titels aus dem player-Endpunkt (Streams kommen weiter von yt-dlp).</summary>
+    public async Task<PlaybackTracking?> GetPlaybackTrackingAsync(string videoId, CancellationToken ct = default)
+    {
+        using var doc = await client.PostAsync("player", new JsonObject { ["videoId"] = videoId }, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParsePlaybackTracking(doc.RootElement);
+    }
+
+    /// <summary>
+    /// Meldet eine Wiedergabe an YouTube, damit sie im Verlauf erscheint und Empfehlungen mitlernen: holt die
+    /// Statistik-URLs über player und ruft sie auf wie der Browser (Start + bisher gehörte Zeit).
+    /// </summary>
+    /// <returns>false, wenn die player-Antwort keine Statistik-URLs enthielt.</returns>
+    public async Task<bool> ReportPlaybackAsync(string videoId, double playedSeconds, CancellationToken ct = default)
+    {
+        if (await GetPlaybackTrackingAsync(videoId, ct).ConfigureAwait(false) is not { } tracking) return false;
+        var cpn = PlaybackStats.NewCpn();
+        await client.PingAsync(PlaybackStats.PlaybackUrl(tracking, cpn), ct).ConfigureAwait(false);
+        if (PlaybackStats.WatchtimeUrl(tracking, cpn, playedSeconds) is { } watchtime)
+            await client.PingAsync(watchtime, ct).ConfigureAwait(false);
+        return true;
+    }
+
+    private static JsonObject NextBody(string? playlistId, string? @params)
+    {
+        var body = new JsonObject
+        {
+            ["isAudioOnly"] = true,
+            ["enablePersistentPlaylistPanel"] = true,
+            ["tunerSettingValue"] = "AUTOMIX_SETTING_NORMAL",
+        };
+        if (playlistId is not null) body["playlistId"] = playlistId;
+        if (!string.IsNullOrEmpty(@params)) body["params"] = @params;
+        return body;
+    }
+
+    /// <summary>Bewertet einen Titel (Daumen hoch/runter) oder nimmt die Bewertung zurück.</summary>
+    public async Task RateAsync(string videoId, LikeStatus status, CancellationToken ct = default)
+    {
+        var endpoint = status switch
+        {
+            LikeStatus.Like => "like/like",
+            LikeStatus.Dislike => "like/dislike",
+            _ => "like/removelike",
+        };
+        var body = new JsonObject { ["target"] = new JsonObject { ["videoId"] = videoId } };
+        using var _ = await client.PostAsync(endpoint, body, ct: ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Seite zu einer Browse-ID aus einem Link. Die Playlist eines Albums (VLOLAK5uy_…) liefert nur Titel ohne
+    /// Seitenkopf; dafür kommt die Albumseite (MPRE…) zurück, die in den Titelzeilen steht. Sonst die ID selbst.
+    /// </summary>
+    public async Task<string> ResolvePageAsync(string browseId, CancellationToken ct = default)
+    {
+        if (!browseId.StartsWith("VLOLAK")) return browseId;
+        var page = await GetTrackListAsync(browseId, ct: ct).ConfigureAwait(false);
+        return page.Tracks.Items.Select(t => t.Album?.BrowseId).FirstOrDefault(id => id?.StartsWith("MPRE") == true)
+               ?? browseId;
+    }
+
+    /// <summary>Speichert ein Album oder eine Playlist in der Mediathek bzw. entfernt sie wieder.</summary>
+    public async Task SetSavedAsync(string playlistId, bool save, CancellationToken ct = default)
+    {
+        var body = new JsonObject { ["target"] = new JsonObject { ["playlistId"] = playlistId } };
+        using var _ = await client.PostAsync(save ? "like/like" : "like/removelike", body, ct: ct).ConfigureAwait(false);
+    }
+
+    public async Task<Page<Track>> GetTrackListContinuationAsync(ContinuationToken token, TrackListHeader? header,
+        CancellationToken ct = default)
+    {
+        using var doc = await client.ContinueAsync("browse", token, ct).ConfigureAwait(false);
+        return MusicParser.ParseTrackContinuation(doc.RootElement, header);
+    }
+}

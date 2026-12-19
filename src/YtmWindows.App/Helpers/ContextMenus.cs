@@ -1,0 +1,221 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Windows.ApplicationModel.DataTransfer;
+using YtmWindows.App.Services;
+using YtmWindows.App.ViewModels;
+using YtmWindows.App.Views;
+using YtmWindows.Core;
+using YtmWindows.Core.Models;
+using YtmWindows.Core.Playback;
+
+namespace YtmWindows.App.Helpers;
+
+/// <summary>Kontextmenüs wie im Web (2G): Rechtsklick oder Menütaste auf Titel und Kacheln.</summary>
+public static class ContextMenus
+{
+    private static PlaybackService Playback => App.Services.GetRequiredService<PlaybackService>();
+    private static LikeService Likes => App.Services.GetRequiredService<LikeService>();
+
+    /// <summary>Handler für ContextRequested an Listen und Karten: Menü zum Eintrag unter dem Zeiger.</summary>
+    public static void Handle(ContextRequestedEventArgs e)
+    {
+        if (e.OriginalSource is not FrameworkElement target || For(ItemAt(target)) is not { } menu) return;
+        if (e.TryGetPosition(target, out var point)) menu.ShowAt(target, point);
+        else menu.ShowAt(target);
+        e.Handled = true;
+    }
+
+    /// <summary>Menü zu einem Eintrag aus einer Liste; null, wenn es keines gibt.</summary>
+    public static MenuFlyout? For(object? item) => item switch
+    {
+        TrackItemViewModel row => ForTrack(row.Track),
+        ShelfItemViewModel entry => For(entry.Item),
+        LibraryItemViewModel saved => ForTile(new TileItem(saved.Item)),
+        SearchSuggestionViewModel { Hit: { } hit } => For(hit),
+        SongItem song => ForTrack(song.Track),
+        TileItem tile => ForTile(tile),
+        Track track => ForTrack(track),
+        _ => null,
+    };
+
+    // Zeile bzw. Kachel: Inhalt des umgebenden Containers, sonst (Karten) der DataContext
+    private static object? ItemAt(FrameworkElement source)
+    {
+        for (DependencyObject? e = source; e is not null; e = VisualTreeHelper.GetParent(e))
+            if (e is SelectorItem container) return container.Content;
+        return source.DataContext;
+    }
+
+    /// <summary>Song-Menü (2G.1), auch hinter dem „⋯“ der Player-Leiste.</summary>
+    public static MenuFlyout ForTrack(Track track)
+    {
+        var id = track.VideoId;
+        var playable = track.IsAvailable;
+        var like = Likes.Get(id);
+        var menu = new MenuFlyout();
+
+        menu.Items.Add(Item("Mix starten", "\uE93E", () => Playback.PlayWithMix(track), playable));
+        menu.Items.Add(Item("Als Nächstes abspielen", "\uE893", () => Playback.PlayNext([track]), playable));
+        menu.Items.Add(Item("In die Wiedergabeliste", "\uE710", () => Playback.AddToQueue([track]), playable));
+        menu.Items.Add(new MenuFlyoutSeparator());
+        menu.Items.Add(Item(like == LikeStatus.Like ? "„Gefällt mir“ entfernen" : "Gefällt mir", "\uE8E1",
+            () => _ = Likes.ToggleLikeAsync(id), playable));
+        menu.Items.Add(Item(like == LikeStatus.Dislike ? "„Gefällt mir nicht“ entfernen" : "Gefällt mir nicht", "\uE8E0",
+            () => Dislike(id), playable));
+
+        var pages = new List<MenuFlyoutItemBase>();
+        if (track.Album is { BrowseId: { } albumId } album && ShellPage.CanOpenPage(albumId))
+            pages.Add(Item("Album anzeigen", "\uE93C", () => ShellPage.Current?.OpenName(albumId, album.Name)));
+        var artists = track.Artists.Where(a => a.BrowseId is { } b && ShellPage.CanOpenPage(b)).ToList();
+        if (artists is [var only])
+            pages.Add(Item("Künstlerseite anzeigen", "\uE77B", () => ShellPage.Current?.OpenName(only.BrowseId!, only.Name)));
+        else if (artists.Count > 1)
+        {
+            var sub = new MenuFlyoutSubItem { Text = "Künstlerseite anzeigen", Icon = new FontIcon { Glyph = "\uE77B" } };
+            foreach (var artist in artists)
+                sub.Items.Add(Item(artist.Name, null, () => ShellPage.Current?.OpenName(artist.BrowseId!, artist.Name)));
+            pages.Add(sub);
+        }
+        Group(menu, pages);
+        Group(menu, [Share(MusicLinks.ForTrack(id))]);
+        return menu;
+    }
+
+    /// <summary>Kachel-Menü (2G.2) für Album, Playlist oder Künstler; was nicht passt, fehlt.</summary>
+    public static MenuFlyout ForTile(TileItem tile)
+    {
+        var (browseId, title) = (tile.Item.BrowseId, tile.Item.Title);
+        var menu = new MenuFlyout();
+        if (tile.Item.Kind == LibraryItemKind.Artist)
+        {
+            var channel = browseId.StartsWith("MPLA") ? browseId[4..] : browseId;
+            // Profile von Nutzern haben keine Mixe
+            if (tile.Item.Subtitle?.StartsWith("Profil") != true)
+            {
+                menu.Items.Add(Item("Zufallsmix", "\uE8B1", () => Run(() => ShuffleArtistAsync(channel))));
+                menu.Items.Add(Item("Mix starten", "\uE93E", () => _ = ShellPage.Current?.StartMixAsync(browseId)));
+            }
+            Group(menu, [Item("Künstlerseite anzeigen", "\uE77B", () => ShellPage.Current?.OpenArtist(channel, title))]);
+            Group(menu, [Share(MusicLinks.ForPage(channel))]);
+            return menu;
+        }
+
+        var playlistId = tile.PlayPlaylistId ?? (browseId.StartsWith("VL") ? browseId[2..] : null);
+        menu.Items.Add(Item("Abspielen", "\uF5B0", () => Run(() => PlayPageAsync(browseId, playlistId, shuffle: false))));
+        menu.Items.Add(Item("Zufällig", "\uE8B1", () => Run(() => PlayPageAsync(browseId, playlistId, shuffle: true))));
+        menu.Items.Add(Item("Mix starten", "\uE93E", () => _ = ShellPage.Current?.StartMixAsync(browseId, tile.PlayPlaylistId)));
+        Group(menu,
+        [
+            Item("Als Nächstes abspielen", "\uE893", () => Run(async () => Playback.PlayNext(await PlayableAsync(browseId)))),
+            Item("In die Wiedergabeliste", "\uE710", () => Run(async () => Playback.AddToQueue(await PlayableAsync(browseId)))),
+            SaveItem(menu, browseId), // in derselben Gruppe: fällt er weg, bleibt kein doppelter Trennstrich
+        ]);
+        if (tile.MixPlaylistId is not null)
+            Group(menu, [Item("Als Liste öffnen", "\uEA37", () => ShellPage.Current?.OpenPage(tile))]);
+        Group(menu, [Share(MusicLinks.ForPage(browseId, playlistId))]);
+        return menu;
+    }
+
+    // Ob schon gespeichert ist, steht nur im Kopf der Seite: beim Öffnen holen, bis dahin ausgegraut
+    private static MenuFlyoutItem SaveItem(MenuFlyout menu, string browseId)
+    {
+        LibrarySave? state = null;
+        var item = Item("In Mediathek speichern", "\uE710", () =>
+        {
+            if (state is { } s) _ = ShellPage.Current?.SetSavedAsync(s.PlaylistId, !s.IsSaved);
+        }, enabled: false);
+        var asked = false;
+        menu.Opening += (_, _) =>
+        {
+            if (asked) return;
+            asked = true;
+            Run(async () =>
+            {
+                var page = await App.Services.GetRequiredService<YouTubeMusicApi>().GetTrackListAsync(browseId);
+                state = page.Header?.Save;
+                if (state is null || browseId == YouTubeMusicApi.LikedMusicBrowseId)
+                {
+                    item.Visibility = Visibility.Collapsed;
+                    return;
+                }
+                if (state.IsSaved)
+                {
+                    item.Text = "Aus Mediathek entfernen";
+                    item.Icon = new FontIcon { Glyph = "\uE74D" };
+                }
+                item.IsEnabled = true;
+            });
+        };
+        return item;
+    }
+
+    // Wie der Abspiel-Knopf im Web über next; ohne Playlist (selten bei Alben) aus der Titelliste
+    private static async Task PlayPageAsync(string browseId, string? playlistId, bool shuffle)
+    {
+        if (playlistId is not null)
+            await Playback.PlayMixAsync(new MixEndpoint(playlistId, Params: shuffle ? MixIds.ShuffleParams : null));
+        else
+            Playback.PlayList(await PlayableAsync(browseId), shuffle ? -1 : 0, shuffle);
+    }
+
+    private static async Task ShuffleArtistAsync(string channelId)
+    {
+        var artist = await App.Services.GetRequiredService<YouTubeMusicApi>().GetArtistAsync(channelId);
+        if (artist.Header?.Shuffle is { } shuffle) await Playback.PlayMixAsync(shuffle);
+        else ShellPage.Current?.ShowError("Für diese Seite gibt es keinen Mix.");
+    }
+
+    private static async Task<IReadOnlyList<Track>> PlayableAsync(string browseId)
+    {
+        var tracks = await App.Services.GetRequiredService<YouTubeMusicApi>().GetAllTracksAsync(browseId);
+        return tracks.Where(t => t.IsAvailable).ToList();
+    }
+
+    private static async void Run(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Menüaktion fehlgeschlagen", ex);
+            ShellPage.Current?.ShowError("Das hat nicht geklappt. " + Ui.ErrorText(ex));
+        }
+    }
+
+    // Daumen runter auf den laufenden Titel springt wie in der Player-Leiste weiter
+    private static void Dislike(string videoId)
+    {
+        var wasDisliked = Likes.Get(videoId) == LikeStatus.Dislike;
+        _ = Likes.ToggleDislikeAsync(videoId);
+        if (!wasDisliked && Playback.Current?.VideoId == videoId) Playback.Next();
+    }
+
+    private static MenuFlyoutItem Share(string url) => Item("Teilen (Link kopieren)", "\uE72D", () =>
+    {
+        var data = new DataPackage();
+        data.SetText(url);
+        Clipboard.SetContent(data);
+        ShellPage.Current?.ShowInfo("Link kopiert.");
+    });
+
+    private static void Group(MenuFlyout menu, IReadOnlyList<MenuFlyoutItemBase> items)
+    {
+        if (items.Count == 0) return;
+        if (menu.Items.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
+        foreach (var item in items) menu.Items.Add(item);
+    }
+
+    private static MenuFlyoutItem Item(string text, string? glyph, Action action, bool enabled = true)
+    {
+        var item = new MenuFlyoutItem { Text = text, IsEnabled = enabled };
+        if (glyph is not null) item.Icon = new FontIcon { Glyph = glyph };
+        item.Click += (_, _) => action();
+        return item;
+    }
+}

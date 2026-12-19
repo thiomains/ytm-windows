@@ -1,0 +1,3 @@
+{ "id": "vid00000001", "title": "Erster Song", "duration": 225.0, "ext": "webm", "acodec": "opus",
+  "url": "https://rr1---sn-abc.googlevideo.com/videoplayback?expire=1800000000&id=o-abc&itag=140&clen=2945563",
+  "http_headers": { "User-Agent": "Mozilla/5.0", "Accept": "*/*" } }

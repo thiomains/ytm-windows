@@ -1,0 +1,253 @@
+"""Kürzt rohe InnerTube-Mitschnitte zu Test-Fixtures und entfernt persönliche Daten.
+
+Aufruf: python sanitize.py <Rohordner> <Fixture-Ordner> [Fixture-Name ...]
+Erwartet im Rohordner die Dateien des Dump-Tools, darunter _account.json und
+_library_playlists.json (nur zum Erkennen persönlicher Daten, werden nie geschrieben).
+Mit Namen (z. B. search_all.json) werden nur diese Fixtures geschrieben; fehlende Rohdateien
+der Startseite werden dann beim Erkennen eigener Playlists übersprungen.
+"""
+import json, re, sys
+from pathlib import Path
+
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+only = set(sys.argv[3:])
+
+def load(name): return json.loads((raw / name).read_text(encoding='utf-8'))
+def load_opt(name): return load(name) if (raw / name).exists() else {}
+
+def find_all(o, key, acc=None):
+    acc = [] if acc is None else acc
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == key: acc.append(v)
+            else: find_all(v, key, acc)
+    elif isinstance(o, list):
+        for i in o: find_all(i, key, acc)
+    return acc
+
+def text(o):
+    if isinstance(o, dict):
+        if 'simpleText' in o: return o['simpleText']
+        if 'runs' in o: return ''.join(r.get('text', '') for r in o['runs'])
+        if 'content' in o: return o['content']
+    return ''
+
+# ---------- persönliche Daten erkennen ----------
+acc = find_all(load('_account.json'), 'activeAccountHeaderRenderer')[0]
+name = text(acc['accountName'])
+handle = text(acc.get('channelHandle', {}))
+photo_ids = {re.sub(r'=.*$', '', t['url']).rsplit('/', 1)[-1] for t in acc['accountPhoto']['thumbnails']}
+
+replacements = {}  # Zeichenkette -> Platzhalter
+own_channels = set()
+for r in find_all(load('_library_playlists.json'), 'musicTwoRowItemRenderer') + find_all(load_opt('home.json'), 'musicTwoRowItemRenderer'):
+    for run in r.get('subtitle', {}).get('runs', []):
+        be = run.get('navigationEndpoint', {}).get('browseEndpoint', {})
+        if run.get('text') == name and be.get('browseId', '').startswith('UC'):
+            own_channels.add(be['browseId'])
+for i, ch in enumerate(sorted(own_channels)):
+    replacements[ch] = f'UCmaxmuster{i:013d}'
+
+own_playlists = set()
+for f in ['_library_playlists.json', 'home.json', 'home_continuation.json', 'home_chip.json']:
+    for r in find_all(load_opt(f), 'musicTwoRowItemRenderer'):
+        sub = r.get('subtitle', {}).get('runs', [])
+        if any(run.get('navigationEndpoint', {}).get('browseEndpoint', {}).get('browseId') in own_channels for run in sub):
+            bid = r.get('navigationEndpoint', {}).get('browseEndpoint', {}).get('browseId', '')
+            if bid.startswith('VLPL'): own_playlists.add(bid[2:])
+for i, pl in enumerate(sorted(own_playlists, key=len, reverse=True)):
+    replacements[pl] = f'PLeigene{i:03d}'
+
+DROP = {
+    'responseContext', 'trackingParams', 'clickTrackingParams', 'loggingContext', 'frameworkUpdates',
+    'microformat', 'accessibility', 'accessibilityData', 'accessibilityPlayData', 'accessibilityPauseData',
+    'subscribeAccessibility', 'unsubscribeAccessibility', 'loggingDirectives', 'visitorData',
+    'videoReporting', 'queueContextParams', 'shareEndpoint', 'facepile', 'hack', 'background',
+    'playerParams', 'serializedShareEntity', 'onLongPress',
+    'playlistEditParams', 'queueNavigationEndpoint', 'shuffleToggleButton', 'contentsMultiSelectable',
+    'multiSelectCheckbox', 'musicQueueConfig', 'menuButton',
+    # Optik des Abspiel-Knopfs, für Tests ohne Belang
+    'playIcon', 'pauseIcon', 'playingIcon', 'iconColor', 'backgroundColor', 'activeBackgroundColor',
+    'loadingIndicatorColor', 'iconLoadingColor', 'activeScaleFactor', 'buttonSize', 'rippleTarget',
+}
+TOKEN_KEYS = {'feedbackToken', 'addToLibraryFeedbackToken', 'removeFromLibraryFeedbackToken',
+              'undoToken', 'acceptToken', 'serializedContextData'}
+ITEM_KEYS = {'musicTwoRowItemRenderer', 'musicResponsiveListItemRenderer', 'lockupViewModel',
+             'playlistPanelVideoWrapperRenderer', 'playlistPanelVideoRenderer', 'searchSuggestionRenderer',
+             'musicMultiRowListItemRenderer', 'automixPreviewVideoRenderer'}
+cont_counter = [0]
+cont_map = {}
+
+def placeholder_cont(v):
+    if v not in cont_map:
+        cont_counter[0] += 1
+        cont_map[v] = f'CONT_{cont_counter[0]}'
+    return cont_map[v]
+
+def clean(o, limit, key=None):
+    if isinstance(o, dict):
+        res = {}
+        for k, v in o.items():
+            if k in DROP: continue
+            if k in TOKEN_KEYS and isinstance(v, str): res[k] = 'TOKEN'; continue
+            if k == 'continuation' and isinstance(v, str): res[k] = placeholder_cont(v); continue
+            if k == 'token' and isinstance(v, str): res[k] = placeholder_cont(v); continue
+            if k == 'menuRenderer':
+                # Menüeinträge sind sehr groß; nur Knöpfe oben (Like) behalten
+                res[k] = clean({'topLevelButtons': v.get('topLevelButtons', [])}, limit, k); continue
+            if k == 'thumbnails' and isinstance(v, list) and len(v) > 2:
+                v = [v[0], v[-1]]
+            if k == 'sources' and isinstance(v, list) and len(v) > 2:
+                v = [v[0], v[-1]]
+            res[k] = clean(v, limit, k)
+        return res
+    if isinstance(o, list):
+        items = [x for x in o if isinstance(x, dict) and set(x) & ITEM_KEYS]
+        if key in ('contents', 'items') and len(items) > limit:
+            keep, n = [], 0
+            for x in o:
+                if isinstance(x, dict) and set(x) & ITEM_KEYS:
+                    n += 1
+                    if n > limit: continue
+                keep.append(x)
+            o = keep
+        return [clean(x, limit, key) for x in o]
+    if isinstance(o, str):
+        return scrub(o)
+    return o
+
+def scrub(s):
+    for a, b in replacements.items():
+        s = s.replace(a, b)
+    if name and name in s: s = s.replace(name, 'Max Muster')
+    if handle and handle in s: s = s.replace(handle, '@maxmuster')
+    if any(p in s for p in photo_ids): s = 'https://yt3.ggpht.com/PROFILBILD=s88'
+    return s
+
+def section_list(d):
+    return find_all(d, 'sectionListRenderer') or find_all(d, 'sectionListContinuation')
+
+def rename_own_playlists(data):
+    # Selbst vergebene Playlist-Namen durch neutrale Titel ersetzen
+    for r in find_all(data, 'musicTwoRowItemRenderer') + find_all(data, 'musicResponsiveListItemRenderer'):
+        bid = find_all(r.get('navigationEndpoint', {}), 'browseId') or find_all(r, 'browseId')
+        if bid and bid[0][2:] in own_playlists:
+            n = sorted(own_playlists).index(bid[0][2:]) + 1
+            for t in find_all(r.get('title', {}), 'runs') + find_all(r.get('flexColumns', [{}])[:1], 'runs'):
+                for run in t: run['text'] = f'Eigene Playlist {n}'
+
+def wanted(name): return not only or name in only
+
+def write(name, data, limit=4):
+    if not wanted(name): return
+    rename_own_playlists(data)
+    data = clean(data, limit)
+    s = json.dumps(data, ensure_ascii=False, indent=1)
+    # Letzte Kontrolle: nichts Persönliches darf übrig sein
+    for bad in [name_ for name_ in (acc_name_check, handle) if name_] + list(own_channels) + list(own_playlists) + list(photo_ids):
+        assert bad not in s, f'{name}: enthält noch {bad!r}'
+    assert not re.search(r'[\w.+-]+@(gmail|googlemail|outlook|hotmail|icloud|gmx|web)\.', s), f'{name}: E-Mail?'
+    (out / name).write_text(s + '\n', encoding='utf-8')
+    print(f'{name}: {len(s)//1024} KB')
+
+acc_name_check = name
+
+def keep_sections(d, pred):
+    for sl in section_list(d):
+        if 'contents' in sl:
+            sl['contents'] = [c for i, c in enumerate(sl['contents']) if pred(i, c)]
+    return d
+
+# Startseite: Kurzwahl + zwei Regale
+if wanted('home.json'): write('home.json', keep_sections(load('home.json'), lambda i, c: i < 3), limit=6)
+if wanted('home_continuation.json'): write('home_continuation.json', keep_sections(load('home_continuation.json'), lambda i, c: i < 2), limit=3)
+if wanted('home_chip.json'): write('home_chip.json', keep_sections(load('home_chip.json'), lambda i, c: i < 3), limit=3)
+
+# Suche „Alle“: Profile/Podcasts fremder Leute weglassen, nur einige Einzeltreffer
+def search_pred():
+    seen = [0]
+    def pred(i, c):
+        r = find_all(c, 'musicResponsiveListItemRenderer')
+        if 'itemSectionRenderer' in c and len(r) == 1 and 'musicShelfRenderer' not in c['itemSectionRenderer']['contents'][0]:
+            cols = r[0].get('flexColumns', [])
+            sub = text(cols[1]['musicResponsiveListItemFlexColumnRenderer']['text']) if len(cols) > 1 else ''
+            if sub.startswith(('Profil', 'Folge', 'Podcast')): return False
+            seen[0] += 1
+            return seen[0] <= 8
+        return True
+    return pred
+if wanted('search_all.json'): write('search_all.json', keep_sections(load('search_all.json'), search_pred()), limit=3)
+if wanted('search_songs.json'): write('search_songs.json', load('search_songs.json'), limit=4)
+if wanted('artist.json'): write('artist.json', load('artist.json'), limit=3)
+
+# ---------- Suche (2E) ----------
+# Im Verlauf nur die eigenen Testbegriffe behalten, frühere Suchen des Kontos fallen weg
+TEST_QUERIES = {'coldplay', 'colplay yelow', 'coldpaly', 'coldplay parachutes album', 'viva la vida coldplay',
+                'adel helo', 'metalica enter sandman', 'beatels', 'linkin prak numb'}
+def only_test_history(d):
+    for sh in find_all(d, 'musicShelfRenderer'):
+        sh['contents'] = [c for c in sh.get('contents', []) if 'historySuggestionRenderer' not in c
+                          or text(c['historySuggestionRenderer'].get('suggestion')).lower() in TEST_QUERIES]
+    return d
+if wanted('search_suggestions.json'): write('search_suggestions.json', only_test_history(load('search_suggestions.json')), limit=20)
+if wanted('search_suggestions_empty.json'): write('search_suggestions_empty.json', only_test_history(load('search_suggestions_empty.json')), limit=20)
+
+for f in ['search_top_song.json', 'search_top_album.json', 'search_corrected.json', 'search_did_you_mean.json']:
+    if wanted(f): write(f, keep_sections(load(f), search_pred()), limit=3)
+for f, raw_name in [('search_filter_titel.json', None), ('search_filter_titel_continuation.json', None),
+                    ('search_filter_videos.json', None), ('search_filter_alben.json', None),
+                    ('search_filter_kuenstler.json', 'search_filter_künstler.json'),
+                    ('search_filter_communityplaylists.json', None), ('search_filter_angesagteplaylists.json', None)]:
+    if wanted(f): write(f, load(raw_name or f), limit=3)
+
+# Profile fremder Leute: Namen und Handles neutralisieren, nur zwei Einträge
+def neutral_profiles(d):
+    n = 0
+    for r in find_all(d, 'musicResponsiveListItemRenderer'):
+        n += 1
+        cols = r.get('flexColumns', [])
+        for run in find_all(cols[:1], 'runs'):
+            for x in run: x['text'] = f'Profil {n}'
+        for run in find_all(cols[1:2], 'runs'):
+            for x in run:
+                if x.get('text', '').startswith('@'): x['text'] = f'@profil{n}'
+        for t in find_all(r, 'thumbnails'):
+            for x in t: x['url'] = f'https://yt3.ggpht.com/PROFIL{n}=s120'
+        for e in find_all(r, 'browseEndpoint'):
+            if e.get('browseId', '').startswith('UC'): e['browseId'] = f'UCprofil{n:014d}'
+    return d
+if wanted('search_filter_profile.json'): write('search_filter_profile.json', neutral_profiles(load('search_filter_profile.json')), limit=2)
+
+# ---------- Künstlerseite (2F) ----------
+# „Mehr“-Seite Alben eines öffentlichen Künstlers (aus `dumps browse more_albums MPAD… <params>`)
+if wanted('artist_albums.json'): write('artist_albums.json', load('more_albums.json'), limit=6)
+
+# Profil eines fremden Kontos: Name, Kanal, Bilder und Playlist-Namen neutralisieren
+def neutral_profile(d):
+    header = d['header']['musicVisualHeaderRenderer']
+    who = text(header['title'])
+    channel = find_all(header, 'channelId')[0]
+    replacements[channel] = 'UCprofil00000000000001'
+    replacements[who] = 'Profil 1'
+    for t in find_all(d, 'thumbnails'):
+        for x in t: x['url'] = 'https://yt3.ggpht.com/PROFIL1=s120'
+    playlists = sorted(set(re.findall(r'PL[\w-]{16,}', json.dumps(d))), key=len, reverse=True)
+    for n, pl in enumerate(playlists, 1): replacements[pl] = f'PLfremd{n:03d}'
+    for n, r in enumerate(find_all(d, 'musicTwoRowItemRenderer'), 1):
+        for run in r.get('title', {}).get('runs', []): run['text'] = f'Playlist {n}'
+    return d
+if wanted('profile.json'): write('profile.json', neutral_profile(load('profile1.json')), limit=3)
+
+# Albumkopf mit dem Speichern-Knopf („In Mediathek“), Album eines öffentlichen Künstlers
+if wanted('album_save.json'): write('album_save.json', load('album_save.json'), limit=2)
+
+# Playlist eines Albums (playlist?list=OLAK…): Titel ohne Seitenkopf
+if wanted('album_playlist.json'): write('album_playlist.json', load('linkalbum.json'), limit=2)
+
+if wanted('next.json'):
+  nxt = load('next.json')
+  for tab in find_all(nxt, 'tabRenderer'):
+      if 'sectionListRenderer' in tab.get('content', {}): tab.pop('content')  # Kommentare
+  write('next.json', nxt, limit=5)
+if wanted('next_continuation.json'): write('next_continuation.json', load('next_continuation.json'), limit=3)
+if wanted('playlist_liked.json'): write('playlist_liked.json', load('playlist_liked.json'), limit=3)

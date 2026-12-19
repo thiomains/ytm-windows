@@ -1,0 +1,25 @@
+{
+  "contents": { "singleColumnBrowseResultsRenderer": { "tabs": [{ "tabRenderer": { "content": { "sectionListRenderer": { "contents": [
+    { "itemSectionRenderer": { "contents": [{ "chipCloudRenderer": { "chips": [] } }] } },
+    { "gridRenderer": {
+      "items": [
+        { "musicTwoRowItemRenderer": {
+          "title": { "runs": [{ "text": "Neue Playlist" }] },
+          "navigationEndpoint": { "createPlaylistEndpoint": {} }
+        } },
+        { "musicTwoRowItemRenderer": {
+          "title": { "runs": [{ "text": "Lieblingssongs" }] },
+          "subtitle": { "runs": [{ "text": "Automatische Playlist" }] },
+          "thumbnailRenderer": { "musicThumbnailRenderer": { "thumbnail": { "thumbnails": [{ "url": "https://www.gstatic.com/liked.png", "width": 192, "height": 192 }] } } },
+          "navigationEndpoint": { "browseEndpoint": { "browseId": "VLLM", "browseEndpointContextSupportedConfigs": { "browseEndpointContextMusicConfig": { "pageType": "MUSIC_PAGE_TYPE_PLAYLIST" } } } }
+        } },
+        { "musicTwoRowItemRenderer": {
+          "title": { "runs": [{ "text": "Chill" }] },
+          "subtitle": { "runs": [{ "text": "Max Muster" }, { "text": " • " }, { "text": "42 Titel" }] },
+          "navigationEndpoint": { "browseEndpoint": { "browseId": "VLPLchill" } }
+        } }
+      ],
+      "continuations": [{ "nextContinuationData": { "continuation": "GRID_TOKEN" } }]
+    } }
+  ] } } } }] } }
+}

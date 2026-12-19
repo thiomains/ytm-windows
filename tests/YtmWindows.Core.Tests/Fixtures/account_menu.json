@@ -1,0 +1,7 @@
+{
+  "actions": [{ "openPopupAction": { "popup": { "multiPageMenuRenderer": { "header": { "activeAccountHeaderRenderer": {
+    "accountName": { "runs": [{ "text": "Max Muster" }] },
+    "channelHandle": { "runs": [{ "text": "@maxmuster" }] },
+    "accountPhoto": { "thumbnails": [{ "url": "https://yt3.ggpht.com/photo=s88-c-k", "width": 88, "height": 88 }] }
+  } } } } } }]
+}

@@ -1,0 +1,426 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml.Media;
+using Windows.Media;
+using Windows.Media.Core;
+using Windows.Media.Playback;
+using Windows.Storage.Streams;
+using YtmWindows.App.Helpers;
+using YtmWindows.Core;
+using YtmWindows.Core.Models;
+using YtmWindows.Core.Playback;
+using YtmWindows.Core.Streams;
+
+namespace YtmWindows.App.Services;
+
+/// <summary>
+/// Warteschlange + Windows MediaPlayer. Der MediaPlayer bringt die System-Mediensteuerung
+/// (Medientasten, Overlay in Windows) mit; hier werden nur Titel, Cover und Vor/Zurück ergänzt.
+/// Die Reihenfolge (Zufall, Wiederholen, Einfügen) steckt in <see cref="PlayQueue"/> im Core.
+/// </summary>
+public sealed partial class PlaybackService : ObservableObject, IDisposable
+{
+    private const int MaxConsecutiveErrors = 3;
+
+    private readonly MediaPlayer _player = new() { AudioCategory = MediaPlayerAudioCategory.Media };
+    private readonly StreamUrlCache _streams;
+    private readonly YtDlpManager _ytDlp;
+    private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
+    private readonly DispatcherQueueTimer _timer;
+
+    private readonly PlayQueue _queue = new();
+    private readonly QueueFeeder _feeder;
+    private readonly YouTubeMusicApi _api;
+    // Wiedergabe erst nach einigen Sekunden echter Wiedergabe an YouTube melden (Verlauf, Empfehlungen)
+    private readonly ListenTracker _listen = new();
+    // Starttitel eines Mixes: seine Bewertung kommt mit der ersten Mix-Seite, kein eigener next-Aufruf
+    private string? _likeFromMix;
+    private CancellationTokenSource? _loadCts;
+    private bool _retriedCurrent;
+    private int _consecutiveErrors;
+    private bool _suppressShuffleReorder;
+    private readonly HttpClient _http;
+    private readonly LikeService _likes;
+    private RangedHttpStream? _currentStream;
+
+    public PlaybackService(StreamUrlCache streams, YtDlpManager ytDlp, HttpClient http, LikeService likes,
+        YouTubeMusicApi api)
+    {
+        _streams = streams;
+        _ytDlp = ytDlp;
+        _http = http;
+        _likes = likes;
+        _api = api;
+        _feeder = new QueueFeeder(api, likes, _queue);
+        Volume = 80;
+        _player.Volume = 0.8;
+
+        var commands = _player.CommandManager;
+        commands.NextBehavior.EnablingRule = MediaCommandEnablingRule.Always;
+        commands.PreviousBehavior.EnablingRule = MediaCommandEnablingRule.Always;
+        commands.NextReceived += (_, e) => { e.Handled = true; _dispatcher.TryEnqueue(() => Next()); };
+        commands.PreviousReceived += (_, e) => { e.Handled = true; _dispatcher.TryEnqueue(Previous); };
+
+        _player.PlaybackSession.PlaybackStateChanged += (s, _) =>
+        {
+            var state = s.PlaybackState;
+            _dispatcher.TryEnqueue(() =>
+            {
+                IsPlaying = state == MediaPlaybackState.Playing;
+                IsBuffering = state is MediaPlaybackState.Opening or MediaPlaybackState.Buffering;
+            });
+        };
+        _player.MediaOpened += (s, _) =>
+        {
+            var d = s.PlaybackSession.NaturalDuration;
+            Log.Info($"MediaOpened, Dauer {d}");
+            _dispatcher.TryEnqueue(() =>
+            {
+                _consecutiveErrors = 0;
+                IsResolving = false;
+                if (d > TimeSpan.Zero) DurationSeconds = d.TotalSeconds;
+            });
+        };
+        _player.MediaEnded += (s, _) =>
+        {
+            Log.Info($"MediaEnded bei {s.PlaybackSession.Position} / {s.PlaybackSession.NaturalDuration}");
+            _dispatcher.TryEnqueue(OnEnded);
+        };
+        _player.MediaFailed += (_, e) => _dispatcher.TryEnqueue(() => OnFailed(e.ErrorMessage, e.ExtendedErrorCode));
+
+        _timer = _dispatcher.CreateTimer();
+        _timer.Interval = TimeSpan.FromMilliseconds(250);
+        _timer.Tick += (_, _) =>
+        {
+            if (Current is null) return;
+            var position = _player.PlaybackSession.Position.TotalSeconds;
+            PositionSeconds = position;
+            if (_listen.Tick(position, IsPlaying) is { } videoId) _ = ReportPlaybackAsync(videoId, position);
+        };
+        _timer.Start();
+
+        // yt-dlp schon beim Start bereitstellen/aktualisieren, damit der erste Titel schneller startet
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await _ytDlp.EnsureAsync();
+                await _ytDlp.UpdateIfDueAsync();
+            }
+            catch (Exception ex) { Log.Error("yt-dlp konnte nicht bereitgestellt werden", ex); }
+        });
+    }
+
+    public event EventHandler<string>? Error;
+
+    [ObservableProperty] public partial Track? Current { get; private set; }
+    [ObservableProperty] public partial ImageSource? Cover { get; private set; }
+    [ObservableProperty] public partial bool IsPlaying { get; private set; }
+    [ObservableProperty] public partial bool IsBuffering { get; private set; }
+    [ObservableProperty] public partial bool IsResolving { get; private set; }
+    [ObservableProperty] public partial double PositionSeconds { get; private set; }
+    [ObservableProperty] public partial double DurationSeconds { get; private set; }
+    [ObservableProperty] public partial double Volume { get; set; }
+    [ObservableProperty] public partial bool IsShuffle { get; set; }
+    [ObservableProperty] public partial RepeatMode Repeat { get; set; }
+
+    /// <summary>
+    /// Autoplay wie im Web (Standard an): Am Ende der eigenen Liste laufen ähnliche Titel weiter. Endet, sobald
+    /// eine eigene Liste gestartet wird; bei „Wiederholen“ läuft stattdessen die Liste erneut. Schalter folgt in 3A.3.
+    /// </summary>
+    [ObservableProperty] public partial bool Autoplay { get; set; } = true;
+
+    public bool HasTrack => Current is not null;
+    public bool IsBusy => IsResolving || IsBuffering;
+
+    partial void OnCurrentChanged(Track? value)
+    {
+        OnPropertyChanged(nameof(HasTrack));
+        if (value is null) return;
+        // Bewertung für die Player-Leiste: aus der Liste übernehmen oder nebenher über next holen
+        // (läuft parallel zu yt-dlp und verzögert den Start nicht)
+        _likes.Remember(value.VideoId, value.Like);
+        if (value.VideoId != _likeFromMix) _ = _likes.EnsureKnownAsync(value.VideoId);
+    }
+
+    partial void OnIsResolvingChanged(bool value) => OnPropertyChanged(nameof(IsBusy));
+    partial void OnIsBufferingChanged(bool value) => OnPropertyChanged(nameof(IsBusy));
+    partial void OnVolumeChanged(double value) => _player.Volume = Math.Clamp(value, 0, 100) / 100.0;
+
+    partial void OnIsShuffleChanged(bool value)
+    {
+        if (_suppressShuffleReorder) return;
+        _queue.SetShuffle(value);
+        PrefetchNext();
+    }
+
+    partial void OnRepeatChanged(RepeatMode value)
+    {
+        _queue.Repeat = value;
+        PrefetchNext();
+        _ = FillAsync(); // Wiederholen aus: Autoplay kann wieder nachladen
+    }
+
+    partial void OnAutoplayChanged(bool value)
+    {
+        _feeder.Autoplay = value;
+        PrefetchNext();
+        _ = FillAsync();
+    }
+
+    /// <summary>Spielt eine Liste ab. startIndex &lt; 0 mit shuffle: zufälliger Start.</summary>
+    public void PlayList(IReadOnlyList<Track> tracks, int startIndex = 0, bool shuffle = false)
+    {
+        if (!_queue.Start(tracks, startIndex, shuffle)) return;
+        _feeder.Reset();
+        _suppressShuffleReorder = true;
+        IsShuffle = shuffle;
+        _suppressShuffleReorder = false;
+        StartPlayback();
+    }
+
+    /// <summary>
+    /// Einzelner Titel wie im Web: startet sofort, danach läuft der Mix zum Titel (RDAMVM…) weiter.
+    /// Die Zufallswiedergabe bleibt, wie sie ist; Mix-Titel werden dann unter die kommenden gemischt.
+    /// </summary>
+    public void PlayWithMix(Track track)
+    {
+        if (!_queue.Start([track], 0, IsShuffle)) return;
+        _feeder.Begin(MixSource.ForSong(track.VideoId));
+        _likeFromMix = track.VideoId;
+        StartPlayback();
+    }
+
+    /// <summary>
+    /// „Mix starten“ für Album, Playlist oder Künstler: lädt die erste Seite des Mixes und spielt sie ohne Zufall.
+    /// Bis dahin läuft die bisherige Liste weiter. Fehler meldet <see cref="Error"/>.
+    /// </summary>
+    public async Task PlayMixAsync(MixEndpoint mix)
+    {
+        var source = MixSource.From(mix);
+        try
+        {
+            if (!await _feeder.StartAsync(source))
+            {
+                if (_feeder.Source == source) Error?.Invoke(this, "Für diesen Eintrag gibt es keinen Mix.");
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Mix {mix.PlaylistId ?? mix.VideoId} nicht ladbar", ex);
+            if (_feeder.Source == source) Error?.Invoke(this, "Der Mix konnte nicht geladen werden. " + Ui.ErrorText(ex));
+            return;
+        }
+        _suppressShuffleReorder = true;
+        IsShuffle = false;
+        _suppressShuffleReorder = false;
+        StartPlayback();
+    }
+
+    private void StartPlayback()
+    {
+        _consecutiveErrors = 0;
+        _ = LoadCurrentAsync(autoplay: true); // lädt auch den Mix (FillAsync)
+    }
+
+    /// <summary>Lädt weitere Titel (Mix-Fortsetzung, Autoplay), wenn nur noch wenige folgen.</summary>
+    private async Task FillAsync()
+    {
+        var mixSeed = _likeFromMix;
+        var added = await _feeder.FillAsync();
+        if (added) PrefetchNext();
+        if (mixSeed is null || _likeFromMix != mixSeed) return;
+        _likeFromMix = null;
+        // Mix nicht ladbar: Bewertung dann wie sonst einzeln holen
+        if (_likes.Get(mixSeed) is null) _ = _likes.EnsureKnownAsync(mixSeed);
+    }
+
+    /// <summary>„Als Nächstes abspielen“. Läuft nichts, startet die Wiedergabe damit.</summary>
+    public void PlayNext(IEnumerable<Track> tracks) => AfterInsert(_queue.PlayNext(tracks));
+
+    /// <summary>„In die Wiedergabeliste“: hinter die eigenen Titel, vor Autoplay.</summary>
+    public void AddToQueue(IEnumerable<Track> tracks) => AfterInsert(_queue.AddToQueue(tracks));
+
+    /// <summary>Verlängert die laufende Liste (z. B. weitere Titel eines Mixes).</summary>
+    public void Append(IEnumerable<Track> tracks) => AfterInsert(_queue.Append(tracks));
+
+    private void AfterInsert(bool started)
+    {
+        if (!started) { PrefetchNext(); return; }
+        _feeder.Reset();
+        StartPlayback();
+    }
+
+    public void TogglePlayPause()
+    {
+        if (Current is null) return;
+        if (_player.Source is null) { _ = LoadCurrentAsync(autoplay: true); return; }
+        if (_player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing) _player.Pause();
+        else _player.Play();
+    }
+
+    public void Next(bool automatic = false)
+    {
+        if (_queue.IsEmpty) return;
+        if (_queue.MoveNext()) { _ = LoadCurrentAsync(autoplay: true); return; }
+        _ = NextAfterFillAsync(automatic);
+    }
+
+    /// <summary>Am Ende der Liste: erst nachladen (Mix, Autoplay), dann weiter; sonst anhalten.</summary>
+    private async Task NextAfterFillAsync(bool automatic)
+    {
+        var generation = _feeder.Generation;
+        var added = await _feeder.FillAsync();
+        if (generation != _feeder.Generation) return; // inzwischen eine andere Liste gestartet
+        if (added && _queue.MoveNext()) { _ = LoadCurrentAsync(autoplay: true); return; }
+        if (automatic) { _player.Pause(); Seek(0); }
+    }
+
+    public void Previous()
+    {
+        if (_queue.IsEmpty) return;
+        if (PositionSeconds > 3 || !_queue.MovePrevious()) { Seek(0); return; }
+        _ = LoadCurrentAsync(autoplay: true);
+    }
+
+    public void Seek(double seconds)
+    {
+        _player.PlaybackSession.Position = TimeSpan.FromSeconds(Math.Max(0, seconds));
+        PositionSeconds = seconds;
+    }
+
+    public void CycleRepeat() => Repeat = Repeat switch
+    {
+        RepeatMode.Off => RepeatMode.All,
+        RepeatMode.All => RepeatMode.One,
+        _ => RepeatMode.Off,
+    };
+
+    private async Task LoadCurrentAsync(bool autoplay)
+    {
+        _loadCts?.Cancel();
+        var cts = _loadCts = new CancellationTokenSource();
+        if (_queue.Current is not { } track) return;
+
+        if (!ReferenceEquals(Current, track)) _retriedCurrent = false;
+        Current = track;
+        Log.Info($"Titel {track.VideoId} „{track.Title}“ ({_queue.Index + 1}/{_queue.Entries.Count}, Autoplay offen: {_queue.AutoplayCount})");
+        _listen.Begin(track.VideoId, track.Duration?.TotalSeconds);
+        Cover = Ui.Image(Thumbnails.Best(track.Thumbnails, 120), 60);
+        PositionSeconds = 0;
+        DurationSeconds = track.Duration?.TotalSeconds ?? 0;
+        IsResolving = true;
+        _player.Pause();
+        _ = FillAsync();
+
+        try
+        {
+            var info = await _streams.ResolveAsync(track.VideoId, cts.Token);
+            if (cts.IsCancellationRequested) return;
+
+            var oldStream = _currentStream;
+            var item = new MediaPlaybackItem(CreateSource(info));
+            ApplyDisplayProperties(item, track);
+            _player.Source = item;
+            oldStream?.Dispose(); // erst nach dem Umschalten, damit der alte Titel nicht mitten im Lesen abbricht
+            if (autoplay) _player.Play();
+            PrefetchNext();
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            if (cts.IsCancellationRequested) return;
+            IsResolving = false;
+            Log.Error($"Auflösen von {track.VideoId} fehlgeschlagen", ex);
+            Error?.Invoke(this, $"„{track.Title}“ kann nicht abgespielt werden: {Ui.ErrorText(ex)}");
+            SkipAfterError();
+        }
+    }
+
+    /// <summary>
+    /// googlevideo lehnt Range-Header ab, die der MediaPlayer bei CreateFromUri sendet.
+    /// Deshalb liest ein eigener Stream die Daten blockweise über den "range"-Parameter.
+    /// </summary>
+    private MediaSource CreateSource(StreamInfo info)
+    {
+        _currentStream = null;
+        if (info.ContentLength is not { } length) return MediaSource.CreateFromUri(info.Url);
+
+        var headers = info.HttpHeaders.TryGetValue("User-Agent", out var ua)
+            ? new Dictionary<string, string> { ["User-Agent"] = ua }
+            : null;
+        _currentStream = new RangedHttpStream(_http, info.Url, length, headers);
+        return MediaSource.CreateFromStream(_currentStream.AsRandomAccessStream(), info.MimeType);
+    }
+
+    private void OnEnded()
+    {
+        if (Repeat == RepeatMode.One)
+        {
+            if (Current is { } t) _listen.Begin(t.VideoId, DurationSeconds); // jede Wiederholung zählt als Wiedergabe
+            Seek(0);
+            _player.Play();
+            return;
+        }
+        Next(automatic: true);
+    }
+
+    private void OnFailed(string message, Exception? code)
+    {
+        if (Current is not { } track) return;
+        Log.Error($"Wiedergabefehler {track.VideoId}: {message} {code?.HResult:X8}");
+        if (!_retriedCurrent)
+        {
+            // Häufigste Ursache: abgelaufene oder gesperrte URL -> einmal neu auflösen
+            _retriedCurrent = true;
+            _streams.Invalidate(track.VideoId);
+            _ = LoadCurrentAsync(autoplay: true);
+            return;
+        }
+        IsResolving = false;
+        Error?.Invoke(this, $"„{track.Title}“ kann nicht abgespielt werden.");
+        SkipAfterError();
+    }
+
+    private async Task ReportPlaybackAsync(string videoId, double seconds)
+    {
+        try
+        {
+            var reported = await _api.ReportPlaybackAsync(videoId, seconds);
+            Log.Info(reported ? $"Wiedergabe von {videoId} gemeldet" : $"Keine Statistik-URLs für {videoId}");
+        }
+        catch (Exception ex) { Log.Error($"Wiedergabe von {videoId} nicht gemeldet", ex); }
+    }
+
+    private void SkipAfterError()
+    {
+        if (++_consecutiveErrors >= MaxConsecutiveErrors) { _player.Source = null; return; }
+        // Auch am Listenende weiter, falls ein Mix noch Titel nachlädt
+        Next(automatic: true);
+    }
+
+    private void PrefetchNext()
+    {
+        if (_queue.PeekNext() is { } next && !ReferenceEquals(next, Current)) _streams.Prefetch(next.VideoId);
+    }
+
+    private static void ApplyDisplayProperties(MediaPlaybackItem item, Track track)
+    {
+        var props = item.GetDisplayProperties();
+        props.Type = MediaPlaybackType.Music;
+        props.MusicProperties.Title = track.Title;
+        props.MusicProperties.Artist = track.ArtistsText;
+        props.MusicProperties.AlbumTitle = track.Album?.Name ?? "";
+        if (Thumbnails.Best(track.Thumbnails, 300) is { } url && Uri.TryCreate(url, UriKind.Absolute, out var uri))
+            props.Thumbnail = RandomAccessStreamReference.CreateFromUri(uri);
+        item.ApplyDisplayProperties(props);
+    }
+
+    public void Dispose()
+    {
+        _timer.Stop();
+        _player.Dispose();
+        _currentStream?.Dispose();
+    }
+}

@@ -1,0 +1,41 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Navigation;
+using YtmWindows.App.Helpers;
+using YtmWindows.App.ViewModels;
+using YtmWindows.Core;
+using YtmWindows.Core.Models;
+
+namespace YtmWindows.App.Views;
+
+public sealed partial class LibraryPage : Page
+{
+    private LibrarySection _section;
+    public LibraryViewModel VM { get; } = App.Services.GetRequiredService<LibraryViewModel>();
+
+    public LibraryPage()
+    {
+        InitializeComponent();
+        NavigationCacheMode = NavigationCacheMode.Enabled; // "Zurück" ohne Neuladen
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        if (e.Parameter is not LibrarySection section) return;
+        if (e.NavigationMode == NavigationMode.Back && section == _section && VM.Items.Count > 0) return;
+        _section = section;
+        _ = VM.LoadAsync(section);
+    }
+
+    private void Grid_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is LibraryItemViewModel item)
+            ShellPage.Current?.OpenPage(new TileItem(item.Item)); // auch gespeicherte Mixe als Liste, wie im Web
+    }
+
+    private void Grid_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);
+
+    private void Retry_Click(object sender, RoutedEventArgs e) => _ = VM.LoadAsync(_section);
+}
