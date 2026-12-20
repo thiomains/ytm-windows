@@ -19,13 +19,15 @@
             <GridView.Header>
                 <Grid Margin="6,28,0,18">
                     <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" />
-                    <Button x:Name="NewPlaylistButton" HorizontalAlignment="Right" VerticalAlignment="Center"
-                            Visibility="Collapsed" Click="NewPlaylist_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE710;" FontSize="14" />
-                            <TextBlock Text="Neue Playlist" />
-                        </StackPanel>
-                    </Button>
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <DropDownButton x:Name="SortButton" Visibility="Collapsed" />
+                        <Button x:Name="NewPlaylistButton" Visibility="Collapsed" Click="NewPlaylist_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE710;" FontSize="14" />
+                                <TextBlock Text="Neue Playlist" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </Grid>
             </GridView.Header>
         </GridView>

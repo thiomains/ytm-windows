@@ -19,6 +19,10 @@ public sealed partial class LibraryPage : Page
     {
         InitializeComponent();
         NavigationCacheMode = NavigationCacheMode.Enabled; // "Zurück" ohne Neuladen
+        VM.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(VM.Sorts)) SortMenu.Fill(SortButton, VM.Sorts, sort => _ = VM.LoadAsync(_section, sort));
+        };
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)

@@ -92,6 +92,8 @@
                                         <TextBlock Text="Künstlerseite" FontWeight="SemiBold" />
                                     </StackPanel>
                                 </Button>
+                                <!-- „Titel“ der Mediathek (3C.3) -->
+                                <DropDownButton x:Name="SortButton" Padding="16,8" Visibility="Collapsed" />
                                 <ProgressRing Width="18" Height="18" IsActive="{x:Bind VM.IsLoadingMore, Mode=OneWay}"
                                               ToolTipService.ToolTip="Weitere Titel werden geladen" />
                             </c:WrapPanel>

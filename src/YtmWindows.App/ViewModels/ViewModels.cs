@@ -219,7 +219,11 @@ public sealed partial class LibraryViewModel(YouTubeMusicApi api) : ObservableOb
     [ObservableProperty] public partial string? Error { get; set; }
     [ObservableProperty] public partial bool IsEmpty { get; set; }
 
-    public async Task LoadAsync(LibrarySection section)
+    /// <summary>Sortierungen des Bereichs (3C.3); die gewählte ist die, die YouTube am Konto gespeichert hat.</summary>
+    [ObservableProperty] public partial IReadOnlyList<SortOption> Sorts { get; set; } = [];
+
+    /// <summary>Lädt den Bereich; mit <paramref name="sort"/> in dieser Reihenfolge (sie bleibt am Konto gespeichert).</summary>
+    public async Task LoadAsync(LibrarySection section, SortOption? sort = null)
     {
         _cts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
@@ -231,13 +235,18 @@ public sealed partial class LibraryViewModel(YouTubeMusicApi api) : ObservableOb
             _ => "Playlists",
         };
         Items.Clear();
+        Sorts = [];
         Error = null;
         IsEmpty = false;
         IsLoading = true;
         try
         {
-            await foreach (var page in api.GetAllLibraryAsync(section, ct: cts.Token))
+            var first = true;
+            await foreach (var page in api.GetAllLibraryAsync(section, sort, cts.Token))
             {
+                if (cts.IsCancellationRequested) return;
+                if (first) Sorts = page.Sorts;
+                first = false;
                 foreach (var item in page.Items) Items.Add(new LibraryItemViewModel(item));
                 IsLoading = false;
             }
@@ -393,11 +402,15 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
 
     public bool CanPlay => Tracks.Any(t => t.Track.IsAvailable);
 
-    public async Task LoadAsync(TrackListArgs args)
+    /// <summary>Sortierungen der gespeicherten Titel (3C.3); sonst leer.</summary>
+    [ObservableProperty] public partial IReadOnlyList<SortOption> Sorts { get; set; } = [];
+
+    public async Task LoadAsync(TrackListArgs args, SortOption? sort = null)
     {
         _cts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
         Title = args.Title ?? "";
+        Sorts = [];
         Cover = Ui.Image(Thumbnails.Best(args.Thumbnails, 480), 240);
         Tracks.Clear();
         Author = "";
@@ -410,7 +423,10 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         IsLoading = true;
         try
         {
-            var page = await api.GetTrackListAsync(args.BrowseId, args.Params, cts.Token);
+            var page = sort is null
+                ? await api.GetTrackListAsync(args.BrowseId, args.Params, cts.Token)
+                : await api.GetTrackListSortedAsync(sort, cts.Token);
+            Sorts = page.Sorts;
             // Eine gerade angelegte Playlist kennt YouTube erst nach ein, zwei Sekunden (Antwort ganz ohne Inhalt)
             for (var retry = 0; retry < 3 && page.Header is null && page.Tracks.Items.Count == 0
                                 && args.BrowseId.StartsWith("VLPL"); retry++)

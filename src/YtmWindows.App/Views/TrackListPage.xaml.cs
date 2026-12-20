@@ -15,7 +15,15 @@ public sealed partial class TrackListPage : Page
     private TrackListArgs? _args;
     public TrackListViewModel VM { get; } = App.Services.GetRequiredService<TrackListViewModel>();
 
-    public TrackListPage() => InitializeComponent();
+    public TrackListPage()
+    {
+        InitializeComponent();
+        VM.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(VM.Sorts))
+                SortMenu.Fill(SortButton, VM.Sorts, sort => { if (_args is not null) _ = VM.LoadAsync(_args, sort); });
+        };
+    }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
