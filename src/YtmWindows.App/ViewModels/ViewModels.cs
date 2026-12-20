@@ -24,6 +24,9 @@ public abstract class TileViewModel
     public abstract ImageSource? Cover { get; }
     /// <summary>Symbol, solange kein Cover geladen ist.</summary>
     public virtual string PlaceholderGlyph => "\uE8D6";
+
+    /// <summary>Name der Kachel für Screenreader (sonst der Typname).</summary>
+    public override string ToString() => string.IsNullOrEmpty(Subtitle) ? Title : $"{Title}, {Subtitle}";
 }
 
 public sealed class LibraryItemViewModel(LibraryItem item) : TileViewModel
