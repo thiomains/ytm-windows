@@ -76,7 +76,7 @@ public static partial class MusicParser
         // Titel als Listenzeilen in Spalten (numItemsPerColumn) = Song-Raster, sonst Kacheln
         var layout = v.P("contents").Arr().Any(i => i.P("musicResponsiveListItemRenderer") is not null)
             ? ShelfLayout.SongGrid
-            : ShelfLayout.Carousel;
+            : items.Count > 0 && items.All(i => i is GenreItem) ? ShelfLayout.ButtonRows : ShelfLayout.Carousel;
         return new Shelf(title.Text(), header.P("strapline").Text(), layout, items,
             ParseButton(header.P("moreContentButton")), FirstRunBrowseId(title));
     }
@@ -168,7 +168,20 @@ public static partial class MusicParser
         }
         if (wrapper.P("lockupViewModel") is { } lockup)
             return ParseLockup(lockup);
+        if (wrapper.P("musicNavigationButtonRenderer") is { } button)
+            return ParseNavigationButton(button);
         return null;
+    }
+
+    private static GenreItem? ParseNavigationButton(JsonElement button)
+    {
+        var click = button.P("clickCommand");
+        var title = button.P("buttonText").Text();
+        if (title is null || click.BrowseId() is not { } browseId) return null;
+        var color = button.P("solid").P("leftStripeColor") is { ValueKind: JsonValueKind.Number } c && c.TryGetUInt32(out var argb)
+            ? argb : 0;
+        return new GenreItem(title, browseId, click.P("browseEndpoint").P("params").Str(), color,
+            button.P("iconStyle").P("icon").P("iconType").Str());
     }
 
     private static ShelfItem? ParseLockup(JsonElement l)
@@ -279,4 +292,36 @@ public static partial class MusicParser
             .ToList();
 
     private static int Int(JsonElement? e) => e is { ValueKind: JsonValueKind.Number } x && x.TryGetInt32(out var i) ? i : 0;
+
+    // ---------- Charts ----------
+
+    /// <summary>Charts-Seite. Die Länder stehen im Auswahl-Knopf oben; das Land steckt im Schlüssel jeder Option.</summary>
+    public static ChartsPage ParseCharts(JsonElement root)
+    {
+        var countries = new List<ChartCountry>();
+        var button = root.FindFirst("musicSortFilterButtonRenderer");
+        var current = button.P("title").Text();
+        foreach (var option in button.FindAll("musicMultiSelectMenuItemRenderer"))
+        {
+            var name = option.P("title").Text();
+            var code = option.P("formItemEntityKey").Str() is { } key ? CountryCode(key) : null;
+            if (name is not null && code is not null && countries.All(c => c.Code != code))
+                countries.Add(new ChartCountry(name, code, name == current)); // das gewählte Land steht oben und noch einmal in der Liste
+        }
+        return new ChartsPage(ParseShelfPage(root), countries);
+    }
+
+    // Der Schlüssel ist URL-codiertes Base64 von „…explore_charts_country_menu_<Zahl><Land> …“ (DE, ZZ = Global)
+    private static string? CountryCode(string entityKey)
+    {
+        try
+        {
+            var b64 = Uri.UnescapeDataString(entityKey).Replace('-', '+').Replace('_', '/');
+            b64 = b64.PadRight(b64.Length + (4 - b64.Length % 4) % 4, '=');
+            var text = System.Text.Encoding.Latin1.GetString(Convert.FromBase64String(b64));
+            var m = System.Text.RegularExpressions.Regex.Match(text, @"country_menu_\d+([A-Z]{2})");
+            return m.Success ? m.Groups[1].Value : null;
+        }
+        catch (FormatException) { return null; }
+    }
 }

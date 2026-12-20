@@ -143,6 +143,20 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return MusicParser.ParseShelfPage(doc.RootElement);
     }
 
+    public const string ChartsBrowseId = "FEmusic_charts";
+
+    /// <summary>
+    /// Charts. Ohne <paramref name="country"/> das Land des Kontos; sonst der <see cref="ChartCountry.Code"/>
+    /// („ZZ“ = Global). Die Auswahl geht wie im Web als formData mit.
+    /// </summary>
+    public async Task<ChartsPage> GetChartsAsync(string? country = null, CancellationToken ct = default)
+    {
+        var body = new JsonObject { ["browseId"] = ChartsBrowseId };
+        if (country is not null) body["formData"] = new JsonObject { ["selectedValues"] = new JsonArray(country) };
+        using var doc = await client.PostAsync("browse", body, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParseCharts(doc.RootElement);
+    }
+
     /// <summary>Abonniert einen Kanal oder beendet das Abo.</summary>
     public async Task SetSubscriptionAsync(ArtistSubscription subscription, bool subscribe, CancellationToken ct = default)
     {

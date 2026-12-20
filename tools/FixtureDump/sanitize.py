@@ -74,7 +74,7 @@ TOKEN_KEYS = {'feedbackToken', 'addToLibraryFeedbackToken', 'removeFromLibraryFe
               'undoToken', 'acceptToken', 'serializedContextData'}
 ITEM_KEYS = {'musicTwoRowItemRenderer', 'musicResponsiveListItemRenderer', 'lockupViewModel',
              'playlistPanelVideoWrapperRenderer', 'playlistPanelVideoRenderer', 'searchSuggestionRenderer',
-             'musicMultiRowListItemRenderer', 'automixPreviewVideoRenderer'}
+             'musicMultiRowListItemRenderer', 'automixPreviewVideoRenderer', 'musicNavigationButtonRenderer'}
 cont_counter = [0]
 cont_map = {}
 
@@ -400,7 +400,7 @@ def audit(name, raw_data, out_text):
                 bad.add(v)
     for t in find_all(raw_data, 'feedbackToken'):
         if isinstance(t, str): bad.add(t)
-    UI = {'Zufallsmix', 'Neue Playlist', 'Alle abspielen', 'Wiedergabe', 'Mix', 'Abspielen'}
+    UI = {'Zufallsmix', 'Neue Playlist', 'Alle abspielen', 'Wiedergabe', 'Mix', 'Abspielen', 'Single', 'Album', 'Playlist', 'Video', 'Musikvideo', 'Charts'}
     leaks = sorted(b for b in bad if b in out_text and b not in UI)
     assert not leaks, f'{name}: Rohdaten im Fixture: {leaks[:5]}'
 
@@ -424,3 +424,22 @@ write_neutral('library_titles_sorted.json', 'liked_sort_az.json')
 write_neutral('library_playlists_sorted.json', 'sort_az.json')
 write_neutral('library_subscriptions.json', 'subs.json')
 write_neutral('history.json', 'history.json', limit=3, shelves=3, menus=True)
+
+# Entdecken (3D): aus `dumps browse explore FEmusic_explore`, `newrel FEmusic_new_releases`, `moods FEmusic_moods_and_genres`,
+# `mood_cat FEmusic_moods_and_genres_category <params>`, `post charts_zz browse {"browseId":"FEmusic_charts","formData":…}`
+write_neutral('explore.json', 'explore.json')
+write_neutral('new_releases.json', 'newrel.json')
+write_neutral('new_releases_videos.json', 'newrel_videos.json', limit=4)
+write_neutral('moods_and_genres.json', 'moods.json', limit=4)
+write_neutral('mood_category.json', 'mood_cat.json')
+def few_countries(d):
+    # 70 Länder sind sehr viel Text: das gewählte, Global und zwei weitere reichen
+    for menu in find_all(d, 'musicMultiSelectMenuRenderer'):
+        keep = []
+        for o in menu.get('options', []):
+            if 'musicMultiSelectMenuItemRenderer' not in o: continue
+            t = text(o['musicMultiSelectMenuItemRenderer']['title'])
+            if t in ('Deutschland', 'Global', 'Argentinien', 'Frankreich'): keep.append(o)
+        menu['options'] = keep
+write_neutral('charts.json', 'charts.json', post=few_countries)
+write_neutral('charts_global.json', 'charts_zz.json', post=few_countries)

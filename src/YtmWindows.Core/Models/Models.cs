@@ -181,10 +181,11 @@ public sealed record TileItem(LibraryItem Item, string? PlayPlaylistId = null) :
 
 /// <summary>Darstellung eines Regals, wie music.youtube.com sie vorgibt.</summary>
 /// <summary>
-/// Stimmungs-/Genre-Knopf (Entdecken, „Stimmungen &amp; Genres“): öffnet <see cref="BrowseId"/> mit
-/// <see cref="Params"/>. <see cref="Color"/> ist der Farbstreifen links (ARGB).
+/// Knopf mit eigener Seite ohne Cover: Stimmung oder Genre („Workout“, mit <see cref="Color"/> als Farbstreifen
+/// links, ARGB) und die Einstiege oben auf Entdecken („Neu“, „Charts“, mit <see cref="Icon"/>, z. B.
+/// <c>TRENDING_UP</c>). Öffnet <see cref="BrowseId"/> mit <see cref="Params"/>.
 /// </summary>
-public sealed record GenreItem(string Title, string BrowseId, string? Params, uint Color) : ShelfItem;
+public sealed record GenreItem(string Title, string BrowseId, string? Params, uint Color = 0, string? Icon = null) : ShelfItem;
 
 public enum ShelfLayout
 {
@@ -198,6 +199,8 @@ public enum ShelfLayout
     List,
     /// <summary>Kachelraster über die ganze Breite (gridRenderer, z. B. „Mehr“-Seiten).</summary>
     Grid,
+    /// <summary>Knöpfe (Stimmungen, Genres) in mehreren Reihen, waagerecht blätterbar (Entdecken).</summary>
+    ButtonRows,
 }
 
 /// <summary>Knopf neben dem Regaltitel: „Mehr“ öffnet eine Seite, „Alle abspielen“ startet die Wiedergabe.</summary>
@@ -373,3 +376,12 @@ public static partial class Thumbnails
     [GeneratedRegex(@"=w\d+-h\d+((?:-[a-z0-9]+)*)$")]
     private static partial Regex SizeSuffix();
 }
+
+
+// ---------- Charts (3D.3) ----------
+
+/// <summary>Land der Charts-Auswahl. <see cref="Code"/> („DE“, „ZZ“ für Global) geht als formData an <c>FEmusic_charts</c>.</summary>
+public sealed record ChartCountry(string Name, string Code, bool IsSelected);
+
+/// <summary>Charts-Seite: Regale (Tägliche/Wöchentliche Charts, Top-Künstler) und die wählbaren Länder.</summary>
+public sealed record ChartsPage(ShelfPage Page, IReadOnlyList<ChartCountry> Countries);
