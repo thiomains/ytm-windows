@@ -119,6 +119,7 @@ public static class PlaylistDialogs
         };
 
         var create = new Button { HorizontalAlignment = HorizontalAlignment.Left };
+        AutomationProperties.SetName(create, "Neue Playlist");
         create.Content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
