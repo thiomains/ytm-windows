@@ -404,6 +404,13 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         try
         {
             var page = await api.GetTrackListAsync(args.BrowseId, args.Params, cts.Token);
+            // Eine gerade angelegte Playlist kennt YouTube erst nach ein, zwei Sekunden (Antwort ganz ohne Inhalt)
+            for (var retry = 0; retry < 3 && page.Header is null && page.Tracks.Items.Count == 0
+                                && args.BrowseId.StartsWith("VLPL"); retry++)
+            {
+                await Task.Delay(1500, cts.Token);
+                page = await api.GetTrackListAsync(args.BrowseId, args.Params, cts.Token);
+            }
             if (page.Header is { } h)
             {
                 // Die Lieblingssongs gehören immer zur Mediathek

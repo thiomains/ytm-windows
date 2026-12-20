@@ -47,6 +47,7 @@
             IsTitleBarAutoPaddingEnabled="False"
             OpenPaneLength="260"
             SelectionChanged="Nav_SelectionChanged"
+            ItemInvoked="Nav_ItemInvoked"
             BackRequested="Nav_BackRequested">
             <NavigationView.Resources>
                 <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
@@ -113,17 +114,11 @@
                 <NavigationViewItem Content="Künstler" Tag="artists">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE77B;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItemHeader x:Name="PlaylistsHeader">
-                    <!-- „Neue Playlist“ wie im Web direkt über der Liste -->
-                    <Grid Width="220">
-                        <TextBlock Text="Playlists" VerticalAlignment="Center" />
-                        <Button HorizontalAlignment="Right" Style="{StaticResource FlatButtonStyle}" Padding="6"
-                                Click="NewPlaylist_Click" ToolTipService.ToolTip="Neue Playlist"
-                                AutomationProperties.Name="Neue Playlist">
-                            <FontIcon Glyph="&#xE710;" FontSize="12" />
-                        </Button>
-                    </Grid>
-                </NavigationViewItemHeader>
+                <NavigationViewItemHeader x:Name="PlaylistsHeader" Content="Playlists" />
+                <!-- „Neue Playlist“ wie im Web direkt über der Liste; wird nicht markiert -->
+                <NavigationViewItem x:Name="NewPlaylistItem" Content="Neue Playlist" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE710;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
 
             <NavigationView.PaneFooter>

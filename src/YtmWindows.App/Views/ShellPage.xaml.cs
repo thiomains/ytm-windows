@@ -657,7 +657,11 @@ public sealed partial class ShellPage : Page
     /// <summary>Eine eigene Playlist hat sich geändert (Playlist-ID); eine offene Seite dazu lädt neu.</summary>
     public event EventHandler<string>? PlaylistChanged;
 
-    private void NewPlaylist_Click(object sender, RoutedEventArgs e) => _ = NewPlaylistAsync();
+    // „Neue Playlist“ in der Seitenleiste wird nicht markiert (SelectsOnInvoked=False), nur ausgelöst
+    private void Nav_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
+        if (args.InvokedItemContainer == NewPlaylistItem) _ = NewPlaylistAsync();
+    }
 
     /// <summary>„Neue Playlist“ aus Seitenleiste oder Mediathek: anlegen und gleich öffnen.</summary>
     public async Task NewPlaylistAsync()
@@ -750,7 +754,7 @@ public sealed partial class ShellPage : Page
 
     private void OnPlaylistsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        var start = Nav.MenuItems.IndexOf(PlaylistsHeader) + 1;
+        var start = Nav.MenuItems.IndexOf(NewPlaylistItem) + 1;
         switch (e.Action)
         {
             case NotifyCollectionChangedAction.Reset:
