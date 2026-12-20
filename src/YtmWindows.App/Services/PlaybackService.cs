@@ -132,6 +132,25 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _ = LoadCurrentAsync(autoplay: true);
     }
 
+    /// <summary>Chips der laufenden Liste (Mix, Autoplay).</summary>
+    public IReadOnlyList<QueueChip> QueueChips => _feeder.Chips;
+
+    /// <summary>Chip im Panel: die kommenden Vorschläge tauschen. Fehler meldet <see cref="Error"/>.</summary>
+    public async Task SelectChipAsync(QueueChip chip)
+    {
+        try
+        {
+            if (!await _feeder.SelectChipAsync(chip)) return;
+            PrefetchNext();
+            _ = FillAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Chip „{chip.Title}“ nicht ladbar", ex);
+            Error?.Invoke(this, "Die Titel konnten nicht geladen werden. " + Ui.ErrorText(ex));
+        }
+    }
+
     /// <summary>Im Panel an eine andere Stelle gezogen.</summary>
     public void Move(QueueEntry entry, int toIndex, bool autoplay)
     {

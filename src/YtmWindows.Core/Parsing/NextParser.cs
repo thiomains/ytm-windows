@@ -37,7 +37,21 @@ public static partial class MusicParser
         }
 
         var like = ParseLikeStatus(root.P("playerOverlays").FindFirst("likeButtonRenderer").P("likeStatus").Str());
-        return new UpNext(panel.P("playlistId").Str(), tracks, selected, PanelContinuation(panel), like, lyrics, related);
+        return new UpNext(panel.P("playlistId").Str(), tracks, selected, PanelContinuation(panel), like, lyrics, related,
+            ParseQueueChips(root));
+    }
+
+    private static List<QueueChip> ParseQueueChips(JsonElement root)
+    {
+        var chips = new List<QueueChip>();
+        foreach (var chip in root.FindFirst("musicQueueRenderer").P("subHeaderChipCloud").FindAll("chipCloudChipRenderer"))
+        {
+            var target = chip.FindFirst("queueUpdateCommand").FindFirst("watchEndpoint");
+            if (chip.P("text").Text() is not { } title || target.P("playlistId").Str() is not { } playlistId) continue;
+            chips.Add(new QueueChip(title, playlistId, target.P("params").Str(),
+                chip.P("isSelected") is { ValueKind: JsonValueKind.True }));
+        }
+        return chips;
     }
 
     private static Track? ParsePanelTrack(JsonElement r)

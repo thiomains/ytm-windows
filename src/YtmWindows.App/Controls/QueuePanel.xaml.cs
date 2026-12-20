@@ -9,6 +9,7 @@ using VirtualKey = Windows.System.VirtualKey;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
+using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
 
 namespace YtmWindows.App.Controls;
@@ -27,6 +28,7 @@ public sealed partial class QueuePanel : UserControl
     private bool _syncQueued;
     private bool _open;
     private bool _dragging;
+    private IReadOnlyList<QueueChip> _shownChips = [];
 
     public QueuePanel()
     {
@@ -96,6 +98,13 @@ public sealed partial class QueuePanel : UserControl
             : _playback.Repeat != RepeatMode.Off ? "Bei „Wiederholen“ läuft die Liste erneut."
             : "Ähnliche Titel folgen, wenn die Liste zu Ende geht.";
 
+        var chips = _playback.QueueChips;
+        if (!chips.SequenceEqual(_shownChips))
+        {
+            Chips.ItemsSource = _shownChips = chips;
+            ChipBar.Visibility = Ui.Visible(chips.Count > 0);
+        }
+
         if (ReferenceEquals(current, _shownCurrent) || row is null) return;
         _shownCurrent = current;
         // Erst nach dem Layout kennt die Liste neue Zeilen
@@ -103,6 +112,12 @@ public sealed partial class QueuePanel : UserControl
         {
             if (_rows.Contains(row)) List.ScrollIntoView(row, ScrollIntoViewAlignment.Leading);
         });
+    }
+
+    private void Chip_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is QueueChip { IsSelected: false } chip)
+            _ = _playback.SelectChipAsync(chip);
     }
 
     private void List_DragItemsStarting(object sender, DragItemsStartingEventArgs e)

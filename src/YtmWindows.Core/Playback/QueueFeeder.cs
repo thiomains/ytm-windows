@@ -69,7 +69,12 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
     /// <summary>Zählt jeden Neustart der Warteschlange; Antworten für eine alte Liste werden verworfen.</summary>
     public int Generation { get; private set; }
 
+    private int _chipRequest;
+
     public MixSource? Source => _source;
+
+    /// <summary>Chips der laufenden Liste (Mix oder Autoplay), leer ohne.</summary>
+    public IReadOnlyList<QueueChip> Chips { get; private set; } = [];
     public bool IsAutoplaySource => _sourceIsAutoplay;
 
     /// <summary>
@@ -84,8 +89,8 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
             if (_autoplay == value) return;
             _autoplay = value;
             if (value) return;
+            if (_sourceIsAutoplay) { _source = null; _sourceIsAutoplay = false; _loading = null; Chips = []; }
             queue.ClearAutoplay();
-            if (_sourceIsAutoplay) { _source = null; _sourceIsAutoplay = false; _loading = null; }
         }
     }
 
@@ -96,6 +101,7 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
         _source = null;
         _sourceIsAutoplay = false;
         _loading = null;
+        Chips = [];
     }
 
     /// <summary>Hinter der Warteschlange läuft ab jetzt diese Liste weiter.</summary>
@@ -116,7 +122,8 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
         var generation = Generation;
         var page = await source.LoadNextPageAsync(api, ct);
         if (generation != Generation || page is null) return false;
-        if (!queue.Start(page.Tracks, Math.Max(0, page.SelectedIndex))) return false;
+        Chips = page.Chips ?? [];
+        if (!queue.Start(page.Tracks, Math.Max(0, page.SelectedIndex), suggested: IsMix(source))) return false;
         if (source.VideoId is { } seed) likes.Remember(seed, page.CurrentLike);
         return true;
     }
@@ -151,12 +158,13 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
                 if (generation != Generation || _source != source || page is null) return false;
                 // Bewertung des Starttitels gleich übernehmen, statt sie extra über next zu holen
                 if (first && source.VideoId is { } seed) likes.Remember(seed, page.CurrentLike);
+                if (first) Chips = page.Chips ?? [];
 
                 var fresh = page.Tracks.Where(t => t.IsAvailable && !queue.Contains(t.VideoId))
                     .DistinctBy(t => t.VideoId).ToList();
                 if (fresh.Count == 0) continue;
                 if (_sourceIsAutoplay) queue.AppendAutoplay(fresh);
-                else queue.Append(fresh);
+                else queue.Append(fresh, suggested: IsMix(source));
                 return true;
             }
             return false;
@@ -172,6 +180,35 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
             if (generation == Generation) _loading = null;
         }
     }
+
+    /// <summary>
+    /// Chip gewählt: Die kommenden vorgeschlagenen Titel kommen ab jetzt aus seiner Liste (die auch nachlädt).
+    /// Fehler beim Abruf gehen an den Aufrufer.
+    /// </summary>
+    /// <returns>false, wenn nichts Neues kam oder inzwischen etwas anderes gewählt wurde.</returns>
+    public async Task<bool> SelectChipAsync(QueueChip chip, CancellationToken ct = default)
+    {
+        var generation = Generation;
+        var request = ++_chipRequest;
+        var source = new MixSource(null, chip.PlaylistId, chip.Params);
+        var page = await source.LoadNextPageAsync(api, ct);
+        if (generation != Generation || request != _chipRequest || page is null || !Chips.Contains(chip)) return false;
+
+        var before = Chips;
+        Chips = [.. Chips.Select(c => c with { IsSelected = c == chip })];
+        if (!queue.ReplaceUpcoming(page.Tracks, _sourceIsAutoplay))
+        {
+            Chips = before;
+            return false;
+        }
+        _source = source; // eine noch laufende Antwort der alten Liste wird damit verworfen
+        _loading = null;
+        return true;
+    }
+
+    // Ein Mix oder Radio (RD…) schlägt vor; offizielle Playlists (RDCLAK…) und Alben sind ausgesuchte Listen
+    private static bool IsMix(MixSource source) =>
+        source.PlaylistId is { } id && id.StartsWith("RD") && !id.StartsWith("RDCLAK");
 
     /// <summary>Laufender Mix oder, wenn die Liste zu Ende geht, Autoplay zum letzten eigenen Titel.</summary>
     private MixSource CurrentOrAutoplaySource()

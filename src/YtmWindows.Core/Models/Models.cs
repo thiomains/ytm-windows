@@ -225,7 +225,14 @@ public sealed record UpNext(
     ContinuationToken? Continuation,
     LikeStatus? CurrentLike = null,
     string? LyricsBrowseId = null,
-    string? RelatedBrowseId = null);
+    string? RelatedBrowseId = null,
+    IReadOnlyList<QueueChip>? Chips = null);
+
+/// <summary>
+/// Chip über der Warteschlange eines Mixes („Alle“, „Beliebt“, „Neu entdecken“, …): die kommenden Titel kommen
+/// danach aus dieser Liste (next mit <paramref name="PlaylistId"/> + <paramref name="Params"/>).
+/// </summary>
+public sealed record QueueChip(string Title, string PlaylistId, string? Params, bool IsSelected = false);
 
 /// <summary>
 /// Ziel von „Mix starten“: next mit dieser Playlist (RDAMVM… Song, RDAMPL… Album/Playlist, RDEM… Künstler),

@@ -41,6 +41,19 @@ public class NextParserTests
     }
 
     [Fact]
+    public void Mix_has_queue_chips()
+    {
+        var chips = Parse("next.json").Chips!;
+
+        Assert.Equal("Alle", chips[0].Title);
+        Assert.True(chips[0].IsSelected);
+        Assert.Single(chips, c => c.IsSelected);
+        Assert.Contains(chips, c => c.Title == "Neu entdecken");
+        Assert.Equal(new QueueChip("Beliebt", "RDATpYvvid00000016", "PARAMS_33"), chips.Single(c => c.Title == "Beliebt"));
+        Assert.Empty(Parse("next_continuation.json").Chips!);
+    }
+
+    [Fact]
     public void Continuation_reads_panel_continuation()
     {
         var next = Parse("next_continuation.json");

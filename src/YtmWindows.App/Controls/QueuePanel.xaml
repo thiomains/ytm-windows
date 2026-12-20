@@ -5,7 +5,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:h="using:YtmWindows.App.Helpers"
     xmlns:vm="using:YtmWindows.App.ViewModels"
-    xmlns:c="using:YtmWindows.App.Controls">
+    xmlns:c="using:YtmWindows.App.Controls"
+    xmlns:m="using:YtmWindows.Core.Models">
 
     <UserControl.Resources>
         <!-- Abgesetzt wie im Web: was darunter steht, hängt Autoplay an -->
@@ -30,13 +31,34 @@
     <Grid BorderThickness="1,0,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <TextBlock Text="Nächster Titel" FontSize="20" FontWeight="Bold" Margin="20,18,20,10" />
 
+        <!-- Chips eines Mixes („Alle“, „Beliebt“, …), waagerecht scrollbar -->
+        <ScrollViewer x:Name="ChipBar" Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,6"
+                      HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="Chips" Margin="20,0,20,10">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="m:QueueChip">
+                        <Button Style="{StaticResource ChipButtonStyle}" Content="{x:Bind Title}" Click="Chip_Click"
+                                Background="{x:Bind h:Ui.ChipBackground(IsSelected)}"
+                                Foreground="{x:Bind h:Ui.ChipForeground(IsSelected)}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
         <!-- ListView (virtualisiert): Lieblingssongs haben tausende Titel -->
-        <ListView x:Name="List" Grid.Row="1" Padding="8,0,8,16" SelectionMode="Single" IsItemClickEnabled="True"
+        <ListView x:Name="List" Grid.Row="2" Padding="8,0,8,16" SelectionMode="Single" IsItemClickEnabled="True"
                   CanReorderItems="True" CanDragItems="True" AllowDrop="True"
                   DragItemsStarting="List_DragItemsStarting" DragItemsCompleted="List_DragItemsCompleted"
                   ItemClick="List_ItemClick" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
@@ -93,7 +115,7 @@
             </ListView.ItemTemplateSelector>
         </ListView>
 
-        <TextBlock x:Name="EmptyText" Grid.Row="1" Text="Die Warteschlange ist leer." HorizontalAlignment="Center"
+        <TextBlock x:Name="EmptyText" Grid.Row="2" Text="Die Warteschlange ist leer." HorizontalAlignment="Center"
                    VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
     </Grid>
 </UserControl>

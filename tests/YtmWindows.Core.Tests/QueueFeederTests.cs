@@ -155,6 +155,69 @@ public class QueueFeederTests
         Assert.Single(handler.Requests);
     }
 
+    // ---------- Chips (3A.4) ----------
+
+    [Fact]
+    public async Task Chip_replaces_the_upcoming_mix_but_keeps_own_additions()
+    {
+        var (feeder, queue, _, handler) = Create();
+        queue.Start([T("vid00000016")]);
+        feeder.Begin(MixSource.ForSong("vid00000016"));
+        await feeder.FillAsync();
+        queue.PlayNext([T("own")]);
+        var chip = feeder.Chips.Single(c => c.Title == "Beliebt");
+
+        handler.First = handler.Continuation; // die Liste des Chips
+        Assert.True(await feeder.SelectChipAsync(chip));
+
+        var body = handler.Requests[^1];
+        Assert.Equal("RDATpYvvid00000016", body.GetProperty("playlistId").GetString());
+        Assert.Equal("PARAMS_33", body.GetProperty("params").GetString());
+        Assert.False(body.TryGetProperty("videoId", out _));
+        Assert.Equal(["vid00000016", "own"], queue.Entries.Take(2).Select(e => e.Track.VideoId));
+        Assert.Equal(["Beispiel 96", "Beispiel 102", "Beispiel 107"], queue.Entries.Skip(2).Select(e => e.Track.Title));
+        Assert.Equal("Beliebt", feeder.Chips.Single(c => c.IsSelected).Title);
+        Assert.Equal(0, queue.AutoplayCount);
+    }
+
+    [Fact]
+    public async Task Chip_in_autoplay_replaces_only_the_suggestions()
+    {
+        var (feeder, queue, _, handler) = Create();
+        queue.Start([T("own1"), T("own2")]);
+        feeder.Reset();
+        await feeder.FillAsync();
+        handler.First = handler.Continuation;
+
+        Assert.True(await feeder.SelectChipAsync(feeder.Chips[1]));
+
+        Assert.Equal(["own1", "own2"], queue.Entries.Take(2).Select(e => e.Track.VideoId));
+        Assert.Equal(5, queue.Entries.Count);
+        Assert.Equal(3, queue.AutoplayCount);
+        feeder.Autoplay = false;
+        Assert.Empty(feeder.Chips);
+        Assert.Equal(2, queue.Entries.Count);
+    }
+
+    [Fact]
+    public async Task Late_chip_answer_is_discarded()
+    {
+        var (feeder, queue, _, handler) = Create();
+        queue.Start([T("vid00000016")]);
+        feeder.Begin(MixSource.ForSong("vid00000016"));
+        await feeder.FillAsync();
+        handler.Gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = feeder.SelectChipAsync(feeder.Chips[1]);
+
+        feeder.Reset();
+        queue.Start([T("own1")]);
+        handler.Gate.SetResult();
+
+        Assert.False(await pending);
+        Assert.Equal("own1", Ids(queue));
+        Assert.Empty(feeder.Chips);
+    }
+
     // ---------- Autoplay (2C.3) ----------
 
     [Fact]

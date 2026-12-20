@@ -18,6 +18,9 @@ public sealed class QueueEntry(Track track, bool isAutoplay = false)
     /// </summary>
     public bool IsAutoplay { get; internal set; } = isAutoplay;
 
+    /// <summary>Von YouTube vorgeschlagen (Mix, Autoplay), nicht selbst ausgesucht: ein Chip ersetzt solche Titel.</summary>
+    public bool IsSuggested { get; internal set; } = isAutoplay;
+
     public override string ToString() => Track.Title;
 }
 
@@ -59,14 +62,14 @@ public sealed class PlayQueue(Random? random = null)
     /// oder ein nicht abspielbarer Starttitel: mit Zufall ein zufälliger, sonst der erste abspielbare.
     /// </summary>
     /// <returns>false, wenn kein Titel abspielbar ist (die alte Warteschlange bleibt dann).</returns>
-    public bool Start(IReadOnlyList<Track> tracks, int startIndex = 0, bool shuffle = false)
+    public bool Start(IReadOnlyList<Track> tracks, int startIndex = 0, bool shuffle = false, bool suggested = false)
     {
         var entries = new List<QueueEntry>();
         QueueEntry? start = null;
         for (var i = 0; i < tracks.Count; i++)
         {
             if (!tracks[i].IsAvailable) continue;
-            var e = new QueueEntry(tracks[i]);
+            var e = new QueueEntry(tracks[i]) { IsSuggested = suggested };
             if (i == startIndex) start = e;
             entries.Add(e);
         }
@@ -134,10 +137,11 @@ public sealed class PlayQueue(Random? random = null)
     /// verteilt unter die kommenden eigenen Titel.
     /// </summary>
     /// <returns>true, wenn die Warteschlange leer war und mit diesen Titeln neu beginnt.</returns>
-    public bool Append(IEnumerable<Track> tracks)
+    public bool Append(IEnumerable<Track> tracks, bool suggested = false)
     {
         var entries = NewEntries(tracks);
         if (entries.Count == 0) return false;
+        foreach (var e in entries) e.IsSuggested = suggested;
         if (CurrentEntry is null) return StartWith(entries);
         _original.InsertRange(FirstAutoplay(_original), entries);
         if (!IsShuffle)
@@ -164,6 +168,28 @@ public sealed class PlayQueue(Random? random = null)
         _order.AddRange(entries);
         _original.AddRange(entries);
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Tauscht die kommenden vorgeschlagenen Titel gegen die eines Chips. Gespieltes, der laufende Titel und
+    /// selbst Eingereihtes bleiben; was davon schon in der Liste steht, kommt nicht doppelt.
+    /// </summary>
+    /// <returns>false, wenn die neue Liste nichts Neues bringt (dann bleibt alles, wie es ist).</returns>
+    public bool ReplaceUpcoming(IEnumerable<Track> tracks, bool autoplay)
+    {
+        if (CurrentEntry is null) return false;
+        var dropped = _order.Skip(_index + 1).Where(e => e.IsSuggested).ToHashSet();
+        var kept = _order.Where(e => !dropped.Contains(e)).Select(e => e.Track.VideoId).ToHashSet();
+        var entries = tracks.Where(t => t.IsAvailable && kept.Add(t.VideoId))
+            .Select(t => new QueueEntry(t, autoplay) { IsSuggested = true }).ToList();
+        if (entries.Count == 0) return false;
+
+        _order.RemoveAll(dropped.Contains);
+        _original.RemoveAll(dropped.Contains);
+        _order.InsertRange(autoplay ? _order.Count : FirstAutoplay(_order), entries);
+        _original.InsertRange(autoplay ? _original.Count : FirstAutoplay(_original), entries);
+        Changed?.Invoke();
+        return true;
     }
 
     /// <summary>Entfernt alle Autoplay-Titel, die noch nicht dran waren (Autoplay ausgeschaltet).</summary>
