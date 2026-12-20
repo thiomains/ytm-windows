@@ -113,7 +113,17 @@
                 <NavigationViewItem Content="Künstler" Tag="artists">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE77B;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItemHeader x:Name="PlaylistsHeader" Content="Playlists" />
+                <NavigationViewItemHeader x:Name="PlaylistsHeader">
+                    <!-- „Neue Playlist“ wie im Web direkt über der Liste -->
+                    <Grid Width="220">
+                        <TextBlock Text="Playlists" VerticalAlignment="Center" />
+                        <Button HorizontalAlignment="Right" Style="{StaticResource FlatButtonStyle}" Padding="6"
+                                Click="NewPlaylist_Click" ToolTipService.ToolTip="Neue Playlist"
+                                AutomationProperties.Name="Neue Playlist">
+                            <FontIcon Glyph="&#xE710;" FontSize="12" />
+                        </Button>
+                    </Grid>
+                </NavigationViewItemHeader>
             </NavigationView.MenuItems>
 
             <NavigationView.PaneFooter>

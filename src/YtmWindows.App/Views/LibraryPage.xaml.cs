@@ -26,6 +26,7 @@ public sealed partial class LibraryPage : Page
         if (e.Parameter is not LibrarySection section) return;
         if (e.NavigationMode == NavigationMode.Back && section == _section && VM.Items.Count > 0) return;
         _section = section;
+        NewPlaylistButton.Visibility = section == LibrarySection.Playlists ? Visibility.Visible : Visibility.Collapsed;
         _ = VM.LoadAsync(section);
     }
 
@@ -36,6 +37,8 @@ public sealed partial class LibraryPage : Page
     }
 
     private void Grid_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);
+
+    private void NewPlaylist_Click(object sender, RoutedEventArgs e) => _ = ShellPage.Current?.NewPlaylistAsync();
 
     private void Retry_Click(object sender, RoutedEventArgs e) => _ = VM.LoadAsync(_section);
 }

@@ -131,7 +131,7 @@ public sealed partial class ShellPage : Page
     /// <summary>F1: Übersicht aller Tastenkürzel.</summary>
     private async Task ShowShortcutsAsync()
     {
-        if (_shortcutsOpen || XamlRoot is null) return;
+        if (_shortcutsOpen || PlaylistDialogs.IsOpen || XamlRoot is null) return;
         var grid = new Grid { ColumnSpacing = 24, RowSpacing = 8 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -155,7 +155,7 @@ public sealed partial class ShellPage : Page
             DefaultButton = ContentDialogButton.Close,
         };
         _shortcutsOpen = true;
-        try { await dialog.ShowAsync(); }
+        try { await PlaylistDialogs.ShowAsync(dialog); }
         finally { _shortcutsOpen = false; }
     }
 
@@ -489,6 +489,45 @@ public sealed partial class ShellPage : Page
         return true;
     }
 
+    // ---------- Eigene Playlists (3B) ----------
+
+    /// <summary>
+    /// „Neue Playlist“: fragt Titel, Beschreibung und Sichtbarkeit ab, legt sie an (optional gleich mit Titeln) und
+    /// setzt sie oben in die Seitenleiste. null bei Abbruch oder Fehler (Fehler wird angezeigt).
+    /// </summary>
+    public async Task<CreatedPlaylist?> CreatePlaylistAsync(IReadOnlyList<string>? videoIds = null, string? title = null)
+    {
+        var details = await PlaylistDialogs.AskDetailsAsync(XamlRoot, "Neue Playlist", "Erstellen",
+            title is null ? null : new PlaylistDetails(title, "", PlaylistPrivacy.Private));
+        if (details is null) return null;
+        try
+        {
+            var created = await _api.CreatePlaylistAsync(details.Title, details.Description, details.Privacy, videoIds);
+            // Die Mediathek kennt sie oft erst nach ein paar Sekunden; die Kachel aus der Antwort reicht
+            var item = created.Item ?? new LibraryItem(LibraryItemKind.Playlist, details.Title, null,
+                "VL" + created.PlaylistId, []);
+            VM.Playlists.Insert(0, item);
+            ShowInfo($"Playlist „{details.Title}“ erstellt.");
+            return created;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Playlist anlegen fehlgeschlagen", ex);
+            ShowError("Die Playlist konnte nicht erstellt werden. " + Ui.ErrorText(ex));
+            return null;
+        }
+    }
+
+    private void NewPlaylist_Click(object sender, RoutedEventArgs e) => _ = NewPlaylistAsync();
+
+    /// <summary>„Neue Playlist“ aus Seitenleiste oder Mediathek: anlegen und gleich öffnen.</summary>
+    public async Task NewPlaylistAsync()
+    {
+        if (await CreatePlaylistAsync() is not { } created) return;
+        if (VM.Playlists.FirstOrDefault(p => p.BrowseId == "VL" + created.PlaylistId) is { } item)
+            Navigate(typeof(TrackListPage), new TrackListArgs(item.BrowseId, item.Title, item.Thumbnails));
+    }
+
     /// <summary>„Mix starten“ für einen Regal-Eintrag: Song, Album, Playlist oder Künstler (Menüs folgen in 2G).</summary>
     public void StartMix(ShelfItem item)
     {
@@ -573,20 +612,31 @@ public sealed partial class ShellPage : Page
     private void OnPlaylistsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         var start = Nav.MenuItems.IndexOf(PlaylistsHeader) + 1;
-        if (e.Action == NotifyCollectionChangedAction.Reset)
+        switch (e.Action)
         {
-            while (Nav.MenuItems.Count > start) Nav.MenuItems.RemoveAt(start);
-            return;
-        }
-        if (e.Action != NotifyCollectionChangedAction.Add || e.NewItems is null) return;
-        foreach (LibraryItem p in e.NewItems)
-        {
-            Nav.MenuItems.Add(new NavigationViewItem
-            {
-                Content = p.Title,
-                Tag = p,
-                Icon = new FontIcon { Glyph = "\uE8D6" },
-            });
+            case NotifyCollectionChangedAction.Reset:
+                while (Nav.MenuItems.Count > start) Nav.MenuItems.RemoveAt(start);
+                break;
+            case NotifyCollectionChangedAction.Add when e.NewItems is not null:
+                var at = e.NewStartingIndex < 0 ? Nav.MenuItems.Count : start + e.NewStartingIndex;
+                foreach (LibraryItem p in e.NewItems)
+                    Nav.MenuItems.Insert(at++, new NavigationViewItem
+                    {
+                        Content = p.Title,
+                        Tag = p,
+                        Icon = new FontIcon { Glyph = "\uE8D6" },
+                    });
+                break;
+            case NotifyCollectionChangedAction.Remove when e.OldStartingIndex >= 0:
+                for (var i = 0; i < (e.OldItems?.Count ?? 0); i++) Nav.MenuItems.RemoveAt(start + e.OldStartingIndex);
+                break;
+            case NotifyCollectionChangedAction.Replace when e.NewItems is [LibraryItem changed]:
+                if (Nav.MenuItems[start + e.NewStartingIndex] is NavigationViewItem entry)
+                {
+                    entry.Content = changed.Title;
+                    entry.Tag = changed;
+                }
+                break;
         }
     }
 }
