@@ -1,0 +1,101 @@
+{
+ "playlistId": "PLtestliste01",
+ "actions": [
+  {
+   "browseEndpoint": {
+    "browseId": "VLPLtestliste01",
+    "params": "ggMEYgIIAQ%3D%3D"
+   }
+  },
+  {
+   "handlePlaylistCreationCommand": {
+    "createdPlaylist": {
+     "musicTwoRowItemRenderer": {
+      "thumbnailRenderer": {
+       "musicThumbnailRenderer": {
+        "thumbnail": {
+         "thumbnails": [
+          {
+           "url": "https://i.ytimg.com/vi/rqCP4Invnrs/mqdefault.jpg",
+           "width": 320,
+           "height": 180
+          },
+          {
+           "url": "https://i.ytimg.com/vi/rqCP4Invnrs/hqdefault.jpg",
+           "width": 480,
+           "height": 360
+          }
+         ]
+        },
+        "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+        "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FILL"
+       }
+      },
+      "aspectRatio": "MUSIC_TWO_ROW_ITEM_THUMBNAIL_ASPECT_RATIO_SQUARE",
+      "title": {
+       "runs": [
+        {
+         "text": "ytm-windows Test",
+         "navigationEndpoint": {
+          "browseEndpoint": {
+           "browseId": "VLPLtestliste01",
+           "browseEndpointContextSupportedConfigs": {
+            "browseEndpointContextMusicConfig": {
+             "pageType": "MUSIC_PAGE_TYPE_PLAYLIST"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      "subtitle": {
+       "runs": [
+        {
+         "text": "Max Muster"
+        },
+        {
+         "text": " • "
+        },
+        {
+         "text": "2 Songs"
+        }
+       ]
+      },
+      "navigationEndpoint": {
+       "browseEndpoint": {
+        "browseId": "VLPLtestliste01",
+        "browseEndpointContextSupportedConfigs": {
+         "browseEndpointContextMusicConfig": {
+          "pageType": "MUSIC_PAGE_TYPE_PLAYLIST"
+         }
+        }
+       }
+      },
+      "menu": {
+       "menuRenderer": {
+        "topLevelButtons": []
+       }
+      },
+      "thumbnailOverlay": {
+       "musicItemThumbnailOverlayRenderer": {
+        "content": {
+         "musicPlayButtonRenderer": {
+          "playNavigationEndpoint": {
+           "watchPlaylistEndpoint": {
+            "playlistId": "PLtestliste01",
+            "params": "wAEB"
+           }
+          }
+         }
+        },
+        "contentPosition": "MUSIC_ITEM_THUMBNAIL_OVERLAY_CONTENT_POSITION_BOTTOM_RIGHT",
+        "displayStyle": "MUSIC_ITEM_THUMBNAIL_OVERLAY_DISPLAY_STYLE_HOVER"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

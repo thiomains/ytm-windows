@@ -13,6 +13,7 @@ using YtmWindows.Core.InnerTube;
 //   dotnet run -- dumps nextcont <videoId>      next + eine Fortsetzung
 //   dotnet run -- dumps search                  Suche: Top-Karten, Korrekturen, Filter, Verlauf
 //   dotnet run -- dumps track <videoId>         Songtext und „Ähnliche Titel“ eines Titels
+//   dotnet run -- dumps playlists               Test-Playlist anlegen, bearbeiten, löschen (3B)
 //   dotnet run -- dumps query <Name> <Suchbegriff> [params]   eine einzelne Suche (landet im Suchverlauf!)
 //   dotnet run -- dumps forget <Suchbegriff>    Suchbegriff wieder aus dem Suchverlauf entfernen
 //   dotnet run -- dumps browse <Name> <browseId> [params]     eine einzelne Seite (Künstler, „Mehr“, Profil, Album)
@@ -83,6 +84,50 @@ if (mode == "forget")
             removed++;
         }
     Console.WriteLine($"entfernt: {removed}");
+    return 0;
+}
+if (mode == "playlists")
+{
+    // Playlists verwalten (3B): legt eine private Test-Playlist an, bearbeitet sie und löscht sie wieder.
+    // Titel aus der Coldplay-Suche, nichts aus dem eigenen Geschmack.
+    string[] vids = ["rqCP4Invnrs", "JXmyDJpZhAw", "6nHdfxH-M88", "WioZjEkRxkg"];
+    await Save("_account", "account/account_menu", new());
+    await Save("_library_playlists", "browse", new() { ["browseId"] = "FEmusic_liked_playlists" });
+    await Save("playlist_add_dialog", "playlist/get_add_to_playlist", new() { ["videoIds"] = new JsonArray(vids[0]) });
+    var created = await Save("playlist_create", "playlist/create", new()
+    {
+        ["title"] = "ytm-windows Test", ["description"] = "Testliste", ["privacyStatus"] = "PRIVATE",
+        ["videoIds"] = new JsonArray(vids[0], vids[1]),
+    });
+    var pid = created.GetProperty("playlistId").GetString()!;
+    JsonObject Edit(params JsonObject[] actions) => new() { ["playlistId"] = pid, ["actions"] = new JsonArray(actions) };
+    JsonObject A(params (string Key, string Value)[] kv) { var o = new JsonObject(); foreach (var (k, v) in kv) o[k] = v; return o; }
+    try
+    {
+        await Save("playlist_edit_add", "browse/edit_playlist", Edit(A(("action", "ACTION_ADD_VIDEO"), ("addedVideoId", vids[2]))));
+        await Save("playlist_edit_add_duplicate", "browse/edit_playlist", Edit(A(("action", "ACTION_ADD_VIDEO"), ("addedVideoId", vids[0]))));
+        await Save("playlist_edit_add_anyway", "browse/edit_playlist", Edit(A(("action", "ACTION_ADD_VIDEO"), ("addedVideoId", vids[1]), ("dedupeOption", "DEDUPE_OPTION_SKIP"))));
+        var page = await Save("playlist_own", "browse", new() { ["browseId"] = "VL" + pid });
+        var sets = Find(page, "playlistSetVideoId").Select(x => x.GetString()!).Distinct().ToList();
+        var ids = Find(page, "playlistItemData").Select(x => x.GetProperty("videoId").GetString()!).ToList();
+        Console.WriteLine($"Zeilen: {sets.Count}");
+        if (sets.Count >= 3)
+        {
+            await Save("playlist_edit_move", "browse/edit_playlist", Edit(A(("action", "ACTION_MOVE_VIDEO_BEFORE"), ("setVideoId", sets[2]), ("movedSetVideoIdSuccessor", sets[0]))));
+            await Save("playlist_edit_move_end", "browse/edit_playlist", Edit(A(("action", "ACTION_MOVE_VIDEO_BEFORE"), ("setVideoId", sets[0]))));
+            await Save("playlist_edit_remove", "browse/edit_playlist", Edit(A(("action", "ACTION_REMOVE_VIDEO"), ("setVideoId", sets[1]), ("removedVideoId", ids[1]))));
+        }
+        await Save("playlist_edit_meta", "browse/edit_playlist", Edit(
+            A(("action", "ACTION_SET_PLAYLIST_NAME"), ("playlistName", "ytm-windows Test 2")),
+            A(("action", "ACTION_SET_PLAYLIST_DESCRIPTION"), ("playlistDescription", "Neue Beschreibung")),
+            A(("action", "ACTION_SET_PLAYLIST_PRIVACY"), ("playlistPrivacy", "UNLISTED"))));
+        await Save("playlist_own_after", "browse", new() { ["browseId"] = "VL" + pid });
+        await Save("playlist_add_dialog_after", "playlist/get_add_to_playlist", new() { ["videoIds"] = new JsonArray(vids[0]) });
+    }
+    finally
+    {
+        await Save("playlist_delete", "playlist/delete", new() { ["playlistId"] = pid });
+    }
     return 0;
 }
 if (mode == "query")

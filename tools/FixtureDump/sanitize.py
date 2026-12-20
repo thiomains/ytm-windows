@@ -288,3 +288,29 @@ if wanted('next_no_lyrics.json'):
   for tab in find_all(nxt, 'tabRenderer'):
       if 'sectionListRenderer' in tab.get('content', {}): tab.pop('content')  # Kommentare
   write('next_no_lyrics.json', nxt, limit=2)
+
+# ---------- Playlists verwalten (3B, aus `dumps playlists`) ----------
+# Die Test-Playlist ist danach gelöscht; ihre ID trotzdem ersetzen. Im Dialog stehen alle eigenen Playlists:
+# Titel und Cover verraten den Musikgeschmack und werden neutralisiert, nur „Musik, die ich mag“ bleibt.
+if (raw / 'playlist_create.json').exists():
+    replacements[load('playlist_create.json')['playlistId']] = 'PLtestliste01'
+def neutral_targets(d):
+    n = 0
+    for r in find_all(d, 'playlistAddToOptionRenderer'):
+        if r.get('playlistId') == 'LM': continue
+        n += 1
+        replacements.setdefault(r['playlistId'], f'PLziel{n:03d}')
+        for run in r.get('title', {}).get('runs', []): run['text'] = f'Playlist {n}'
+        for t in find_all(r, 'thumbnails'):
+            for x in t: x['url'] = f'https://i.ytimg.com/PLAYLIST{n}=s120'
+    # „Neueste“ oben im Dialog: dieselben Playlists noch einmal als Kacheln
+    for top in find_all(d, 'topShelf'):
+        for m, r in enumerate(find_all(top, 'musicTwoRowItemRenderer'), 1):
+            for run in r.get('title', {}).get('runs', []): run['text'] = f'Neueste {m}'
+            for t in find_all(r, 'thumbnails'):
+                for x in t: x['url'] = f'https://i.ytimg.com/NEUESTE{m}=s120'
+    return d
+if wanted('playlist_add_dialog.json'): write('playlist_add_dialog.json', neutral_targets(load('playlist_add_dialog_after.json')), limit=10)
+for f in ['playlist_create.json', 'playlist_own.json', 'playlist_edit_add.json', 'playlist_edit_add_duplicate.json',
+          'playlist_edit_meta.json']:
+    if wanted(f): write(f, load(f), limit=6)

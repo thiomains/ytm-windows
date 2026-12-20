@@ -1,0 +1,832 @@
+{
+ "contents": [
+  {
+   "addToPlaylistRenderer": {
+    "playlists": [
+     {
+      "playlistAddToOptionRenderer": {
+       "playlistId": "LM",
+       "title": {
+        "runs": [
+         {
+          "text": "Musik, die ich mag"
+         }
+        ]
+       },
+       "shortBylineText": {
+        "simpleText": "175 Songs"
+       },
+       "addToPlaylistServiceEndpoint": {
+        "likeEndpoint": {
+         "status": "LIKE",
+         "target": {
+          "videoId": "rqCP4Invnrs"
+         },
+         "likeParams": "OAM%3D"
+        }
+       },
+       "thumbnailRenderer": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://www.gstatic.com/youtube/media/ytm/images/pbg/liked-songs-delhi-192.png"
+           }
+          ]
+         }
+        }
+       },
+       "additionalIcons": [
+        {
+         "iconType": "KEEP"
+        }
+       ]
+      }
+     },
+     {
+      "playlistAddToOptionRenderer": {
+       "playlistId": "PLeigene001",
+       "title": {
+        "runs": [
+         {
+          "text": "Playlist 1"
+         }
+        ]
+       },
+       "shortBylineText": {
+        "runs": [
+         {
+          "text": "457"
+         },
+         {
+          "text": " Titel"
+         }
+        ]
+       },
+       "addToPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLeigene001",
+         "actions": [
+          {
+           "addedVideoId": "rqCP4Invnrs",
+           "action": "ACTION_ADD_VIDEO",
+           "dedupeOption": "DEDUPE_OPTION_CHECK"
+          }
+         ]
+        }
+       },
+       "removeFromPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLeigene001",
+         "actions": [
+          {
+           "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID",
+           "removedVideoId": "rqCP4Invnrs"
+          }
+         ]
+        }
+       },
+       "thumbnailRenderer": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://i.ytimg.com/PLAYLIST1=s120",
+            "width": 240,
+            "height": 240
+           },
+           {
+            "url": "https://i.ytimg.com/PLAYLIST1=s120",
+            "width": 720,
+            "height": 720
+           }
+          ],
+          "sampledThumbnailColor": {
+           "red": 53,
+           "green": 89,
+           "blue": 36
+          },
+          "darkColorPalette": {
+           "section2Color": 1451535,
+           "iconInactiveColor": 7900272,
+           "iconDisabledColor": 4872515
+          },
+          "vibrantColorPalette": {
+           "iconInactiveColor": 7969131
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "playlistAddToOptionRenderer": {
+       "playlistId": "PLeigene002",
+       "title": {
+        "runs": [
+         {
+          "text": "Playlist 2"
+         }
+        ]
+       },
+       "shortBylineText": {
+        "runs": [
+         {
+          "text": "3"
+         },
+         {
+          "text": " Titel"
+         }
+        ]
+       },
+       "addToPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLeigene002",
+         "actions": [
+          {
+           "addedVideoId": "rqCP4Invnrs",
+           "action": "ACTION_ADD_VIDEO",
+           "dedupeOption": "DEDUPE_OPTION_CHECK"
+          }
+         ]
+        }
+       },
+       "removeFromPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLeigene002",
+         "actions": [
+          {
+           "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID",
+           "removedVideoId": "rqCP4Invnrs"
+          }
+         ]
+        }
+       },
+       "thumbnailRenderer": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://i.ytimg.com/PLAYLIST2=s120",
+            "width": 44,
+            "height": 44
+           },
+           {
+            "url": "https://i.ytimg.com/PLAYLIST2=s120",
+            "width": 88,
+            "height": 88
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "playlistAddToOptionRenderer": {
+       "playlistId": "PLeigene003",
+       "title": {
+        "runs": [
+         {
+          "text": "Playlist 3"
+         }
+        ]
+       },
+       "shortBylineText": {
+        "runs": [
+         {
+          "text": "208"
+         },
+         {
+          "text": " Titel"
+         }
+        ]
+       },
+       "addToPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLeigene003",
+         "actions": [
+          {
+           "addedVideoId": "rqCP4Invnrs",
+           "action": "ACTION_ADD_VIDEO",
+           "dedupeOption": "DEDUPE_OPTION_CHECK"
+          }
+         ]
+        }
+       },
+       "removeFromPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLeigene003",
+         "actions": [
+          {
+           "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID",
+           "removedVideoId": "rqCP4Invnrs"
+          }
+         ]
+        }
+       },
+       "thumbnailRenderer": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://i.ytimg.com/PLAYLIST3=s120",
+            "width": 44,
+            "height": 44
+           },
+           {
+            "url": "https://i.ytimg.com/PLAYLIST3=s120",
+            "width": 88,
+            "height": 88
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "playlistAddToOptionRenderer": {
+       "playlistId": "PLeigene004",
+       "title": {
+        "runs": [
+         {
+          "text": "Playlist 4"
+         }
+        ]
+       },
+       "shortBylineText": {
+        "runs": [
+         {
+          "text": "49"
+         },
+         {
+          "text": " Titel"
+         }
+        ]
+       },
+       "addToPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLeigene004",
+         "actions": [
+          {
+           "addedVideoId": "rqCP4Invnrs",
+           "action": "ACTION_ADD_VIDEO",
+           "dedupeOption": "DEDUPE_OPTION_CHECK"
+          }
+         ]
+        }
+       },
+       "removeFromPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLeigene004",
+         "actions": [
+          {
+           "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID",
+           "removedVideoId": "rqCP4Invnrs"
+          }
+         ]
+        }
+       },
+       "thumbnailRenderer": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://i.ytimg.com/PLAYLIST4=s120",
+            "width": 44,
+            "height": 44
+           },
+           {
+            "url": "https://i.ytimg.com/PLAYLIST4=s120",
+            "width": 88,
+            "height": 88
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "playlistAddToOptionRenderer": {
+       "playlistId": "PLeigene000",
+       "title": {
+        "runs": [
+         {
+          "text": "Playlist 5"
+         }
+        ]
+       },
+       "shortBylineText": {
+        "runs": [
+         {
+          "text": "29"
+         },
+         {
+          "text": " Titel"
+         }
+        ]
+       },
+       "addToPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLeigene000",
+         "actions": [
+          {
+           "addedVideoId": "rqCP4Invnrs",
+           "action": "ACTION_ADD_VIDEO",
+           "dedupeOption": "DEDUPE_OPTION_CHECK"
+          }
+         ]
+        }
+       },
+       "removeFromPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLeigene000",
+         "actions": [
+          {
+           "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID",
+           "removedVideoId": "rqCP4Invnrs"
+          }
+         ]
+        }
+       },
+       "thumbnailRenderer": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://i.ytimg.com/PLAYLIST5=s120"
+           }
+          ]
+         },
+         "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+         "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FILL"
+        }
+       }
+      }
+     },
+     {
+      "playlistAddToOptionRenderer": {
+       "playlistId": "PLtestliste01",
+       "title": {
+        "runs": [
+         {
+          "text": "Playlist 6"
+         }
+        ]
+       },
+       "shortBylineText": {
+        "runs": [
+         {
+          "text": "3"
+         },
+         {
+          "text": " Titel"
+         }
+        ]
+       },
+       "addToPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLtestliste01",
+         "actions": [
+          {
+           "addedVideoId": "rqCP4Invnrs",
+           "action": "ACTION_ADD_VIDEO",
+           "dedupeOption": "DEDUPE_OPTION_CHECK"
+          }
+         ]
+        }
+       },
+       "removeFromPlaylistServiceEndpoint": {
+        "playlistEditEndpoint": {
+         "playlistId": "PLtestliste01",
+         "actions": [
+          {
+           "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID",
+           "removedVideoId": "rqCP4Invnrs"
+          }
+         ]
+        }
+       },
+       "thumbnailRenderer": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://i.ytimg.com/PLAYLIST6=s120",
+            "width": 44,
+            "height": 44
+           },
+           {
+            "url": "https://i.ytimg.com/PLAYLIST6=s120",
+            "width": 88,
+            "height": 88
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    ],
+    "actions": [
+     {
+      "buttonRenderer": {
+       "style": "STYLE_PRIMARY",
+       "size": "SIZE_DEFAULT",
+       "isDisabled": false,
+       "text": {
+        "runs": [
+         {
+          "text": "Neue Playlist"
+         }
+        ]
+       },
+       "icon": {
+        "iconType": "ADD"
+       },
+       "navigationEndpoint": {
+        "createPlaylistEndpoint": {
+         "videoIds": [
+          "rqCP4Invnrs"
+         ],
+         "params": "CAI%3D",
+         "createPlaylistDialog": {
+          "createPlaylistDialogRenderer": {
+           "dialogTitle": {
+            "runs": [
+             {
+              "text": "Neue Playlist"
+             }
+            ]
+           },
+           "titlePlaceholder": "Titel",
+           "privacyOption": {
+            "dropdownRenderer": {
+             "entries": [
+              {
+               "dropdownItemRenderer": {
+                "label": {
+                 "runs": [
+                  {
+                   "text": "Öffentlich"
+                  }
+                 ]
+                },
+                "isSelected": true,
+                "int32Value": 1,
+                "icon": {
+                 "iconType": "PRIVACY_PUBLIC"
+                },
+                "descriptionText": {
+                 "runs": [
+                  {
+                   "text": "Uneingeschränkt find- und aufrufbar"
+                  }
+                 ]
+                }
+               }
+              },
+              {
+               "dropdownItemRenderer": {
+                "label": {
+                 "runs": [
+                  {
+                   "text": "Nicht gelistet"
+                  }
+                 ]
+                },
+                "isSelected": false,
+                "int32Value": 2,
+                "icon": {
+                 "iconType": "LINK"
+                },
+                "descriptionText": {
+                 "runs": [
+                  {
+                   "text": "Für jeden aufrufbar, der den Link hat"
+                  }
+                 ]
+                }
+               }
+              },
+              {
+               "dropdownItemRenderer": {
+                "label": {
+                 "runs": [
+                  {
+                   "text": "Privat"
+                  }
+                 ]
+                },
+                "isSelected": false,
+                "int32Value": 0,
+                "icon": {
+                 "iconType": "LOCK"
+                },
+                "descriptionText": {
+                 "runs": [
+                  {
+                   "text": "Nur für dich aufrufbar"
+                  }
+                 ]
+                }
+               }
+              }
+             ],
+             "label": "Sichtbarkeit"
+            }
+           },
+           "cancelButton": {
+            "buttonRenderer": {
+             "style": "STYLE_LIGHT_TEXT",
+             "isDisabled": false,
+             "text": {
+              "runs": [
+               {
+                "text": "Abbrechen"
+               }
+              ]
+             }
+            }
+           },
+           "createButton": {
+            "buttonRenderer": {
+             "style": "STYLE_PRIMARY",
+             "isDisabled": false,
+             "text": {
+              "runs": [
+               {
+                "text": "Erstellen"
+               }
+              ]
+             }
+            }
+           },
+           "playlistCollaborateToggle": {
+            "switchListItemViewModel": {
+             "title": {
+              "content": "Gemeinsam bearbeiten"
+             },
+             "isDisabled": false,
+             "a11yLabelSwitchedOn": "An",
+             "a11yLabelSwitchedOff": "Aus"
+            }
+           },
+           "createPlaylistParamsCollaborationEnabled": "KAE%3D",
+           "createPlaylistParamsCollaborationDisabled": "KAA%3D",
+           "errorMessages": [
+            {
+             "type": "CREATE_PLAYLIST_DIALOG_FIELD_ERROR_MESSAGE_TYPE_VISIBILITY_INVALID",
+             "errorMessage": {
+              "runs": [
+               {
+                "text": "Datenschutzeinstellung ändern, um Zusammenarbeit zu ermöglichen "
+               },
+               {
+                "text": "Weitere Informationen",
+                "navigationEndpoint": {
+                 "urlEndpoint": {
+                  "url": "https://support.google.com/youtubemusic/answer/7205933?nohelpkit=1",
+                  "target": "TARGET_NEW_WINDOW"
+                 }
+                }
+               }
+              ]
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    ],
+    "topShelf": {
+     "musicCarouselShelfRenderer": {
+      "header": {
+       "musicCarouselShelfBasicHeaderRenderer": {
+        "title": {
+         "runs": [
+          {
+           "text": "Neueste"
+          }
+         ]
+        },
+        "headerStyle": "MUSIC_CAROUSEL_SHELF_BASIC_HEADER_STYLE_TITLE_TWO"
+       }
+      },
+      "contents": [
+       {
+        "musicTwoRowItemRenderer": {
+         "thumbnailRenderer": {
+          "musicThumbnailRenderer": {
+           "thumbnail": {
+            "thumbnails": [
+             {
+              "url": "https://i.ytimg.com/NEUESTE1=s120",
+              "width": 1000,
+              "height": 1000
+             }
+            ]
+           },
+           "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+           "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FILL"
+          }
+         },
+         "aspectRatio": "MUSIC_TWO_ROW_ITEM_THUMBNAIL_ASPECT_RATIO_SQUARE",
+         "title": {
+          "runs": [
+           {
+            "text": "Neueste 1"
+           }
+          ]
+         },
+         "subtitle": {
+          "runs": [
+           {
+            "text": "3 Songs"
+           }
+          ]
+         },
+         "navigationEndpoint": {
+          "playlistEditEndpoint": {
+           "playlistId": "PLtestliste01",
+           "actions": [
+            {
+             "addedVideoId": "rqCP4Invnrs",
+             "action": "ACTION_ADD_VIDEO",
+             "dedupeOption": "DEDUPE_OPTION_CHECK"
+            }
+           ]
+          }
+         }
+        }
+       },
+       {
+        "musicTwoRowItemRenderer": {
+         "thumbnailRenderer": {
+          "musicThumbnailRenderer": {
+           "thumbnail": {
+            "thumbnails": [
+             {
+              "url": "https://i.ytimg.com/NEUESTE2=s120",
+              "width": 240,
+              "height": 240
+             },
+             {
+              "url": "https://i.ytimg.com/NEUESTE2=s120",
+              "width": 720,
+              "height": 720
+             }
+            ]
+           },
+           "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+           "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FILL"
+          }
+         },
+         "aspectRatio": "MUSIC_TWO_ROW_ITEM_THUMBNAIL_ASPECT_RATIO_SQUARE",
+         "title": {
+          "runs": [
+           {
+            "text": "Neueste 2"
+           }
+          ]
+         },
+         "subtitle": {
+          "runs": [
+           {
+            "text": "457 Songs"
+           }
+          ]
+         },
+         "navigationEndpoint": {
+          "playlistEditEndpoint": {
+           "playlistId": "PLeigene001",
+           "actions": [
+            {
+             "addedVideoId": "rqCP4Invnrs",
+             "action": "ACTION_ADD_VIDEO",
+             "dedupeOption": "DEDUPE_OPTION_CHECK"
+            }
+           ]
+          }
+         }
+        }
+       },
+       {
+        "musicTwoRowItemRenderer": {
+         "thumbnailRenderer": {
+          "musicThumbnailRenderer": {
+           "thumbnail": {
+            "thumbnails": [
+             {
+              "url": "https://i.ytimg.com/NEUESTE3=s120",
+              "width": 1000,
+              "height": 1000
+             }
+            ]
+           },
+           "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+           "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FILL"
+          }
+         },
+         "aspectRatio": "MUSIC_TWO_ROW_ITEM_THUMBNAIL_ASPECT_RATIO_SQUARE",
+         "title": {
+          "runs": [
+           {
+            "text": "Neueste 3"
+           }
+          ]
+         },
+         "subtitle": {
+          "runs": [
+           {
+            "text": "3 Songs"
+           }
+          ]
+         },
+         "navigationEndpoint": {
+          "playlistEditEndpoint": {
+           "playlistId": "PLeigene002",
+           "actions": [
+            {
+             "addedVideoId": "rqCP4Invnrs",
+             "action": "ACTION_ADD_VIDEO",
+             "dedupeOption": "DEDUPE_OPTION_CHECK"
+            }
+           ]
+          }
+         }
+        }
+       },
+       {
+        "musicTwoRowItemRenderer": {
+         "thumbnailRenderer": {
+          "musicThumbnailRenderer": {
+           "thumbnail": {
+            "thumbnails": [
+             {
+              "url": "https://i.ytimg.com/NEUESTE4=s120",
+              "width": 0,
+              "height": 0
+             }
+            ]
+           },
+           "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+           "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FILL"
+          }
+         },
+         "aspectRatio": "MUSIC_TWO_ROW_ITEM_THUMBNAIL_ASPECT_RATIO_SQUARE",
+         "title": {
+          "runs": [
+           {
+            "text": "Neueste 4"
+           }
+          ]
+         },
+         "subtitle": {
+          "runs": [
+           {
+            "text": "29 Songs"
+           }
+          ]
+         },
+         "navigationEndpoint": {
+          "playlistEditEndpoint": {
+           "playlistId": "PLeigene000",
+           "actions": [
+            {
+             "addedVideoId": "rqCP4Invnrs",
+             "action": "ACTION_ADD_VIDEO",
+             "dedupeOption": "DEDUPE_OPTION_CHECK"
+            }
+           ]
+          }
+         }
+        }
+       }
+      ],
+      "itemSize": "COLLECTION_STYLE_ITEM_SIZE_SMALL_STATIC"
+     }
+    },
+    "title": {
+     "runs": [
+      {
+       "text": "Zu Playlist hinzufügen"
+      }
+     ]
+    },
+    "playlistsTitle": {
+     "runs": [
+      {
+       "text": "Alle Playlists"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

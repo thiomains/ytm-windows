@@ -1,0 +1,43 @@
+{
+ "status": "STATUS_FAILED",
+ "actions": [
+  {
+   "addToToastAction": {
+    "item": {
+     "notificationActionRenderer": {
+      "responseText": {
+       "runs": [
+        {
+         "text": "Dieser Titel ist schon in der Playlist enthalten"
+        }
+       ]
+      },
+      "actionButton": {
+       "buttonRenderer": {
+        "text": {
+         "runs": [
+          {
+           "text": "Trotzdem hinzufügen"
+          }
+         ]
+        },
+        "command": {
+         "playlistEditEndpoint": {
+          "playlistId": "PLtestliste01",
+          "actions": [
+           {
+            "addedVideoId": "rqCP4Invnrs",
+            "action": "ACTION_ADD_VIDEO",
+            "dedupeOption": "DEDUPE_OPTION_SKIP"
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -77,8 +77,8 @@ public static partial class MusicParser
 
     public static TrackListPage ParseTrackListPage(JsonElement root)
     {
-        var header = ParseHeader(root);
         var shelf = FirstShelf(root);
+        var header = ParseHeader(root, shelf);
         var tracks = shelf is { } s ? ParseTracks(s, header) : [];
         return new TrackListPage(header, new Page<Track>(tracks, shelf is { } sh ? FindContinuation(sh) : null));
     }
@@ -100,7 +100,7 @@ public static partial class MusicParser
         return new Page<Track>(ParseTracks(scope, header), FindContinuation(scope));
     }
 
-    private static TrackListHeader? ParseHeader(JsonElement root)
+    internal static TrackListHeader? ParseHeader(JsonElement root, JsonElement? shelf = null)
     {
         JsonElement? h = null;
         foreach (var key in HeaderKeys)
@@ -114,6 +114,7 @@ public static partial class MusicParser
         return new TrackListHeader(title, author, h.P("subtitle").Text(), h.P("secondSubtitle").Text(), thumbs, ParseSave(h))
         {
             AuthorArtists = ParseAuthorArtists(h),
+            Edit = ParseEditInfo(root, shelf),
         };
     }
 
@@ -191,7 +192,10 @@ public static partial class MusicParser
         // Bewertung steht im Menü der Zeile (Playlists); fehlt sie, bleibt sie unbekannt
         var like = ParseLikeStatus(r.P("menu").FindFirst("likeButtonRenderer").P("likeStatus").Str());
 
-        return new Track(videoId, title, artists, album, ParseDuration(durationText), thumbs, !unavailable, isExplicit, like);
+        return new Track(videoId, title, artists, album, ParseDuration(durationText), thumbs, !unavailable, isExplicit, like)
+        {
+            SetVideoId = r.P("playlistItemData").P("playlistSetVideoId").Str(),
+        };
     }
 
     // ---------- Helfer ----------

@@ -285,6 +285,94 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         using var _ = await client.PostAsync(save ? "like/like" : "like/removelike", body, ct: ct).ConfigureAwait(false);
     }
 
+    // ---------- Eigene Playlists (3B) ----------
+
+    /// <summary>Legt eine Playlist an, optional gleich mit Titeln (z. B. die Warteschlange).</summary>
+    public async Task<CreatedPlaylist> CreatePlaylistAsync(string title, string? description, PlaylistPrivacy privacy,
+        IReadOnlyList<string>? videoIds = null, CancellationToken ct = default)
+    {
+        var body = new JsonObject
+        {
+            ["title"] = title,
+            ["description"] = description ?? "",
+            ["privacyStatus"] = MusicParser.PrivacyValue(privacy),
+        };
+        if (videoIds is { Count: > 0 }) body["videoIds"] = new JsonArray(videoIds.Select(v => (JsonNode)v).ToArray());
+        using var doc = await client.PostAsync("playlist/create", body, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParseCreatedPlaylist(doc.RootElement)
+               ?? throw new InnerTubeException("Die Playlist wurde nicht angelegt.");
+    }
+
+    /// <summary>Eigene Playlists für den Dialog „Zu Playlist hinzufügen“ (zuerst „Musik, die ich mag“).</summary>
+    public async Task<IReadOnlyList<PlaylistTarget>> GetPlaylistTargetsAsync(string videoId, CancellationToken ct = default)
+    {
+        var body = new JsonObject { ["videoIds"] = new JsonArray(videoId) };
+        using var doc = await client.PostAsync("playlist/get_add_to_playlist", body, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParseAddToPlaylist(doc.RootElement);
+    }
+
+    /// <summary>
+    /// Hängt Titel an eine Playlist an. Steht einer schon drin, lehnt YouTube ab (<see cref="PlaylistEditStatus.Duplicate"/>);
+    /// mit <paramref name="allowDuplicates"/> kommt er trotzdem dazu (wie „Trotzdem hinzufügen“ im Web).
+    /// </summary>
+    public Task<PlaylistEditResult> AddToPlaylistAsync(string playlistId, IReadOnlyList<string> videoIds,
+        bool allowDuplicates = false, CancellationToken ct = default) =>
+        EditPlaylistAsync(playlistId, videoIds.Select(v => new JsonObject
+        {
+            ["action"] = "ACTION_ADD_VIDEO",
+            ["addedVideoId"] = v,
+            ["dedupeOption"] = allowDuplicates ? "DEDUPE_OPTION_SKIP" : "DEDUPE_OPTION_CHECK",
+        }), ct);
+
+    /// <summary>Entfernt einen Platz (<see cref="Track.SetVideoId"/>) aus einer Playlist.</summary>
+    public Task<PlaylistEditResult> RemoveFromPlaylistAsync(string playlistId, string videoId, string setVideoId,
+        CancellationToken ct = default) =>
+        EditPlaylistAsync(playlistId, [new JsonObject
+        {
+            ["action"] = "ACTION_REMOVE_VIDEO",
+            ["setVideoId"] = setVideoId,
+            ["removedVideoId"] = videoId,
+        }], ct);
+
+    /// <summary>
+    /// Verschiebt einen Platz vor <paramref name="beforeSetVideoId"/>; ohne Nachfolger ans Ende der Playlist.
+    /// </summary>
+    public Task<PlaylistEditResult> MoveInPlaylistAsync(string playlistId, string setVideoId, string? beforeSetVideoId,
+        CancellationToken ct = default)
+    {
+        var action = new JsonObject { ["action"] = "ACTION_MOVE_VIDEO_BEFORE", ["setVideoId"] = setVideoId };
+        if (beforeSetVideoId is not null) action["movedSetVideoIdSuccessor"] = beforeSetVideoId;
+        return EditPlaylistAsync(playlistId, [action], ct);
+    }
+
+    /// <summary>Ändert Titel, Beschreibung und Sichtbarkeit; was null ist, bleibt.</summary>
+    public Task<PlaylistEditResult> EditPlaylistDetailsAsync(string playlistId, string? title, string? description,
+        PlaylistPrivacy? privacy, CancellationToken ct = default)
+    {
+        var actions = new List<JsonObject>();
+        if (title is not null) actions.Add(new() { ["action"] = "ACTION_SET_PLAYLIST_NAME", ["playlistName"] = title });
+        if (description is not null)
+            actions.Add(new() { ["action"] = "ACTION_SET_PLAYLIST_DESCRIPTION", ["playlistDescription"] = description });
+        if (privacy is { } p)
+            actions.Add(new() { ["action"] = "ACTION_SET_PLAYLIST_PRIVACY", ["playlistPrivacy"] = MusicParser.PrivacyValue(p) });
+        return EditPlaylistAsync(playlistId, actions, ct);
+    }
+
+    /// <summary>Löscht eine eigene Playlist.</summary>
+    public async Task DeletePlaylistAsync(string playlistId, CancellationToken ct = default)
+    {
+        using var _ = await client.PostAsync("playlist/delete", new JsonObject { ["playlistId"] = playlistId }, ct: ct)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<PlaylistEditResult> EditPlaylistAsync(string playlistId, IEnumerable<JsonObject> actions,
+        CancellationToken ct)
+    {
+        var body = new JsonObject { ["playlistId"] = playlistId, ["actions"] = new JsonArray(actions.ToArray<JsonNode>()) };
+        using var doc = await client.PostAsync("browse/edit_playlist", body, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParsePlaylistEdit(doc.RootElement);
+    }
+
     public async Task<Page<Track>> GetTrackListContinuationAsync(ContinuationToken token, TrackListHeader? header,
         CancellationToken ct = default)
     {

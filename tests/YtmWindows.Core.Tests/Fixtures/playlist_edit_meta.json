@@ -1,0 +1,566 @@
+{
+ "status": "STATUS_SUCCEEDED",
+ "newHeader": {
+  "musicEditablePlaylistDetailHeaderRenderer": {
+   "header": {
+    "musicResponsiveHeaderRenderer": {
+     "thumbnail": {
+      "musicThumbnailRenderer": {
+       "thumbnail": {
+        "thumbnails": [
+         {
+          "url": "https://yt3.googleusercontent.com/3RvrD0eVCflBAIOXUQXA5qfDBJp4iXn0tWCGTPh0PKXiOUknanBHkjdiZbcvNjWcp4LWYpGptaw=s192",
+          "width": 192,
+          "height": 192
+         },
+         {
+          "url": "https://yt3.googleusercontent.com/3RvrD0eVCflBAIOXUQXA5qfDBJp4iXn0tWCGTPh0PKXiOUknanBHkjdiZbcvNjWcp4LWYpGptaw=s1200",
+          "width": 1200,
+          "height": 1200
+         }
+        ]
+       },
+       "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+       "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_UNSPECIFIED"
+      }
+     },
+     "buttons": [
+      {
+       "buttonRenderer": {
+        "icon": {
+         "iconType": "EDIT"
+        },
+        "navigationEndpoint": {
+         "playlistEditorEndpoint": {
+          "playlistId": "PLtestliste01"
+         }
+        },
+        "targetId": "music-edit-playlist-button"
+       }
+      },
+      {
+       "toggleButtonRenderer": {
+        "isToggled": false,
+        "defaultIcon": {
+         "iconType": "MUSIC_SHUFFLE"
+        },
+        "defaultServiceEndpoint": {
+         "commandExecutorCommand": {
+          "commands": [
+           {
+            "feedbackEndpoint": {
+             "feedbackToken": "TOKEN"
+            }
+           },
+           {
+            "executeEntityCommand": {
+             "commandEntityKey": "EjVtdXNpY19zaHVmZmxlX3RvZ2dsZV9jb21tYW5kX2VudGl0eV9rZXlfUExGOG4wUVV1andVYyDxAigB"
+            }
+           }
+          ]
+         }
+        },
+        "toggledIcon": {
+         "iconType": "SHUFFLE_FILLED"
+        },
+        "toggledServiceEndpoint": {
+         "commandExecutorCommand": {
+          "commands": [
+           {
+            "feedbackEndpoint": {
+             "feedbackToken": "TOKEN"
+            }
+           },
+           {
+            "executeEntityCommand": {
+             "commandEntityKey": "EjhtdXNpY19zZXF1ZW50aWFsX3RvZ2dsZV9jb21tYW5kX2VudGl0eV9rZXlfUExGOG4wUVV1andVYyDxAigB"
+            }
+           }
+          ]
+         }
+        },
+        "toggledAccessibilityData": {},
+        "targetId": "music-playlist-elevate-shuffle-toggle"
+       }
+      },
+      {
+       "musicPlayButtonRenderer": {
+        "onTapCommandEntityKey": "EjJtdXNpY19wbGF5X2J1dHRvbl9jb21tYW5kX2VudGl0eV9rZXlfUExGOG4wUVV1andVYyDxAigB"
+       }
+      },
+      {
+       "buttonRenderer": {
+        "style": "STYLE_DARK_ON_WHITE",
+        "icon": {
+         "iconType": "SHARE"
+        },
+        "command": {
+         "shareEntityEndpoint": {
+          "sharePanelType": "SHARE_PANEL_TYPE_UNIFIED_SHARE_PANEL"
+         }
+        }
+       }
+      },
+      {
+       "menuRenderer": {
+        "topLevelButtons": []
+       }
+      }
+     ],
+     "title": {
+      "runs": [
+       {
+        "text": "ytm-windows Test 2"
+       }
+      ]
+     },
+     "subtitle": {
+      "runs": [
+       {
+        "text": "Playlist"
+       },
+       {
+        "text": " • "
+       },
+       {
+        "text": "Nicht gelistet"
+       },
+       {
+        "text": " • "
+       },
+       {
+        "text": "2026"
+       }
+      ]
+     },
+     "description": {
+      "musicDescriptionShelfRenderer": {
+       "description": {
+        "runs": [
+         {
+          "text": "Neue Beschreibung"
+         }
+        ]
+       },
+       "moreButton": {
+        "toggleButtonRenderer": {
+         "isToggled": false,
+         "isDisabled": false,
+         "defaultIcon": {
+          "iconType": "EXPAND"
+         },
+         "defaultText": {
+          "runs": [
+           {
+            "text": "Mehr"
+           }
+          ]
+         },
+         "toggledIcon": {
+          "iconType": "COLLAPSE"
+         },
+         "toggledText": {
+          "runs": [
+           {
+            "text": "Weniger"
+           }
+          ]
+         }
+        }
+       },
+       "shelfStyle": "MUSIC_SHELF_STYLE_OPEN_DIALOG_ON_CLICK"
+      }
+     },
+     "secondSubtitle": {
+      "runs": [
+       {
+        "text": "3 Titel"
+       },
+       {
+        "text": " • "
+       },
+       {
+        "text": "12 Minuten"
+       }
+      ]
+     },
+     "thumbnailEditButton": {
+      "buttonRenderer": {
+       "style": "STYLE_DEFAULT",
+       "isDisabled": false,
+       "icon": {
+        "iconType": "EDIT"
+       },
+       "command": {
+        "commandExecutorCommand": {
+         "commands": [
+          {
+           "openPopupAction": {
+            "popup": {
+             "imageEditorRenderer": {
+              "minImageCropWidth": 360,
+              "imageRatio": 1,
+              "updateButton": {
+               "buttonRenderer": {
+                "style": "STYLE_DEFAULT",
+                "isDisabled": false,
+                "text": {
+                 "simpleText": "Fertig"
+                },
+                "command": {
+                 "commandExecutorCommand": {
+                  "commands": [
+                   {
+                    "signalServiceEndpoint": {
+                     "signal": "CLIENT_SIGNAL",
+                     "actions": [
+                      {
+                       "uploadImageToScottyCommand": {
+                        "scottyUploadUrl": "https://music.youtube.com/playlist_image_upload/playlist_custom_thumbnail"
+                       }
+                      }
+                     ]
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              },
+              "cancelButton": {
+               "buttonRenderer": {
+                "style": "STYLE_DEFAULT",
+                "isDisabled": false,
+                "text": {
+                 "simpleText": "Abbrechen"
+                }
+               }
+              },
+              "title": {
+               "runs": [
+                {
+                 "text": "Thumbnail bearbeiten"
+                }
+               ]
+              },
+              "imageSizeErrorMessage": {
+               "runs": [
+                {
+                 "text": "Probiere es mit einer Datei, die maximal "
+                },
+                {
+                 "text": "15"
+                },
+                {
+                 "text": " MB groß ist"
+                }
+               ]
+              },
+              "imageDimensionErrorMessage": {
+               "runs": [
+                {
+                 "text": "Bilder müssen mindestens eine Auflösung von "
+                },
+                {
+                 "text": "360"
+                },
+                {
+                 "text": " x "
+                },
+                {
+                 "text": "360"
+                },
+                {
+                 "text": " Pixel haben"
+                }
+               ]
+              },
+              "uploadErrorMessage": {
+               "runs": [
+                {
+                 "text": "Das Bild konnte nicht hochgeladen werden"
+                }
+               ]
+              },
+              "genericImageLoadErrorMessage": {
+               "runs": [
+                {
+                 "text": "Das Bild konnte nicht hochgeladen werden. Bitte wähle ein anderes aus."
+                }
+               ]
+              },
+              "topLeftCornerImageCropAriaLabel": "Obere linke Ecke des Bildausschnitts",
+              "topRightCornerImageCropAriaLabel": "Obere rechte Ecke des Bildausschnitts",
+              "bottomLeftCornerImageCropAriaLabel": "Untere linke Ecke des Bildausschnitts",
+              "bottomRightCornerImageCropAriaLabel": "Untere rechte Ecke des Bildausschnitts",
+              "onUploadEndpoint": {
+               "playlistEditEndpoint": {
+                "playlistId": "PLtestliste01",
+                "actions": [
+                 {
+                  "action": "ACTION_SET_CUSTOM_THUMBNAIL",
+                  "addedCustomThumbnail": {
+                   "imageKey": {
+                    "type": "PLAYLIST_IMAGE_TYPE_CUSTOM_THUMBNAIL",
+                    "name": "studio_square_thumbnail"
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              "imageType": "IMAGE_TYPE_PLAYLIST_THUMBNAIL"
+             }
+            },
+            "popupType": "MODAL"
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "editHeader": {
+    "musicPlaylistEditHeaderRenderer": {
+     "title": {
+      "runs": [
+       {
+        "text": "ytm-windows Test 2"
+       }
+      ]
+     },
+     "editTitle": {
+      "runs": [
+       {
+        "text": "Titel"
+       }
+      ]
+     },
+     "description": {
+      "runs": [
+       {
+        "text": "Neue Beschreibung"
+       }
+      ]
+     },
+     "editDescription": {
+      "runs": [
+       {
+        "text": "Beschreibung"
+       }
+      ]
+     },
+     "privacy": "UNLISTED",
+     "playlistId": "PLtestliste01",
+     "collaborationSettingsCommand": {
+      "showEngagementPanelEndpoint": {
+       "identifier": {
+        "tag": "PAplaylist_collaborate"
+       },
+       "globalConfiguration": {
+        "initialState": {
+         "engagementPanelSectionListRenderer": {
+          "header": {
+           "engagementPanelTitleHeaderRenderer": {
+            "title": {
+             "runs": [
+              {
+               "text": "Gemeinsam bearbeiten"
+              }
+             ]
+            },
+            "visibilityButton": {
+             "buttonRenderer": {
+              "style": "STYLE_DEFAULT",
+              "isDisabled": false,
+              "icon": {
+               "iconType": "CLOSE"
+              },
+              "command": {
+               "changeEngagementPanelVisibilityAction": {
+                "targetId": "PAplaylist_collaborate",
+                "visibility": "ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"
+               }
+              }
+             }
+            }
+           }
+          },
+          "content": {
+           "contentLoadingRenderer": {
+            "useSpinner": true
+           }
+          },
+          "veType": 211189,
+          "targetId": "PAplaylist_collaborate",
+          "identifier": {
+           "tag": "PAplaylist_collaborate"
+          }
+         }
+        },
+        "params": "0ggPCg1QTEY4bjBRVXVqd1Vj"
+       },
+       "engagementPanelPresentationConfigs": {
+        "engagementPanelPopupPresentationConfig": {
+         "popupType": "PANEL_POPUP_TYPE_DIALOG"
+        }
+       }
+      }
+     },
+     "privacyDropdown": {
+      "dropdownRenderer": {
+       "entries": [
+        {
+         "dropdownItemRenderer": {
+          "label": {
+           "runs": [
+            {
+             "text": "Öffentlich"
+            }
+           ]
+          },
+          "isSelected": false,
+          "stringValue": "public",
+          "icon": {
+           "iconType": "PRIVACY_PUBLIC"
+          },
+          "descriptionText": {
+           "runs": [
+            {
+             "text": "Uneingeschränkt find- und aufrufbar"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "dropdownItemRenderer": {
+          "label": {
+           "runs": [
+            {
+             "text": "Nicht gelistet"
+            }
+           ]
+          },
+          "isSelected": true,
+          "stringValue": "unlisted",
+          "icon": {
+           "iconType": "LINK"
+          },
+          "descriptionText": {
+           "runs": [
+            {
+             "text": "Für jeden aufrufbar, der den Link hat"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "dropdownItemRenderer": {
+          "label": {
+           "runs": [
+            {
+             "text": "Privat"
+            }
+           ]
+          },
+          "isSelected": false,
+          "stringValue": "private",
+          "icon": {
+           "iconType": "LOCK"
+          },
+          "descriptionText": {
+           "runs": [
+            {
+             "text": "Nur für dich aufrufbar"
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "label": "Sichtbarkeit"
+      }
+     },
+     "voteDropdown": {
+      "dropdownRenderer": {
+       "entries": [
+        {
+         "dropdownItemRenderer": {
+          "label": {
+           "runs": [
+            {
+             "text": "Alle"
+            }
+           ]
+          },
+          "isSelected": false,
+          "int32Value": 1,
+          "descriptionText": {
+           "runs": [
+            {
+             "text": "Jeder kann abstimmen"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "dropdownItemRenderer": {
+          "label": {
+           "runs": [
+            {
+             "text": "Nur Mitbearbeiter"
+            }
+           ]
+          },
+          "isSelected": false,
+          "int32Value": 2,
+          "disabled": true,
+          "descriptionText": {
+           "runs": [
+            {
+             "text": "Nur Playlist-Mitbearbeiter können abstimmen"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "dropdownItemRenderer": {
+          "label": {
+           "runs": [
+            {
+             "text": "Abstimmung deaktiviert"
+            }
+           ]
+          },
+          "isSelected": true,
+          "int32Value": 3,
+          "descriptionText": {
+           "runs": [
+            {
+             "text": "Niemand kann abstimmen"
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "label": "Abstimmung",
+       "icon": {
+        "iconType": "OUTLINE_ARROW_SOLID_UP"
+       },
+       "disabled": false
+      }
+     },
+     "playlistCollaborationEntityKey": "Eg1QTEY4bjBRVXVqd1VjIJ0EKAE%3D"
+    }
+   },
+   "playlistId": "PLtestliste01"
+  }
+ }
+}

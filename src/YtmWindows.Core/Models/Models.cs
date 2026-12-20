@@ -24,6 +24,12 @@ public sealed record Track(
     LikeStatus? Like = null)
 {
     public string ArtistsText => string.Join(", ", Artists.Select(a => a.Name));
+
+    /// <summary>
+    /// Platz des Titels in einer Playlist (playlistSetVideoId). Damit lässt er sich entfernen und verschieben,
+    /// auch wenn derselbe Titel mehrmals darin steht.
+    /// </summary>
+    public string? SetVideoId { get; init; }
 }
 
 public enum LibraryItemKind { Playlist, Album, Artist }
@@ -49,7 +55,47 @@ public sealed record TrackListHeader(
 {
     /// <summary>Die Namen aus <see cref="Author"/>, mit Browse-ID, soweit die Antwort sie verlinkt.</summary>
     public IReadOnlyList<ArtistRef> AuthorArtists { get; init; } = [];
+
+    /// <summary>Angaben zum Bearbeiten, nur bei eigenen Playlists (sonst null).</summary>
+    public PlaylistEditInfo? Edit { get; init; }
 }
+
+// ---------- Eigene Playlists (3B) ----------
+
+/// <summary>Sichtbarkeit einer Playlist wie im Web.</summary>
+public enum PlaylistPrivacy { Public, Unlisted, Private }
+
+/// <summary>
+/// Bearbeitbare Angaben einer eigenen Playlist (musicPlaylistEditHeaderRenderer).
+/// <see cref="CanReorder"/>: Die Titel lassen sich umsortieren.
+/// </summary>
+public sealed record PlaylistEditInfo(string PlaylistId, string Title, string? Description, PlaylistPrivacy Privacy,
+    bool CanReorder = false);
+
+/// <summary>
+/// Ziel im Dialog „Zu Playlist hinzufügen“. <see cref="IsLikedMusic"/>: „Musik, die ich mag“, das ist ein Like.
+/// </summary>
+public sealed record PlaylistTarget(string PlaylistId, string Title, string? Subtitle, IReadOnlyList<Thumbnail> Thumbnails)
+{
+    public bool IsLikedMusic => PlaylistId == "LM";
+}
+
+public enum PlaylistEditStatus { Succeeded, Duplicate, Failed }
+
+/// <summary>
+/// Antwort auf eine Änderung an einer Playlist. YouTube meldet auch Fehler mit HTTP 200, z. B. einen Titel, der schon
+/// drinsteht (<see cref="PlaylistEditStatus.Duplicate"/>, <see cref="Message"/> ist dann der Hinweis des Webs).
+/// </summary>
+/// <param name="AddedSetVideoIds">Plätze der hinzugefügten Titel, in Reihenfolge.</param>
+/// <param name="Header">Neuer Seitenkopf, falls die Antwort ihn mitschickt (ein Neuladen liefert kurz noch den alten).</param>
+public sealed record PlaylistEditResult(PlaylistEditStatus Status, string? Message = null,
+    IReadOnlyList<string>? AddedSetVideoIds = null, TrackListHeader? Header = null)
+{
+    public bool Succeeded => Status == PlaylistEditStatus.Succeeded;
+}
+
+/// <summary>Neu angelegte Playlist; <see cref="Item"/> ist die Kachel aus der Antwort (für die Seitenleiste).</summary>
+public sealed record CreatedPlaylist(string PlaylistId, LibraryItem? Item);
 
 /// <summary>Fortsetzungs-Token. Legacy-Token gehen als Query-Parameter, neue als Body-Feld.</summary>
 public sealed record ContinuationToken(string Token, bool IsLegacy);
