@@ -41,6 +41,17 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
     public async Task<JsonDocument> PostAsync(string endpoint, JsonObject? body = null, string? query = null,
         CancellationToken ct = default)
     {
+        try { return await SendAsync(endpoint, body, query, ct).ConfigureAwait(false); }
+        catch (AuthExpiredException) when (session.Current is not null)
+        {
+            if (!await session.TryRefreshAsync().ConfigureAwait(false)) throw;
+            Log.Info("Sitzung still erneuert, Anfrage wird wiederholt");
+            return await SendAsync(endpoint, body, query, ct).ConfigureAwait(false);
+        }
+    }
+
+    private async Task<JsonDocument> SendAsync(string endpoint, JsonObject? body, string? query, CancellationToken ct)
+    {
         body ??= [];
         body["context"] = Context();
         var url = BaseUrl + endpoint + "?prettyPrint=false" + (query is null ? "" : "&" + query);

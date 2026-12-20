@@ -27,6 +27,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         ConfigureWindow();
+        _session.Refresher = () => Services.SilentSignIn.RunAsync(DispatcherQueue, () => Root);
         _session.SignedOut += (_, _) => DispatcherQueue.TryEnqueue(() =>
         {
             MiniPlayerWindow.CloseMini();
@@ -98,6 +99,11 @@ public sealed partial class MainWindow : Window
                 if (account is not null)
                 {
                     ShowShell(account);
+                    return;
+                }
+                if (await _session.TryRefreshAsync() && await _api.GetAccountAsync() is { } renewed)
+                {
+                    ShowShell(renewed);
                     return;
                 }
                 ShowLogin("Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.");

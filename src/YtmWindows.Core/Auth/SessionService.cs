@@ -54,6 +54,46 @@ public sealed class SessionService(ISessionStore store)
 
     public event EventHandler? SignedOut;
 
+    /// <summary>Holt eine frische Sitzung ohne Zutun des Nutzers (z. B. aus dem Anmeldebrowser); null = nicht möglich.</summary>
+    public Func<Task<CookieSession?>>? Refresher { get; set; }
+
+    private Task<bool>? _refreshing;
+    private DateTimeOffset _lastFailure = DateTimeOffset.MinValue;
+
+    /// <summary>
+    /// Versucht, die abgelaufene Sitzung still zu erneuern. Gleichzeitige Aufrufer teilen sich einen Versuch;
+    /// nach einem Fehlschlag wird eine Minute lang nicht erneut versucht.
+    /// </summary>
+    public Task<bool> TryRefreshAsync()
+    {
+        lock (_gate)
+        {
+            if (_refreshing is { } running) return running;
+            if (Refresher is not { } refresher || DateTimeOffset.UtcNow - _lastFailure < TimeSpan.FromMinutes(1)) return Task.FromResult(false);
+            return _refreshing = RunAsync(refresher);
+        }
+    }
+
+    private async Task<bool> RunAsync(Func<Task<CookieSession?>> refresher)
+    {
+        await Task.Yield(); // _refreshing ist gesetzt, bevor der Versuch endet
+        try
+        {
+            if (await refresher().ConfigureAwait(false) is { HasAuthCookies: true } fresh)
+            {
+                SignIn(fresh);
+                return true;
+            }
+        }
+        catch (Exception ex) { Log.Error("Sitzung konnte nicht erneuert werden", ex); }
+        finally
+        {
+            lock (_gate) _refreshing = null;
+        }
+        lock (_gate) _lastFailure = DateTimeOffset.UtcNow;
+        return false;
+    }
+
     public CookieSession? Load() => Current = store.Load();
 
     public void SignIn(CookieSession session)

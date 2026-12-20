@@ -285,7 +285,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     {
         if (Current is not { } track) { _normalizing = _settings.Current.NormalizeVolume; return; }
         var gain = await GainForAsync(track.VideoId);
-        if (!ReferenceEquals(Current, track)) return;
+        if (Current?.VideoId != track.VideoId) return;
         _gain = gain;
         ApplyVolume();
     }
@@ -450,13 +450,39 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _ => RepeatMode.Off,
     };
 
+    /// <summary>
+    /// Titel aus manchen Listen (Verlauf, Videos) tragen keine verlinkten Künstler/Album; der next-Endpunkt kennt sie.
+    /// Ergänzt nur die Anzeige des laufenden Titels.
+    /// </summary>
+    private async Task CompleteDetailsAsync(Track track, CancellationToken ct)
+    {
+        try
+        {
+            var next = await _api.GetUpNextAsync(track.VideoId, ct: ct);
+            var full = next.Tracks.FirstOrDefault(t => t.VideoId == track.VideoId);
+            if (full is null || ct.IsCancellationRequested) return;
+            if (full.Artists.Count == 0 && full.Album is null) return;
+            _dispatcher.TryEnqueue(() =>
+            {
+                if (Current is not { } cur || cur.VideoId != track.VideoId) return;
+                Current = cur with
+                {
+                    Artists = full.Artists.Count > 0 ? full.Artists : cur.Artists,
+                    Album = cur.Album ?? full.Album,
+                };
+            });
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { Log.Error($"Details von {track.VideoId} nicht abrufbar", ex); }
+    }
+
     private async Task LoadCurrentAsync(bool autoplay)
     {
         _loadCts?.Cancel();
         var cts = _loadCts = new CancellationTokenSource();
         if (_queue.Current is not { } track) return;
 
-        if (!ReferenceEquals(Current, track)) _retriedCurrent = false;
+        if (Current?.VideoId != track.VideoId) _retriedCurrent = false;
         Current = track;
         Log.Info($"Titel {track.VideoId} „{track.Title}“ ({_queue.Index + 1}/{_queue.Entries.Count}, Autoplay offen: {_queue.AutoplayCount})");
         _listen.Begin(track.VideoId, track.Duration?.TotalSeconds);
@@ -469,6 +495,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         IsResolving = true;
         _player.Pause();
         _ = FillAsync();
+        if (track.Artists.All(a => a.BrowseId is null)) _ = CompleteDetailsAsync(track, cts.Token);
 
         try
         {
@@ -561,7 +588,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
     private void PrefetchNext()
     {
-        if (_queue.PeekNext() is not { } next || ReferenceEquals(next, Current)) return;
+        if (_queue.PeekNext() is not { } next || next.VideoId == Current?.VideoId) return;
         _streams.Prefetch(next.VideoId);
         if (_settings.Current.NormalizeVolume) _ = LoudnessOf(next.VideoId);
     }
