@@ -18,7 +18,8 @@ namespace YtmWindows.App.Controls;
 /// <summary>
 /// Rechts neben der Seite (3A), mit Tabs wie die Player-Seite im Web. „Nächster Titel“: die ganze Warteschlange,
 /// der laufende Titel markiert; die Liste folgt jeder Änderung, baut sich dabei aber nicht neu auf
-/// (<see cref="ListSync"/>). „Songtext“: der Text des laufenden Titels, geladen erst, wenn der Tab sichtbar ist.
+/// (<see cref="ListSync"/>). „Songtext“ und „Ähnliche“ gehören zum laufenden Titel und laden erst, wenn ihr Tab
+/// sichtbar ist (<see cref="TrackPages"/>).
 /// Unsichtbar tut das Panel nichts.
 /// </summary>
 public sealed partial class QueuePanel : UserControl
@@ -35,6 +36,7 @@ public sealed partial class QueuePanel : UserControl
     private IReadOnlyList<QueueChip> _shownChips = [];
     private string _tab = "queue";
     private string? _lyricsFor; // videoId, dessen Songtext gezeigt wird bzw. gerade lädt
+    private string? _relatedFor; // dasselbe für „Ähnliche“
 
     public QueuePanel()
     {
@@ -84,6 +86,7 @@ public sealed partial class QueuePanel : UserControl
         List.Visibility = Ui.Visible(queue);
         EmptyText.Visibility = Ui.Visible(queue && _rows.Count == 0);
         LyricsView.Visibility = Ui.Visible(tab == "lyrics");
+        RelatedView.Visibility = Ui.Visible(tab == "related");
         if (queue)
         {
             _shownCurrent = null; // zurück zum laufenden Titel
@@ -97,6 +100,7 @@ public sealed partial class QueuePanel : UserControl
     {
         if (!_open) return;
         if (_tab == "lyrics") _ = ShowLyricsAsync();
+        else if (_tab == "related") _ = ShowRelatedAsync();
     }
 
     private async Task ShowLyricsAsync()
@@ -136,11 +140,48 @@ public sealed partial class QueuePanel : UserControl
         }
     }
 
-    private void ShowLyricsMessage(string text)
+    private async Task ShowRelatedAsync()
     {
-        LyricsRing.IsActive = false;
-        LyricsMessage.Text = text;
-        LyricsMessage.Visibility = Visibility.Visible;
+        var videoId = _playback.Current?.VideoId;
+        if (videoId == _relatedFor && videoId is not null) return;
+        _relatedFor = videoId;
+        RelatedShelves.ItemsSource = null;
+        RelatedScroll.ChangeView(null, 0, null, true);
+        RelatedMessage.Visibility = Visibility.Collapsed;
+        if (videoId is null)
+        {
+            ShowMessage(RelatedRing, RelatedMessage, "Es wird nichts abgespielt.");
+            return;
+        }
+        RelatedRing.IsActive = true;
+        ShelfPage? page = null;
+        string? error = null;
+        try { page = await _pages.GetRelatedAsync(videoId); }
+        catch (Exception ex)
+        {
+            Log.Error($"Ähnliche Titel zu {videoId} nicht ladbar", ex);
+            error = "Ähnliche Titel konnten nicht geladen werden. " + Ui.ErrorText(ex);
+        }
+        if (_relatedFor != videoId) return;
+        RelatedRing.IsActive = false;
+        if (error is not null)
+        {
+            _relatedFor = null;
+            ShowMessage(RelatedRing, RelatedMessage, error);
+        }
+        else if (page is not { Shelves.Count: > 0 }) ShowMessage(RelatedRing, RelatedMessage, "Keine ähnlichen Titel gefunden.");
+        // Song-Raster brauchen mehrere Spalten; im schmalen Panel stehen die Titel untereinander
+        else RelatedShelves.ItemsSource = page.Shelves
+            .Select(s => s.Layout == ShelfLayout.SongGrid ? s with { Layout = ShelfLayout.List } : s).ToList();
+    }
+
+    private void ShowLyricsMessage(string text) => ShowMessage(LyricsRing, LyricsMessage, text);
+
+    private static void ShowMessage(ProgressRing ring, TextBlock message, string text)
+    {
+        ring.IsActive = false;
+        message.Text = text;
+        message.Visibility = Visibility.Visible;
     }
 
     // Mehrere Änderungen in einem Zug (neue Liste, dann Mix-Stand) nur einmal zeigen

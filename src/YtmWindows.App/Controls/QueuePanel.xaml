@@ -39,6 +39,7 @@
         <SelectorBar x:Name="Tabs" Margin="10,10,10,6" SelectionChanged="Tabs_SelectionChanged">
             <SelectorBarItem Text="Nächster Titel" Tag="queue" IsSelected="True" />
             <SelectorBarItem Text="Songtext" Tag="lyrics" />
+            <SelectorBarItem Text="Ähnliche" Tag="related" />
         </SelectorBar>
 
         <!-- Chips eines Mixes („Alle“, „Beliebt“, …), waagerecht scrollbar -->
@@ -133,6 +134,27 @@
             </ScrollViewer>
             <ProgressRing x:Name="LyricsRing" Width="32" Height="32" IsActive="False" />
             <TextBlock x:Name="LyricsMessage" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" />
+        </Grid>
+
+        <!-- „Ähnliche Titel“: Regale wie auf der Startseite, Titel als Liste (das Panel ist schmal) -->
+        <Grid x:Name="RelatedView" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
+            <ScrollViewer x:Name="RelatedScroll" Padding="10,6,10,24">
+                <ItemsControl x:Name="RelatedShelves">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="28" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:Shelf">
+                            <c:ShelfView Shelf="{x:Bind}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <ProgressRing x:Name="RelatedRing" Width="32" Height="32" IsActive="False" />
+            <TextBlock x:Name="RelatedMessage" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center"
                        TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" />
         </Grid>
     </Grid>

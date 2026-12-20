@@ -1,4 +1,5 @@
 using System.Text.Json;
+using YtmWindows.Core.Models;
 using YtmWindows.Core.Parsing;
 
 namespace YtmWindows.Core.Tests;
@@ -98,6 +99,19 @@ public class TrackPagesTests
     }
 
     [Fact]
+    public async Task Related_shelves_after_lyrics_reuse_the_tab_ids()
+    {
+        var (pages, handler) = Create();
+        await pages.GetLyricsAsync("vid00000016");
+
+        var related = await pages.GetRelatedAsync("vid00000016");
+
+        Assert.NotNull(related);
+        Assert.Equal(5, related.Shelves.Count);
+        Assert.Equal(["next.json", "lyrics.json", "related.json"], handler.Requests);
+    }
+
+    [Fact]
     public async Task Failed_call_is_not_remembered()
     {
         var (pages, handler) = Create();
@@ -106,5 +120,22 @@ public class TrackPagesTests
 
         handler.Fail = false;
         Assert.NotNull(await pages.GetLyricsAsync("vid1"));
+    }
+}
+
+public class RelatedTests
+{
+    [Fact]
+    public void Related_page_shelves()
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "related.json")));
+        var page = MusicParser.ParseShelfPage(doc.RootElement);
+
+        // „Über den Interpreten“ (Beschreibung) zeigt die Künstlerseite, hier fällt sie weg
+        Assert.Equal(["Das könnte dir auch gefallen", "Empfohlene Playlists", "Weitere Auftritte", "Ähnliche Interpreten", "Coldplay"],
+            page.Shelves.Select(s => s.Title));
+        Assert.Equal(ShelfLayout.SongGrid, page.Shelves[0].Layout);
+        Assert.All(page.Shelves[0].Items, i => Assert.IsType<SongItem>(i));
+        Assert.All(page.Shelves[3].Items, i => Assert.StartsWith("UC", Assert.IsType<TileItem>(i).Item.BrowseId));
     }
 }
