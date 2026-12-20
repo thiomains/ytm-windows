@@ -364,8 +364,14 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
     [ObservableProperty] public partial IReadOnlyList<ArtistRef> AuthorArtists { get; set; } = [];
 
     /// <summary>Bearbeitbare Angaben, nur bei eigenen Playlists (3B).</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsOwn))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsOwn), nameof(CanReorder))]
     public partial PlaylistEditInfo? Edit { get; set; }
+
+    /// <summary>
+    /// Ziehen zum Umsortieren (3B.5): nur in eigenen Playlists und erst, wenn alle Titel geladen sind (sonst
+    /// stimmen die Plätze nicht).
+    /// </summary>
+    public bool CanReorder => Edit is { CanReorder: true } && !IsLoading && !IsLoadingMore;
 
     public bool IsOwn => Edit is not null;
 
@@ -373,8 +379,8 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
     public event EventHandler<string>? EditFailed;
     [ObservableProperty] public partial string? Meta { get; set; }
     [ObservableProperty] public partial ImageSource? Cover { get; set; }
-    [ObservableProperty] public partial bool IsLoading { get; set; }
-    [ObservableProperty] public partial bool IsLoadingMore { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanReorder))] public partial bool IsLoading { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanReorder))] public partial bool IsLoadingMore { get; set; }
     [ObservableProperty] public partial string? Error { get; set; }
     [ObservableProperty] public partial bool IsEmpty { get; set; }
 
@@ -462,6 +468,31 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         Edit = changed.Edit;
         Title = changed.Edit.Title;
         if (changed.Header is { } h) Meta = MetaText(h);
+    }
+
+    /// <summary>
+    /// Die ListView hat <paramref name="row"/> von <paramref name="from"/> an ihren neuen Platz gezogen: YouTube
+    /// bekommt den Platz dahinter als Nachfolger (ohne Nachfolger ans Ende). Bei Fehler zurück an den alten Platz.
+    /// </summary>
+    public async Task MoveAsync(TrackItemViewModel row, int from)
+    {
+        var to = Tracks.IndexOf(row);
+        if (Edit is not { } edit || row.Track.SetVideoId is not { } setId || to < 0 || to == from) return;
+        Renumber();
+        var before = to + 1 < Tracks.Count ? Tracks[to + 1].Track.SetVideoId : null;
+        string? error;
+        try
+        {
+            var result = await api.MoveInPlaylistAsync(edit.PlaylistId, setId, before);
+            error = result.Succeeded ? null : result.Message ?? "YouTube Music hat das Verschieben abgelehnt.";
+        }
+        catch (Exception ex) { error = Ui.ErrorText(ex); }
+        if (error is null) return;
+
+        var now = Tracks.IndexOf(row);
+        if (now >= 0 && from < Tracks.Count) Tracks.Move(now, from);
+        Renumber();
+        EditFailed?.Invoke(this, "Die Reihenfolge konnte nicht gespeichert werden. " + error);
     }
 
     // Nummern folgen dem Platz in der Liste; „Abspielen ab“ nutzt sie als Index

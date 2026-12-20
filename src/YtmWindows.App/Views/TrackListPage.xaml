@@ -16,6 +16,11 @@
             Padding="22,0,22,24"
             ItemContainerStyle="{StaticResource TrackRowStyle}"
             DoubleTapped="List_DoubleTapped"
+            CanReorderItems="{x:Bind VM.CanReorder, Mode=OneWay}"
+            CanDragItems="{x:Bind VM.CanReorder, Mode=OneWay}"
+            AllowDrop="{x:Bind VM.CanReorder, Mode=OneWay}"
+            DragItemsStarting="List_DragItemsStarting"
+            DragItemsCompleted="List_DragItemsCompleted"
             ContextRequested="List_ContextRequested"
             KeyDown="List_KeyDown">
 

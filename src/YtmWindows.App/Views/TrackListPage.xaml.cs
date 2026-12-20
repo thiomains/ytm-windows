@@ -52,6 +52,21 @@ public sealed partial class TrackListPage : Page
         if ((e.OriginalSource as FrameworkElement)?.DataContext is TrackItemViewModel item) VM.PlayFrom(item);
     }
 
+    private int _dragFrom = -1;
+
+    private void List_DragItemsStarting(object sender, DragItemsStartingEventArgs e)
+    {
+        if (!VM.CanReorder || e.Items is not [TrackItemViewModel row]) { e.Cancel = true; return; }
+        _dragFrom = VM.Tracks.IndexOf(row);
+    }
+
+    // Die ListView hat die Zeile schon verschoben; YouTube zieht nach
+    private void List_DragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args)
+    {
+        if (args.Items is [TrackItemViewModel row] && _dragFrom >= 0) _ = VM.MoveAsync(row, _dragFrom);
+        _dragFrom = -1;
+    }
+
     private void List_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);
 
     private void List_KeyDown(object sender, KeyRoutedEventArgs e)
