@@ -1,0 +1,31 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.UI.Xaml.Media;
+using YtmWindows.App.Helpers;
+using YtmWindows.Core.Models;
+using YtmWindows.Core.Playback;
+
+namespace YtmWindows.App.ViewModels;
+
+/// <summary>Eine Zeile im Warteschlangen-Panel.</summary>
+public sealed partial class QueueRowViewModel(QueueEntry entry) : ObservableObject
+{
+    private ImageSource? _cover;
+
+    public QueueEntry Entry { get; } = entry;
+    public Track Track => Entry.Track;
+    public string Title => Track.Title;
+    public string Duration => Ui.Duration(Track.Duration);
+    public ImageSource? Cover => _cover ??= Ui.Image(Thumbnails.Best(Track.Thumbnails, 80), 40);
+
+    /// <summary>Der laufende Platz (derselbe Titel kann mehrfach in der Liste stehen).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowDuration), nameof(CanRemove))]
+    public partial bool IsCurrent { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowDuration), nameof(CanRemove))]
+    public partial bool IsHovered { get; set; }
+
+    public bool ShowDuration => !IsHovered;
+    public bool CanRemove => IsHovered && !IsCurrent;
+}

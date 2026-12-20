@@ -108,6 +108,10 @@
             </Button>
             <Slider Width="110" Minimum="0" Maximum="100" VerticalAlignment="Center"
                     Value="{x:Bind Player.Volume, Mode=TwoWay}" />
+            <Button Style="{StaticResource TransportButtonStyle}" Margin="8,0,0,0" Click="Queue_Click"
+                    ToolTipService.ToolTip="Warteschlange">
+                <FontIcon x:Name="QueueIcon" Glyph="&#xE8FD;" FontSize="16" />
+            </Button>
         </StackPanel>
     </Grid>
 </UserControl>

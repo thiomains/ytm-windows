@@ -113,6 +113,33 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
     public event EventHandler<string>? Error;
 
+    /// <summary>Plätze in Abspielreihenfolge (für das Warteschlangen-Panel).</summary>
+    public IReadOnlyList<QueueEntry> QueueEntries => _queue.Entries;
+    public QueueEntry? CurrentEntry => _queue.CurrentEntry;
+
+    /// <summary>Jede Änderung der Warteschlange, auch aus Menüs, Mix und Autoplay (UI-Thread).</summary>
+    public event Action? QueueChanged
+    {
+        add => _queue.Changed += value;
+        remove => _queue.Changed -= value;
+    }
+
+    /// <summary>Klick im Panel: ab diesem Platz weiterspielen. Mix und Autoplay laufen weiter.</summary>
+    public void JumpTo(QueueEntry entry)
+    {
+        if (!_queue.JumpTo(entry)) return;
+        _consecutiveErrors = 0;
+        _ = LoadCurrentAsync(autoplay: true);
+    }
+
+    /// <summary>Aus der Warteschlange nehmen (nicht den laufenden Titel).</summary>
+    public void Remove(QueueEntry entry)
+    {
+        if (!_queue.Remove(entry)) return;
+        PrefetchNext();
+        _ = FillAsync(); // jetzt folgen vielleicht zu wenige Titel
+    }
+
     [ObservableProperty] public partial Track? Current { get; private set; }
     [ObservableProperty] public partial ImageSource? Cover { get; private set; }
     [ObservableProperty] public partial bool IsPlaying { get; private set; }

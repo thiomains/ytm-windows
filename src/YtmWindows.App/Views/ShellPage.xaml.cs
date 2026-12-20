@@ -92,6 +92,13 @@ public sealed partial class ShellPage : Page
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => App.MainWindow.SetPassthrough(Player.InteractiveElements));
     }
 
+    /// <summary>Warteschlangen-Panel auf- oder zuklappen (Knopf rechts in der Player-Leiste).</summary>
+    public void ToggleQueue()
+    {
+        Queue.IsOpen = !Queue.IsOpen;
+        Player.ShowQueueOpen(Queue.IsOpen);
+    }
+
     public void ShowError(string message) => ShowBar(message, InfoBarSeverity.Error);
 
     /// <summary>Kurze Bestätigung (z. B. „Link kopiert“) in derselben Leiste.</summary>

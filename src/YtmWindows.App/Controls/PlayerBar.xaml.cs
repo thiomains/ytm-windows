@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
+using YtmWindows.App.Views;
 using YtmWindows.Core;
 using YtmWindows.Core.Models;
 
@@ -68,6 +69,11 @@ public sealed partial class PlayerBar : UserControl
         if (_updatingSlider || _dragging) return;
         if (Math.Abs(e.NewValue - Player.PositionSeconds) > 1.5) Player.Seek(e.NewValue);
     }
+
+    private void Queue_Click(object sender, RoutedEventArgs e) => ShellPage.Current?.ToggleQueue();
+
+    /// <summary>Knopf rot, solange das Warteschlangen-Panel offen ist.</summary>
+    public void ShowQueueOpen(bool open) => QueueIcon.Foreground = Ui.ActiveBrush(open);
 
     private void PlayPause_Click(object sender, RoutedEventArgs e) => Player.TogglePlayPause();
     private void Previous_Click(object sender, RoutedEventArgs e) => Player.Previous();

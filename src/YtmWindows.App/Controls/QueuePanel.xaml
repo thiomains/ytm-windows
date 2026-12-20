@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="YtmWindows.App.Controls.QueuePanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:YtmWindows.App.Helpers"
+    xmlns:vm="using:YtmWindows.App.ViewModels">
+
+    <Grid BorderThickness="1,0,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Nächster Titel" FontSize="20" FontWeight="Bold" Margin="20,18,20,10" />
+
+        <!-- ListView (virtualisiert): Lieblingssongs haben tausende Titel -->
+        <ListView x:Name="List" Grid.Row="1" Padding="8,0,8,16" SelectionMode="Single" IsItemClickEnabled="True"
+                  ItemClick="List_ItemClick" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
+                    <Setter Property="Padding" Value="8,0,8,0" />
+                    <Setter Property="MinWidth" Value="0" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:QueueRowViewModel">
+                    <Grid ColumnSpacing="10" Background="Transparent" PointerEntered="Row_PointerEntered"
+                          PointerExited="Row_PointerExited" PointerCanceled="Row_PointerExited">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Width="40" Height="40" CornerRadius="4" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                            <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                            <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsCurrent), Mode=OneWay}">
+                                <FontIcon Glyph="&#xE995;" FontSize="16" Foreground="{StaticResource BrandTextBrush}" />
+                            </Grid>
+                        </Grid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" MaxLines="1"
+                                       Foreground="{x:Bind h:Ui.ActiveBrush(IsCurrent), Mode=OneWay}" />
+                            <TextBlock h:NameLinks.Artists="{x:Bind Track.Artists}" FontSize="12" HorizontalAlignment="Left"
+                                       Style="{StaticResource SecondaryTextStyle}" />
+                        </StackPanel>
+                        <Grid Grid.Column="2" MinWidth="60">
+                            <TextBlock Text="{x:Bind Duration}" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                       Style="{StaticResource SecondaryTextStyle}"
+                                       Visibility="{x:Bind h:Ui.Visible(ShowDuration), Mode=OneWay}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
+                                <Button Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="More_Click"
+                                        ToolTipService.ToolTip="Weitere Aktionen">
+                                    <FontIcon Glyph="&#xE712;" FontSize="14" />
+                                </Button>
+                                <Button Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="Remove_Click"
+                                        ToolTipService.ToolTip="Aus der Warteschlange entfernen"
+                                        Visibility="{x:Bind h:Ui.Visible(CanRemove), Mode=OneWay}">
+                                    <FontIcon Glyph="&#xE711;" FontSize="12" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <TextBlock x:Name="EmptyText" Grid.Row="1" Text="Die Warteschlange ist leer." HorizontalAlignment="Center"
+                   VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
+    </Grid>
+</UserControl>

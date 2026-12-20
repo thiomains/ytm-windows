@@ -13,9 +13,13 @@
             <RowDefinition Height="68" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
 
         <!-- Titelleiste mit Player (Apple-Music-Layout) -->
-        <Grid x:Name="TopBar" Background="Transparent">
+        <Grid x:Name="TopBar" Grid.ColumnSpan="2" Background="Transparent">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="260" />
                 <ColumnDefinition Width="*" />
@@ -29,6 +33,9 @@
             </StackPanel>
             <c:PlayerBar x:Name="Player" Grid.Column="1" />
         </Grid>
+
+        <!-- Rechts ausklappbar; schiebt die Seite zusammen, statt sie zu verdecken -->
+        <c:QueuePanel x:Name="Queue" Grid.Row="1" Grid.Column="1" Width="360" Visibility="Collapsed" />
 
         <NavigationView
             x:Name="Nav"

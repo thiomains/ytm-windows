@@ -33,6 +33,9 @@ public sealed class PlayQueue(Random? random = null)
     private List<QueueEntry> _order = [];
     private int _index = -1;
 
+    /// <summary>Nach jeder Änderung an Reihenfolge, Inhalt oder aktuellem Titel (für das Warteschlangen-Panel).</summary>
+    public event Action? Changed;
+
     /// <summary>Abspielreihenfolge (bei Zufall gemischt).</summary>
     public IReadOnlyList<QueueEntry> Entries => _order;
 
@@ -74,6 +77,7 @@ public sealed class PlayQueue(Random? random = null)
         IsShuffle = shuffle;
         _order = shuffle ? Shuffled(start) : [.. entries];
         _index = _order.IndexOf(start);
+        Changed?.Invoke();
         return true;
     }
 
@@ -82,6 +86,7 @@ public sealed class PlayQueue(Random? random = null)
         _original = [];
         _order = [];
         _index = -1;
+        Changed?.Invoke();
     }
 
     /// <summary>
@@ -95,6 +100,7 @@ public sealed class PlayQueue(Random? random = null)
         if (CurrentEntry is not { } cur) return;
         _order = on ? Shuffled(cur) : [.. _original];
         _index = Math.Max(0, _order.IndexOf(cur));
+        Changed?.Invoke();
     }
 
     /// <summary>„Als Nächstes abspielen“: direkt hinter den aktuellen Titel, auch bei Zufall.</summary>
@@ -106,6 +112,7 @@ public sealed class PlayQueue(Random? random = null)
         if (CurrentEntry is not { } cur) return StartWith(entries);
         _order.InsertRange(_index + 1, entries);
         _original.InsertRange(_original.IndexOf(cur) + 1, entries);
+        Changed?.Invoke();
         return false;
     }
 
@@ -118,6 +125,7 @@ public sealed class PlayQueue(Random? random = null)
         if (CurrentEntry is null) return StartWith(entries);
         _order.InsertRange(FirstAutoplay(_order), entries);
         _original.InsertRange(FirstAutoplay(_original), entries);
+        Changed?.Invoke();
         return false;
     }
 
@@ -135,6 +143,7 @@ public sealed class PlayQueue(Random? random = null)
         if (!IsShuffle)
         {
             _order.InsertRange(FirstAutoplay(_order), entries);
+            Changed?.Invoke();
             return false;
         }
         foreach (var e in entries)
@@ -143,6 +152,7 @@ public sealed class PlayQueue(Random? random = null)
             var end = FirstAutoplay(_order);
             _order.Insert(_random.Next(_index + 1, end + 1), e);
         }
+        Changed?.Invoke();
         return false;
     }
 
@@ -153,6 +163,7 @@ public sealed class PlayQueue(Random? random = null)
         if (entries.Count == 0 || CurrentEntry is null) return;
         _order.AddRange(entries);
         _original.AddRange(entries);
+        Changed?.Invoke();
     }
 
     /// <summary>Entfernt alle Autoplay-Titel, die noch nicht dran waren (Autoplay ausgeschaltet).</summary>
@@ -160,6 +171,7 @@ public sealed class PlayQueue(Random? random = null)
     {
         _order.RemoveAll(e => e.IsAutoplay);
         _original.RemoveAll(e => e.IsAutoplay);
+        Changed?.Invoke();
     }
 
     /// <summary>
@@ -172,6 +184,7 @@ public sealed class PlayQueue(Random? random = null)
         else if (Repeat == RepeatMode.All) _index = 0;
         else return false;
         _order[_index].IsAutoplay = false;
+        Changed?.Invoke();
         return true;
     }
 
@@ -180,6 +193,34 @@ public sealed class PlayQueue(Random? random = null)
     {
         if (_index <= 0) return false;
         _index--;
+        Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>
+    /// Springt zu diesem Platz (Klick im Panel). Ein Sprung in den Autoplay-Bereich macht alle Titel bis dahin zu
+    /// normalen, damit Autoplay immer hinter den eigenen Titeln bleibt.
+    /// </summary>
+    /// <returns>false, wenn der Eintrag nicht (mehr) in der Warteschlange steht.</returns>
+    public bool JumpTo(QueueEntry entry)
+    {
+        var i = _order.IndexOf(entry);
+        if (i < 0) return false;
+        _index = i;
+        for (var k = 0; k <= i; k++) _order[k].IsAutoplay = false;
+        Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>Entfernt einen Platz. Der laufende Titel bleibt immer stehen.</summary>
+    public bool Remove(QueueEntry entry)
+    {
+        var i = _order.IndexOf(entry);
+        if (i < 0 || i == _index) return false;
+        _order.RemoveAt(i);
+        _original.Remove(entry);
+        if (i < _index) _index--;
+        Changed?.Invoke();
         return true;
     }
 
@@ -197,6 +238,7 @@ public sealed class PlayQueue(Random? random = null)
         _original = entries;
         _order = IsShuffle ? Shuffled(entries[0]) : [.. entries];
         _index = 0;
+        Changed?.Invoke();
         return true;
     }
 

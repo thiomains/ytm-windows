@@ -33,6 +33,7 @@ public static class ContextMenus
     public static MenuFlyout? For(object? item) => item switch
     {
         TrackItemViewModel row => ForTrack(row.Track),
+        QueueRowViewModel queued => ForQueued(queued.Entry),
         ShelfItemViewModel entry => For(entry.Item),
         LibraryItemViewModel saved => ForTile(new TileItem(saved.Item)),
         SearchSuggestionViewModel { Hit: { } hit } => For(hit),
@@ -82,6 +83,16 @@ public static class ContextMenus
         }
         Group(menu, pages);
         Group(menu, [Share(MusicLinks.ForTrack(id))]);
+        return menu;
+    }
+
+    /// <summary>Song-Menü einer Zeile im Warteschlangen-Panel: zusätzlich „Aus Warteschlange entfernen“.</summary>
+    public static MenuFlyout ForQueued(QueueEntry entry)
+    {
+        var menu = ForTrack(entry.Track);
+        if (ReferenceEquals(entry, Playback.CurrentEntry)) return menu; // der laufende Titel bleibt
+        menu.Items.Insert(0, Item("Aus der Warteschlange entfernen", "\uE74D", () => Playback.Remove(entry)));
+        menu.Items.Insert(1, new MenuFlyoutSeparator());
         return menu;
     }
 
