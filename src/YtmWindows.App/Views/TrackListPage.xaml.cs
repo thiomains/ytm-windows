@@ -20,6 +20,7 @@ public sealed partial class TrackListPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         VM.Attach();
+        if (ShellPage.Current is { } shell) shell.PlaylistChanged += OnPlaylistChanged;
         if (e.Parameter is TrackListArgs args)
         {
             _args = args;
@@ -30,7 +31,17 @@ public sealed partial class TrackListPage : Page
         }
     }
 
-    protected override void OnNavigatedFrom(NavigationEventArgs e) => VM.Detach();
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        VM.Detach();
+        if (ShellPage.Current is { } shell) shell.PlaylistChanged -= OnPlaylistChanged;
+    }
+
+    // Titel wurden über den Dialog hinzugefügt: die gezeigte Playlist neu laden
+    private void OnPlaylistChanged(object? sender, string playlistId)
+    {
+        if (_args is not null && _args.BrowseId == "VL" + playlistId) _ = VM.LoadAsync(_args);
+    }
 
     private void List_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {

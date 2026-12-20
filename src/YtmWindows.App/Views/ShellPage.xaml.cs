@@ -518,6 +518,67 @@ public sealed partial class ShellPage : Page
         }
     }
 
+    /// <summary>
+    /// „Zu Playlist hinzufügen“ (3B.2): Dialog mit den eigenen Playlists. „Musik, die ich mag“ ist ein Like; steht ein
+    /// Titel schon in der Playlist, fragt die App wie das Web nach („Trotzdem hinzufügen“).
+    /// </summary>
+    public async Task AddToPlaylistAsync(IReadOnlyList<Track> tracks)
+    {
+        var ids = tracks.Where(t => t.IsAvailable).Select(t => t.VideoId).ToList();
+        if (ids.Count == 0 || XamlRoot is null || PlaylistDialogs.IsOpen) return;
+        IReadOnlyList<PlaylistTarget> targets;
+        try { targets = await _api.GetPlaylistTargetsAsync(ids[0]); }
+        catch (Exception ex)
+        {
+            Log.Error("Playlists für den Dialog nicht ladbar", ex);
+            ShowError("Die Playlists konnten nicht geladen werden. " + Ui.ErrorText(ex));
+            return;
+        }
+        // Mehrere Titel auf einmal „mögen“ gibt es im Web nicht
+        if (ids.Count > 1) targets = targets.Where(t => !t.IsLikedMusic).ToList();
+
+        switch (await PlaylistDialogs.PickPlaylistAsync(XamlRoot, targets))
+        {
+            case { CreateNew: true }:
+                await CreatePlaylistAsync(ids);
+                break;
+            case { Target: { IsLikedMusic: true } liked }:
+                if (await _likes.SetAsync(ids[0], LikeStatus.Like)) ShowInfo($"Zu „{liked.Title}“ hinzugefügt.");
+                break;
+            case { Target: { } target }:
+                await AddToPlaylistAsync(target, ids);
+                break;
+        }
+    }
+
+    private async Task AddToPlaylistAsync(PlaylistTarget target, IReadOnlyList<string> ids)
+    {
+        try
+        {
+            var result = await _api.AddToPlaylistAsync(target.PlaylistId, ids);
+            if (result.Status == PlaylistEditStatus.Duplicate)
+            {
+                if (!await PlaylistDialogs.ConfirmDuplicateAsync(XamlRoot, result.Message, target.Title)) return;
+                result = await _api.AddToPlaylistAsync(target.PlaylistId, ids, allowDuplicates: true);
+            }
+            if (!result.Succeeded)
+            {
+                ShowError(result.Message ?? "Der Titel konnte nicht hinzugefügt werden.");
+                return;
+            }
+            ShowInfo($"Zu „{target.Title}“ hinzugefügt.");
+            PlaylistChanged?.Invoke(this, target.PlaylistId);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Hinzufügen zu {target.PlaylistId} fehlgeschlagen", ex);
+            ShowError("Der Titel konnte nicht hinzugefügt werden. " + Ui.ErrorText(ex));
+        }
+    }
+
+    /// <summary>Eine eigene Playlist hat sich geändert (Playlist-ID); eine offene Seite dazu lädt neu.</summary>
+    public event EventHandler<string>? PlaylistChanged;
+
     private void NewPlaylist_Click(object sender, RoutedEventArgs e) => _ = NewPlaylistAsync();
 
     /// <summary>„Neue Playlist“ aus Seitenleiste oder Mediathek: anlegen und gleich öffnen.</summary>

@@ -62,6 +62,7 @@ public static class ContextMenus
         menu.Items.Add(Item("Mix starten", "\uE93E", () => Playback.PlayWithMix(track), playable));
         menu.Items.Add(Item("Als Nächstes abspielen", "\uE893", () => Playback.PlayNext([track]), playable));
         menu.Items.Add(Item("In die Wiedergabeliste", "\uE710", () => Playback.AddToQueue([track]), playable));
+        menu.Items.Add(Item("Zu Playlist hinzufügen", "\uECC8", () => _ = ShellPage.Current?.AddToPlaylistAsync([track]), playable));
         menu.Items.Add(new MenuFlyoutSeparator());
         menu.Items.Add(Item(like == LikeStatus.Like ? "„Gefällt mir“ entfernen" : "Gefällt mir", "\uE8E1",
             () => _ = Likes.ToggleLikeAsync(id), playable));

@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Media;
 using YtmWindows.Core.Models;
 
 namespace YtmWindows.App.Helpers;
@@ -83,4 +85,95 @@ public static class PlaylistDialogs
         PlaylistPrivacy.Unlisted => "Für jeden aufrufbar, der den Link hat",
         _ => "Nur für dich aufrufbar",
     };
+
+    /// <summary>Was im Dialog „Zu Playlist hinzufügen“ gewählt wurde: eine Playlist oder „Neue Playlist“.</summary>
+    public sealed record AddChoice(PlaylistTarget? Target, bool CreateNew);
+
+    /// <summary>
+    /// Dialog „Zu Playlist hinzufügen“: Liste der eigenen Playlists (Cover, Titel, Anzahl) und „Neue Playlist“.
+    /// Ein Klick wählt und schließt. null bei Abbruch.
+    /// </summary>
+    public static async Task<AddChoice?> PickPlaylistAsync(XamlRoot root, IReadOnlyList<PlaylistTarget> targets)
+    {
+        AddChoice? choice = null;
+        var dialog = new ContentDialog { XamlRoot = root, Title = "Zu Playlist hinzufügen", CloseButtonText = "Abbrechen" };
+
+        var list = new ListView
+        {
+            SelectionMode = ListViewSelectionMode.None,
+            IsItemClickEnabled = true,
+            MaxHeight = 420,
+            Width = 380,
+        };
+        foreach (var target in targets) list.Items.Add(TargetRow(target));
+        list.ItemClick += (_, e) =>
+        {
+            if (e.ClickedItem is FrameworkElement { Tag: PlaylistTarget t })
+            {
+                choice = new AddChoice(t, false);
+                dialog.Hide();
+            }
+        };
+
+        var create = new Button { HorizontalAlignment = HorizontalAlignment.Left };
+        create.Content = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Children = { new FontIcon { Glyph = "\uE710", FontSize = 14 }, new TextBlock { Text = "Neue Playlist" } },
+        };
+        create.Click += (_, _) =>
+        {
+            choice = new AddChoice(null, true);
+            dialog.Hide();
+        };
+
+        dialog.Content = new StackPanel { Spacing = 12, Children = { create, list } };
+        await ShowAsync(dialog);
+        return choice;
+    }
+
+    private static Grid TargetRow(PlaylistTarget target)
+    {
+        var row = new Grid { Tag = target, ColumnSpacing = 12, Padding = new Thickness(0, 6, 0, 6) };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var cover = new Border
+        {
+            Width = 44,
+            Height = 44,
+            CornerRadius = new CornerRadius(4),
+            Background = (Brush)Application.Current.Resources["ControlFillColorSecondaryBrush"],
+            Child = new Image { Source = Ui.Image(Thumbnails.Best(target.Thumbnails, 88), 44), Stretch = Stretch.UniformToFill },
+        };
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(new TextBlock { Text = target.Title, TextTrimming = TextTrimming.CharacterEllipsis });
+        if (!string.IsNullOrEmpty(target.Subtitle))
+            text.Children.Add(new TextBlock
+            {
+                Text = target.Subtitle,
+                FontSize = 12,
+                Style = (Style)Application.Current.Resources["SecondaryTextStyle"],
+            });
+        Grid.SetColumn(text, 1);
+        row.Children.Add(cover);
+        row.Children.Add(text);
+        AutomationProperties.SetName(row, target.Title);
+        return row;
+    }
+
+    /// <summary>Rückfrage, wenn der Titel schon in der Playlist steht (Hinweis des Webs). true = trotzdem hinzufügen.</summary>
+    public static async Task<bool> ConfirmDuplicateAsync(XamlRoot root, string? message, string playlistTitle)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = root,
+            Title = playlistTitle,
+            Content = new TextBlock { Text = message ?? "Dieser Titel ist schon in der Playlist enthalten.", TextWrapping = TextWrapping.Wrap },
+            PrimaryButtonText = "Trotzdem hinzufügen",
+            CloseButtonText = "Abbrechen",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        return await ShowAsync(dialog) == ContentDialogResult.Primary;
+    }
 }
