@@ -2,8 +2,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using YtmWindows.App.Helpers;
@@ -791,23 +793,40 @@ public sealed partial class ShellPage : Page
             case NotifyCollectionChangedAction.Add when e.NewItems is not null:
                 var at = e.NewStartingIndex < 0 ? Nav.MenuItems.Count : start + e.NewStartingIndex;
                 foreach (LibraryItem p in e.NewItems)
-                    Nav.MenuItems.Insert(at++, new NavigationViewItem
-                    {
-                        Content = p.Title,
-                        Tag = p,
-                        Icon = new FontIcon { Glyph = "\uE8D6" },
-                    });
+                {
+                    var item = new NavigationViewItem { Icon = new FontIcon { Glyph = "\uE8D6" } };
+                    FillPlaylistItem(item, p);
+                    Nav.MenuItems.Insert(at++, item);
+                }
                 break;
             case NotifyCollectionChangedAction.Remove when e.OldStartingIndex >= 0:
                 for (var i = 0; i < (e.OldItems?.Count ?? 0); i++) Nav.MenuItems.RemoveAt(start + e.OldStartingIndex);
                 break;
             case NotifyCollectionChangedAction.Replace when e.NewItems is [LibraryItem changed]:
-                if (Nav.MenuItems[start + e.NewStartingIndex] is NavigationViewItem entry)
-                {
-                    entry.Content = changed.Title;
-                    entry.Tag = changed;
-                }
+                if (Nav.MenuItems[start + e.NewStartingIndex] is NavigationViewItem entry) FillPlaylistItem(entry, changed);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Eintrag der Seitenleiste wie im Web (3C.5): Name und darunter der Ersteller. Der Untertitel der Mediathek
+    /// lautet „Thimo • 457 Titel“, „YouTube Music“ oder „Für Thimo erstellt • 100 Songs“; nur der Teil vor „ • “ zählt.
+    /// </summary>
+    private static void FillPlaylistItem(NavigationViewItem item, LibraryItem p)
+    {
+        item.Tag = p;
+        AutomationProperties.SetName(item, p.Title); // der Name des Eintrags sonst der Typ des Inhalts
+        var creator = p.Subtitle?.Split(" • ")[0].Trim();
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(0, 4, 0, 4) };
+        text.Children.Add(new TextBlock { Text = p.Title, TextTrimming = TextTrimming.CharacterEllipsis });
+        if (!string.IsNullOrEmpty(creator))
+            text.Children.Add(new TextBlock
+            {
+                Text = creator,
+                FontSize = 11,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            });
+        item.Content = text;
     }
 }
