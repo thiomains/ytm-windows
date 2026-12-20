@@ -27,7 +27,7 @@ public static class Ui
     public static Style CardButtonStyle(bool primary) =>
         (Style)Application.Current.Resources[primary ? "AccentButtonStyle" : "DefaultButtonStyle"];
 
-    private static Brush AppBrush(string key) => (Brush)Application.Current.Resources[key];
+    public static Brush AppBrush(string key) => (Brush)Application.Current.Resources[key];
 
     /// <summary>Künstlerbilder rund, Cover leicht abgerundet.</summary>
     public static CornerRadius CoverRadius(bool round, double size) =>

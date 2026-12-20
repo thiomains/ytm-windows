@@ -10,14 +10,19 @@ public sealed partial class Templates : ResourceDictionary
     public Templates() => InitializeComponent();
 }
 
-/// <summary>Künstler rund, alles andere eckig.</summary>
+/// <summary>Künstler rund, Stimmungen und Genres als Knöpfe, alles andere eckig.</summary>
 public sealed partial class TileTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? Square { get; set; }
     public DataTemplate? Round { get; set; }
+    public DataTemplate? Genre { get; set; }
 
-    protected override DataTemplate? SelectTemplateCore(object item) =>
-        item is TileViewModel { IsArtist: true } ? Round : Square;
+    protected override DataTemplate? SelectTemplateCore(object item) => item switch
+    {
+        ShelfItemViewModel { IsGenre: true } => Genre,
+        TileViewModel { IsArtist: true } => Round,
+        _ => Square,
+    };
 
     protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
 }

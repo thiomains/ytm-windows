@@ -25,21 +25,33 @@ public sealed partial class ShelfGridViewModel(YouTubeMusicApi api) : Observable
     [ObservableProperty] public partial string? Error { get; set; }
     [ObservableProperty] public partial bool IsEmpty { get; set; }
 
+    /// <summary>Länder der Charts (3D.3); bei allen anderen Seiten leer.</summary>
+    [ObservableProperty] public partial IReadOnlyList<ChartCountry> Countries { get; set; } = [];
+
     public bool HasContent => Shelves.Count > 0;
 
-    public async Task LoadAsync(ShelfGridArgs args)
+    /// <param name="country">Nur Charts: <see cref="ChartCountry.Code"/> des gewählten Landes (sonst das des Kontos).</param>
+    public async Task LoadAsync(ShelfGridArgs args, string? country = null)
     {
         _cts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
         Args = args;
         Shelves.Clear();
+        Countries = [];
         ShowTitle(args.Title, null);
         Error = null;
         IsEmpty = false;
         IsLoading = true;
         try
         {
-            var page = await api.GetShelfPageAsync(args.BrowseId, args.Params, cts.Token);
+            ShelfPage page;
+            if (args.BrowseId == YouTubeMusicApi.ChartsBrowseId)
+            {
+                var charts = await api.GetChartsAsync(country, cts.Token);
+                page = charts.Page;
+                if (!cts.IsCancellationRequested) Countries = charts.Countries;
+            }
+            else page = await api.GetShelfPageAsync(args.BrowseId, args.Params, cts.Token);
             if (cts.IsCancellationRequested) return;
             ShowTitle(args.Title, page.Title);
             foreach (var shelf in page.Shelves) Shelves.Add(shelf);

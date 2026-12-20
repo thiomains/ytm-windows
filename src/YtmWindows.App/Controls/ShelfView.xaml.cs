@@ -63,7 +63,7 @@ public sealed partial class ShelfView : UserControl
         MoreButton.Visibility = Ui.Visible(shelf?.More is { } more && ShellPage.CanOpen(more));
 
         var layout = shelf?.Layout ?? ShelfLayout.Carousel;
-        var horizontal = layout is ShelfLayout.Carousel or ShelfLayout.QuickPicks or ShelfLayout.SongGrid;
+        var horizontal = layout is ShelfLayout.Carousel or ShelfLayout.QuickPicks or ShelfLayout.SongGrid or ShelfLayout.ButtonRows;
         RowView.ItemsSource = null;
         ListView.ItemsSource = null;
         WrapView.ItemsSource = null;
@@ -76,6 +76,9 @@ public sealed partial class ShelfView : UserControl
         {
             case ShelfLayout.Carousel:
                 SetRowLayout("OneRowPanel", (DataTemplateSelector)Application.Current.Resources["TileTemplateSelector"], null);
+                break;
+            case ShelfLayout.ButtonRows:
+                SetRowLayout("FourRowPanel", (DataTemplateSelector)Application.Current.Resources["TileTemplateSelector"], null);
                 break;
             case ShelfLayout.QuickPicks:
                 SetRowLayout("TwoRowPanel", null, (DataTemplate)Application.Current.Resources["TileCompactTemplate"]);

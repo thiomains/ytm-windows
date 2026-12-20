@@ -379,6 +379,10 @@ public sealed partial class ShellPage : Page
             case TileItem tile:
                 OpenPage(tile);
                 break;
+            case GenreItem genre when CanOpenPage(genre.BrowseId, genre.Params):
+                ContentFrame.Navigate(typeof(ShelfGridPage), new ShelfGridArgs(genre.BrowseId, genre.Params, genre.Title),
+                    new EntranceNavigationTransitionInfo());
+                break;
         }
     }
 
@@ -429,7 +433,14 @@ public sealed partial class ShellPage : Page
 
     /// <summary>Feeds mit „Mehr“-Ziel, die die App als Kachelraster zeigen kann (dazu alle MPAD…-Diskografien).</summary>
     private static readonly string[] GridFeeds =
-        ["FEmusic_mixed_for_you", "FEmusic_new_releases_albums", "FEmusic_moods_and_genres_category"];
+    [
+        "FEmusic_mixed_for_you", "FEmusic_new_releases_albums", "FEmusic_moods_and_genres_category",
+        // Entdecken (3D): Einstieg, Neuerscheinungen, Videos, Stimmungen & Genres, Charts
+        ExploreBrowseId, "FEmusic_new_releases", "FEmusic_new_releases_videos", "FEmusic_moods_and_genres",
+        YouTubeMusicApi.ChartsBrowseId,
+    ];
+
+    public const string ExploreBrowseId = "FEmusic_explore";
 
     private static bool IsGridPage(string browseId) => browseId.StartsWith("MPAD") || GridFeeds.Contains(browseId);
 
@@ -734,6 +745,7 @@ public sealed partial class ShellPage : Page
             case "albums": Navigate(typeof(LibraryPage), LibrarySection.Albums); break;
             case "artists": Navigate(typeof(LibraryPage), LibrarySection.Artists); break;
             case "subscriptions": Navigate(typeof(LibraryPage), LibrarySection.Subscriptions); break;
+            case "explore": Navigate(typeof(ShelfGridPage), new ShelfGridArgs(ExploreBrowseId, null, "Entdecken")); break;
             case "history": Navigate(typeof(HistoryPage), null); break;
             case "songs": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LibraryTitlesBrowseId, "Titel")); break;
             case "liked": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LikedMusicBrowseId, "Lieblingssongs")); break;
@@ -764,6 +776,7 @@ public sealed partial class ShellPage : Page
             LibrarySection.Albums => Item("albums"),
             LibrarySection.Artists => Item("artists"),
             LibrarySection.Subscriptions => Item("subscriptions"),
+            ShelfGridArgs { BrowseId: ExploreBrowseId } => Item("explore"),
             TrackListArgs { BrowseId: YouTubeMusicApi.LikedMusicBrowseId } => Item("liked"),
             TrackListArgs { BrowseId: YouTubeMusicApi.LibraryTitlesBrowseId } => Item("songs"),
             TrackListArgs a => Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag is LibraryItem p && p.BrowseId == a.BrowseId),

@@ -71,7 +71,17 @@
         </Grid>
     </DataTemplate>
 
+    <!-- Stimmungen, Genres und Einstiege von Entdecken: Knopf mit farbigem Streifen links -->
+    <DataTemplate x:Key="GenreTemplate" x:DataType="vm:ShelfItemViewModel">
+        <Grid Width="210" Height="52" Margin="6" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+            <Border Width="6" HorizontalAlignment="Left" Background="{x:Bind GenreBrush}" />
+            <TextBlock Text="{x:Bind Title}" Margin="22,0,12,0" VerticalAlignment="Center" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" MaxLines="1" />
+        </Grid>
+    </DataTemplate>
+
     <s:TileTemplateSelector x:Key="TileTemplateSelector"
                             Square="{StaticResource TileSquareTemplate}"
-                            Round="{StaticResource TileRoundTemplate}" />
+                            Round="{StaticResource TileRoundTemplate}"
+                            Genre="{StaticResource GenreTemplate}" />
 </ResourceDictionary>

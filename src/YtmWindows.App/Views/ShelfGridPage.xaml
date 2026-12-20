@@ -11,11 +11,15 @@
     <Grid>
         <ScrollViewer x:Name="Scroller">
             <StackPanel Padding="30,0,30,32">
-                <StackPanel Margin="6,28,0,18">
-                    <TextBlock Text="{x:Bind VM.Subtitle, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}"
-                               Visibility="{x:Bind h:Ui.Visible(VM.HasSubtitle), Mode=OneWay}" />
-                    <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" />
-                </StackPanel>
+                <Grid Margin="6,28,0,18">
+                    <StackPanel>
+                        <TextBlock Text="{x:Bind VM.Subtitle, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}"
+                                   Visibility="{x:Bind h:Ui.Visible(VM.HasSubtitle), Mode=OneWay}" />
+                        <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" />
+                    </StackPanel>
+                    <!-- Charts: Land wählen (3D.3) -->
+                    <DropDownButton x:Name="CountryButton" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
 
                 <ItemsControl ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
                     <ItemsControl.ItemsPanel>

@@ -50,9 +50,19 @@ public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
 
     private Track? Song => (Item as SongItem)?.Track;
     private LibraryItem? Tile => (Item as TileItem)?.Item;
+    private GenreItem? Genre => Item as GenreItem;
 
     public bool IsSong => Song is not null;
-    public override string Title => Song?.Title ?? Tile?.Title ?? "";
+
+    /// <summary>Stimmung, Genre oder Einstieg von Entdecken: ein Knopf mit Farbstreifen statt einer Kachel (3D).</summary>
+    public bool IsGenre => Genre is not null;
+
+    /// <summary>Farbstreifen des Knopfs; die Einstiege oben auf Entdecken (ohne Farbe) tragen das Rot der App.</summary>
+    public Brush GenreBrush => Genre is { Color: not 0 } g
+        ? new SolidColorBrush(Windows.UI.Color.FromArgb((byte)(g.Color >> 24), (byte)(g.Color >> 16), (byte)(g.Color >> 8), (byte)g.Color))
+        : Ui.AppBrush("BrandBrush");
+
+    public override string Title => Song?.Title ?? Tile?.Title ?? Genre?.Title ?? "";
 
     public override string Subtitle => Song is { } t
         ? string.Join(" • ", new[] { t.ArtistsText, t.Album?.Name }.Where(s => !string.IsNullOrEmpty(s)))
