@@ -6,7 +6,7 @@ using YtmWindows.Core.Playback;
 
 namespace YtmWindows.Core;
 
-public enum LibrarySection { Playlists, Albums, Artists }
+public enum LibrarySection { Playlists, Albums, Artists, Subscriptions }
 
 /// <summary>Höhere API über dem InnerTube-Client.</summary>
 public sealed class YouTubeMusicApi(InnerTubeClient client)
@@ -18,6 +18,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         LibrarySection.Playlists => "FEmusic_liked_playlists",
         LibrarySection.Albums => "FEmusic_liked_albums",
         LibrarySection.Artists => "FEmusic_library_corpus_track_artists",
+        LibrarySection.Subscriptions => "FEmusic_library_corpus_artists",
         _ => throw new ArgumentOutOfRangeException(nameof(section)),
     };
 
@@ -36,16 +37,27 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return MusicParser.ParseLibraryPage(doc.RootElement);
     }
 
-    /// <summary>Lädt alle Seiten eines Mediathek-Bereichs nacheinander.</summary>
-    public async IAsyncEnumerable<IReadOnlyList<LibraryItem>> GetAllLibraryAsync(LibrarySection section,
+    /// <summary>
+    /// Lädt alle Seiten eines Mediathek-Bereichs nacheinander. Mit <paramref name="sort"/> beginnt die erste Seite in
+    /// dieser Reihenfolge; die Seiten tragen <see cref="Page{T}.Sorts"/> (die erste ist die maßgebliche).
+    /// </summary>
+    public async IAsyncEnumerable<Page<LibraryItem>> GetAllLibraryAsync(LibrarySection section, SortOption? sort = null,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
     {
         ContinuationToken? next = null;
         var seen = new HashSet<string>();
+        var first = true;
         do
         {
-            var page = await GetLibraryAsync(section, next, ct).ConfigureAwait(false);
-            yield return page.Items;
+            Page<LibraryItem> page;
+            if (first && sort is not null)
+            {
+                using var doc = await client.ContinueAsync("browse", sort.Reload, ct).ConfigureAwait(false);
+                page = MusicParser.ParseLibraryPage(doc.RootElement);
+            }
+            else page = await GetLibraryAsync(section, next, ct).ConfigureAwait(false);
+            first = false;
+            yield return page;
             next = page.Continuation;
             if (next is not null && !seen.Add(next.Token)) break; // Schutz vor Endlosschleifen
         } while (next is not null);
@@ -144,6 +156,24 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
             ? MusicParser.ParseHistory(doc.RootElement)
             : MusicParser.ParseTrackListPage(doc.RootElement);
     }
+
+    /// <summary>Titelliste der Mediathek („Titel“) in einer anderen Reihenfolge (<see cref="TrackListPage.Sorts"/>).</summary>
+    public async Task<TrackListPage> GetTrackListSortedAsync(SortOption sort, CancellationToken ct = default)
+    {
+        using var doc = await client.ContinueAsync("browse", sort.Reload, ct).ConfigureAwait(false);
+        return MusicParser.ParseTrackListPage(doc.RootElement);
+    }
+
+    /// <summary>Verlauf, nach Gruppen (Heute, Gestern, …).</summary>
+    public async Task<IReadOnlyList<HistoryGroup>> GetHistoryAsync(CancellationToken ct = default)
+    {
+        using var doc = await client.BrowseAsync(HistoryBrowseId, ct).ConfigureAwait(false);
+        return MusicParser.ParseHistoryGroups(doc.RootElement);
+    }
+
+    /// <summary>Entfernt einen Titel aus dem Verlauf (<see cref="Track.HistoryRemoveToken"/>).</summary>
+    public Task<bool> RemoveFromHistoryAsync(string feedbackToken, CancellationToken ct = default) =>
+        SendFeedbackAsync(feedbackToken, ct);
 
     /// <summary>
     /// Alle Titel eines Albums oder einer Playlist samt Fortsetzungen, für „Als Nächstes abspielen“ und

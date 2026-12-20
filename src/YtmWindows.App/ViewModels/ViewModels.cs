@@ -188,10 +188,10 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
         Playlists.Clear();
         try
         {
-            await foreach (var page in api.GetAllLibraryAsync(LibrarySection.Playlists, cts.Token))
+            await foreach (var page in api.GetAllLibraryAsync(LibrarySection.Playlists, ct: cts.Token))
             {
                 if (cts.IsCancellationRequested) return;
-                foreach (var p in page)
+                foreach (var p in page.Items)
                     if (p.BrowseId != YouTubeMusicApi.LikedMusicBrowseId) Playlists.Add(p);
             }
         }
@@ -235,9 +235,9 @@ public sealed partial class LibraryViewModel(YouTubeMusicApi api) : ObservableOb
         IsLoading = true;
         try
         {
-            await foreach (var page in api.GetAllLibraryAsync(section, cts.Token))
+            await foreach (var page in api.GetAllLibraryAsync(section, ct: cts.Token))
             {
-                foreach (var item in page) Items.Add(new LibraryItemViewModel(item));
+                foreach (var item in page.Items) Items.Add(new LibraryItemViewModel(item));
                 IsLoading = false;
             }
             IsEmpty = Items.Count == 0;

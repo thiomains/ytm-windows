@@ -32,7 +32,26 @@ public static partial class MusicParser
     public static Page<LibraryItem> ParseLibraryPage(JsonElement root)
     {
         var scope = ContinuationScope(root) ?? root.FindFirst("gridRenderer") ?? FirstShelf(root) ?? root;
-        return new Page<LibraryItem>(ParseLibraryItems(scope), FindContinuation(scope));
+        return new Page<LibraryItem>(ParseLibraryItems(scope), FindContinuation(scope)) { Sorts = ParseSortOptions(root) };
+    }
+
+    /// <summary>
+    /// Sortierungen aus dem Sortier-Knopf einer Mediathek-Seite. Jede Option trägt ein Token, das die Liste neu lädt
+    /// (reloadContinuationData); gewählt ist die, die der Knopf selbst nennt.
+    /// </summary>
+    internal static IReadOnlyList<SortOption> ParseSortOptions(JsonElement root)
+    {
+        if (root.FindFirst("musicSortFilterButtonRenderer") is not { } button) return [];
+        var current = button.P("title").Text();
+        var options = new List<SortOption>();
+        foreach (var o in button.FindAll("musicMultiSelectMenuItemRenderer"))
+        {
+            var title = o.P("title").Text();
+            var token = o.FindFirst("reloadContinuationData").P("continuation").Str();
+            if (title is null || token is null) continue;
+            options.Add(new SortOption(title, new ContinuationToken(token, IsLegacy: false), title == current));
+        }
+        return options;
     }
 
     private static List<LibraryItem> ParseLibraryItems(JsonElement scope)
@@ -80,18 +99,26 @@ public static partial class MusicParser
         var shelf = FirstShelf(root);
         var header = ParseHeader(root, shelf);
         var tracks = shelf is { } s ? ParseTracks(s, header) : [];
-        return new TrackListPage(header, new Page<Track>(tracks, shelf is { } sh ? FindContinuation(sh) : null));
+        return new TrackListPage(header, new Page<Track>(tracks, shelf is { } sh ? FindContinuation(sh) : null))
+        {
+            Sorts = ParseSortOptions(root),
+        };
     }
 
-    /// <summary>
-    /// Verlauf (FEmusic_history) als eine Titelliste: alle Gruppen (Heute, Gestern, …) hintereinander.
-    /// Die Gruppen selbst zeigt erst die Verlaufsseite (3C.4).
-    /// </summary>
-    public static TrackListPage ParseHistory(JsonElement root)
+    /// <summary>Verlauf (FEmusic_history) als eine Titelliste: alle Gruppen hintereinander.</summary>
+    public static TrackListPage ParseHistory(JsonElement root) =>
+        new(null, new Page<Track>(ParseHistoryGroups(root).SelectMany(g => g.Tracks).ToList(), null));
+
+    /// <summary>Verlauf nach Gruppen (Heute, Gestern, Letzte Woche, Monate …); leere Gruppen fallen weg.</summary>
+    public static IReadOnlyList<HistoryGroup> ParseHistoryGroups(JsonElement root)
     {
-        var tracks = new List<Track>();
-        foreach (var shelf in root.FindAll("musicShelfRenderer")) tracks.AddRange(ParseTracks(shelf, null));
-        return new TrackListPage(null, new Page<Track>(tracks, null));
+        var groups = new List<HistoryGroup>();
+        foreach (var shelf in root.FindAll("musicShelfRenderer"))
+        {
+            var tracks = ParseTracks(shelf, null);
+            if (tracks.Count > 0) groups.Add(new HistoryGroup(shelf.P("title").Text() ?? "", tracks));
+        }
+        return groups;
     }
 
     public static Page<Track> ParseTrackContinuation(JsonElement root, TrackListHeader? header = null)
@@ -195,7 +222,17 @@ public static partial class MusicParser
         return new Track(videoId, title, artists, album, ParseDuration(durationText), thumbs, !unavailable, isExplicit, like)
         {
             SetVideoId = r.P("playlistItemData").P("playlistSetVideoId").Str(),
+            HistoryRemoveToken = HistoryRemoveToken(r),
         };
+    }
+
+    // „Aus Verlauf entfernen“ erkennt man am Symbol (sprachunabhängig)
+    private static string? HistoryRemoveToken(JsonElement row)
+    {
+        foreach (var entry in row.P("menu").FindAll("menuServiceItemRenderer"))
+            if (entry.P("icon").P("iconType").Str() == "REMOVE_FROM_HISTORY")
+                return entry.P("serviceEndpoint").P("feedbackEndpoint").P("feedbackToken").Str();
+        return null;
     }
 
     // ---------- Helfer ----------

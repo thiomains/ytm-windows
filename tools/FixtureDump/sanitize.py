@@ -327,6 +327,10 @@ def neutral_home_feedback(d):
         for part in ('title', 'strapline'):
             for run in h.get(part, {}).get('runs', []):
                 if run.get('text') not in ('Kurzwahl', 'Song-Mixe'): run['text'] = f'Regal {m}'
+    return neutralize_items(d)
+
+def neutralize_items(d):
+    """Titel, Untertitel, Bilder, IDs, Feedback-Tokens und ID-tragende params aller Einträge durch Platzhalter ersetzen."""
     n = 0
     for key in ('lockupViewModel', 'musicTwoRowItemRenderer', 'musicResponsiveListItemRenderer'):
         for r in find_all(d, key):
@@ -373,3 +377,50 @@ if wanted('home_feedback.json'):
     keep_menus[0] = True
     write('home_feedback.json', neutral_home_feedback(load('home_now.json')), limit=3)
     keep_menus[0] = False
+
+# ---------- Mediathek, Verlauf, Entdecken (Session 10) ----------
+# Mediathek und Verlauf zeigen den Musikgeschmack des Kontos: Titel, Namen, Bilder, IDs und Tokens werden
+# neutralisiert (neutralize_items). Charts, Stimmungen und Entdecken sind öffentlich, werden aber genauso behandelt;
+# die Namen der Stimmungs-Knöpfe („Workout“, „Chillig“) bleiben.
+def audit(name, raw_data, out_text):
+    """Kein Titel, Name oder keine ID aus der Rohaufnahme darf im Fixture überleben (nur Bedienelemente)."""
+    import base64
+    bad = set()
+    for key in ('musicTwoRowItemRenderer', 'musicResponsiveListItemRenderer'):
+        for r in find_all(raw_data, key):
+            if not find_all(r, 'browseId') and not find_all(r, 'videoId'): continue  # z. B. Kachel „Neue Playlist“
+            parts = {k: v for k, v in r.items() if k not in ('menu', 'overlay', 'thumbnailOverlay', 'menuButton')}
+            for runs in find_all(parts, 'runs'):
+                for run in runs:
+                    t = run.get('text', '').strip()
+                    if len(t) >= 5 and t != '•': bad.add(t)
+    for k in ('videoId', 'playlistId', 'browseId', 'channelId', 'playlistSetVideoId'):
+        for v in find_all(raw_data, k):
+            if isinstance(v, str) and len(v) >= 10 and not v.startswith(('FEmusic', 'SPunlimited')) and v not in ('LM', 'VLLM'):
+                bad.add(v)
+    for t in find_all(raw_data, 'feedbackToken'):
+        if isinstance(t, str): bad.add(t)
+    UI = {'Zufallsmix', 'Neue Playlist', 'Alle abspielen', 'Wiedergabe', 'Mix', 'Abspielen'}
+    leaks = sorted(b for b in bad if b in out_text and b not in UI)
+    assert not leaks, f'{name}: Rohdaten im Fixture: {leaks[:5]}'
+
+def neutral_library(d, limit_shelves=None):
+    return neutralize_items(d)
+
+def write_neutral(name, raw_name, limit=3, shelves=None, menus=False, post=None):
+    if not wanted(name): return
+    d = load(raw_name)
+    raw_text = json.dumps(d, ensure_ascii=False)
+    if shelves: d = keep_sections(d, lambda i, c: i < shelves)
+    keep_menus[0] = menus
+    d = neutralize_items(d)
+    if post: post(d)
+    write(name, d, limit=limit)
+    keep_menus[0] = False
+    audit(name, load(raw_name), (out / name).read_text(encoding='utf-8'))
+
+write_neutral('library_titles.json', 'liked_videos.json')
+write_neutral('library_titles_sorted.json', 'liked_sort_az.json')
+write_neutral('library_playlists_sorted.json', 'sort_az.json')
+write_neutral('library_subscriptions.json', 'subs.json')
+write_neutral('history.json', 'history.json', limit=3, shelves=3, menus=True)

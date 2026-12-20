@@ -30,6 +30,9 @@ public sealed record Track(
     /// auch wenn derselbe Titel mehrmals darin steht.
     /// </summary>
     public string? SetVideoId { get; init; }
+
+    /// <summary>Feedback-Token „Aus Verlauf entfernen“, nur bei Einträgen des Verlaufs (3C.4).</summary>
+    public string? HistoryRemoveToken { get; init; }
 }
 
 public enum LibraryItemKind { Playlist, Album, Artist }
@@ -113,9 +116,25 @@ public sealed record CreatedPlaylist(string PlaylistId, LibraryItem? Item)
 /// <summary>Fortsetzungs-Token. Legacy-Token gehen als Query-Parameter, neue als Body-Feld.</summary>
 public sealed record ContinuationToken(string Token, bool IsLegacy);
 
-public sealed record Page<T>(IReadOnlyList<T> Items, ContinuationToken? Continuation);
+/// <param name="Sorts">Sortierungen der Mediathek-Liste (3C.3); leer bei allen anderen Seiten.</param>
+public sealed record Page<T>(IReadOnlyList<T> Items, ContinuationToken? Continuation)
+{
+    public IReadOnlyList<SortOption> Sorts { get; init; } = [];
+}
 
-public sealed record TrackListPage(TrackListHeader? Header, Page<Track> Tracks);
+/// <summary>
+/// Eine Sortierung einer Mediathek-Liste („Zuletzt gespeichert“, „A bis Z“, …). <see cref="Reload"/> lädt die Liste
+/// in dieser Reihenfolge neu; YouTube merkt sich die Wahl am Konto, auch für das Web.
+/// </summary>
+public sealed record SortOption(string Title, ContinuationToken Reload, bool IsSelected);
+
+public sealed record TrackListPage(TrackListHeader? Header, Page<Track> Tracks)
+{
+    public IReadOnlyList<SortOption> Sorts { get; init; } = [];
+}
+
+/// <summary>Eine Gruppe des Verlaufs („Heute“, „Gestern“, „Dezember 2026“ …).</summary>
+public sealed record HistoryGroup(string Title, IReadOnlyList<Track> Tracks);
 
 // ---------- Regale (Startseite, Suche, Künstlerseite) ----------
 
@@ -161,6 +180,12 @@ public sealed record TileItem(LibraryItem Item, string? PlayPlaylistId = null) :
 }
 
 /// <summary>Darstellung eines Regals, wie music.youtube.com sie vorgibt.</summary>
+/// <summary>
+/// Stimmungs-/Genre-Knopf (Entdecken, „Stimmungen &amp; Genres“): öffnet <see cref="BrowseId"/> mit
+/// <see cref="Params"/>. <see cref="Color"/> ist der Farbstreifen links (ARGB).
+/// </summary>
+public sealed record GenreItem(string Title, string BrowseId, string? Params, uint Color) : ShelfItem;
+
 public enum ShelfLayout
 {
     /// <summary>Waagerechte Kachelreihe (Alben, Playlists, Künstler, Videos).</summary>

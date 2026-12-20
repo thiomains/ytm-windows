@@ -17,6 +17,8 @@ using YtmWindows.Core.InnerTube;
 //   dotnet run -- dumps query <Name> <Suchbegriff> [params]   eine einzelne Suche (landet im Suchverlauf!)
 //   dotnet run -- dumps forget <Suchbegriff>    Suchbegriff wieder aus dem Suchverlauf entfernen
 //   dotnet run -- dumps browse <Name> <browseId> [params]     eine einzelne Seite (Künstler, „Mehr“, Profil, Album)
+//   dotnet run -- dumps post <Name> <Endpoint> <JSON-Body>   beliebige Anfrage (z. B. Charts mit formData)
+//   dotnet run -- dumps cont <Name> <Token>     Fortsetzung bzw. Sortierung (reloadContinuationData) per Browse
 var outDir = args.Length > 0 ? args[0] : "dumps";
 Directory.CreateDirectory(outDir);
 var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YtmWindows");
@@ -204,6 +206,16 @@ if (mode == "query")
     var body = new JsonObject { ["query"] = args[3] };
     if (args.Length > 4) body["params"] = args[4];
     await Save(args[2], "search", body);
+    return 0;
+}
+if (mode == "post")
+{
+    await Save(args[2], args[3], (JsonObject)JsonNode.Parse(args[4])!);
+    return 0;
+}
+if (mode == "cont")
+{
+    await Save(args[2], "browse", new JsonObject { ["continuation"] = args[3] });
     return 0;
 }
 if (mode == "browse")
