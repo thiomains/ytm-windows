@@ -21,6 +21,7 @@ public sealed partial class TrackListPage : Page
     {
         VM.Attach();
         if (ShellPage.Current is { } shell) shell.PlaylistChanged += OnPlaylistChanged;
+        VM.EditFailed += OnEditFailed;
         if (e.Parameter is TrackListArgs args)
         {
             _args = args;
@@ -35,7 +36,10 @@ public sealed partial class TrackListPage : Page
     {
         VM.Detach();
         if (ShellPage.Current is { } shell) shell.PlaylistChanged -= OnPlaylistChanged;
+        VM.EditFailed -= OnEditFailed;
     }
+
+    private void OnEditFailed(object? sender, string message) => ShellPage.Current?.ShowError(message);
 
     // Titel wurden über den Dialog hinzugefügt: die gezeigte Playlist neu laden
     private void OnPlaylistChanged(object? sender, string playlistId)
@@ -55,6 +59,12 @@ public sealed partial class TrackListPage : Page
         if (e.Key == VirtualKey.Enter && List.SelectedItem is TrackItemViewModel item)
         {
             VM.PlayFrom(item);
+            e.Handled = true;
+        }
+        // Entf entfernt in eigenen Playlists den markierten Titel (wie im Warteschlangen-Panel)
+        else if (e.Key == VirtualKey.Delete && List.SelectedItem is TrackItemViewModel { RemoveFromPlaylist: { } remove })
+        {
+            remove();
             e.Handled = true;
         }
     }

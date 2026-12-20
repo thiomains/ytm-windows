@@ -117,7 +117,7 @@
                             <ColumnDefinition Width="32" />
                             <ColumnDefinition Width="52" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="{x:Bind Number}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        <TextBlock Text="{x:Bind Number, Mode=OneWay}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"
                                    Style="{StaticResource SecondaryTextStyle}"
                                    Visibility="{x:Bind h:Ui.Collapsed(IsPlaying), Mode=OneWay}" />
                         <FontIcon Glyph="&#xE995;" FontSize="14" HorizontalAlignment="Right" Foreground="{StaticResource BrandTextBrush}"

@@ -32,7 +32,7 @@ public static class ContextMenus
     /// <summary>Menü zu einem Eintrag aus einer Liste; null, wenn es keines gibt.</summary>
     public static MenuFlyout? For(object? item) => item switch
     {
-        TrackItemViewModel row => ForTrack(row.Track),
+        TrackItemViewModel row => ForRow(row),
         QueueRowViewModel queued => ForQueued(queued.Entry),
         ShelfItemViewModel entry => For(entry.Item),
         LibraryItemViewModel saved => ForTile(new TileItem(saved.Item)),
@@ -84,6 +84,17 @@ public static class ContextMenus
         }
         Group(menu, pages);
         Group(menu, [Share(MusicLinks.ForTrack(id))]);
+        return menu;
+    }
+
+    /// <summary>Song-Menü einer Titelzeile; in eigenen Playlists zusätzlich „Aus Playlist entfernen“ (3B.3).</summary>
+    public static MenuFlyout ForRow(TrackItemViewModel row)
+    {
+        var menu = ForTrack(row.Track);
+        if (row.RemoveFromPlaylist is not { } remove) return menu;
+        // Hinter „Zu Playlist hinzufügen“, vor dem ersten Trennstrich
+        var at = menu.Items.IndexOf(menu.Items.OfType<MenuFlyoutSeparator>().First());
+        menu.Items.Insert(at, Item("Aus Playlist entfernen", "\uE74D", remove));
         return menu;
     }
 

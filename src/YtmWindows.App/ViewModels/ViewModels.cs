@@ -65,7 +65,12 @@ public sealed partial class TrackItemViewModel(Track track, int number) : Observ
 {
     private ImageSource? _cover;
     public Track Track { get; } = track;
-    public int Number { get; } = number;
+
+    /// <summary>Platz in der Liste (ab 1); ändert sich beim Entfernen und Umsortieren in eigenen Playlists.</summary>
+    [ObservableProperty] public partial int Number { get; set; } = number;
+
+    /// <summary>„Aus Playlist entfernen“, nur in eigenen Playlists gesetzt (3B.3).</summary>
+    public Action? RemoveFromPlaylist { get; set; }
     public string Title => Track.Title;
     public string Artists => Track.ArtistsText;
     public string Album => Track.Album?.Name ?? "";
@@ -357,6 +362,15 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
 
     [ObservableProperty] public partial string? Author { get; set; }
     [ObservableProperty] public partial IReadOnlyList<ArtistRef> AuthorArtists { get; set; } = [];
+
+    /// <summary>Bearbeitbare Angaben, nur bei eigenen Playlists (3B).</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsOwn))]
+    public partial PlaylistEditInfo? Edit { get; set; }
+
+    public bool IsOwn => Edit is not null;
+
+    /// <summary>Eine Änderung an der Playlist ist fehlgeschlagen (Meldung für die Seite).</summary>
+    public event EventHandler<string>? EditFailed;
     [ObservableProperty] public partial string? Meta { get; set; }
     [ObservableProperty] public partial ImageSource? Cover { get; set; }
     [ObservableProperty] public partial bool IsLoading { get; set; }
@@ -379,6 +393,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         Error = null;
         Save = null;
         CanSave = false;
+        Edit = null;
         IsLoading = true;
         try
         {
@@ -394,8 +409,9 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
                 // Ohne verlinkte Namen bleibt der Autor reiner Text
                 AuthorArtists = h.AuthorArtists.Count > 0 ? h.AuthorArtists
                     : h.Author is { } a ? [new ArtistRef(a, null)] : [];
-                Meta = string.Join(" • ", new[] { h.Subtitle, h.SecondSubtitle }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                Meta = MetaText(h);
                 if (h.Thumbnails.Count > 0) Cover = Ui.Image(Thumbnails.Best(h.Thumbnails, 480), 240);
+                Edit = h.Edit;
             }
             Add(page.Tracks.Items);
             IsLoading = false;
@@ -420,19 +436,60 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         }
     }
 
+    private static string MetaText(TrackListHeader h) =>
+        string.Join(" • ", new[] { h.Subtitle, h.SecondSubtitle }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
     private void Add(IEnumerable<Track> tracks)
     {
         var current = playback.Current?.VideoId;
         foreach (var t in tracks)
         {
             likes.Remember(t.VideoId, t.Like);
-            Tracks.Add(new TrackItemViewModel(t, Tracks.Count + 1)
+            var row = new TrackItemViewModel(t, Tracks.Count + 1)
             {
                 IsPlaying = t.VideoId == current,
                 Like = likes.Get(t.VideoId) ?? LikeStatus.Indifferent,
-            });
+            };
+            if (Edit is not null && t.SetVideoId is not null) row.RemoveFromPlaylist = () => _ = RemoveAsync(row);
+            Tracks.Add(row);
         }
         OnPropertyChanged(nameof(CanPlay));
+    }
+
+    // Nummern folgen dem Platz in der Liste; „Abspielen ab“ nutzt sie als Index
+    private void Renumber()
+    {
+        for (var i = 0; i < Tracks.Count; i++) Tracks[i].Number = i + 1;
+    }
+
+    /// <summary>
+    /// Entfernt einen Titel aus der eigenen Playlist (über seinen Platz, nicht die videoId: ein Titel kann mehrmals
+    /// drinstehen). Sofort sichtbar, bei Fehler wieder eingesetzt.
+    /// </summary>
+    public async Task RemoveAsync(TrackItemViewModel row)
+    {
+        if (Edit is not { } edit || row.Track.SetVideoId is not { } setId) return;
+        var index = Tracks.IndexOf(row);
+        if (index < 0) return;
+        Tracks.RemoveAt(index);
+        Renumber();
+        OnPropertyChanged(nameof(CanPlay));
+        IsEmpty = Tracks.Count == 0;
+        string? error;
+        try
+        {
+            var result = await api.RemoveFromPlaylistAsync(edit.PlaylistId, row.Track.VideoId, setId);
+            if (result.Header is { } h) Meta = MetaText(h);
+            error = result.Succeeded ? null : result.Message ?? "YouTube Music hat das Entfernen abgelehnt.";
+        }
+        catch (Exception ex) { error = Ui.ErrorText(ex); }
+        if (error is null) return;
+
+        Tracks.Insert(Math.Min(index, Tracks.Count), row);
+        Renumber();
+        OnPropertyChanged(nameof(CanPlay));
+        IsEmpty = false;
+        EditFailed?.Invoke(this, "Der Titel konnte nicht entfernt werden. " + error);
     }
 
     public void ToggleLike(TrackItemViewModel item)
