@@ -84,6 +84,7 @@ public partial class App : Application
         s.AddTransient<ShelfGridViewModel>();
         s.AddTransient<LibraryViewModel>();
         s.AddTransient<TrackListViewModel>();
+        s.AddTransient<HistoryViewModel>();
         return s.BuildServiceProvider();
     }
 }

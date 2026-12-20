@@ -77,6 +77,9 @@ public sealed partial class TrackItemViewModel(Track track, int number) : Observ
 
     /// <summary>„Aus Playlist entfernen“, nur in eigenen Playlists gesetzt (3B.3).</summary>
     public Action? RemoveFromPlaylist { get; set; }
+
+    /// <summary>„Aus Verlauf entfernen“, nur auf der Verlaufsseite gesetzt (3C.4).</summary>
+    public Action? RemoveFromHistory { get; set; }
     public string Title => Track.Title;
     public string Artists => Track.ArtistsText;
     public string Album => Track.Album?.Name ?? "";

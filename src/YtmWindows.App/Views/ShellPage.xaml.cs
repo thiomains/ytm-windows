@@ -461,7 +461,7 @@ public sealed partial class ShellPage : Page
                 ContentFrame.Navigate(typeof(ShelfGridPage), new ShelfGridArgs(id, more.Params, title),
                     new EntranceNavigationTransitionInfo());
             else if (id == YouTubeMusicApi.HistoryBrowseId)
-                OpenTrackList(new TrackListArgs(id, "Verlauf"));
+                Navigate(typeof(HistoryPage), null);
             else
                 OpenTrackList(new TrackListArgs(id, title, null, more.Params));
         }
@@ -732,6 +732,7 @@ public sealed partial class ShellPage : Page
             case "albums": Navigate(typeof(LibraryPage), LibrarySection.Albums); break;
             case "artists": Navigate(typeof(LibraryPage), LibrarySection.Artists); break;
             case "subscriptions": Navigate(typeof(LibraryPage), LibrarySection.Subscriptions); break;
+            case "history": Navigate(typeof(HistoryPage), null); break;
             case "songs": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LibraryTitlesBrowseId, "Titel")); break;
             case "liked": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LikedMusicBrowseId, "Lieblingssongs")); break;
             case LibraryItem p: Navigate(typeof(TrackListPage), new TrackListArgs(p.BrowseId, p.Title, p.Thumbnails)); break;
@@ -754,7 +755,8 @@ public sealed partial class ShellPage : Page
         // Suchfeld zeigt die Anfrage der gezeigten Suche (auch nach „Zurück“), auf anderen Seiten ist es leer
         SearchBox.Text = e.Parameter is SearchArgs search ? search.Query : "";
         // Seitenleiste passend markieren (auch nach "Zurück")
-        object? match = e.SourcePageType == typeof(HomePage) ? Item("home") : e.Parameter switch
+        object? match = e.SourcePageType == typeof(HomePage) ? Item("home")
+            : e.SourcePageType == typeof(HistoryPage) ? Item("history") : e.Parameter switch
         {
             LibrarySection.Playlists => Item("playlists"),
             LibrarySection.Albums => Item("albums"),

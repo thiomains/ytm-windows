@@ -87,14 +87,14 @@ public static class ContextMenus
         return menu;
     }
 
-    /// <summary>Song-Menü einer Titelzeile; in eigenen Playlists zusätzlich „Aus Playlist entfernen“ (3B.3).</summary>
+    /// <summary>Song-Menü einer Titelzeile; in eigenen Playlists zusätzlich „Aus Playlist entfernen“ (3B.3), im Verlauf „Aus Verlauf entfernen“ (3C.4).</summary>
     public static MenuFlyout ForRow(TrackItemViewModel row)
     {
         var menu = ForTrack(row.Track);
-        if (row.RemoveFromPlaylist is not { } remove) return menu;
         // Hinter „Zu Playlist hinzufügen“, vor dem ersten Trennstrich
         var at = menu.Items.IndexOf(menu.Items.OfType<MenuFlyoutSeparator>().First());
-        menu.Items.Insert(at, Item("Aus Playlist entfernen", "\uE74D", remove));
+        if (row.RemoveFromPlaylist is { } remove) menu.Items.Insert(at, Item("Aus Playlist entfernen", "\uE74D", remove));
+        if (row.RemoveFromHistory is { } forget) menu.Items.Insert(at, Item("Aus Verlauf entfernen", "\uE74D", forget));
         return menu;
     }
 

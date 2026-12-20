@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="YtmWindows.App.Views.HistoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:YtmWindows.App.ViewModels"
+    xmlns:h="using:YtmWindows.App.Helpers"
+    xmlns:local="using:YtmWindows.App.Views"
+    Background="Transparent">
+
+    <Page.Resources>
+        <DataTemplate x:Key="HeaderTemplate" x:DataType="vm:HistoryHeaderRow">
+            <TextBlock Text="{x:Bind Title}" FontSize="18" FontWeight="SemiBold" Margin="0,22,0,6"
+                       AutomationProperties.HeadingLevel="Level2" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="TrackTemplate" x:DataType="vm:TrackItemViewModel">
+            <Grid ColumnSpacing="12" Opacity="{x:Bind RowOpacity}" Background="Transparent"
+                  PointerEntered="Row_PointerEntered" PointerExited="Row_PointerExited" PointerCanceled="Row_PointerExited">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="32" />
+                    <ColumnDefinition Width="52" />
+                </Grid.ColumnDefinitions>
+                <Grid Width="40" Height="40" CornerRadius="4" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                    <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                    <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}">
+                        <FontIcon Glyph="&#xE995;" FontSize="16" Foreground="{StaticResource BrandTextBrush}" />
+                    </Grid>
+                </Grid>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" MaxLines="1"
+                               Foreground="{x:Bind h:Ui.ActiveBrush(IsPlaying), Mode=OneWay}" />
+                    <Border Background="{ThemeResource ControlStrongFillColorDefaultBrush}" CornerRadius="2" Padding="3,0"
+                            VerticalAlignment="Center" Visibility="{x:Bind h:Ui.Visible(IsExplicit)}">
+                        <TextBlock Text="E" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                    </Border>
+                </StackPanel>
+                <TextBlock Grid.Column="2" h:NameLinks.Artists="{x:Bind Track.Artists}" VerticalAlignment="Center" HorizontalAlignment="Left"
+                           Style="{StaticResource SecondaryTextStyle}" />
+                <TextBlock Grid.Column="3" h:NameLinks.Album="{x:Bind Track.Album}" VerticalAlignment="Center" HorizontalAlignment="Left"
+                           Style="{StaticResource SecondaryTextStyle}" />
+                <Button Grid.Column="4" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
+                        Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
+                        Click="Like_Click" DoubleTapped="Like_DoubleTapped" ToolTipService.ToolTip="Gefällt mir">
+                    <FontIcon Glyph="&#xE8E1;" FontSize="14" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
+                </Button>
+                <TextBlock Grid.Column="5" Text="{x:Bind Duration}" FontSize="12" VerticalAlignment="Center"
+                           HorizontalAlignment="Right" Style="{StaticResource SecondaryTextStyle}" />
+            </Grid>
+        </DataTemplate>
+
+        <local:HistoryTemplateSelector x:Key="RowSelector" Header="{StaticResource HeaderTemplate}"
+                                       Track="{StaticResource TrackTemplate}" />
+    </Page.Resources>
+
+    <Grid>
+        <ListView x:Name="List" ItemsSource="{x:Bind VM.Rows}" SelectionMode="Single" Padding="22,0,22,24"
+                  ItemContainerStyle="{StaticResource TrackRowStyle}" ItemTemplateSelector="{StaticResource RowSelector}"
+                  DoubleTapped="List_DoubleTapped" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
+            <ListView.Header>
+                <Grid Margin="8,28,8,6">
+                    <TextBlock Text="Verlauf" Style="{StaticResource PageTitleStyle}" />
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Center" Padding="22,8"
+                            Style="{StaticResource AccentButtonStyle}" Click="Play_Click"
+                            IsEnabled="{x:Bind VM.HasContent, Mode=OneWay}" AutomationProperties.Name="Abspielen">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xF5B0;" FontSize="13" />
+                            <TextBlock Text="Abspielen" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </ListView.Header>
+        </ListView>
+
+        <ProgressRing IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Width="36" Height="36" VerticalAlignment="Center" />
+
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="420"
+                    Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">
+            <FontIcon Glyph="&#xE783;" FontSize="32" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="{x:Bind VM.Error, Mode=OneWay}" TextWrapping="Wrap" TextAlignment="Center" />
+            <Button Content="Erneut versuchen" HorizontalAlignment="Center" Click="Retry_Click" />
+        </StackPanel>
+
+        <TextBlock Text="Dein Verlauf ist leer." HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Style="{StaticResource SecondaryTextStyle}" Visibility="{x:Bind h:Ui.Visible(VM.IsEmpty), Mode=OneWay}" />
+    </Grid>
+</Page>
