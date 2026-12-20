@@ -84,6 +84,53 @@ public class QueueEditTests
         Assert.Equal("b,c", Ids(queue));
     }
 
+    [Fact]
+    public void Move_reorders_and_the_index_follows_the_current_track()
+    {
+        var queue = Queue(1, "a", "b", "c", "d");
+        var current = queue.CurrentEntry;
+
+        Assert.True(queue.Move(queue.Entries[3], 0)); // d ganz nach vorn
+        Assert.Equal("d,a,b,c", Ids(queue));
+        Assert.Equal(2, queue.Index);
+
+        Assert.True(queue.Move(current!, 0)); // der laufende selbst
+        Assert.Equal("b,d,a,c", Ids(queue));
+        Assert.Same(current, queue.CurrentEntry);
+        Assert.False(queue.Move(current!, 0));
+
+        queue.SetShuffle(true);
+        queue.SetShuffle(false);
+        Assert.Equal("b,d,a,c", Ids(queue));
+    }
+
+    [Fact]
+    public void Move_while_shuffled_leaves_the_original_order()
+    {
+        var queue = new PlayQueue(new Random(3));
+        queue.Start([T("a"), T("b"), T("c"), T("d")], 0, shuffle: true);
+
+        queue.Move(queue.Entries[3], 1);
+        queue.SetShuffle(false);
+
+        Assert.Equal("a,b,c,d", Ids(queue));
+    }
+
+    [Fact]
+    public void Autoplay_stays_behind_own_tracks_after_moving()
+    {
+        var queue = Queue(0, "a", "b");
+        queue.AppendAutoplay([T("x"), T("y"), T("z")]);
+
+        queue.Move(queue.Entries[3], 1); // Vorschlag y in die eigene Liste gezogen
+        Assert.Equal("a,y,b,x,z", Ids(queue));
+        Assert.Equal(2, queue.AutoplayCount);
+
+        queue.Move(queue.Entries[1], 4); // eigener Titel y ganz ans Ende
+        Assert.Equal("a,b,x,z,y", Ids(queue));
+        Assert.Equal(0, queue.AutoplayCount);
+    }
+
     private sealed class Row(object key) { public object Key { get; } = key; }
 
     private static (ObservableCollection<Row> Rows, List<NotifyCollectionChangedAction> Log) Synced(IReadOnlyList<object> keys)

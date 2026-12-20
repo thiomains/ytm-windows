@@ -16,6 +16,8 @@
 
         <!-- ListView (virtualisiert): Lieblingssongs haben tausende Titel -->
         <ListView x:Name="List" Grid.Row="1" Padding="8,0,8,16" SelectionMode="Single" IsItemClickEnabled="True"
+                  CanReorderItems="True" CanDragItems="True" AllowDrop="True"
+                  DragItemsStarting="List_DragItemsStarting" DragItemsCompleted="List_DragItemsCompleted"
                   ItemClick="List_ItemClick" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">

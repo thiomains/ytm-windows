@@ -212,6 +212,34 @@ public sealed class PlayQueue(Random? random = null)
         return true;
     }
 
+    /// <summary>
+    /// Zieht einen Platz an die Stelle <paramref name="toIndex"/> der Abspielreihenfolge. Der laufende Titel läuft
+    /// weiter, auch wenn andere an ihm vorbeiwandern. Autoplay bleibt hinten: Was vor einen eigenen Titel gerät,
+    /// gehört danach selbst zur Liste. Bei Zufall ändert das nur die gemischte Reihenfolge.
+    /// </summary>
+    /// <returns>false, wenn sich nichts ändert.</returns>
+    public bool Move(QueueEntry entry, int toIndex)
+    {
+        var from = _order.IndexOf(entry);
+        if (from < 0) return false;
+        toIndex = Math.Clamp(toIndex, 0, _order.Count - 1);
+        if (toIndex == from) return false;
+
+        var current = CurrentEntry;
+        _order.RemoveAt(from);
+        _order.Insert(toIndex, entry);
+        if (current is not null) _index = _order.IndexOf(current);
+
+        var lastOwn = _order.FindLastIndex(e => !e.IsAutoplay);
+        for (var i = 0; i < lastOwn; i++) _order[i].IsAutoplay = false;
+        // Ohne Zufall sind beide Reihenfolgen gleich, sonst würde Zufall an/aus das Umsortieren verwerfen
+        _original = IsShuffle
+            ? [.. _original.Where(e => !e.IsAutoplay), .. _order.Where(e => e.IsAutoplay)]
+            : [.. _order];
+        Changed?.Invoke();
+        return true;
+    }
+
     /// <summary>Entfernt einen Platz. Der laufende Titel bleibt immer stehen.</summary>
     public bool Remove(QueueEntry entry)
     {

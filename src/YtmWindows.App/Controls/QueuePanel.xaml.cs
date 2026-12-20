@@ -23,6 +23,7 @@ public sealed partial class QueuePanel : UserControl
     private QueueEntry? _shownCurrent;
     private bool _syncQueued;
     private bool _open;
+    private bool _dragging;
 
     public QueuePanel()
     {
@@ -55,6 +56,7 @@ public sealed partial class QueuePanel : UserControl
     private void Sync()
     {
         _syncQueued = false;
+        if (_dragging) return; // die Liste nicht unter dem Zeiger umbauen; DragItemsCompleted holt es nach
         ListSync.Apply(_rows, _playback.QueueEntries, r => r.Entry, e => new QueueRowViewModel(e));
         var current = _playback.CurrentEntry;
         QueueRowViewModel? row = null;
@@ -69,6 +71,16 @@ public sealed partial class QueuePanel : UserControl
         {
             if (_rows.Contains(row)) List.ScrollIntoView(row, ScrollIntoViewAlignment.Leading);
         });
+    }
+
+    private void List_DragItemsStarting(object sender, DragItemsStartingEventArgs e) => _dragging = true;
+
+    // Die ListView hat die Zeile schon verschoben; die Warteschlange zieht nach
+    private void List_DragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args)
+    {
+        _dragging = false;
+        if (args.Items is [QueueRowViewModel row]) _playback.Move(row.Entry, _rows.IndexOf(row));
+        QueueSync();
     }
 
     private static QueueRowViewModel? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as QueueRowViewModel;

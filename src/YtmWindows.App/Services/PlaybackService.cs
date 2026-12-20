@@ -132,6 +132,14 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _ = LoadCurrentAsync(autoplay: true);
     }
 
+    /// <summary>Im Panel an eine andere Stelle gezogen.</summary>
+    public void Move(QueueEntry entry, int toIndex)
+    {
+        if (!_queue.Move(entry, toIndex)) return;
+        PrefetchNext();
+        _ = FillAsync();
+    }
+
     /// <summary>Aus der Warteschlange nehmen (nicht den laufenden Titel).</summary>
     public void Remove(QueueEntry entry)
     {
