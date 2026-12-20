@@ -82,7 +82,8 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
 }
 
 /// <summary>Löst eine Video-ID per "yt-dlp -J" in eine direkt abspielbare Audio-URL auf.</summary>
-public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, string tempDirectory) : IStreamResolver
+public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, string tempDirectory,
+    Func<string>? formatProvider = null) : IStreamResolver
 {
     // WebM/Opus zuerst: klingt bei gleicher Größe besser. Das fragmentierte DASH-m4a (z. B. bei Uploads in
     // YouTube Music, die es nur als m4a gibt) spielt Media Foundation erst nach FragmentedMp4.FixEditLists.
@@ -109,7 +110,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         var args = new List<string>
         {
             "-J", "--no-playlist", "--no-warnings", "--no-progress", "--no-cache-dir",
-            "-f", Format,
+            "-f", formatProvider?.Invoke() ?? Format,
         };
         if (manager.JsRuntime is { } js && js != "deno") args.AddRange(["--js-runtimes", js]);
 

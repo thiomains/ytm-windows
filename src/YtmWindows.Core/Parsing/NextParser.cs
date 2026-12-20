@@ -123,6 +123,14 @@ public static partial class MusicParser
         return playback is null ? null : new PlaybackTracking(playback, tracking.P("videostatsWatchtimeUrl").P("baseUrl").Str());
     }
 
+    /// <summary>
+    /// Lautheit des Titels in dB gegenüber dem Referenzpegel von YouTube (playerConfig.audioConfig.loudnessDb);
+    /// positiv = lauter als der Referenzpegel. Null, wenn die Antwort sie nicht enthält.
+    /// </summary>
+    public static double? ParseLoudnessDb(JsonElement root) =>
+        root.P("playerConfig").P("audioConfig").P("loudnessDb") is { ValueKind: JsonValueKind.Number } n
+        && n.GetDouble() is var db && double.IsFinite(db) ? db : null;
+
     internal static LikeStatus? ParseLikeStatus(string? value) => value switch
     {
         "LIKE" => LikeStatus.Like,

@@ -1,0 +1,124 @@
+using System.Text.Json;
+using YtmWindows.Core.Models;
+using YtmWindows.Core.Parsing;
+using YtmWindows.Core.Settings;
+using YtmWindows.Core.Streams;
+
+namespace YtmWindows.Core.Tests;
+
+/// <summary>Einstellungen (4.1) und alles, was daran hängt.</summary>
+public class SettingsTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "ytm-settings-" + Guid.NewGuid().ToString("N"));
+    private string FilePath => Path.Combine(_dir, "settings.json");
+
+    public void Dispose() { try { Directory.Delete(_dir, true); } catch (IOException) { } }
+
+    [Fact]
+    public void Missing_file_gives_defaults()
+    {
+        var s = new SettingsStore(FilePath).Load();
+        Assert.Equal(new AppSettings(), s);
+        Assert.Equal(AudioQuality.High, s.Quality);
+        Assert.True(s.ReportPlayback);
+    }
+
+    [Fact]
+    public void Changes_are_saved_and_read_back()
+    {
+        var store = new SettingsStore(FilePath);
+        AppSettings? seen = null;
+        store.Changed += x => seen = x;
+        store.Update(s => s with { Quality = AudioQuality.Low, Language = "en", Region = "US", Start = StartView.Explore, Volume = 35 });
+        Assert.Equal(AudioQuality.Low, seen?.Quality);
+
+        var again = new SettingsStore(FilePath).Load();
+        Assert.Equal(AudioQuality.Low, again.Quality);
+        Assert.Equal("en", again.Language);
+        Assert.Equal(StartView.Explore, again.Start);
+        Assert.Equal(35, again.Volume);
+        Assert.Contains("\"Low\"", File.ReadAllText(FilePath)); // lesbar, nicht als Zahl
+        Assert.False(File.Exists(FilePath + ".tmp"));
+    }
+
+    [Fact]
+    public void Unchanged_update_does_not_raise_changed()
+    {
+        var store = new SettingsStore(FilePath);
+        var count = 0;
+        store.Changed += _ => count++;
+        store.Update(s => s with { Autoplay = false });
+        store.Update(s => s with { Autoplay = false });
+        Assert.Equal(1, count);
+    }
+
+    [Fact]
+    public void Broken_file_falls_back_to_defaults()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath, "{ das ist kein JSON");
+        Assert.Equal(new AppSettings(), new SettingsStore(FilePath).Load());
+    }
+
+    [Fact]
+    public void Invalid_values_are_cleaned()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath, """{"Quality":"Bogus","Start":99,"Language":"de-DE-x","Region":"1","Volume":400}""");
+        // Unbekannter Name → Fehler beim Lesen → Standard; gültige Namen mit krummen Werten werden bereinigt
+        Assert.Equal(new AppSettings(), new SettingsStore(FilePath).Load());
+
+        File.WriteAllText(FilePath, """{"Quality":"Normal","Language":"de-DE-x","Region":"1","Volume":400}""");
+        var s = new SettingsStore(FilePath).Load();
+        Assert.Equal(AudioQuality.Normal, s.Quality);
+        Assert.Null(s.Language);
+        Assert.Null(s.Region);
+        Assert.Equal(100, s.Volume);
+    }
+
+    [Fact]
+    public void Quality_picks_the_ytdlp_format()
+    {
+        Assert.StartsWith("bestaudio[ext=webm]", AudioQuality.High.YtDlpFormat());
+        Assert.Contains("abr<=160", AudioQuality.Normal.YtDlpFormat());
+        Assert.StartsWith("worstaudio", AudioQuality.Low.YtDlpFormat());
+    }
+
+    [Fact]
+    public void Loudness_comes_from_player_response_and_only_lowers()
+    {
+        var fixture = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "player.json"));
+        using var doc = JsonDocument.Parse(fixture);
+        Assert.Equal(4.62, MusicParser.ParseLoudnessDb(doc.RootElement)!.Value, 2);
+        Assert.Null(MusicParser.ParseLoudnessDb(JsonDocument.Parse("{}").RootElement));
+
+        Assert.Equal(1, Loudness.Gain(null));
+        Assert.Equal(1, Loudness.Gain(-6.0));            // leiser als der Referenzpegel: nicht anheben
+        Assert.Equal(0.5, Loudness.Gain(6.02), 2);        // +6 dB → halbe Lautstärke
+        Assert.Equal(0.05, Loudness.Gain(80));            // nie ganz stumm
+        Assert.Equal(1, Loudness.Gain(double.NaN));
+    }
+
+    [Fact]
+    public async Task Stream_cache_can_be_cleared()
+    {
+        var calls = 0;
+        var cache = new StreamUrlCache(new CountingResolver(() => calls++));
+        await cache.ResolveAsync("a");
+        await cache.ResolveAsync("a");
+        Assert.Equal(1, calls);
+        cache.Clear();
+        await cache.ResolveAsync("a");
+        Assert.Equal(2, calls);
+    }
+
+    private sealed class CountingResolver(Action onCall) : IStreamResolver
+    {
+        public Task<StreamInfo> ResolveAsync(string videoId, CancellationToken ct = default)
+        {
+            onCall();
+            return Task.FromResult(new StreamInfo(videoId, new Uri("https://example.test/a"), "webm", "opus", null,
+                DateTimeOffset.UtcNow.AddHours(5), new Dictionary<string, string>()));
+        }
+    }
+}

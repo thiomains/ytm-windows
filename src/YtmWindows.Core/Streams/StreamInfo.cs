@@ -79,6 +79,9 @@ public sealed class StreamUrlCache(IStreamResolver inner, TimeProvider? time = n
     public void Prefetch(string videoId) => _ = ResolveAsync(videoId).ContinueWith(t => _ = t.Exception,
         TaskContinuationOptions.OnlyOnFaulted);
 
+    /// <summary>Alles vergessen, z. B. nach einem Wechsel der Audioqualität.</summary>
+    public void Clear() => _entries.Clear();
+
     public void Invalidate(string videoId) => _entries.TryRemove(videoId, out _);
 
     private async Task<StreamInfo> Fetch(string videoId)

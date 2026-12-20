@@ -279,6 +279,13 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return MusicParser.ParsePlaybackTracking(doc.RootElement);
     }
 
+    /// <summary>Lautheit des Titels in dB (positiv = lauter als der Referenzpegel), null wenn unbekannt.</summary>
+    public async Task<double?> GetLoudnessDbAsync(string videoId, CancellationToken ct = default)
+    {
+        using var doc = await client.PostAsync("player", new JsonObject { ["videoId"] = videoId }, ct: ct).ConfigureAwait(false);
+        return MusicParser.ParseLoudnessDb(doc.RootElement);
+    }
+
     /// <summary>
     /// Meldet eine Wiedergabe an YouTube, damit sie im Verlauf erscheint und Empfehlungen mitlernen: holt die
     /// Statistik-URLs über player und ruft sie auf wie der Browser (Start + bisher gehörte Zeit).
