@@ -25,8 +25,9 @@ public sealed partial class TrackListPage : Page
         if (e.Parameter is TrackListArgs args)
         {
             _args = args;
-            // Zum Verlauf gibt es keinen Mix
-            MixButton.Visibility = args.BrowseId == YouTubeMusicApi.HistoryBrowseId ? Visibility.Collapsed : Visibility.Visible;
+            // Zum Verlauf und zu allen gespeicherten Titeln gibt es keinen Mix
+            MixButton.Visibility = args.BrowseId is YouTubeMusicApi.HistoryBrowseId or YouTubeMusicApi.LibraryTitlesBrowseId
+                ? Visibility.Collapsed : Visibility.Visible;
             ArtistButton.Visibility = args.BrowseId.StartsWith("MPLA") ? Visibility.Visible : Visibility.Collapsed;
             _ = VM.LoadAsync(args);
         }

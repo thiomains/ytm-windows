@@ -13,6 +13,9 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
 {
     public const string LikedMusicBrowseId = "VLLM";
 
+    /// <summary>„Titel“ der Mediathek: alle gespeicherten Titel (nicht nur die mit Daumen hoch).</summary>
+    public const string LibraryTitlesBrowseId = "FEmusic_liked_videos";
+
     public static string BrowseIdFor(LibrarySection section) => section switch
     {
         LibrarySection.Playlists => "FEmusic_liked_playlists",
