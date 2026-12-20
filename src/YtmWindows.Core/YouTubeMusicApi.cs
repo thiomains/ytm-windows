@@ -98,7 +98,14 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     /// Eintrag aus dem Suchverlauf entfernen (<see cref="SearchSuggestion.FeedbackToken"/>). true, wenn YouTube ihn
     /// als verarbeitet meldet.
     /// </summary>
-    public async Task<bool> RemoveSearchHistoryAsync(string feedbackToken, CancellationToken ct = default)
+    public Task<bool> RemoveSearchHistoryAsync(string feedbackToken, CancellationToken ct = default) =>
+        SendFeedbackAsync(feedbackToken, ct);
+
+    /// <summary>
+    /// Schickt ein Feedback-Token aus einem Menü (Kurzwahl anpinnen/lösen, Kein Interesse, Rückgängig). true, wenn
+    /// YouTube es als verarbeitet meldet.
+    /// </summary>
+    public async Task<bool> SendFeedbackAsync(string feedbackToken, CancellationToken ct = default)
     {
         var body = new JsonObject { ["feedbackTokens"] = new JsonArray(feedbackToken) };
         using var doc = await client.PostAsync("feedback", body, ct: ct).ConfigureAwait(false);

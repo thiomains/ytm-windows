@@ -261,14 +261,29 @@ public sealed partial class ShellPage : Page
     /// <summary>Kurze Bestätigung (z. B. „Link kopiert“) in derselben Leiste.</summary>
     public void ShowInfo(string message) => ShowBar(message, InfoBarSeverity.Success);
 
-    private void ShowBar(string message, InfoBarSeverity severity)
+    private void ShowBar(string message, InfoBarSeverity severity, string? actionText = null, Action? action = null)
     {
         ErrorBar.Severity = severity;
         ErrorBar.Message = message;
+        ErrorBar.ActionButton = null;
+        if (actionText is not null && action is not null)
+        {
+            var button = new Button { Content = actionText };
+            button.Click += (_, _) =>
+            {
+                ErrorBar.IsOpen = false;
+                action();
+            };
+            ErrorBar.ActionButton = button;
+        }
         ErrorBar.IsOpen = true;
         _errorTimer.Stop();
         _errorTimer.Start();
     }
+
+    /// <summary>Erfolgsmeldung mit Knopf (z. B. „Rückgängig machen“).</summary>
+    public void ShowInfo(string message, string actionText, Action action) =>
+        ShowBar(message, InfoBarSeverity.Success, actionText, action);
 
     private void OnPlaybackError(object? sender, string message) => ShowError(message);
 

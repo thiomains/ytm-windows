@@ -84,15 +84,18 @@ def placeholder_cont(v):
         cont_map[v] = f'CONT_{cont_counter[0]}'
     return cont_map[v]
 
+keep_menus = [False]  # Menüs behalten (Feedback-Fixture der Startseite)
+
 def clean(o, limit, key=None):
     if isinstance(o, dict):
         res = {}
         for k, v in o.items():
-            if k in DROP: continue
-            if k in TOKEN_KEYS and isinstance(v, str): res[k] = 'TOKEN'; continue
+            if k in DROP and not (keep_menus[0] and k == 'menuButton'): continue
+            if k in TOKEN_KEYS and isinstance(v, str):
+                res[k] = v if v.startswith('FEEDBACK_') else 'TOKEN'; continue
             if k == 'continuation' and isinstance(v, str): res[k] = placeholder_cont(v); continue
             if k == 'token' and isinstance(v, str): res[k] = placeholder_cont(v); continue
-            if k == 'menuRenderer':
+            if k == 'menuRenderer' and not keep_menus[0]:
                 # Menüeinträge sind sehr groß; nur Knöpfe oben (Like) behalten
                 res[k] = clean({'topLevelButtons': v.get('topLevelButtons', [])}, limit, k); continue
             if k == 'thumbnails' and isinstance(v, list) and len(v) > 2:
@@ -314,3 +317,59 @@ if wanted('playlist_add_dialog.json'): write('playlist_add_dialog.json', neutral
 for f in ['playlist_create.json', 'playlist_own.json', 'playlist_edit_add.json', 'playlist_edit_add_duplicate.json',
           'playlist_edit_meta.json']:
     if wanted(f): write(f, load(f), limit=6)
+
+# ---------- Kurzwahl anpinnen, Kein Interesse (3B.6, aus `dumps browse home_now FEmusic_home`) ----------
+# Menüs bleiben; Titel, Untertitel, Bilder und alle IDs der Einträge werden neutralisiert (Musikgeschmack),
+# Feedback-Tokens bekommen unterscheidbare Platzhalter.
+def neutral_home_feedback(d):
+    d = keep_sections(d, lambda i, c: i < 3)
+    for m, h in enumerate(find_all(d, 'musicCarouselShelfBasicHeaderRenderer'), 1):
+        for part in ('title', 'strapline'):
+            for run in h.get(part, {}).get('runs', []):
+                if run.get('text') not in ('Kurzwahl', 'Song-Mixe'): run['text'] = f'Regal {m}'
+    n = 0
+    for key in ('lockupViewModel', 'musicTwoRowItemRenderer', 'musicResponsiveListItemRenderer'):
+        for r in find_all(d, key):
+            n += 1
+            title = r.get('metadata', {}).get('lockupMetadataViewModel', {}).get('title')
+            if title: title['content'] = f'Eintrag {n}'
+            for run in r.get('title', {}).get('runs', []): run['text'] = f'Eintrag {n}'
+            for run in r.get('subtitle', {}).get('runs', []):
+                if run.get('text', '').strip() not in ('•', ''): run['text'] = f'Info {n}'
+            for col in r.get('flexColumns', []):
+                for run in find_all(col, 'runs'):
+                    for x in run:
+                        if x.get('text', '').strip() not in ('•', ''): x['text'] = f'Info {n}'
+    for t in find_all(d, 'thumbnails') + find_all(d, 'sources'):
+        for x in t:
+            if isinstance(x, dict) and 'url' in x: x['url'] = 'https://i.ytimg.com/BILD=s226'
+    ids = set()
+    for key in ('videoId', 'playlistId', 'browseId', 'addedVideoId', 'channelId'):
+        for v in find_all(d, key):
+            if isinstance(v, str) and not v.startswith(('FEmusic', 'SPunlimited')) and v not in ('LM', 'VLLM'):
+                ids.add(v)
+    for i, v in enumerate(sorted(ids, key=len, reverse=True)):
+        replacements[v] = (v[:2] if v[:2] in ('UC', 'VL', 'PL', 'MP', 'RD', 'OL') else 'id') + f'fb{i:05d}'
+    tokens = {}
+    params = {}
+    def carries_ids(v):
+        # params sind base64-Protobuf; „Alle abspielen“ und „Album anzeigen“ tragen darin echte Video-/Album-IDs
+        import base64, re
+        try: raw = base64.urlsafe_b64decode(v.replace('%3D', '=') + '=' * (-len(v.replace('%3D', '=')) % 4))
+        except Exception: return False
+        if re.search(rb'[A-Za-z0-9_-]{11,}', raw): return True
+        return any(carries_ids(m.decode()) for m in re.findall(rb'[A-Za-z0-9_-]{16,}={0,2}', raw))
+    def tok(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == 'feedbackToken' and isinstance(v, str): o[k] = tokens.setdefault(v, f'FEEDBACK_{len(tokens) + 1}')
+                elif k == 'params' and isinstance(v, str) and carries_ids(v): o[k] = params.setdefault(v, f'PARAMS_{len(params) + 1}')
+                else: tok(v)
+        elif isinstance(o, list):
+            for x in o: tok(x)
+    tok(d)
+    return d
+if wanted('home_feedback.json'):
+    keep_menus[0] = True
+    write('home_feedback.json', neutral_home_feedback(load('home_now.json')), limit=3)
+    keep_menus[0] = False

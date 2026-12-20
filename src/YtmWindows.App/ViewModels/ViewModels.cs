@@ -42,6 +42,12 @@ public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
     private ImageSource? _cover, _smallCover;
     public ShelfItem Item { get; } = item;
 
+    /// <summary>In der Kurzwahl angepinnt (3B.6); ändert sich über das Menü.</summary>
+    public bool IsPinned { get; set; } = item.Feedback?.IsPinned ?? false;
+
+    /// <summary>Nimmt den Eintrag aus seinem Regal („Kein Interesse“) und gibt zurück, wie er wieder hineinkommt.</summary>
+    public Func<Action>? Hide { get; set; }
+
     private Track? Song => (Item as SongItem)?.Track;
     private LibraryItem? Tile => (Item as TileItem)?.Item;
 

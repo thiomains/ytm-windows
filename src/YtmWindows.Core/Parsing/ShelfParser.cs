@@ -116,10 +116,36 @@ public static partial class MusicParser
         var item = ParseShelfItemCore(wrapper);
         return item switch
         {
+            null => null,
             TileItem t when t.Item.BrowseId.StartsWith("MPSP") => null,
             SongItem when IsPodcastEpisode(wrapper) => null,
-            _ => item,
+            _ => ParseFeedback(wrapper) is { } feedback ? item with { Feedback = feedback } : item,
         };
+    }
+
+    // Menüeinträge am Symbol erkennen (sprachunabhängig): KEEP = An Kurzwahl anpinnen, NOT_INTERESTED = Kein Interesse
+    private static ItemFeedback? ParseFeedback(JsonElement wrapper)
+    {
+        string? pin = null, unpin = null, notInterested = null, undo = null, message = null;
+        var pinned = false;
+        foreach (var toggle in wrapper.FindAll("toggleMenuServiceItemRenderer"))
+        {
+            if (toggle.P("defaultIcon").P("iconType").Str() != "KEEP") continue;
+            pin = toggle.P("defaultServiceEndpoint").P("feedbackEndpoint").P("feedbackToken").Str();
+            unpin = toggle.P("toggledServiceEndpoint").P("feedbackEndpoint").P("feedbackToken").Str();
+            pinned = toggle.P("isToggled") is { ValueKind: JsonValueKind.True };
+        }
+        foreach (var entry in wrapper.FindAll("menuServiceItemRenderer"))
+        {
+            if (entry.P("icon").P("iconType").Str() != "NOT_INTERESTED") continue;
+            var feedback = entry.P("serviceEndpoint").P("feedbackEndpoint");
+            notInterested = feedback.P("feedbackToken").Str();
+            var toast = feedback.FindFirst("notificationActionRenderer");
+            message = toast.P("responseText").Text();
+            undo = toast.FindFirst("feedbackEndpoint").P("feedbackToken").Str();
+        }
+        return pin is null && notInterested is null ? null
+            : new ItemFeedback(pin, unpin, pinned, notInterested, undo, message);
     }
 
     private static bool IsPodcastEpisode(JsonElement wrapper) =>

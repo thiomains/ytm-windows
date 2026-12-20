@@ -107,7 +107,27 @@ public sealed record TrackListPage(TrackListHeader? Header, Page<Track> Tracks);
 // ---------- Regale (Startseite, Suche, Künstlerseite) ----------
 
 /// <summary>Ein Eintrag in einem Regal: entweder ein abspielbarer Titel oder eine Kachel mit eigener Seite.</summary>
-public abstract record ShelfItem;
+public abstract record ShelfItem
+{
+    /// <summary>„An Kurzwahl anpinnen“ und „Kein Interesse“ aus dem Menü des Eintrags (Startseite), sonst null.</summary>
+    public ItemFeedback? Feedback { get; init; }
+}
+
+/// <summary>
+/// Rückmeldungen zu einem Eintrag der Startseite (3B.6), jeweils als Feedback-Token. Anpinnen gibt es nur in der
+/// Kurzwahl; „Kein Interesse“ blendet den Eintrag aus und lässt sich mit <see cref="UndoToken"/> zurücknehmen.
+/// </summary>
+/// <param name="NotInterestedMessage">Hinweis des Webs danach (z. B. „Von der Startseite entfernt“).</param>
+public sealed record ItemFeedback(
+    string? PinToken = null,
+    string? UnpinToken = null,
+    bool IsPinned = false,
+    string? NotInterestedToken = null,
+    string? UndoToken = null,
+    string? NotInterestedMessage = null)
+{
+    public bool CanPin => PinToken is not null && UnpinToken is not null;
+}
 
 public sealed record SongItem(Track Track) : ShelfItem;
 

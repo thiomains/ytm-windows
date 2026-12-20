@@ -34,7 +34,7 @@ public static class ContextMenus
     {
         TrackItemViewModel row => ForRow(row),
         QueueRowViewModel queued => ForQueued(queued.Entry),
-        ShelfItemViewModel entry => For(entry.Item),
+        ShelfItemViewModel entry => WithFeedback(For(entry.Item), entry),
         LibraryItemViewModel saved => ForTile(new TileItem(saved.Item)),
         SearchSuggestionViewModel { Hit: { } hit } => For(hit),
         SongItem song => ForTrack(song.Track),
@@ -141,6 +141,64 @@ public static class ContextMenus
             Group(menu, [Item("Als Liste öffnen", "\uEA37", () => ShellPage.Current?.OpenPage(tile))]);
         Group(menu, [Share(MusicLinks.ForPage(browseId, playlistId))]);
         return menu;
+    }
+
+    // Startseite (3B.6): An Kurzwahl anpinnen/lösen und „Kein Interesse“, wie das Web sie anbietet
+    private static MenuFlyout? WithFeedback(MenuFlyout? menu, ShelfItemViewModel entry)
+    {
+        if (menu is null || entry.Item.Feedback is not { } feedback) return menu;
+        var items = new List<MenuFlyoutItemBase>();
+        if (feedback.CanPin)
+            items.Add(Item(entry.IsPinned ? "Aus Kurzwahl entfernen" : "An Kurzwahl anpinnen",
+                entry.IsPinned ? "\uE77A" : "\uE718", () => Run(() => TogglePinAsync(entry, feedback))));
+        if (feedback.NotInterestedToken is { } token)
+            items.Add(Item("Kein Interesse", "\uE733", () => Run(() => NotInterestedAsync(entry, feedback, token))));
+        Group(menu, items);
+        return menu;
+    }
+
+    private static YouTubeMusicApi Api => App.Services.GetRequiredService<YouTubeMusicApi>();
+
+    private static async Task TogglePinAsync(ShelfItemViewModel entry, ItemFeedback feedback)
+    {
+        var pin = !entry.IsPinned;
+        if (!await Api.SendFeedbackAsync(pin ? feedback.PinToken! : feedback.UnpinToken!))
+        {
+            ShellPage.Current?.ShowError("YouTube Music hat die Kurzwahl nicht geändert.");
+            return;
+        }
+        entry.IsPinned = pin;
+        // Die Kurzwahl ordnet sich erst beim nächsten Laden der Startseite neu
+        ShellPage.Current?.ShowInfo(pin ? "An Kurzwahl angepinnt." : "Aus Kurzwahl entfernt.");
+    }
+
+    private static async Task NotInterestedAsync(ShelfItemViewModel entry, ItemFeedback feedback, string token)
+    {
+        var restore = entry.Hide?.Invoke();
+        bool done;
+        try { done = await Api.SendFeedbackAsync(token); }
+        catch
+        {
+            restore?.Invoke();
+            throw;
+        }
+        if (!done)
+        {
+            restore?.Invoke();
+            ShellPage.Current?.ShowError("YouTube Music hat die Rückmeldung nicht angenommen.");
+            return;
+        }
+        var message = feedback.NotInterestedMessage ?? "Von der Startseite entfernt.";
+        if (feedback.UndoToken is not { } undo)
+        {
+            ShellPage.Current?.ShowInfo(message);
+            return;
+        }
+        ShellPage.Current?.ShowInfo(message, "Rückgängig machen", () => Run(async () =>
+        {
+            if (await Api.SendFeedbackAsync(undo)) restore?.Invoke();
+            else ShellPage.Current?.ShowError("Das ließ sich nicht rückgängig machen.");
+        }));
     }
 
     // Ob schon gespeichert ist, steht nur im Kopf der Seite: beim Öffnen holen, bis dahin ausgegraut

@@ -43,7 +43,7 @@ public sealed partial class ShelfView : UserControl
     private void Apply()
     {
         var shelf = Shelf;
-        Items = new ObservableCollection<ShelfItemViewModel>(shelf?.Items.Select(i => new ShelfItemViewModel(i)) ?? []);
+        Items = new ObservableCollection<ShelfItemViewModel>(shelf?.Items.Select(Wrap) ?? []);
         // Nachgeladene Einträge (z. B. Suchfilter-Liste) anhängen, ohne die Liste neu aufzubauen
         if (_observedItems is not null) _observedItems.CollectionChanged -= OnShelfItemsChanged;
         _observedItems = shelf?.Items as INotifyCollectionChanged;
@@ -99,10 +99,27 @@ public sealed partial class ShelfView : UserControl
         }
     }
 
+    // „Kein Interesse“ blendet den Eintrag aus; „Rückgängig machen“ setzt ihn an dieselbe Stelle zurück
+    private ShelfItemViewModel Wrap(ShelfItem item)
+    {
+        var vm = new ShelfItemViewModel(item);
+        vm.Hide = () =>
+        {
+            var items = Items; // erst jetzt lesen: beim Erzeugen ist die neue Liste noch nicht zugewiesen
+            var at = items.IndexOf(vm);
+            items.Remove(vm);
+            return () =>
+            {
+                if (at >= 0 && !items.Contains(vm)) items.Insert(Math.Min(at, items.Count), vm);
+            };
+        };
+        return vm;
+    }
+
     private void OnShelfItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems is not null)
-            foreach (ShelfItem item in e.NewItems) Items.Add(new ShelfItemViewModel(item));
+            foreach (ShelfItem item in e.NewItems) Items.Add(Wrap(item));
         else
             Apply();
     }
