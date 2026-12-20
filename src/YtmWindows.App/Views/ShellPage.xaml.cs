@@ -731,6 +731,7 @@ public sealed partial class ShellPage : Page
             case "playlists": Navigate(typeof(LibraryPage), LibrarySection.Playlists); break;
             case "albums": Navigate(typeof(LibraryPage), LibrarySection.Albums); break;
             case "artists": Navigate(typeof(LibraryPage), LibrarySection.Artists); break;
+            case "subscriptions": Navigate(typeof(LibraryPage), LibrarySection.Subscriptions); break;
             case "songs": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LibraryTitlesBrowseId, "Titel")); break;
             case "liked": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LikedMusicBrowseId, "Lieblingssongs")); break;
             case LibraryItem p: Navigate(typeof(TrackListPage), new TrackListArgs(p.BrowseId, p.Title, p.Thumbnails)); break;
@@ -758,6 +759,7 @@ public sealed partial class ShellPage : Page
             LibrarySection.Playlists => Item("playlists"),
             LibrarySection.Albums => Item("albums"),
             LibrarySection.Artists => Item("artists"),
+            LibrarySection.Subscriptions => Item("subscriptions"),
             TrackListArgs { BrowseId: YouTubeMusicApi.LikedMusicBrowseId } => Item("liked"),
             TrackListArgs { BrowseId: YouTubeMusicApi.LibraryTitlesBrowseId } => Item("songs"),
             TrackListArgs a => Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag is LibraryItem p && p.BrowseId == a.BrowseId),

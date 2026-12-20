@@ -227,6 +227,7 @@ public sealed partial class LibraryViewModel(YouTubeMusicApi api) : ObservableOb
         {
             LibrarySection.Albums => "Alben",
             LibrarySection.Artists => "Künstler",
+            LibrarySection.Subscriptions => "Abos",
             _ => "Playlists",
         };
         Items.Clear();

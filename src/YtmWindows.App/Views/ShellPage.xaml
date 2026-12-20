@@ -117,6 +117,9 @@
                 <NavigationViewItem Content="Künstler" Tag="artists">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE77B;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="Abos" Tag="subscriptions">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE716;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItemHeader x:Name="PlaylistsHeader" Content="Playlists" />
                 <!-- „Neue Playlist“ wie im Web direkt über der Liste; wird nicht markiert -->
                 <NavigationViewItem x:Name="NewPlaylistItem" Content="Neue Playlist" SelectsOnInvoked="False">
