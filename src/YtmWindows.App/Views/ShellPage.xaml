@@ -137,11 +137,7 @@
                 </Button>
             </NavigationView.PaneFooter>
 
-            <Grid>
-                <Frame x:Name="ContentFrame" Navigated="ContentFrame_Navigated" />
-                <InfoBar x:Name="ErrorBar" Severity="Error" IsClosable="True" VerticalAlignment="Bottom"
-                         HorizontalAlignment="Center" MaxWidth="640" Margin="16" />
-            </Grid>
+            <Frame x:Name="ContentFrame" Navigated="ContentFrame_Navigated" />
         </NavigationView>
 
         <!-- „Jetzt läuft“ (3A.8): über Seitenleiste und Seite, großes Cover links, Tabs rechts. Die Seite darunter
@@ -174,5 +170,9 @@
             </Viewbox>
             <c:QueuePanel x:Name="NowQueue" Grid.Column="1" Visibility="Collapsed" />
         </Grid>
+
+        <!-- Meldungen über allem, auch über „Jetzt läuft“ -->
+        <InfoBar x:Name="ErrorBar" Grid.Row="1" Grid.ColumnSpan="2" Severity="Error" IsClosable="True"
+                 VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="640" Margin="16" />
     </Grid>
 </Page>

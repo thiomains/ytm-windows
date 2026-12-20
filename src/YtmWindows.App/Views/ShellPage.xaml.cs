@@ -47,6 +47,7 @@ public sealed partial class ShellPage : Page
         find.Invoked += (_, e) =>
         {
             e.Handled = true;
+            CloseNowPlaying(); // das Suchfeld liegt darunter
             SearchBox.Focus(FocusState.Keyboard);
             Ui.FindDescendant<TextBox>(SearchBox)?.SelectAll();
         };
