@@ -36,11 +36,19 @@
         </Grid.RowDefinitions>
 
         <!-- Tabs wie auf der Player-Seite im Web -->
-        <SelectorBar x:Name="Tabs" Margin="10,10,10,6" SelectionChanged="Tabs_SelectionChanged">
-            <SelectorBarItem Text="Nächster Titel" Tag="queue" IsSelected="True" />
-            <SelectorBarItem Text="Songtext" Tag="lyrics" />
-            <SelectorBarItem Text="Ähnliche" Tag="related" />
-        </SelectorBar>
+        <Grid Margin="10,10,10,6">
+            <SelectorBar x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged">
+                <SelectorBarItem Text="Nächster Titel" Tag="queue" IsSelected="True" />
+                <SelectorBarItem Text="Songtext" Tag="lyrics" />
+                <SelectorBarItem Text="Ähnliche" Tag="related" />
+            </SelectorBar>
+            <!-- Warteschlange als Playlist speichern (3A.5): eigene Titel, ohne Autoplay -->
+            <Button x:Name="SaveQueueButton" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Style="{StaticResource FlatButtonStyle}" Padding="8" Click="SaveQueue_Click"
+                    ToolTipService.ToolTip="Als Playlist speichern" AutomationProperties.Name="Als Playlist speichern">
+                <FontIcon Glyph="&#xE74E;" FontSize="14" />
+            </Button>
+        </Grid>
 
         <!-- Chips eines Mixes („Alle“, „Beliebt“, …), waagerecht scrollbar -->
         <ScrollViewer x:Name="ChipBar" Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,6"

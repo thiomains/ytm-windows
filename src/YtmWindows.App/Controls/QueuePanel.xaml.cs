@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Input;
 using VirtualKey = Windows.System.VirtualKey;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
+using YtmWindows.App.Views;
 using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
 using YtmWindows.Core.Models;
@@ -83,6 +84,7 @@ public sealed partial class QueuePanel : UserControl
         _tab = tab;
         var queue = tab == "queue";
         ChipBar.Visibility = Ui.Visible(queue && _shownChips.Count > 0);
+        SaveQueueButton.Visibility = Ui.Visible(queue);
         List.Visibility = Ui.Visible(queue);
         EmptyText.Visibility = Ui.Visible(queue && _rows.Count == 0);
         LyricsView.Visibility = Ui.Visible(tab == "lyrics");
@@ -255,6 +257,14 @@ public sealed partial class QueuePanel : UserControl
             _playback.Move(row.Entry, below ? at - 1 : at, below);
         }
         QueueSync();
+    }
+
+    // Alles über der Autoplay-Trennzeile, also auch Gespieltes und der Mix, in der Reihenfolge der Liste
+    private void SaveQueue_Click(object sender, RoutedEventArgs e)
+    {
+        var tracks = _playback.QueueEntries.Where(q => !q.IsAutoplay).Select(q => q.Track).ToList();
+        if (tracks.Count == 0) ShellPage.Current?.ShowInfo("Die Warteschlange ist leer.");
+        else _ = ShellPage.Current?.AddToPlaylistAsync(tracks);
     }
 
     private static QueueRowViewModel? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as QueueRowViewModel;

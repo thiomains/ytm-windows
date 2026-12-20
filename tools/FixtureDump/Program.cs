@@ -130,6 +130,46 @@ if (mode == "playlists")
     }
     return 0;
 }
+if (mode == "bigcreate")
+{
+    // 3A.5: Wie viele Titel nimmt playlist/create bzw. edit_playlist auf einmal? Wegwerf-Playlist, danach gelöscht.
+    var n = int.Parse(args[2]);
+    var ids = new List<string>();
+    using (var liked = await c.PostAsync("browse", new() { ["browseId"] = "VLLM" }))
+    {
+        ids.AddRange(Find(liked.RootElement, "playlistItemData").Select(x => x.GetProperty("videoId").GetString()!));
+        var tok = Find(liked.RootElement, "continuationCommand").Select(x => x.GetProperty("token").GetString()).FirstOrDefault();
+        while (ids.Count < n && tok is not null)
+        {
+            using var more = await c.PostAsync("browse", new() { ["continuation"] = tok });
+            ids.AddRange(Find(more.RootElement, "playlistItemData").Select(x => x.GetProperty("videoId").GetString()!));
+            tok = Find(more.RootElement, "continuationCommand").Select(x => x.GetProperty("token").GetString()).FirstOrDefault();
+        }
+    }
+    ids = ids.Distinct().Take(n).ToList();
+    Console.WriteLine($"Titel: {ids.Count}");
+    string? pid = null;
+    try
+    {
+        using var created = await c.PostAsync("playlist/create", new() { ["title"] = "ytm-windows Grosstest", ["privacyStatus"] = "PRIVATE",
+            ["videoIds"] = new JsonArray(ids.Select(v => (JsonNode)v!).ToArray()) });
+        pid = created.RootElement.GetProperty("playlistId").GetString()!;
+        await Task.Delay(3000);
+        var count = 0;
+        using (var page = await c.PostAsync("browse", new() { ["browseId"] = "VL" + pid }))
+        {
+            count = Find(page.RootElement, "playlistItemData").Count();
+            Console.WriteLine("Untertitel: " + string.Join(" | ", Find(page.RootElement, "secondSubtitle").Select(x => x.GetRawText()[..Math.Min(120, x.GetRawText().Length)])));
+        }
+        Console.WriteLine($"create: erste Seite {count} Zeilen");
+    }
+    catch (Exception ex) { Console.WriteLine("create: " + ex.Message); }
+    finally
+    {
+        if (pid is not null) { using var _ = await c.PostAsync("playlist/delete", new() { ["playlistId"] = pid }); Console.WriteLine("gelöscht"); }
+    }
+    return 0;
+}
 if (mode == "query")
 {
     var body = new JsonObject { ["query"] = args[3] };

@@ -199,6 +199,35 @@ public class PlaylistEditTests
     }
 
     [Fact]
+    public async Task Long_lists_go_in_batches()
+    {
+        // Eine Antwort für beide Endpunkte: Anlegen (playlistId) und Nachschieben (status)
+        var answer = "{\"status\":\"STATUS_SUCCEEDED\"," + FixtureText("playlist_create.json").TrimStart()[1..];
+        var (api, handler) = Api(answer);
+        var ids = Enumerable.Range(0, 250).Select(i => $"v{i}").ToList();
+
+        await api.CreatePlaylistAsync("Lang", null, PlaylistPrivacy.Private, ids);
+
+        // anlegen mit 100, dann 100 + 50 nachschieben (ohne Duplikat-Prüfung: die Liste bleibt, wie sie ist)
+        Assert.Equal(3, handler.Requests.Count);
+        Assert.Equal(100, handler.Requests[0].Body.GetProperty("videoIds").GetArrayLength());
+        var second = handler.Requests[1].Body.GetProperty("actions");
+        Assert.Equal(100, second.GetArrayLength());
+        Assert.Equal("v100", second[0].GetProperty("addedVideoId").GetString());
+        Assert.Equal("DEDUPE_OPTION_SKIP", second[0].GetProperty("dedupeOption").GetString());
+        Assert.Equal(50, handler.Requests[2].Body.GetProperty("actions").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Rejected_batch_stops_adding()
+    {
+        var (api, handler) = Api(FixtureText("playlist_edit_add_duplicate.json"));
+        var result = await api.AddToPlaylistAsync("PL1", Enumerable.Range(0, 150).Select(i => $"v{i}").ToList());
+        Assert.Equal(PlaylistEditStatus.Duplicate, result.Status);
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
     public async Task Delete_sends_playlist_id()
     {
         var (api, handler) = Api();

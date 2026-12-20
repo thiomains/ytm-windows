@@ -294,7 +294,13 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
 
     // ---------- Eigene Playlists (3B) ----------
 
-    /// <summary>Legt eine Playlist an, optional gleich mit Titeln (z. B. die Warteschlange).</summary>
+    /// <summary>Titel pro Anfrage beim Anlegen und Hinzufügen; 160 auf einmal gingen im Test, die Grenze ist unbekannt.</summary>
+    public const int PlaylistBatchSize = 100;
+
+    /// <summary>
+    /// Legt eine Playlist an, optional gleich mit Titeln (z. B. die Warteschlange, Duplikate bleiben). Lange Listen
+    /// gehen in Blöcken zu <see cref="PlaylistBatchSize"/>.
+    /// </summary>
     public async Task<CreatedPlaylist> CreatePlaylistAsync(string title, string? description, PlaylistPrivacy privacy,
         IReadOnlyList<string>? videoIds = null, CancellationToken ct = default)
     {
@@ -304,10 +310,19 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
             ["description"] = description ?? "",
             ["privacyStatus"] = MusicParser.PrivacyValue(privacy),
         };
-        if (videoIds is { Count: > 0 }) body["videoIds"] = new JsonArray(videoIds.Select(v => (JsonNode)v).ToArray());
+        var first = videoIds?.Take(PlaylistBatchSize).ToList() ?? [];
+        if (first.Count > 0) body["videoIds"] = new JsonArray(first.Select(v => (JsonNode)v).ToArray());
         using var doc = await client.PostAsync("playlist/create", body, ct: ct).ConfigureAwait(false);
-        return MusicParser.ParseCreatedPlaylist(doc.RootElement)
-               ?? throw new InnerTubeException("Die Playlist wurde nicht angelegt.");
+        var created = MusicParser.ParseCreatedPlaylist(doc.RootElement)
+                      ?? throw new InnerTubeException("Die Playlist wurde nicht angelegt.");
+        if (videoIds is { Count: > PlaylistBatchSize })
+        {
+            var rest = await AddToPlaylistAsync(created.PlaylistId, videoIds.Skip(PlaylistBatchSize).ToList(),
+                allowDuplicates: true, ct).ConfigureAwait(false);
+            if (!rest.Succeeded)
+                throw new InnerTubeException(rest.Message ?? "Nicht alle Titel kamen in die neue Playlist.");
+        }
+        return created;
     }
 
     /// <summary>Eigene Playlists für den Dialog „Zu Playlist hinzufügen“ (zuerst „Musik, die ich mag“).</summary>
@@ -320,16 +335,27 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
 
     /// <summary>
     /// Hängt Titel an eine Playlist an. Steht einer schon drin, lehnt YouTube ab (<see cref="PlaylistEditStatus.Duplicate"/>);
-    /// mit <paramref name="allowDuplicates"/> kommt er trotzdem dazu (wie „Trotzdem hinzufügen“ im Web).
+    /// mit <paramref name="allowDuplicates"/> kommt er trotzdem dazu (wie „Trotzdem hinzufügen“ im Web). Lange Listen
+    /// gehen in Blöcken; der erste abgelehnte Block beendet den Vorgang.
     /// </summary>
-    public Task<PlaylistEditResult> AddToPlaylistAsync(string playlistId, IReadOnlyList<string> videoIds,
-        bool allowDuplicates = false, CancellationToken ct = default) =>
-        EditPlaylistAsync(playlistId, videoIds.Select(v => new JsonObject
+    public async Task<PlaylistEditResult> AddToPlaylistAsync(string playlistId, IReadOnlyList<string> videoIds,
+        bool allowDuplicates = false, CancellationToken ct = default)
+    {
+        var added = new List<string>();
+        PlaylistEditResult? last = null;
+        foreach (var chunk in videoIds.Chunk(PlaylistBatchSize))
         {
-            ["action"] = "ACTION_ADD_VIDEO",
-            ["addedVideoId"] = v,
-            ["dedupeOption"] = allowDuplicates ? "DEDUPE_OPTION_SKIP" : "DEDUPE_OPTION_CHECK",
-        }), ct);
+            last = await EditPlaylistAsync(playlistId, chunk.Select(v => new JsonObject
+            {
+                ["action"] = "ACTION_ADD_VIDEO",
+                ["addedVideoId"] = v,
+                ["dedupeOption"] = allowDuplicates ? "DEDUPE_OPTION_SKIP" : "DEDUPE_OPTION_CHECK",
+            }), ct).ConfigureAwait(false);
+            if (!last.Succeeded) return last;
+            added.AddRange(last.AddedSetVideoIds ?? []);
+        }
+        return (last ?? new PlaylistEditResult(PlaylistEditStatus.Succeeded)) with { AddedSetVideoIds = added };
+    }
 
     /// <summary>Entfernt einen Platz (<see cref="Track.SetVideoId"/>) aus einer Playlist.</summary>
     public Task<PlaylistEditResult> RemoveFromPlaylistAsync(string playlistId, string videoId, string setVideoId,

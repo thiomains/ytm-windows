@@ -522,7 +522,8 @@ public sealed partial class ShellPage : Page
             var item = created.Item ?? new LibraryItem(LibraryItemKind.Playlist, details.Title, null,
                 "VL" + created.PlaylistId, []);
             VM.Playlists.Insert(0, item);
-            ShowInfo($"Playlist „{details.Title}“ erstellt.");
+            ShowInfo(videoIds is { Count: > 1 } ? $"Playlist „{details.Title}“ mit {videoIds.Count} Titeln erstellt."
+                : $"Playlist „{details.Title}“ erstellt.");
             return created;
         }
         catch (Exception ex)
@@ -581,7 +582,7 @@ public sealed partial class ShellPage : Page
                 ShowError(result.Message ?? "Der Titel konnte nicht hinzugefügt werden.");
                 return;
             }
-            ShowInfo($"Zu „{target.Title}“ hinzugefügt.");
+            ShowInfo(ids.Count == 1 ? $"Zu „{target.Title}“ hinzugefügt." : $"{ids.Count} Titel zu „{target.Title}“ hinzugefügt.");
             PlaylistChanged?.Invoke(this, target.PlaylistId);
         }
         catch (Exception ex)
