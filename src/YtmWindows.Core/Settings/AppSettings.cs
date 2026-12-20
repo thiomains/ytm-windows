@@ -32,6 +32,8 @@ public sealed record AppSettings
     /// <summary>Gehörte Titel an YouTube melden (Verlauf, Empfehlungen).</summary>
     public bool ReportPlayback { get; init; } = true;
     public bool Autoplay { get; init; } = true;
+    /// <summary>Die ersten Titel der Startseite schon beim Laden auflösen, damit sie sofort starten.</summary>
+    public bool PrefetchHome { get; init; } = true;
     public double Volume { get; init; } = 80;
     /// <summary>Miniplayer liegt über anderen Fenstern.</summary>
     public bool MiniPlayerOnTop { get; init; } = true;

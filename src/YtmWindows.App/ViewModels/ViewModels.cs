@@ -8,6 +8,8 @@ using YtmWindows.App.Services;
 using YtmWindows.Core;
 using YtmWindows.Core.Auth;
 using YtmWindows.Core.Models;
+using YtmWindows.Core.Settings;
+using YtmWindows.Core.Streams;
 
 namespace YtmWindows.App.ViewModels;
 
@@ -283,7 +285,7 @@ public sealed partial class LibraryViewModel(YouTubeMusicApi api) : ObservableOb
 /// Startseite: Stimmungs-Chips und Regale aus FEmusic_home, weitere Regale seitenweise beim Scrollen.
 /// Lebt so lange wie die (zwischengespeicherte) HomePage: Zurück und Seitenleiste laden nicht neu.
 /// </summary>
-public sealed partial class HomeViewModel(YouTubeMusicApi api) : ObservableObject
+public sealed partial class HomeViewModel(YouTubeMusicApi api, StreamUrlCache streams, SettingsStore settings) : ObservableObject
 {
     private CancellationTokenSource? _cts;
     private string? _chipParams;
@@ -336,10 +338,23 @@ public sealed partial class HomeViewModel(YouTubeMusicApi api) : ObservableObjec
             foreach (var shelf in page.Shelves) Shelves.Add(shelf);
             _continuation = page.Continuation;
             IsEmpty = Shelves.Count == 0;
+            PrefetchFirstSongs(page.Shelves, cts.Token);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { Error = Ui.ErrorText(ex); }
         finally { if (!cts.IsCancellationRequested) IsLoading = false; }
+    }
+
+    /// <summary>
+    /// Die ersten Titel der Startseite im Hintergrund auflösen (yt-dlp braucht ~4 s je Titel): ein Klick darauf
+    /// startet dann sofort. Nacheinander, damit die CPU nicht blockiert; gemerkte Adressen kosten nichts.
+    /// </summary>
+    private void PrefetchFirstSongs(IEnumerable<Shelf> shelves, CancellationToken ct)
+    {
+        if (!settings.Current.PrefetchHome) return;
+        var ids = shelves.SelectMany(s => s.Items).OfType<SongItem>().Select(s => s.Track.VideoId)
+            .Where(id => !string.IsNullOrEmpty(id)).Distinct().Take(3).ToList();
+        if (ids.Count > 0) _ = streams.PrefetchSequentialAsync(ids, ct);
     }
 
     /// <summary>

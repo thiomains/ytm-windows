@@ -68,6 +68,7 @@ public sealed partial class SettingsPage : Page
         NormalizeSwitch.IsOn = s.NormalizeVolume;
         AutoplaySwitch.IsOn = s.Autoplay;
         ReportSwitch.IsOn = s.ReportPlayback;
+        PrefetchSwitch.IsOn = s.PrefetchHome;
         OnTopSwitch.IsOn = s.MiniPlayerOnTop;
     }
 
@@ -101,6 +102,7 @@ public sealed partial class SettingsPage : Page
 
     private void Normalize_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { NormalizeVolume = NormalizeSwitch.IsOn });
     private void Autoplay_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { Autoplay = AutoplaySwitch.IsOn });
+    private void Prefetch_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { PrefetchHome = PrefetchSwitch.IsOn });
     private void Report_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { ReportPlayback = ReportSwitch.IsOn });
     private void OnTop_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { MiniPlayerOnTop = OnTopSwitch.IsOn });
 

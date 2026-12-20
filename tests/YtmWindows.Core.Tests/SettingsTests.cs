@@ -121,4 +121,80 @@ public class SettingsTests : IDisposable
                 DateTimeOffset.UtcNow.AddHours(5), new Dictionary<string, string>()));
         }
     }
+
+    [Fact]
+    public async Task Stream_urls_survive_a_restart_until_they_expire()
+    {
+        var calls = 0;
+        var file = new StreamCacheFile(Path.Combine(_dir, "streams.json"));
+        var first = new StreamUrlCache(new CountingResolver(() => calls++), file: file, key: () => "high");
+        await first.ResolveAsync("a");
+        await WaitFor(() => File.Exists(Path.Combine(_dir, "streams.json")));
+
+        var second = new StreamUrlCache(new CountingResolver(() => calls++), file: file, key: () => "high");
+        var info = await second.ResolveAsync("a");
+        Assert.Equal(1, calls); // kein zweiter Aufruf
+        Assert.Equal("webm", info.Extension);
+        Assert.Equal("https://example.test/a", info.Url.AbsoluteUri);
+
+        // Anderes Format → Adressen gelten nicht
+        var other = new StreamUrlCache(new CountingResolver(() => calls++), file: file, key: () => "low");
+        await other.ResolveAsync("a");
+        Assert.Equal(2, calls);
+    }
+
+    [Fact]
+    public async Task Expired_stream_urls_are_not_loaded_and_clear_empties_the_file()
+    {
+        var path = Path.Combine(_dir, "streams.json");
+        var file = new StreamCacheFile(path);
+        var now = DateTimeOffset.UtcNow;
+        file.Save("k", [new StreamInfo("old", new Uri("https://example.test/old"), "webm", "opus", null, now.AddMinutes(5),
+            new Dictionary<string, string>()), new StreamInfo("fresh", new Uri("https://example.test/f"), "webm", "opus",
+            TimeSpan.FromSeconds(200), now.AddHours(4), new Dictionary<string, string> { ["User-Agent"] = "x" }, 1234)]);
+
+        var loaded = file.Load("k", now + TimeSpan.FromMinutes(10));
+        var fresh = Assert.Single(loaded);
+        Assert.Equal("fresh", fresh.VideoId);
+        Assert.Equal(1234, fresh.ContentLength);
+        Assert.Equal("x", fresh.HttpHeaders["User-Agent"]);
+        Assert.Equal(TimeSpan.FromSeconds(200), fresh.Duration);
+
+        var cache = new StreamUrlCache(new CountingResolver(() => { }), file: file, key: () => "k");
+        cache.Clear();
+        Assert.Empty(file.Load("k", now));
+        File.WriteAllText(path, "kaputt");
+        Assert.Empty(file.Load("k", now));
+    }
+
+    [Fact]
+    public async Task Prefetch_runs_one_at_a_time_and_ignores_errors()
+    {
+        var running = 0; var peak = 0; var seen = new List<string>();
+        var cache = new StreamUrlCache(new FuncResolver(async id =>
+        {
+            peak = Math.Max(peak, ++running);
+            await Task.Delay(10);
+            running--;
+            seen.Add(id);
+            if (id == "bad") throw new StreamResolveException("nein");
+            return new StreamInfo(id, new Uri("https://example.test/" + id), "webm", "opus", null,
+                DateTimeOffset.UtcNow.AddHours(5), new Dictionary<string, string>());
+        }));
+        await cache.PrefetchSequentialAsync(["a", "bad", "c"]);
+        Assert.Equal(["a", "bad", "c"], seen);
+        Assert.Equal(1, peak);
+    }
+
+    private static async Task WaitFor(Func<bool> condition)
+    {
+        for (var i = 0; i < 100 && !condition(); i++) await Task.Delay(20);
+        Assert.True(condition());
+        await Task.Delay(50);
+    }
+
+    private sealed class FuncResolver(Func<string, Task<StreamInfo>> f) : IStreamResolver
+    {
+        public Task<StreamInfo> ResolveAsync(string videoId, CancellationToken ct = default) => f(videoId);
+    }
 }

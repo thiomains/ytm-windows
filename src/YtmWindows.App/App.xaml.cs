@@ -85,7 +85,9 @@ public partial class App : Application
         s.AddSingleton(sp => new YtDlpResolver(sp.GetRequiredService<YtDlpManager>(),
             sp.GetRequiredService<SessionService>(), Path.Combine(DataDirectory, "tmp"),
             () => sp.GetRequiredService<SettingsStore>().Current.Quality.YtDlpFormat()));
-        s.AddSingleton(sp => new StreamUrlCache(sp.GetRequiredService<YtDlpResolver>()));
+        s.AddSingleton(sp => new StreamUrlCache(sp.GetRequiredService<YtDlpResolver>(),
+            file: new StreamCacheFile(Path.Combine(DataDirectory, "streams.json")),
+            key: () => sp.GetRequiredService<SettingsStore>().Current.Quality.YtDlpFormat()));
         s.AddSingleton<PlaybackService>();
 
         s.AddSingleton<ShellViewModel>();

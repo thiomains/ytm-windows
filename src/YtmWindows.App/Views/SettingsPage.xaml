@@ -51,6 +51,14 @@
             </Border>
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
+                    <ToggleSwitch x:Name="PrefetchSwitch" Header="Titel der Startseite vorab laden" OnContent="An" OffContent="Aus"
+                                  Toggled="Prefetch_Toggled" />
+                    <TextBlock Text="Die ersten Titel werden schon beim Öffnen vorbereitet und starten dann sofort. Kostet etwas Rechenzeit im Hintergrund."
+                               FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
                     <ToggleSwitch x:Name="ReportSwitch" Header="Gehörte Titel an YouTube melden" OnContent="An" OffContent="Aus"
                                   Toggled="Report_Toggled" />
                     <TextBlock Text="Damit erscheinen sie im Verlauf und prägen deine Empfehlungen. Aus: die App hört mit, YouTube erfährt nichts davon."
