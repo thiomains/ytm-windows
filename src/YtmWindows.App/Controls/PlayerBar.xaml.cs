@@ -71,6 +71,7 @@ public sealed partial class PlayerBar : UserControl
     }
 
     private void Queue_Click(object sender, RoutedEventArgs e) => ShellPage.Current?.ToggleQueue();
+    private void Cover_Click(object sender, RoutedEventArgs e) => ShellPage.Current?.ToggleNowPlaying();
 
     /// <summary>Knopf rot, solange das Warteschlangen-Panel offen ist.</summary>
     public void ShowQueueOpen(bool open) => QueueIcon.Foreground = Ui.ActiveBrush(open);

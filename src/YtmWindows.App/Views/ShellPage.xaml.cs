@@ -24,6 +24,8 @@ public sealed partial class ShellPage : Page
     private bool _syncingSelection;
 
     public ShellViewModel VM { get; } = App.Services.GetRequiredService<ShellViewModel>();
+    public PlaybackService Playback => _playback;
+    private bool _queueBeforeNowPlaying; // Seiten-Panel war offen, bevor „Jetzt läuft“ aufging
     public static ShellPage? Current { get; private set; }
 
     public ShellPage()
@@ -57,6 +59,16 @@ public sealed partial class ShellPage : Page
             Ui.FindDescendant<TextBox>(SearchBox)?.SelectAll();
         };
         KeyboardAccelerators.Add(find);
+
+        // Esc schließt „Jetzt läuft“ (das Suchfeld verbraucht Esc vorher selbst)
+        var escape = new KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
+        escape.Invoked += (_, e) =>
+        {
+            if (!IsNowPlayingOpen) return;
+            e.Handled = true;
+            CloseNowPlaying();
+        };
+        KeyboardAccelerators.Add(escape);
         KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
     }
 
@@ -73,6 +85,7 @@ public sealed partial class ShellPage : Page
         TopBar.SizeChanged += (_, _) => UpdateTitleBar();
         Player.SizeChanged += (_, _) => UpdateTitleBar();
         _playback.Error += OnPlaybackError;
+        _playback.PropertyChanged += OnPlaybackChanged;
         _likes.Failed += OnLikeFailed;
         UpdateTitleBar();
     }
@@ -80,6 +93,7 @@ public sealed partial class ShellPage : Page
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         _playback.Error -= OnPlaybackError;
+        _playback.PropertyChanged -= OnPlaybackChanged;
         _likes.Failed -= OnLikeFailed;
         VM.Playlists.CollectionChanged -= OnPlaylistsChanged;
         if (Current == this) Current = null;
@@ -92,12 +106,68 @@ public sealed partial class ShellPage : Page
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => App.MainWindow.SetPassthrough(Player.InteractiveElements));
     }
 
-    /// <summary>Warteschlangen-Panel auf- oder zuklappen (Knopf rechts in der Player-Leiste).</summary>
+    /// <summary>
+    /// Warteschlangen-Panel auf- oder zuklappen (Knopf rechts in der Player-Leiste). Bei offenem „Jetzt läuft“
+    /// schließt der Knopf die Ansicht und zeigt das Panel neben der Seite.
+    /// </summary>
     public void ToggleQueue()
     {
-        Queue.IsOpen = !Queue.IsOpen;
-        Player.ShowQueueOpen(Queue.IsOpen);
+        if (IsNowPlayingOpen)
+        {
+            CloseNowPlaying();
+            if (Queue.IsOpen) return;
+        }
+        SetQueueOpen(!Queue.IsOpen);
     }
+
+    private void SetQueueOpen(bool open)
+    {
+        Queue.IsOpen = open;
+        Player.ShowQueueOpen(open);
+    }
+
+    // ---------- Jetzt läuft ----------
+
+    public bool IsNowPlayingOpen => NowPlaying.Visibility == Visibility.Visible;
+
+    /// <summary>Klick aufs Cover im LCD: „Jetzt läuft“ öffnen bzw. wieder schließen.</summary>
+    public void ToggleNowPlaying()
+    {
+        if (IsNowPlayingOpen) CloseNowPlaying();
+        else OpenNowPlaying();
+    }
+
+    private void OpenNowPlaying()
+    {
+        if (_playback.Current is null) return;
+        // Nur ein Panel auf einmal: das neben der Seite ruht, solange die Ansicht offen ist
+        _queueBeforeNowPlaying = Queue.IsOpen;
+        if (Queue.IsOpen) SetQueueOpen(false);
+        UpdateNowCover();
+        NowPlaying.Visibility = Visibility.Visible;
+        NowQueue.IsOpen = true;
+    }
+
+    public void CloseNowPlaying()
+    {
+        if (!IsNowPlayingOpen) return;
+        NowQueue.IsOpen = false;
+        NowPlaying.Visibility = Visibility.Collapsed;
+        if (_queueBeforeNowPlaying) SetQueueOpen(true);
+    }
+
+    private void CloseNowPlaying_Click(object sender, RoutedEventArgs e) => CloseNowPlaying();
+
+    private void OnPlaybackChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(PlaybackService.Current)) return;
+        if (_playback.Current is null) CloseNowPlaying();
+        else if (IsNowPlayingOpen) UpdateNowCover();
+    }
+
+    // Das Cover im LCD ist klein (120 px); hier eine eigene, große Fassung
+    private void UpdateNowCover() =>
+        NowCover.Source = Ui.Image(Thumbnails.Best(_playback.Current?.Thumbnails, 544), 544);
 
     public void ShowError(string message) => ShowBar(message, InfoBarSeverity.Error);
 
@@ -387,6 +457,7 @@ public sealed partial class ShellPage : Page
     {
         CurrentParameter = e.Parameter;
         Nav.IsBackEnabled = ContentFrame.CanGoBack;
+        CloseNowPlaying(); // Namen und Kacheln in der Ansicht öffnen ihre Seite darunter
         // Suchfeld zeigt die Anfrage der gezeigten Suche (auch nach „Zurück“), auf anderen Seiten ist es leer
         SearchBox.Text = e.Parameter is SearchArgs search ? search.Query : "";
         // Seitenleiste passend markieren (auch nach "Zurück")

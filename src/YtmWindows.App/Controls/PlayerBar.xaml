@@ -49,10 +49,15 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Grid Width="42" Height="42" CornerRadius="5" Background="{ThemeResource ControlFillColorSecondaryBrush}">
-                    <FontIcon Glyph="&#xEC4F;" FontSize="16" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                    <Image Source="{x:Bind Player.Cover, Mode=OneWay}" Stretch="UniformToFill" />
-                </Grid>
+                <!-- Cover öffnet „Jetzt läuft“ (großes Cover, Warteschlange, Songtext) -->
+                <Button Style="{StaticResource FlatButtonStyle}" Padding="0" CornerRadius="5" Click="Cover_Click"
+                        IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Jetzt läuft"
+                        AutomationProperties.Name="Jetzt läuft">
+                    <Grid Width="42" Height="42" CornerRadius="5" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                        <FontIcon Glyph="&#xEC4F;" FontSize="16" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        <Image Source="{x:Bind Player.Cover, Mode=OneWay}" Stretch="UniformToFill" />
+                    </Grid>
+                </Button>
 
                 <!-- Leerlauf -->
                 <TextBlock Grid.Column="1" Text="Nichts wird abgespielt" VerticalAlignment="Center" HorizontalAlignment="Center"

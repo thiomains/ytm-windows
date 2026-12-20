@@ -143,5 +143,36 @@
                          HorizontalAlignment="Center" MaxWidth="640" Margin="16" />
             </Grid>
         </NavigationView>
+
+        <!-- „Jetzt läuft“ (3A.8): über Seitenleiste und Seite, großes Cover links, Tabs rechts. Die Seite darunter
+             bleibt, wie sie war. -->
+        <Grid x:Name="NowPlaying" Grid.Row="1" Grid.ColumnSpan="2" Visibility="Collapsed"
+              Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="420" />
+            </Grid.ColumnDefinitions>
+            <Button Style="{StaticResource TransportButtonStyle}" Margin="16" VerticalAlignment="Top"
+                    HorizontalAlignment="Left" Click="CloseNowPlaying_Click" ToolTipService.ToolTip="Schließen (Esc)"
+                    AutomationProperties.Name="Jetzt läuft schließen">
+                <FontIcon Glyph="&#xE70D;" FontSize="16" />
+            </Button>
+            <Viewbox Margin="48,40,48,40" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">
+                <StackPanel Width="520" Spacing="6">
+                    <Border Width="520" Height="520" CornerRadius="10" Margin="0,0,0,18"
+                            Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                        <Grid>
+                            <FontIcon Glyph="&#xEC4F;" FontSize="64" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                            <Image x:Name="NowCover" Stretch="UniformToFill" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{x:Bind Playback.Current.Title, Mode=OneWay}" FontSize="26" FontWeight="Bold"
+                               HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" />
+                    <TextBlock h:NameLinks.Track="{x:Bind Playback.Current, Mode=OneWay}" FontSize="16"
+                               HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
+                </StackPanel>
+            </Viewbox>
+            <c:QueuePanel x:Name="NowQueue" Grid.Column="1" Visibility="Collapsed" />
+        </Grid>
     </Grid>
 </Page>
