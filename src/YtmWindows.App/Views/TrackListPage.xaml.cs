@@ -100,6 +100,18 @@ public sealed partial class TrackListPage : Page
         if (!await shell.SetSavedAsync(save.PlaylistId, saved) && VM.Save == save) VM.IsSaved = !saved;
     }
 
+    private async void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        if (VM.Edit is not { } edit || ShellPage.Current is not { } shell) return;
+        if (await shell.EditPlaylistAsync(edit) is not { } changed || VM.Edit != edit) return;
+        VM.ApplyEdit(changed);
+    }
+
+    private async void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        if (VM.Edit is { } edit && ShellPage.Current is { } shell) await shell.DeletePlaylistAsync(edit);
+    }
+
     private void Artist_Click(object sender, RoutedEventArgs e)
     {
         if (_args is not null) ShellPage.Current?.OpenArtist(_args.BrowseId[4..], VM.Title);

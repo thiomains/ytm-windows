@@ -9,6 +9,9 @@ namespace YtmWindows.App.Helpers;
 /// <summary>Titel, Beschreibung und Sichtbarkeit einer Playlist, wie der Nutzer sie im Dialog eingibt.</summary>
 public sealed record PlaylistDetails(string Title, string Description, PlaylistPrivacy Privacy);
 
+/// <summary>Ergebnis von „Bearbeiten“: neue Angaben und, falls mitgeschickt, der neue Seitenkopf.</summary>
+public sealed record EditedPlaylist(PlaylistEditInfo Edit, TrackListHeader? Header);
+
 /// <summary>
 /// Dialoge für eigene Playlists (3B). WinUI zeigt nur einen ContentDialog zur Zeit: <see cref="ShowAsync"/> gibt
 /// <see cref="ContentDialogResult.None"/> zurück, wenn schon einer offen ist.

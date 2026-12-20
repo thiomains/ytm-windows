@@ -456,6 +456,14 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         OnPropertyChanged(nameof(CanPlay));
     }
 
+    /// <summary>Neue Angaben nach „Bearbeiten“ übernehmen (Titel, Sichtbarkeit im Untertitel).</summary>
+    public void ApplyEdit(EditedPlaylist changed)
+    {
+        Edit = changed.Edit;
+        Title = changed.Edit.Title;
+        if (changed.Header is { } h) Meta = MetaText(h);
+    }
+
     // Nummern folgen dem Platz in der Liste; „Abspielen ab“ nutzt sie als Index
     private void Renumber()
     {

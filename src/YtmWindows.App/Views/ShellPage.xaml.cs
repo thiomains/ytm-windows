@@ -576,6 +576,84 @@ public sealed partial class ShellPage : Page
         }
     }
 
+    /// <summary>
+    /// „Bearbeiten“ (3B.4): Dialog mit den bisherigen Angaben, schickt nur, was sich geändert hat, und benennt den
+    /// Eintrag in der Seitenleiste um. null bei Abbruch, ohne Änderung oder bei Fehler (Fehler wird angezeigt).
+    /// </summary>
+    public async Task<EditedPlaylist?> EditPlaylistAsync(PlaylistEditInfo edit)
+    {
+        var before = new PlaylistDetails(edit.Title, edit.Description ?? "", edit.Privacy);
+        if (await PlaylistDialogs.AskDetailsAsync(XamlRoot, "Playlist bearbeiten", "Speichern", before) is not { } after
+            || after == before) return null;
+        try
+        {
+            var result = await _api.EditPlaylistDetailsAsync(edit.PlaylistId,
+                after.Title != before.Title ? after.Title : null,
+                after.Description != before.Description ? after.Description : null,
+                after.Privacy != before.Privacy ? after.Privacy : null);
+            if (!result.Succeeded)
+            {
+                ShowError(result.Message ?? "Die Playlist konnte nicht geändert werden.");
+                return null;
+            }
+            // Der neue Kopf kommt mit der Antwort; ein Neuladen zeigt kurz noch die alten Angaben
+            var changed = edit with { Title = after.Title, Description = after.Description, Privacy = after.Privacy };
+            RenameInSidebar("VL" + edit.PlaylistId, after.Title);
+            ShowInfo("Playlist gespeichert.");
+            return new EditedPlaylist(changed, result.Header);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Bearbeiten von {edit.PlaylistId} fehlgeschlagen", ex);
+            ShowError("Die Playlist konnte nicht geändert werden. " + Ui.ErrorText(ex));
+            return null;
+        }
+    }
+
+    /// <summary>„Löschen“ (3B.4) mit Rückfrage; nimmt die Playlist aus der Seitenleiste und verlässt ihre Seite.</summary>
+    public async Task<bool> DeletePlaylistAsync(PlaylistEditInfo edit)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "Playlist löschen?",
+            Content = new TextBlock
+            {
+                Text = $"„{edit.Title}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+                TextWrapping = TextWrapping.Wrap,
+            },
+            PrimaryButtonText = "Löschen",
+            CloseButtonText = "Abbrechen",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await PlaylistDialogs.ShowAsync(dialog) != ContentDialogResult.Primary) return false;
+        try
+        {
+            await _api.DeletePlaylistAsync(edit.PlaylistId);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Löschen von {edit.PlaylistId} fehlgeschlagen", ex);
+            ShowError("Die Playlist konnte nicht gelöscht werden. " + Ui.ErrorText(ex));
+            return false;
+        }
+        var browseId = "VL" + edit.PlaylistId;
+        if (VM.Playlists.FirstOrDefault(p => p.BrowseId == browseId) is { } entry) VM.Playlists.Remove(entry);
+        if (CurrentParameter is TrackListArgs { } open && open.BrowseId == browseId)
+        {
+            if (ContentFrame.CanGoBack) ContentFrame.GoBack();
+            else Navigate(typeof(HomePage), null);
+        }
+        ShowInfo($"Playlist „{edit.Title}“ gelöscht.");
+        return true;
+    }
+
+    private void RenameInSidebar(string browseId, string title)
+    {
+        for (var i = 0; i < VM.Playlists.Count; i++)
+            if (VM.Playlists[i].BrowseId == browseId) VM.Playlists[i] = VM.Playlists[i] with { Title = title };
+    }
+
     /// <summary>Eine eigene Playlist hat sich geändert (Playlist-ID); eine offene Seite dazu lädt neu.</summary>
     public event EventHandler<string>? PlaylistChanged;
 

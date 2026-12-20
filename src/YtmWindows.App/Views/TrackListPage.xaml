@@ -68,6 +68,18 @@
                                         <TextBlock Text="{x:Bind VM.SaveText, Mode=OneWay}" FontWeight="SemiBold" />
                                     </StackPanel>
                                 </Button>
+                                <!-- Eigene Playlists (3B.4) -->
+                                <Button Padding="22,8" Click="Edit_Click" Visibility="{x:Bind h:Ui.Visible(VM.IsOwn), Mode=OneWay}"
+                                        ToolTipService.ToolTip="Titel, Beschreibung und Sichtbarkeit ändern">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE70F;" FontSize="13" />
+                                        <TextBlock Text="Bearbeiten" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Padding="12,8" Click="Delete_Click" Visibility="{x:Bind h:Ui.Visible(VM.IsOwn), Mode=OneWay}"
+                                        ToolTipService.ToolTip="Playlist löschen" AutomationProperties.Name="Playlist löschen">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                                </Button>
                                 <!-- Mediathek-Künstler (MPLA…): von den gespeicherten Titeln zur Künstlerseite -->
                                 <Button x:Name="ArtistButton" Padding="22,8" Click="Artist_Click" Visibility="Collapsed">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
