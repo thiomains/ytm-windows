@@ -187,7 +187,8 @@ public sealed class StreamCacheFile(string path)
         try
         {
             var content = new Content(key, infos.Select(i => new Entry(i.VideoId, i.Url.AbsoluteUri, i.Extension, i.Codec,
-                i.Duration?.TotalSeconds, i.ExpiresAt, new Dictionary<string, string>(i.HttpHeaders), i.ContentLength)).ToList());
+                i.Duration?.TotalSeconds, i.ExpiresAt, i.HttpHeaders.Where(h => h.Key == "User-Agent").ToDictionary(h => h.Key, h => h.Value), // nur das nutzt der Player
+                i.ContentLength)).ToList());
             lock (_gate)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);

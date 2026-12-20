@@ -151,13 +151,15 @@ public class SettingsTests : IDisposable
         var now = DateTimeOffset.UtcNow;
         file.Save("k", [new StreamInfo("old", new Uri("https://example.test/old"), "webm", "opus", null, now.AddMinutes(5),
             new Dictionary<string, string>()), new StreamInfo("fresh", new Uri("https://example.test/f"), "webm", "opus",
-            TimeSpan.FromSeconds(200), now.AddHours(4), new Dictionary<string, string> { ["User-Agent"] = "x" }, 1234)]);
+            TimeSpan.FromSeconds(200), now.AddHours(4), new Dictionary<string, string> { ["User-Agent"] = "x", ["Cookie"] = "geheim" }, 1234)]);
 
         var loaded = file.Load("k", now + TimeSpan.FromMinutes(10));
         var fresh = Assert.Single(loaded);
         Assert.Equal("fresh", fresh.VideoId);
         Assert.Equal(1234, fresh.ContentLength);
         Assert.Equal("x", fresh.HttpHeaders["User-Agent"]);
+        Assert.False(fresh.HttpHeaders.ContainsKey("Cookie")); // nichts Zugangsähnliches auf die Platte
+        Assert.DoesNotContain("geheim", File.ReadAllText(path));
         Assert.Equal(TimeSpan.FromSeconds(200), fresh.Duration);
 
         var cache = new StreamUrlCache(new CountingResolver(() => { }), file: file, key: () => "k");
