@@ -252,7 +252,13 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     {
         _normalizing = _settings.Current.NormalizeVolume;
         if (!_normalizing) return 1;
-        try { return Loudness.Gain(await LoudnessOf(videoId).WaitAsync(TimeSpan.FromSeconds(2))); }
+        try
+        {
+            var db = await LoudnessOf(videoId).WaitAsync(TimeSpan.FromSeconds(2));
+            var gain = Loudness.Gain(db);
+            Log.Info($"Lautstärke angleichen {videoId}: {db?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) ?? "unbekannt"} dB → Faktor {gain:0.00}");
+            return gain;
+        }
         catch (Exception ex) when (ex is TimeoutException or OperationCanceledException) { return 1; }
     }
 

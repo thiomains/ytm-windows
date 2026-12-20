@@ -8,6 +8,8 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Foundation;
 using Windows.Graphics;
 using Windows.UI;
+using YtmWindows.App.Helpers;
+using YtmWindows.App.Services;
 using YtmWindows.App.Views;
 using YtmWindows.Core;
 using YtmWindows.Core.Auth;
@@ -18,13 +20,38 @@ namespace YtmWindows.App;
 public sealed partial class MainWindow : Window
 {
     private readonly SessionService _session = App.Services.GetRequiredService<SessionService>();
+    private readonly TaskbarButtons? _taskbarButtons;
     private readonly YouTubeMusicApi _api = App.Services.GetRequiredService<YouTubeMusicApi>();
 
     public MainWindow()
     {
         InitializeComponent();
         ConfigureWindow();
-        _session.SignedOut += (_, _) => DispatcherQueue.TryEnqueue(() => ShowLogin());
+        _session.SignedOut += (_, _) => DispatcherQueue.TryEnqueue(() =>
+        {
+            MiniPlayerWindow.CloseMini();
+            ShowLogin();
+        });
+        Closed += (_, _) =>
+        {
+            MiniPlayerWindow.CloseSilently();
+            _taskbarButtons?.Dispose();
+        };
+        // Zurück/Wiedergabe/Weiter in der Fenstervorschau der Taskleiste
+        _taskbarButtons = new TaskbarButtons(Win32Interop.GetWindowFromWindowId(AppWindow.Id),
+            App.Services.GetRequiredService<PlaybackService>());
+    }
+
+    /// <summary>Beim Öffnen des Miniplayers ruht das Hauptfenster in der Taskleiste.</summary>
+    public void MinimizeForMiniPlayer()
+    {
+        if (AppWindow.Presenter is OverlappedPresenter p) p.Minimize();
+    }
+
+    public void RestoreFromMiniPlayer()
+    {
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } p) p.Restore();
+        Activate();
     }
 
     public double Scale => Content?.XamlRoot?.RasterizationScale ?? GetDpiForWindow(Win32Interop.GetWindowFromWindowId(AppWindow.Id)) / 96.0;

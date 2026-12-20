@@ -69,6 +69,7 @@ public sealed partial class PlayerBar : UserControl
         if (Math.Abs(e.NewValue - Player.PositionSeconds) > 1.5) Player.Seek(e.NewValue);
     }
 
+    private void Mini_Click(object sender, RoutedEventArgs e) => MiniPlayerWindow.Toggle();
     private void Queue_Click(object sender, RoutedEventArgs e) => ShellPage.Current?.ToggleQueue();
     private void Cover_Click(object sender, RoutedEventArgs e) => ShellPage.Current?.ToggleNowPlaying();
 

@@ -82,6 +82,7 @@ public sealed partial class ShellPage : Page
         ("R", "Wiederholen: aus, alle, einen"),
         ("Strg+F", "Suchen"),
         ("Esc", "„Jetzt läuft“ schließen, Suchfeld leeren"),
+        ("Strg+Umschalt+M", "Miniplayer an/aus"),
         ("Strg+,", "Einstellungen"),
         ("F1", "Diese Übersicht"),
     ];
@@ -101,6 +102,7 @@ public sealed partial class ShellPage : Page
         Key(Windows.System.VirtualKey.S, default, () => _playback.IsShuffle = !_playback.IsShuffle, withTrack: true);
         Key(Windows.System.VirtualKey.R, default, _playback.CycleRepeat, withTrack: true);
         Key((Windows.System.VirtualKey)188, ctrl, OpenSettings, whileTyping: true); // Strg+, wie in Windows-Apps üblich
+        Key(Windows.System.VirtualKey.M, ctrl | shift, MiniPlayerWindow.Toggle, whileTyping: true);
         Key(Windows.System.VirtualKey.F1, default, () => _ = ShowShortcutsAsync(), whileTyping: true);
     }
 

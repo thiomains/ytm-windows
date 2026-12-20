@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="YtmWindows.App.Controls.MiniPlayer"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:YtmWindows.App.Helpers">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Zieh-Fläche der Titelleiste; Schließen-Knopf des Fensters liegt rechts darüber -->
+        <Grid x:Name="DragArea" Background="Transparent">
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="14,0,0,0" VerticalAlignment="Center">
+                <Border Width="16" Height="16" CornerRadius="8" Background="{StaticResource BrandBrush}">
+                    <FontIcon Glyph="&#xF5B0;" FontSize="7" Foreground="White" Margin="1,0,0,0" />
+                </Border>
+                <TextBlock Text="Miniplayer" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="14,0,14,12" ColumnSpacing="14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Width="96" Height="96" VerticalAlignment="Top" CornerRadius="8"
+                  Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                <FontIcon Glyph="&#xEC4F;" FontSize="28" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <Image x:Name="Cover" Stretch="UniformToFill" />
+            </Grid>
+
+            <Grid Grid.Column="1" RowSpacing="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{x:Bind Player.Current.Title, Mode=OneWay}" FontSize="15" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" MaxLines="1"
+                           Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}" />
+                <TextBlock Grid.Row="1" Text="{x:Bind Player.Current.ArtistsText, Mode=OneWay}" FontSize="12"
+                           Style="{StaticResource SecondaryTextStyle}"
+                           Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}" />
+                <TextBlock Text="Nichts wird abgespielt" Style="{StaticResource SecondaryTextStyle}"
+                           Visibility="{x:Bind h:Ui.Collapsed(Player.HasTrack), Mode=OneWay}" />
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="-6,0,0,0">
+                    <Button Style="{StaticResource TransportButtonStyle}" Click="Previous_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Zurück"
+                            AutomationProperties.Name="Zurück">
+                        <FontIcon Glyph="&#xF8AC;" />
+                    </Button>
+                    <Button Style="{StaticResource PlayButtonStyle}" Click="PlayPause_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Wiedergabe/Pause"
+                            AutomationProperties.Name="Wiedergabe oder Pause">
+                        <FontIcon Glyph="{x:Bind h:Ui.PlayGlyph(Player.IsPlaying), Mode=OneWay}" />
+                    </Button>
+                    <Button Style="{StaticResource TransportButtonStyle}" Click="Next_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Weiter"
+                            AutomationProperties.Name="Weiter">
+                        <FontIcon Glyph="&#xF8AD;" />
+                    </Button>
+                    <Button Style="{StaticResource TransportButtonStyle}" Click="Like_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Gefällt mir"
+                            AutomationProperties.Name="Gefällt mir">
+                        <FontIcon x:Name="LikeIcon" Glyph="&#xE8E1;" FontSize="14" />
+                    </Button>
+                    <Button Style="{StaticResource TransportButtonStyle}" Click="Expand_Click"
+                            ToolTipService.ToolTip="Zurück zur App" AutomationProperties.Name="Zurück zur App">
+                        <FontIcon Glyph="&#xE73F;" FontSize="14" />
+                    </Button>
+                </StackPanel>
+
+                <Grid Grid.Row="3" Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" FontSize="10"
+                               VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
+                    <Slider x:Name="SeekSlider" Grid.Column="1" Margin="8,-6,8,-8" Minimum="0" StepFrequency="1"
+                            IsThumbToolTipEnabled="False" Maximum="{x:Bind Player.DurationSeconds, Mode=OneWay}"
+                            ValueChanged="Seek_ValueChanged" AutomationProperties.Name="Position" />
+                    <TextBlock Grid.Column="2" Text="{x:Bind h:Ui.Remaining(Player.PositionSeconds, Player.DurationSeconds), Mode=OneWay}"
+                               FontSize="10" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
