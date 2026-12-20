@@ -26,8 +26,17 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
     /// <summary>Ordner, in den rohe Antworten geschrieben werden (nur zur Fehlersuche, Umgebungsvariable YTM_DUMP=1).</summary>
     public string? DumpDirectory { get; set; }
 
-    public string Language { get; set; } = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    public string Language { get; set; } = SystemLanguage;
     public string Region { get; set; } = SafeRegion();
+
+    private static string SystemLanguage => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    /// <summary>Sprache (hl) und Region (gl) der Inhalte; null = die des Systems. Gilt ab dem nächsten Aufruf.</summary>
+    public void SetLocale(string? language, string? region)
+    {
+        Language = language ?? SystemLanguage;
+        Region = region ?? SafeRegion();
+    }
 
     public async Task<JsonDocument> PostAsync(string endpoint, JsonObject? body = null, string? query = null,
         CancellationToken ct = default)

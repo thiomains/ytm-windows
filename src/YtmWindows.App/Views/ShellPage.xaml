@@ -146,6 +146,9 @@
                     </StackPanel>
                     <Button.Flyout>
                         <MenuFlyout Placement="TopEdgeAlignedLeft">
+                            <MenuFlyoutItem Text="Einstellungen" Click="Settings_Click">
+                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE713;" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
                             <MenuFlyoutItem Text="Abmelden" Command="{x:Bind VM.SignOutCommand}">
                                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xF3B1;" /></MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>

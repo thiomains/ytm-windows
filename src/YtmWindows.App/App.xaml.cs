@@ -6,6 +6,7 @@ using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
 using YtmWindows.Core.Auth;
 using YtmWindows.Core.InnerTube;
+using YtmWindows.Core.Settings;
 using YtmWindows.Core.Streams;
 
 namespace YtmWindows.App;
@@ -44,6 +45,7 @@ public partial class App : Application
         Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", Path.Combine(DataDirectory, "WebView2"));
 
         Services = ConfigureServices();
+        Services.GetRequiredService<SettingsStore>().Load();
         MainWindow = new MainWindow();
         MainWindow.Activate();
         _ = MainWindow.StartAsync();
@@ -60,12 +62,20 @@ public partial class App : Application
         })
         { Timeout = TimeSpan.FromSeconds(30) });
 
+        s.AddSingleton(_ => new SettingsStore(Path.Combine(DataDirectory, "settings.json")));
         s.AddSingleton<ISessionStore>(_ => new DpapiSessionStore(Path.Combine(DataDirectory, "session.bin")));
         s.AddSingleton<SessionService>();
-        s.AddSingleton(sp => new InnerTubeClient(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<SessionService>())
+        s.AddSingleton(sp =>
         {
-            DumpDirectory = Environment.GetEnvironmentVariable("YTM_DUMP") == "1"
-                ? Path.Combine(DataDirectory, "dumps") : null,
+            var settings = sp.GetRequiredService<SettingsStore>();
+            var client = new InnerTubeClient(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<SessionService>())
+            {
+                DumpDirectory = Environment.GetEnvironmentVariable("YTM_DUMP") == "1"
+                    ? Path.Combine(DataDirectory, "dumps") : null,
+            };
+            client.SetLocale(settings.Current.Language, settings.Current.Region);
+            settings.Changed += x => client.SetLocale(x.Language, x.Region);
+            return client;
         });
         s.AddSingleton<YouTubeMusicApi>();
         s.AddSingleton<LikeService>();
@@ -73,7 +83,8 @@ public partial class App : Application
 
         s.AddSingleton(sp => new YtDlpManager(sp.GetRequiredService<HttpClient>(), Path.Combine(DataDirectory, "bin")));
         s.AddSingleton(sp => new YtDlpResolver(sp.GetRequiredService<YtDlpManager>(),
-            sp.GetRequiredService<SessionService>(), Path.Combine(DataDirectory, "tmp")));
+            sp.GetRequiredService<SessionService>(), Path.Combine(DataDirectory, "tmp"),
+            () => sp.GetRequiredService<SettingsStore>().Current.Quality.YtDlpFormat()));
         s.AddSingleton(sp => new StreamUrlCache(sp.GetRequiredService<YtDlpResolver>()));
         s.AddSingleton<PlaybackService>();
 

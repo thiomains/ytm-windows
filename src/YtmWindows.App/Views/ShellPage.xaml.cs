@@ -14,6 +14,7 @@ using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
+using YtmWindows.Core.Settings;
 
 namespace YtmWindows.App.Views;
 
@@ -81,6 +82,7 @@ public sealed partial class ShellPage : Page
         ("R", "Wiederholen: aus, alle, einen"),
         ("Strg+F", "Suchen"),
         ("Esc", "„Jetzt läuft“ schließen, Suchfeld leeren"),
+        ("Strg+,", "Einstellungen"),
         ("F1", "Diese Übersicht"),
     ];
 
@@ -98,6 +100,7 @@ public sealed partial class ShellPage : Page
         Key(Windows.System.VirtualKey.M, default, _playback.ToggleMute);
         Key(Windows.System.VirtualKey.S, default, () => _playback.IsShuffle = !_playback.IsShuffle, withTrack: true);
         Key(Windows.System.VirtualKey.R, default, _playback.CycleRepeat, withTrack: true);
+        Key((Windows.System.VirtualKey)188, ctrl, OpenSettings, whileTyping: true); // Strg+, wie in Windows-Apps üblich
         Key(Windows.System.VirtualKey.F1, default, () => _ = ShowShortcutsAsync(), whileTyping: true);
     }
 
@@ -165,7 +168,15 @@ public sealed partial class ShellPage : Page
     {
         VM.Account = e.Parameter as Account;
         _ = VM.LoadPlaylistsAsync();
-        Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>().First();
+        var start = App.Services.GetRequiredService<SettingsStore>().Current.Start switch
+        {
+            StartView.Explore => Item("explore"),
+            StartView.Playlists => Item("playlists"),
+            StartView.Liked => Item("liked"),
+            StartView.History => Item("history"),
+            _ => null,
+        };
+        Nav.SelectedItem = start ?? Nav.MenuItems.OfType<NavigationViewItem>().First();
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -734,6 +745,14 @@ public sealed partial class ShellPage : Page
             ShowError("Der Mix konnte nicht gestartet werden. " + Ui.ErrorText(ex));
         }
     }
+
+    public void OpenSettings()
+    {
+        CloseNowPlaying();
+        Navigate(typeof(SettingsPage), null);
+    }
+
+    private void Settings_Click(object sender, RoutedEventArgs e) => OpenSettings();
 
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="YtmWindows.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <Page.Resources>
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,22,0,8" />
+        </Style>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left" Padding="36,28,36,36">
+            <TextBlock Text="Einstellungen" Style="{StaticResource PageTitleStyle}" AutomationProperties.HeadingLevel="Level1" />
+
+            <TextBlock Text="Wiedergabe" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Audioqualität" />
+                        <TextBlock x:Name="QualityHint" FontSize="12" TextWrapping="Wrap"
+                                   Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
+                    </StackPanel>
+                    <ComboBox x:Name="QualityBox" Grid.Column="1" Width="200" SelectionChanged="Quality_Changed"
+                              AutomationProperties.Name="Audioqualität" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <ToggleSwitch x:Name="NormalizeSwitch" Header="Lautstärke angleichen" OnContent="An" OffContent="Aus"
+                              Toggled="Normalize_Toggled" />
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <ToggleSwitch x:Name="AutoplaySwitch" Header="Autoplay: danach ähnliche Titel spielen" OnContent="An" OffContent="Aus"
+                              Toggled="Autoplay_Toggled" />
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <ToggleSwitch x:Name="ReportSwitch" Header="Gehörte Titel an YouTube melden" OnContent="An" OffContent="Aus"
+                                  Toggled="Report_Toggled" />
+                    <TextBlock Text="Damit erscheinen sie im Verlauf und prägen deine Empfehlungen. Aus: die App hört mit, YouTube erfährt nichts davon."
+                               FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Inhalte" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Sprache" />
+                        <TextBlock Text="Sprache der Titel und Überschriften von YouTube Music. Gilt ab der nächsten geöffneten Seite."
+                                   FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="2" />
+                    </StackPanel>
+                    <ComboBox x:Name="LanguageBox" Grid.Column="1" Width="200" SelectionChanged="Language_Changed"
+                              AutomationProperties.Name="Sprache" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Region" />
+                        <TextBlock Text="Bestimmt, welche Charts und Empfehlungen du siehst."
+                                   FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="2" />
+                    </StackPanel>
+                    <ComboBox x:Name="RegionBox" Grid.Column="1" Width="200" SelectionChanged="Region_Changed"
+                              AutomationProperties.Name="Region" />
+                </Grid>
+            </Border>
+
+            <TextBlock Text="Start" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Startansicht" VerticalAlignment="Center" />
+                    <ComboBox x:Name="StartBox" Grid.Column="1" Width="200" SelectionChanged="Start_Changed"
+                              AutomationProperties.Name="Startansicht" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <ToggleSwitch x:Name="OnTopSwitch" Header="Miniplayer über anderen Fenstern" OnContent="An" OffContent="Aus"
+                              Toggled="OnTop_Toggled" />
+            </Border>
+
+            <TextBlock Text="Speicher und Konto" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Zwischenspeicher leeren" />
+                        <TextBlock x:Name="CacheHint" FontSize="12" TextWrapping="Wrap" MaxLines="3"
+                                   Text="Gemerkte Stream-Adressen, temporäre Dateien und Mitschnitte zur Fehlersuche. Anmeldung und Einstellungen bleiben."
+                                   Style="{StaticResource SecondaryTextStyle}" />
+                    </StackPanel>
+                    <Button x:Name="CacheButton" Grid.Column="1" Content="Leeren" Click="Cache_Click" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Datenordner" />
+                        <TextBlock x:Name="DataPath" FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                                   Style="{StaticResource SecondaryTextStyle}" MaxLines="2" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Öffnen" Click="OpenData_Click" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="AccountText" />
+                        <TextBlock Text="Danach musst du dich wieder anmelden." FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Abmelden" Click="SignOut_Click" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

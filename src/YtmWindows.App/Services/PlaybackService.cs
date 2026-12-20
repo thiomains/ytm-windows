@@ -9,6 +9,7 @@ using YtmWindows.App.Helpers;
 using YtmWindows.Core;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
+using YtmWindows.Core.Settings;
 using YtmWindows.Core.Streams;
 
 namespace YtmWindows.App.Services;
@@ -40,20 +41,30 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private int _consecutiveErrors;
     private bool _suppressShuffleReorder;
     private readonly HttpClient _http;
+    private readonly SettingsStore _settings;
     private readonly LikeService _likes;
+    // Lautheit je Titel (dB), damit sie beim Start schon da ist; Fehlschläge werden nicht gemerkt
+    private readonly Dictionary<string, Task<double?>> _loudness = [];
+    private double _gain = 1;
+    private DispatcherQueueTimer? _saveVolumeTimer;
     private RangedHttpStream? _currentStream;
 
     public PlaybackService(StreamUrlCache streams, YtDlpManager ytDlp, HttpClient http, LikeService likes,
-        YouTubeMusicApi api)
+        YouTubeMusicApi api, SettingsStore settings)
     {
+        _settings = settings;
         _streams = streams;
         _ytDlp = ytDlp;
         _http = http;
         _likes = likes;
         _api = api;
         _feeder = new QueueFeeder(api, likes, _queue);
-        Volume = 80;
-        _player.Volume = 0.8;
+        Volume = settings.Current.Volume;
+        Autoplay = settings.Current.Autoplay;
+        ApplyVolume();
+        _quality = settings.Current.Quality;
+        _normalizing = settings.Current.NormalizeVolume;
+        settings.Changed += OnSettingsChanged;
 
         var commands = _player.CommandManager;
         commands.NextBehavior.EnablingRule = MediaCommandEnablingRule.Always;
@@ -95,7 +106,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             if (Current is null) return;
             var position = _player.PlaybackSession.Position.TotalSeconds;
             PositionSeconds = position;
-            if (_listen.Tick(position, IsPlaying) is { } videoId) _ = ReportPlaybackAsync(videoId, position);
+            if (_settings.Current.ReportPlayback && _listen.Tick(position, IsPlaying) is { } videoId)
+                _ = ReportPlaybackAsync(videoId, position);
         };
         _timer.Start();
 
@@ -199,7 +211,78 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
     partial void OnIsResolvingChanged(bool value) => OnPropertyChanged(nameof(IsBusy));
     partial void OnIsBufferingChanged(bool value) => OnPropertyChanged(nameof(IsBusy));
-    partial void OnVolumeChanged(double value) => _player.Volume = Math.Clamp(value, 0, 100) / 100.0;
+    partial void OnVolumeChanged(double value)
+    {
+        ApplyVolume();
+        // Regler ziehen soll nicht bei jedem Schritt die Datei schreiben
+        _saveVolumeTimer ??= CreateSaveTimer();
+        _saveVolumeTimer.Stop();
+        _saveVolumeTimer.Start();
+    }
+
+    private DispatcherQueueTimer CreateSaveTimer()
+    {
+        var timer = _dispatcher.CreateTimer();
+        timer.Interval = TimeSpan.FromMilliseconds(600);
+        timer.IsRepeating = false;
+        timer.Tick += (_, _) => _settings.Update(x => x with { Volume = Volume });
+        return timer;
+    }
+
+    /// <summary>Lautstärke des Reglers mal Angleichung (nur leiser, siehe <see cref="Loudness"/>).</summary>
+    private void ApplyVolume() => _player.Volume = Math.Clamp(Volume, 0, 100) / 100.0 * _gain;
+
+    private void OnSettingsChanged(AppSettings s)
+    {
+        if (s.Quality != _quality)
+        {
+            _quality = s.Quality;
+            _streams.Clear(); // laufender Titel behält seinen Stream, ab dem nächsten gilt die neue Qualität
+            PrefetchNext();
+        }
+        if (s.Autoplay != Autoplay) Autoplay = s.Autoplay;
+        if (s.NormalizeVolume != _normalizing) _ = RefreshGainAsync();
+    }
+
+    private bool _normalizing = true;
+    private AudioQuality _quality;
+
+    /// <summary>Faktor für den Titel: aus dem player-Aufruf, höchstens kurz abgewartet, sonst unverändert.</summary>
+    private async Task<double> GainForAsync(string videoId)
+    {
+        _normalizing = _settings.Current.NormalizeVolume;
+        if (!_normalizing) return 1;
+        try { return Loudness.Gain(await LoudnessOf(videoId).WaitAsync(TimeSpan.FromSeconds(2))); }
+        catch (Exception ex) when (ex is TimeoutException or OperationCanceledException) { return 1; }
+    }
+
+    private Task<double?> LoudnessOf(string videoId)
+    {
+        if (_loudness.TryGetValue(videoId, out var known)) return known;
+        if (_loudness.Count > 50) _loudness.Clear();
+        return _loudness[videoId] = FetchLoudnessAsync(videoId);
+    }
+
+    private async Task<double?> FetchLoudnessAsync(string videoId)
+    {
+        try { return await _api.GetLoudnessDbAsync(videoId); }
+        catch (Exception ex)
+        {
+            Log.Error($"Lautheit von {videoId} nicht abrufbar", ex);
+            _dispatcher.TryEnqueue(() => _loudness.Remove(videoId));
+            return null;
+        }
+    }
+
+    /// <summary>Schalter „Lautstärke angleichen“ umgelegt: für den laufenden Titel sofort wirksam.</summary>
+    private async Task RefreshGainAsync()
+    {
+        if (Current is not { } track) { _normalizing = _settings.Current.NormalizeVolume; return; }
+        var gain = await GainForAsync(track.VideoId);
+        if (!ReferenceEquals(Current, track)) return;
+        _gain = gain;
+        ApplyVolume();
+    }
 
     partial void OnIsShuffleChanged(bool value)
     {
@@ -217,6 +300,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
     partial void OnAutoplayChanged(bool value)
     {
+        _settings.Update(x => x with { Autoplay = value });
         _feeder.Autoplay = value;
         PrefetchNext();
         _ = FillAsync();
@@ -370,6 +454,9 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         Current = track;
         Log.Info($"Titel {track.VideoId} „{track.Title}“ ({_queue.Index + 1}/{_queue.Entries.Count}, Autoplay offen: {_queue.AutoplayCount})");
         _listen.Begin(track.VideoId, track.Duration?.TotalSeconds);
+        _gain = 1;
+        ApplyVolume();
+        var gainTask = GainForAsync(track.VideoId); // läuft parallel zu yt-dlp
         Cover = Ui.Image(Thumbnails.Best(track.Thumbnails, 120), 60);
         PositionSeconds = 0;
         DurationSeconds = track.Duration?.TotalSeconds ?? 0;
@@ -380,7 +467,10 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         try
         {
             var info = await _streams.ResolveAsync(track.VideoId, cts.Token);
+            var gain = await gainTask;
             if (cts.IsCancellationRequested) return;
+            _gain = gain;
+            ApplyVolume();
 
             var oldStream = _currentStream;
             var item = new MediaPlaybackItem(CreateSource(info));
@@ -465,7 +555,9 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
     private void PrefetchNext()
     {
-        if (_queue.PeekNext() is { } next && !ReferenceEquals(next, Current)) _streams.Prefetch(next.VideoId);
+        if (_queue.PeekNext() is not { } next || ReferenceEquals(next, Current)) return;
+        _streams.Prefetch(next.VideoId);
+        if (_settings.Current.NormalizeVolume) _ = LoudnessOf(next.VideoId);
     }
 
     private static void ApplyDisplayProperties(MediaPlaybackItem item, Track track)
@@ -483,6 +575,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     public void Dispose()
     {
         _timer.Stop();
+        _settings.Changed -= OnSettingsChanged;
+        _settings.Update(x => x with { Volume = Volume });
         _player.Dispose();
         _currentStream?.Dispose();
     }
