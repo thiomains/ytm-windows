@@ -170,6 +170,35 @@ if (mode == "bigcreate")
     }
     return 0;
 }
+if (mode == "dedupecheck")
+{
+    // Block mit einem neuen und einem schon enthaltenen Titel: kommt der neue trotz STATUS_FAILED hinein?
+    using var created = await c.PostAsync("playlist/create", new() { ["title"] = "ytm-windows Dedupe", ["privacyStatus"] = "PRIVATE",
+        ["videoIds"] = new JsonArray("rqCP4Invnrs") });
+    var pid = created.RootElement.GetProperty("playlistId").GetString()!;
+    try
+    {
+        await Task.Delay(2000);
+        var actions = new JsonArray(
+            new JsonObject { ["action"] = "ACTION_ADD_VIDEO", ["addedVideoId"] = "JXmyDJpZhAw", ["dedupeOption"] = "DEDUPE_OPTION_CHECK" },
+            new JsonObject { ["action"] = "ACTION_ADD_VIDEO", ["addedVideoId"] = "rqCP4Invnrs", ["dedupeOption"] = "DEDUPE_OPTION_CHECK" });
+        using (var edit = await c.PostAsync("browse/edit_playlist", new() { ["playlistId"] = pid, ["actions"] = actions }))
+        {
+            Console.WriteLine("status: " + First(edit.RootElement, "status"));
+            File.WriteAllText(Path.Combine(outDir, "dedupe_mixed.json"), edit.RootElement.GetRawText());
+            Console.WriteLine("Skip-Knopf schickt: " + string.Join(",", Find(edit.RootElement, "addedVideoId").Select(x => x.GetString())));
+        }
+        await Task.Delay(3000);
+        using var page = await c.PostAsync("browse", new() { ["browseId"] = "VL" + pid });
+        Console.WriteLine("Zeilen: " + string.Join(",", Find(page.RootElement, "playlistItemData").Select(x => x.GetProperty("videoId").GetString())));
+    }
+    finally
+    {
+        using var _ = await c.PostAsync("playlist/delete", new() { ["playlistId"] = pid });
+        Console.WriteLine("gelöscht");
+    }
+    return 0;
+}
 if (mode == "query")
 {
     var body = new JsonObject { ["query"] = args[3] };

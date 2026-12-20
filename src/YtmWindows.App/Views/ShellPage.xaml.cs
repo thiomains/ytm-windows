@@ -522,8 +522,11 @@ public sealed partial class ShellPage : Page
             var item = created.Item ?? new LibraryItem(LibraryItemKind.Playlist, details.Title, null,
                 "VL" + created.PlaylistId, []);
             VM.Playlists.Insert(0, item);
-            ShowInfo(videoIds is { Count: > 1 } ? $"Playlist „{details.Title}“ mit {videoIds.Count} Titeln erstellt."
-                : $"Playlist „{details.Title}“ erstellt.");
+            if (created.IncompleteMessage is { } incomplete)
+                ShowError($"Playlist „{details.Title}“ erstellt, aber nicht mit allen Titeln. {incomplete}");
+            else
+                ShowInfo(videoIds is { Count: > 1 } ? $"Playlist „{details.Title}“ mit {videoIds.Count} Titeln erstellt."
+                    : $"Playlist „{details.Title}“ erstellt.");
             return created;
         }
         catch (Exception ex)
@@ -575,7 +578,10 @@ public sealed partial class ShellPage : Page
             if (result.Status == PlaylistEditStatus.Duplicate)
             {
                 if (!await PlaylistDialogs.ConfirmDuplicateAsync(XamlRoot, result.Message, target.Title)) return;
-                result = await _api.AddToPlaylistAsync(target.PlaylistId, ids, allowDuplicates: true);
+                // Blöcke vor dem abgelehnten sind schon drin; nur den Rest schicken, sonst stünden sie doppelt
+                var rest = result.NotAdded ?? ids;
+                if (rest.Count < ids.Count) PlaylistChanged?.Invoke(this, target.PlaylistId);
+                result = await _api.AddToPlaylistAsync(target.PlaylistId, rest, allowDuplicates: true);
             }
             if (!result.Succeeded)
             {

@@ -44,11 +44,15 @@ public class InnerTubeClientTests
     {
         public List<(string Url, JsonElement Body)> Requests { get; } = [];
 
+        /// <summary>Antworten der Reihe nach; ist die Folge leer, kommt immer die Antwort aus dem Konstruktor.</summary>
+        public Queue<string> Then { get; } = new();
+
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var json = await request.Content!.ReadAsStringAsync(ct);
             Requests.Add((request.RequestUri!.ToString(), JsonDocument.Parse(json).RootElement.Clone()));
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(response) };
+            var answer = Then.Count > 0 ? Then.Dequeue() : response;
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(answer) };
         }
     }
 

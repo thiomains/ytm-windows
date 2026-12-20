@@ -317,10 +317,19 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
                       ?? throw new InnerTubeException("Die Playlist wurde nicht angelegt.");
         if (videoIds is { Count: > PlaylistBatchSize })
         {
-            var rest = await AddToPlaylistAsync(created.PlaylistId, videoIds.Skip(PlaylistBatchSize).ToList(),
-                allowDuplicates: true, ct).ConfigureAwait(false);
+            PlaylistEditResult rest;
+            try
+            {
+                rest = await AddToPlaylistAsync(created.PlaylistId, videoIds.Skip(PlaylistBatchSize).ToList(),
+                    allowDuplicates: true, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Die Playlist gibt es schon; das soll der Aufrufer wissen, statt „nicht angelegt“ zu melden
+                rest = new PlaylistEditResult(PlaylistEditStatus.Failed, ex.Message);
+            }
             if (!rest.Succeeded)
-                throw new InnerTubeException(rest.Message ?? "Nicht alle Titel kamen in die neue Playlist.");
+                created = created with { IncompleteMessage = rest.Message ?? "Nicht alle Titel kamen in die neue Playlist." };
         }
         return created;
     }
@@ -336,13 +345,14 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     /// <summary>
     /// Hängt Titel an eine Playlist an. Steht einer schon drin, lehnt YouTube ab (<see cref="PlaylistEditStatus.Duplicate"/>);
     /// mit <paramref name="allowDuplicates"/> kommt er trotzdem dazu (wie „Trotzdem hinzufügen“ im Web). Lange Listen
-    /// gehen in Blöcken; der erste abgelehnte Block beendet den Vorgang.
+    /// gehen in Blöcken; der erste abgelehnte Block beendet den Vorgang (<see cref="PlaylistEditResult.NotAdded"/>).
     /// </summary>
     public async Task<PlaylistEditResult> AddToPlaylistAsync(string playlistId, IReadOnlyList<string> videoIds,
         bool allowDuplicates = false, CancellationToken ct = default)
     {
         var added = new List<string>();
         PlaylistEditResult? last = null;
+        var sent = 0;
         foreach (var chunk in videoIds.Chunk(PlaylistBatchSize))
         {
             last = await EditPlaylistAsync(playlistId, chunk.Select(v => new JsonObject
@@ -351,8 +361,9 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
                 ["addedVideoId"] = v,
                 ["dedupeOption"] = allowDuplicates ? "DEDUPE_OPTION_SKIP" : "DEDUPE_OPTION_CHECK",
             }), ct).ConfigureAwait(false);
-            if (!last.Succeeded) return last;
+            if (!last.Succeeded) return last with { NotAdded = videoIds.Skip(sent).ToList() };
             added.AddRange(last.AddedSetVideoIds ?? []);
+            sent += chunk.Length;
         }
         return (last ?? new PlaylistEditResult(PlaylistEditStatus.Succeeded)) with { AddedSetVideoIds = added };
     }

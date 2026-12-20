@@ -92,10 +92,23 @@ public sealed record PlaylistEditResult(PlaylistEditStatus Status, string? Messa
     IReadOnlyList<string>? AddedSetVideoIds = null, TrackListHeader? Header = null)
 {
     public bool Succeeded => Status == PlaylistEditStatus.Succeeded;
+
+    /// <summary>
+    /// Beim Hinzufügen in Blöcken: die Titel ab dem abgelehnten Block. Ein Block wird ganz oder gar nicht übernommen
+    /// (am Konto geprüft), frühere Blöcke sind schon drin; „Trotzdem hinzufügen“ schickt deshalb nur diese.
+    /// </summary>
+    public IReadOnlyList<string>? NotAdded { get; init; }
 }
 
 /// <summary>Neu angelegte Playlist; <see cref="Item"/> ist die Kachel aus der Antwort (für die Seitenleiste).</summary>
-public sealed record CreatedPlaylist(string PlaylistId, LibraryItem? Item);
+public sealed record CreatedPlaylist(string PlaylistId, LibraryItem? Item)
+{
+    /// <summary>
+    /// Gesetzt, wenn die Playlist angelegt ist, aber Titel nach dem ersten Block nicht dazukamen (Fehlertext);
+    /// die Playlist gibt es dann trotzdem.
+    /// </summary>
+    public string? IncompleteMessage { get; init; }
+}
 
 /// <summary>Fortsetzungs-Token. Legacy-Token gehen als Query-Parameter, neue als Body-Feld.</summary>
 public sealed record ContinuationToken(string Token, bool IsLegacy);

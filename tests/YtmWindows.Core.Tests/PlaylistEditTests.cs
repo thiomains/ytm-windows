@@ -222,9 +222,41 @@ public class PlaylistEditTests
     public async Task Rejected_batch_stops_adding()
     {
         var (api, handler) = Api(FixtureText("playlist_edit_add_duplicate.json"));
-        var result = await api.AddToPlaylistAsync("PL1", Enumerable.Range(0, 150).Select(i => $"v{i}").ToList());
+        var ids = Enumerable.Range(0, 150).Select(i => $"v{i}").ToList();
+
+        var result = await api.AddToPlaylistAsync("PL1", ids);
+
         Assert.Equal(PlaylistEditStatus.Duplicate, result.Status);
         Assert.Single(handler.Requests);
+        Assert.Equal(ids, result.NotAdded);
+    }
+
+    [Fact]
+    public async Task Rejected_later_batch_reports_only_the_rest()
+    {
+        // Block 1 (0–99) geht durch, Block 2 (100–149) wird abgelehnt: nur der darf für „Trotzdem“ noch einmal raus
+        var (api, handler) = Api(FixtureText("playlist_edit_add_duplicate.json"));
+        handler.Then.Enqueue(FixtureText("playlist_edit_add.json"));
+        var ids = Enumerable.Range(0, 150).Select(i => $"v{i}").ToList();
+
+        var result = await api.AddToPlaylistAsync("PL1", ids);
+
+        Assert.Equal(PlaylistEditStatus.Duplicate, result.Status);
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(ids.Skip(100), result.NotAdded);
+    }
+
+    [Fact]
+    public async Task Created_playlist_survives_a_failed_follow_up_batch()
+    {
+        var (api, handler) = Api("{\"status\":\"STATUS_FAILED\"}");
+        handler.Then.Enqueue(FixtureText("playlist_create.json"));
+
+        var created = await api.CreatePlaylistAsync("Lang", null, PlaylistPrivacy.Private,
+            Enumerable.Range(0, 150).Select(i => $"v{i}").ToList());
+
+        Assert.False(string.IsNullOrEmpty(created.PlaylistId));
+        Assert.NotNull(created.IncompleteMessage);
     }
 
     [Fact]
