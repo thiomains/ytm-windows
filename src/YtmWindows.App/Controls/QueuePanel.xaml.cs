@@ -9,18 +9,22 @@ using VirtualKey = Windows.System.VirtualKey;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
+using YtmWindows.Core;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
 
 namespace YtmWindows.App.Controls;
 
 /// <summary>
-/// „Nächster Titel“ rechts neben der Seite (3A): die ganze Warteschlange, der laufende Titel markiert. Die Liste
-/// folgt jeder Änderung, baut sich dabei aber nicht neu auf (<see cref="ListSync"/>). Unsichtbar tut sie nichts.
+/// Rechts neben der Seite (3A), mit Tabs wie die Player-Seite im Web. „Nächster Titel“: die ganze Warteschlange,
+/// der laufende Titel markiert; die Liste folgt jeder Änderung, baut sich dabei aber nicht neu auf
+/// (<see cref="ListSync"/>). „Songtext“: der Text des laufenden Titels, geladen erst, wenn der Tab sichtbar ist.
+/// Unsichtbar tut das Panel nichts.
 /// </summary>
 public sealed partial class QueuePanel : UserControl
 {
     private readonly PlaybackService _playback = App.Services.GetRequiredService<PlaybackService>();
+    private readonly TrackPages _pages = App.Services.GetRequiredService<TrackPages>();
     private readonly ObservableCollection<object> _rows = []; // Titelzeilen und die Autoplay-Trennzeile
     private static readonly object AutoplayKey = new();
     private readonly AutoplayHeaderViewModel _autoplay;
@@ -29,6 +33,8 @@ public sealed partial class QueuePanel : UserControl
     private bool _open;
     private bool _dragging;
     private IReadOnlyList<QueueChip> _shownChips = [];
+    private string _tab = "queue";
+    private string? _lyricsFor; // videoId, dessen Songtext gezeigt wird bzw. gerade lädt
 
     public QueuePanel()
     {
@@ -52,6 +58,7 @@ public sealed partial class QueuePanel : UserControl
     private void OnPlaybackChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(PlaybackService.Autoplay) or nameof(PlaybackService.Repeat)) QueueSync();
+        else if (e.PropertyName == nameof(PlaybackService.Current)) ShowTabContent();
     }
 
     public bool IsOpen
@@ -64,7 +71,76 @@ public sealed partial class QueuePanel : UserControl
             if (!value) return;
             _shownCurrent = null; // beim Öffnen zum laufenden Titel scrollen
             QueueSync();
+            ShowTabContent();
         }
+    }
+
+    private void Tabs_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    {
+        if (sender.SelectedItem?.Tag is not string tab || tab == _tab) return;
+        _tab = tab;
+        var queue = tab == "queue";
+        ChipBar.Visibility = Ui.Visible(queue && _shownChips.Count > 0);
+        List.Visibility = Ui.Visible(queue);
+        EmptyText.Visibility = Ui.Visible(queue && _rows.Count == 0);
+        LyricsView.Visibility = Ui.Visible(tab == "lyrics");
+        if (queue)
+        {
+            _shownCurrent = null; // zurück zum laufenden Titel
+            QueueSync();
+        }
+        ShowTabContent();
+    }
+
+    /// <summary>Lädt, was der sichtbare Tab zum laufenden Titel braucht (Warteschlange folgt über QueueSync).</summary>
+    private void ShowTabContent()
+    {
+        if (!_open) return;
+        if (_tab == "lyrics") _ = ShowLyricsAsync();
+    }
+
+    private async Task ShowLyricsAsync()
+    {
+        var videoId = _playback.Current?.VideoId;
+        if (videoId == _lyricsFor && videoId is not null) return;
+        _lyricsFor = videoId;
+        LyricsText.Text = LyricsSource.Text = "";
+        LyricsScroll.ChangeView(null, 0, null, true);
+        if (videoId is null)
+        {
+            ShowLyricsMessage("Es wird nichts abgespielt.");
+            return;
+        }
+        LyricsMessage.Visibility = Visibility.Collapsed;
+        LyricsRing.IsActive = true;
+        Lyrics? lyrics = null;
+        string? error = null;
+        try { lyrics = await _pages.GetLyricsAsync(videoId); }
+        catch (Exception ex)
+        {
+            Log.Error($"Songtext zu {videoId} nicht ladbar", ex);
+            error = "Der Songtext konnte nicht geladen werden. " + Ui.ErrorText(ex);
+        }
+        if (_lyricsFor != videoId) return; // inzwischen läuft ein anderer Titel
+        LyricsRing.IsActive = false;
+        if (error is not null)
+        {
+            _lyricsFor = null; // beim nächsten Zeigen neu versuchen
+            ShowLyricsMessage(error);
+        }
+        else if (lyrics is null) ShowLyricsMessage("Kein Songtext verfügbar");
+        else
+        {
+            LyricsText.Text = lyrics.Text;
+            LyricsSource.Text = lyrics.Source ?? "";
+        }
+    }
+
+    private void ShowLyricsMessage(string text)
+    {
+        LyricsRing.IsActive = false;
+        LyricsMessage.Text = text;
+        LyricsMessage.Visibility = Visibility.Visible;
     }
 
     // Mehrere Änderungen in einem Zug (neue Liste, dann Mix-Stand) nur einmal zeigen
@@ -92,7 +168,7 @@ public sealed partial class QueuePanel : UserControl
         QueueRowViewModel? row = null;
         foreach (var r in _rows.OfType<QueueRowViewModel>())
             if (r.IsCurrent = ReferenceEquals(r.Entry, current)) row = r;
-        EmptyText.Visibility = Ui.Visible(_rows.Count == 0);
+        EmptyText.Visibility = Ui.Visible(_tab == "queue" && _rows.Count == 0);
         _autoplay.Hint = !_playback.Autoplay ? "Es werden keine ähnlichen Titel angehängt."
             : firstAutoplay >= 0 ? "Ähnliche Titel, passend zu deiner Liste"
             : _playback.Repeat != RepeatMode.Off ? "Bei „Wiederholen“ läuft die Liste erneut."
@@ -102,7 +178,7 @@ public sealed partial class QueuePanel : UserControl
         if (!chips.SequenceEqual(_shownChips))
         {
             Chips.ItemsSource = _shownChips = chips;
-            ChipBar.Visibility = Ui.Visible(chips.Count > 0);
+            ChipBar.Visibility = Ui.Visible(_tab == "queue" && chips.Count > 0);
         }
 
         if (ReferenceEquals(current, _shownCurrent) || row is null) return;

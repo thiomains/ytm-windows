@@ -1,0 +1,35 @@
+{
+ "contents": {
+  "sectionListRenderer": {
+   "contents": [
+    {
+     "musicDescriptionShelfRenderer": {
+      "description": {
+       "runs": [
+        {
+         "text": "Zeile 1.1\r\nZeile 1.2\r\nZeile 1.3\r\nZeile 1.4\r\n\r\nZeile 2.1\r\nZeile 2.2\r\nZeile 2.3\r\nZeile 2.4\r\nZeile 2.5\r\nZeile 2.6\r\nZeile 2.7\r\nZeile 2.8\r\n\r\nZeile 3.1\r\nZeile 3.2\r\nZeile 3.3\r\nZeile 3.4\r\nZeile 3.5\r\nZeile 3.6\r\nZeile 3.7"
+        }
+       ]
+      },
+      "maxCollapsedLines": 0,
+      "maxExpandedLines": 0,
+      "onShowCommands": [
+       {
+        "logLyricEventCommand": {
+         "serializedLyricInfo": "CgswMDItMTA3MTI1NRIPdF9lV2ppYTNacmQ3ZS0xGAEiCzAwMi0xMDcxMjU1"
+        }
+       }
+      ],
+      "footer": {
+       "runs": [
+        {
+         "text": "Quelle: LyricFind"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -35,7 +35,11 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Nächster Titel" FontSize="20" FontWeight="Bold" Margin="20,18,20,10" />
+        <!-- Tabs wie auf der Player-Seite im Web -->
+        <SelectorBar x:Name="Tabs" Margin="10,10,10,6" SelectionChanged="Tabs_SelectionChanged">
+            <SelectorBarItem Text="Nächster Titel" Tag="queue" IsSelected="True" />
+            <SelectorBarItem Text="Songtext" Tag="lyrics" />
+        </SelectorBar>
 
         <!-- Chips eines Mixes („Alle“, „Beliebt“, …), waagerecht scrollbar -->
         <ScrollViewer x:Name="ChipBar" Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,6"
@@ -117,5 +121,19 @@
 
         <TextBlock x:Name="EmptyText" Grid.Row="2" Text="Die Warteschlange ist leer." HorizontalAlignment="Center"
                    VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
+
+        <!-- Songtext des laufenden Titels, erst geladen, wenn der Tab sichtbar ist -->
+        <Grid x:Name="LyricsView" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
+            <ScrollViewer x:Name="LyricsScroll" Padding="20,6,20,24">
+                <StackPanel Spacing="20">
+                    <TextBlock x:Name="LyricsText" FontSize="16" LineHeight="27" TextWrapping="Wrap"
+                               IsTextSelectionEnabled="True" />
+                    <TextBlock x:Name="LyricsSource" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
+                </StackPanel>
+            </ScrollViewer>
+            <ProgressRing x:Name="LyricsRing" Width="32" Height="32" IsActive="False" />
+            <TextBlock x:Name="LyricsMessage" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" />
+        </Grid>
     </Grid>
 </UserControl>

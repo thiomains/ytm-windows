@@ -12,7 +12,9 @@ using YtmWindows.Core.InnerTube;
 //   dotnet run -- dumps [all [Suchbegriff]]     alle Endpunkte für die Fixtures
 //   dotnet run -- dumps nextcont <videoId>      next + eine Fortsetzung
 //   dotnet run -- dumps search                  Suche: Top-Karten, Korrekturen, Filter, Verlauf
-//   dotnet run -- dumps query <Name> <Suchbegriff> [params]   eine einzelne Suche
+//   dotnet run -- dumps track <videoId>         Songtext und „Ähnliche Titel“ eines Titels
+//   dotnet run -- dumps query <Name> <Suchbegriff> [params]   eine einzelne Suche (landet im Suchverlauf!)
+//   dotnet run -- dumps forget <Suchbegriff>    Suchbegriff wieder aus dem Suchverlauf entfernen
 //   dotnet run -- dumps browse <Name> <browseId> [params]     eine einzelne Seite (Künstler, „Mehr“, Profil, Album)
 var outDir = args.Length > 0 ? args[0] : "dumps";
 Directory.CreateDirectory(outDir);
@@ -51,6 +53,36 @@ if (mode == "nextcont")
     var tok = Find(first, "nextRadioContinuationData").Select(x => x.GetProperty("continuation").GetString()).First()!;
     var b2 = new JsonObject { ["playlistId"] = "RDAMVM" + vid, ["isAudioOnly"] = true, ["enablePersistentPlaylistPanel"] = true, ["continuation"] = tok };
     await Save("next_continuation", "next", b2);
+    return 0;
+}
+if (mode == "track")
+{
+    // Songtext und „Ähnliche Titel“ (3A.6/3A.7): next für den Titel, dann die beiden Browse-Seiten aus den Tabs
+    var vid = args[2];
+    var next = await Save("_track_next", "next", new() { ["videoId"] = vid, ["isAudioOnly"] = true });
+    foreach (var tab in Find(next, "tabRenderer"))
+    {
+        var be = Find(tab, "browseEndpoint").FirstOrDefault();
+        if (be.ValueKind != JsonValueKind.Object) continue;
+        var id = be.GetProperty("browseId").GetString()!;
+        var name = id.StartsWith("MPLY") ? "lyrics" : id.StartsWith("MPTR") ? "related" : null;
+        if (name is not null) await Save(name, "browse", new() { ["browseId"] = id });
+    }
+    return 0;
+}
+if (mode == "forget")
+{
+    // Testanfrage wieder aus dem Suchverlauf des Kontos nehmen (query landet dort wie im Web)
+    using var sugg = await c.PostAsync("music/get_search_suggestions", new() { ["input"] = "" });
+    var removed = 0;
+    foreach (var h in Find(sugg.RootElement, "historySuggestionRenderer"))
+        if (string.Equals(First(h.GetProperty("suggestion"), "text"), args[2], StringComparison.OrdinalIgnoreCase)
+            && First(h, "feedbackToken") is { } fb)
+        {
+            using var _ = await c.PostAsync("feedback", new() { ["feedbackTokens"] = new JsonArray(fb) });
+            removed++;
+        }
+    Console.WriteLine($"entfernt: {removed}");
     return 0;
 }
 if (mode == "query")

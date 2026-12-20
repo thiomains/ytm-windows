@@ -251,3 +251,40 @@ if wanted('next.json'):
   write('next.json', nxt, limit=5)
 if wanted('next_continuation.json'): write('next_continuation.json', load('next_continuation.json'), limit=3)
 if wanted('playlist_liked.json'): write('playlist_liked.json', load('playlist_liked.json'), limit=3)
+
+# ---------- Songtext und Ähnliche Titel (3A.6/3A.7, aus `dumps track <videoId>`) ----------
+# Der Songtext ist urheberrechtlich geschützt: nur Platzhalter-Zeilen, Aufbau (\r\n, Leerzeilen) und Quelle bleiben
+def placeholder_lyrics(d):
+    for r in find_all(d, 'musicDescriptionShelfRenderer'):
+        for run in r['description']['runs']:
+            stanzas = run['text'].split('\r\n\r\n')
+            run['text'] = '\r\n\r\n'.join('\r\n'.join(f'Zeile {s + 1}.{l + 1}' for l in range(len(st.split('\r\n'))))
+                                         for s, st in enumerate(stanzas[:3]))
+    return d
+if wanted('lyrics.json'): write('lyrics.json', placeholder_lyrics(load('lyrics.json')), limit=3)
+# Community-Playlists fremder Leute: Titel, Ersteller und Bilder neutralisieren
+def neutral_community(d):
+    n = 0
+    for shelf in find_all(d, 'musicCarouselShelfRenderer'):
+        for r in find_all(shelf.get('contents', []), 'musicTwoRowItemRenderer'):
+            runs = r.get('subtitle', {}).get('runs', [])
+            if not any(x.get('text') == 'Playlist' for x in runs) or any(x.get('text') == 'YouTube Music' for x in runs):
+                continue
+            n += 1
+            for run in r.get('title', {}).get('runs', []): run['text'] = f'Playlist {n}'
+            for x in runs:
+                if x.get('text') not in ('Playlist', ' • ') and 'Aufrufe' not in x.get('text', ''): x['text'] = f'Nutzer {n}'
+            for t in find_all(r, 'thumbnails'):
+                for x in t: x['url'] = f'https://i.ytimg.com/PLAYLIST{n}=s226'
+            for e in find_all(r, 'browseEndpoint'):
+                if e.get('browseId', '').startswith('UC'): e['browseId'] = f'UCnutzer{n:014d}'
+            for pl in set(re.findall(r'PL[\w-]{16,}', json.dumps(r))): replacements[pl] = f'PLfremd{n:03d}'
+    return d
+if wanted('related.json'): write('related.json', neutral_community(load('related.json')), limit=3)
+# Titel ohne Songtext (Instrumental): Tab „Songtext“ ist unselectable, die Seite eine Meldung
+if wanted('lyrics_none.json'): write('lyrics_none.json', load('lyrics_none.json'))
+if wanted('next_no_lyrics.json'):
+  nxt = load('next_no_lyrics.json')
+  for tab in find_all(nxt, 'tabRenderer'):
+      if 'sectionListRenderer' in tab.get('content', {}): tab.pop('content')  # Kommentare
+  write('next_no_lyrics.json', nxt, limit=2)

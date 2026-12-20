@@ -1,0 +1,302 @@
+{
+ "contents": {
+  "singleColumnMusicWatchNextResultsRenderer": {
+   "tabbedRenderer": {
+    "watchNextTabbedResultsRenderer": {
+     "tabs": [
+      {
+       "tabRenderer": {
+        "title": "Nächster Titel",
+        "content": {
+         "musicQueueRenderer": {
+          "content": {
+           "playlistPanelRenderer": {
+            "contents": [
+             {
+              "playlistPanelVideoRenderer": {
+               "title": {
+                "runs": [
+                 {
+                  "text": "S.T.A.Y."
+                 }
+                ]
+               },
+               "longBylineText": {
+                "runs": [
+                 {
+                  "text": "Hans Zimmer",
+                  "navigationEndpoint": {
+                   "browseEndpoint": {
+                    "browseId": "UCfCNL5oajlQBAlyjWv1ChVw",
+                    "browseEndpointContextSupportedConfigs": {
+                     "browseEndpointContextMusicConfig": {
+                      "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 {
+                  "text": " • "
+                 },
+                 {
+                  "text": "Interstellar (Original Motion Picture Soundtrack) [Expanded Edition]",
+                  "navigationEndpoint": {
+                   "browseEndpoint": {
+                    "browseId": "MPREb_ubWVztfWvdp",
+                    "browseEndpointContextSupportedConfigs": {
+                     "browseEndpointContextMusicConfig": {
+                      "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 {
+                  "text": " • "
+                 },
+                 {
+                  "text": "2014"
+                 }
+                ]
+               },
+               "thumbnail": {
+                "thumbnails": [
+                 {
+                  "url": "https://yt3.googleusercontent.com/vHg1BrOwidLFzCWeJ2mYDXtb3rUIvyhW4JPOrNai2K08-Va329yERoCTtt_SW0BT-9cY_roe-Mvd4vK1=w60-h60-l90-rj",
+                  "width": 60,
+                  "height": 60
+                 },
+                 {
+                  "url": "https://yt3.googleusercontent.com/vHg1BrOwidLFzCWeJ2mYDXtb3rUIvyhW4JPOrNai2K08-Va329yERoCTtt_SW0BT-9cY_roe-Mvd4vK1=w544-h544-l90-rj",
+                  "width": 544,
+                  "height": 544
+                 }
+                ]
+               },
+               "lengthText": {
+                "runs": [
+                 {
+                  "text": "6:24"
+                 }
+                ]
+               },
+               "selected": true,
+               "navigationEndpoint": {
+                "watchEndpoint": {
+                 "videoId": "MU3EOO4fWQo",
+                 "params": "OAHyAQIIAZIEI1FQUTdGeTVpaVp4cGczZVNvRVljcUlDa3liMU5MeWNldWFf6gQLTVUzRU9PNGZXUW8%3D",
+                 "watchEndpointMusicSupportedConfigs": {
+                  "watchEndpointMusicConfig": {
+                   "hasPersistentPlaylistPanel": true,
+                   "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                  }
+                 }
+                }
+               },
+               "videoId": "MU3EOO4fWQo",
+               "shortBylineText": {
+                "runs": [
+                 {
+                  "text": "Hans Zimmer"
+                 }
+                ]
+               },
+               "menu": {
+                "menuRenderer": {
+                 "topLevelButtons": []
+                }
+               },
+               "canReorder": true
+              }
+             },
+             {
+              "automixPreviewVideoRenderer": {
+               "content": {
+                "automixPlaylistVideoRenderer": {
+                 "navigationEndpoint": {
+                  "watchPlaylistEndpoint": {
+                   "playlistId": "RDAMVMMU3EOO4fWQo",
+                   "params": "wAEB8gECeAGSBCNRUFE3Rnk1aWlaeHBnM2VTb0VZY3FJQ2t5YjFOTHljZXVhX-oEC01VM0VPTzRmV1Fv"
+                  }
+                 },
+                 "automixMode": "AUTOMIX_MODE_DEFAULT_ON"
+                }
+               }
+              }
+             }
+            ],
+            "isInfinite": false
+           }
+          },
+          "header": {
+           "musicQueueHeaderRenderer": {
+            "title": {
+             "runs": [
+              {
+               "text": "Wiedergabe über"
+              }
+             ]
+            },
+            "subtitle": {
+             "runs": [
+              {
+               "text": "Mix – S.T.A.Y."
+              }
+             ]
+            },
+            "buttons": [
+             {
+              "chipCloudChipRenderer": {
+               "style": {
+                "styleType": "STYLE_TRANSPARENT"
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Speichern"
+                 }
+                ]
+               },
+               "navigationEndpoint": {
+                "saveQueueToPlaylistCommand": {}
+               },
+               "icon": {
+                "iconType": "ADD_TO_PLAYLIST"
+               },
+               "isSelected": false,
+               "uniqueId": "Speichern"
+              }
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "tabRenderer": {
+        "endpoint": {
+         "browseEndpoint": {
+          "browseId": "MPLYt_ubWVztfWvdp-15",
+          "browseEndpointContextSupportedConfigs": {
+           "browseEndpointContextMusicConfig": {
+            "pageType": "MUSIC_PAGE_TYPE_TRACK_LYRICS"
+           }
+          }
+         }
+        },
+        "title": "Songtext",
+        "unselectable": true
+       }
+      },
+      {
+       "tabRenderer": {
+        "title": "Kommentare"
+       }
+      },
+      {
+       "tabRenderer": {
+        "endpoint": {
+         "browseEndpoint": {
+          "browseId": "MPTRt_ubWVztfWvdp-15",
+          "browseEndpointContextSupportedConfigs": {
+           "browseEndpointContextMusicConfig": {
+            "pageType": "MUSIC_PAGE_TYPE_TRACK_RELATED"
+           }
+          }
+         }
+        },
+        "title": "Ähnliche Titel"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "currentVideoEndpoint": {
+  "watchEndpoint": {
+   "videoId": "MU3EOO4fWQo",
+   "ustreamerConfig": "GgIIAg=="
+  }
+ },
+ "playerOverlays": {
+  "playerOverlayRenderer": {
+   "actions": [
+    {
+     "likeButtonRenderer": {
+      "target": {
+       "videoId": "MU3EOO4fWQo"
+      },
+      "likeStatus": "INDIFFERENT",
+      "likesAllowed": true,
+      "serviceEndpoints": [
+       {
+        "likeEndpoint": {
+         "status": "LIKE",
+         "target": {
+          "videoId": "MU3EOO4fWQo"
+         },
+         "actions": [
+          {
+           "musicLibraryStatusUpdateCommand": {
+            "libraryStatus": "MUSIC_LIBRARY_STATUS_IN_LIBRARY",
+            "addToLibraryFeedbackToken": "TOKEN"
+           }
+          }
+         ],
+         "likeParams": "OAI%3D"
+        }
+       },
+       {
+        "likeEndpoint": {
+         "status": "DISLIKE",
+         "target": {
+          "videoId": "MU3EOO4fWQo"
+         },
+         "dislikeParams": "KAI%3D"
+        }
+       },
+       {
+        "likeEndpoint": {
+         "status": "INDIFFERENT",
+         "target": {
+          "videoId": "MU3EOO4fWQo"
+         },
+         "removeLikeParams": "MAI%3D"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "browserMediaSession": {
+    "browserMediaSessionRenderer": {
+     "album": {
+      "runs": [
+       {
+        "text": "Interstellar (Original Motion Picture Soundtrack) [Expanded Edition]"
+       }
+      ]
+     },
+     "thumbnailDetails": {
+      "thumbnails": [
+       {
+        "url": "https://yt3.googleusercontent.com/vHg1BrOwidLFzCWeJ2mYDXtb3rUIvyhW4JPOrNai2K08-Va329yERoCTtt_SW0BT-9cY_roe-Mvd4vK1=w60-h60-l90-rj",
+        "width": 60,
+        "height": 60
+       },
+       {
+        "url": "https://yt3.googleusercontent.com/vHg1BrOwidLFzCWeJ2mYDXtb3rUIvyhW4JPOrNai2K08-Va329yERoCTtt_SW0BT-9cY_roe-Mvd4vK1=w544-h544-l90-rj",
+        "width": 544,
+        "height": 544
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

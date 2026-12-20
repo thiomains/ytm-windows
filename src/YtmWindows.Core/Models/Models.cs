@@ -228,6 +228,10 @@ public sealed record UpNext(
     string? RelatedBrowseId = null,
     IReadOnlyList<QueueChip>? Chips = null);
 
+/// <summary>Songtext eines Titels (Seite MPLY… aus dem Tab „Songtext“), Zeilen mit \n getrennt.</summary>
+/// <param name="Source">Quellenangabe unter dem Text (z. B. „Quelle: LyricFind“).</param>
+public sealed record Lyrics(string Text, string? Source);
+
 /// <summary>
 /// Chip über der Warteschlange eines Mixes („Alle“, „Beliebt“, „Neu entdecken“, …): die kommenden Titel kommen
 /// danach aus dieser Liste (next mit <paramref name="PlaylistId"/> + <paramref name="Params"/>).

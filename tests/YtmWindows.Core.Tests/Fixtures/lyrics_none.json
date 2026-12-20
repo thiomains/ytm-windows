@@ -1,0 +1,24 @@
+{
+ "contents": {
+  "messageRenderer": {
+   "text": {
+    "runs": [
+     {
+      "text": "Kein Songtext verfügbar"
+     }
+    ]
+   },
+   "subtext": {
+    "messageSubtextRenderer": {
+     "text": {
+      "runs": [
+       {
+        "text": "Wenn der Titel Songtexte enthält, erscheinen sie hier, sobald sie verfügbar sind"
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

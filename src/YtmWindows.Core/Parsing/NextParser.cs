@@ -28,6 +28,8 @@ public static partial class MusicParser
         string? lyrics = null, related = null;
         foreach (var tab in root.FindFirst("watchNextTabbedResultsRenderer").FindAll("tabRenderer"))
         {
+            // Ohne Songtext (Instrumental) steht der Tab mit Browse-ID da, ist aber nicht wählbar
+            if (tab.P("unselectable") is { ValueKind: JsonValueKind.True }) continue;
             var endpoint = tab.P("endpoint");
             switch (endpoint.PageType())
             {
@@ -39,6 +41,14 @@ public static partial class MusicParser
         var like = ParseLikeStatus(root.P("playerOverlays").FindFirst("likeButtonRenderer").P("likeStatus").Str());
         return new UpNext(panel.P("playlistId").Str(), tracks, selected, PanelContinuation(panel), like, lyrics, related,
             ParseQueueChips(root));
+    }
+
+    /// <summary>Songtext-Seite (MPLY…); null, wenn sie statt des Texts nur „Kein Songtext verfügbar“ meldet.</summary>
+    public static Lyrics? ParseLyrics(JsonElement root)
+    {
+        var shelf = root.FindFirst("musicDescriptionShelfRenderer");
+        if (shelf.P("description").Text() is not { Length: > 0 } text) return null;
+        return new Lyrics(text.ReplaceLineEndings("\n").Trim(), shelf.P("footer").Text());
     }
 
     private static List<QueueChip> ParseQueueChips(JsonElement root)

@@ -171,6 +171,13 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return MusicParser.ParseUpNext(doc.RootElement);
     }
 
+    /// <summary>Songtext zu <see cref="UpNext.LyricsBrowseId"/>; null, wenn es keinen gibt.</summary>
+    public async Task<Lyrics?> GetLyricsAsync(string browseId, CancellationToken ct = default)
+    {
+        using var doc = await client.BrowseAsync(browseId, ct).ConfigureAwait(false);
+        return MusicParser.ParseLyrics(doc.RootElement);
+    }
+
     /// <summary>
     /// Wiedergabeliste ohne Playlist, wie das Web sie für „Alle abspielen“ an Song-Rastern schickt:
     /// nur der erste Titel und <paramref name="params"/> (enthält die Titel des Regals).
