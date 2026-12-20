@@ -344,6 +344,15 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         PositionSeconds = seconds;
     }
 
+    private double _volumeBeforeMute = 80;
+
+    /// <summary>Stumm an/aus (Knopf und Taste M): merkt sich die Lautstärke davor.</summary>
+    public void ToggleMute()
+    {
+        if (Volume > 0) { _volumeBeforeMute = Volume; Volume = 0; }
+        else Volume = _volumeBeforeMute;
+    }
+
     public void CycleRepeat() => Repeat = Repeat switch
     {
         RepeatMode.Off => RepeatMode.All,

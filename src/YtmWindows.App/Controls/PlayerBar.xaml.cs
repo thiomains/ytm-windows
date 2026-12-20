@@ -16,7 +16,6 @@ public sealed partial class PlayerBar : UserControl
 {
     private bool _updatingSlider;
     private bool _dragging;
-    private double _volumeBeforeMute = 80;
 
     public PlaybackService Player { get; } = App.Services.GetRequiredService<PlaybackService>();
     private readonly LikeService _likes = App.Services.GetRequiredService<LikeService>();
@@ -113,9 +112,5 @@ public sealed partial class PlayerBar : UserControl
         if (Player.Current is { } t) ContextMenus.ForTrack(t).ShowAt((FrameworkElement)sender);
     }
 
-    private void Mute_Click(object sender, RoutedEventArgs e)
-    {
-        if (Player.Volume > 0) { _volumeBeforeMute = Player.Volume; Player.Volume = 0; }
-        else Player.Volume = _volumeBeforeMute;
-    }
+    private void Mute_Click(object sender, RoutedEventArgs e) => Player.ToggleMute();
 }

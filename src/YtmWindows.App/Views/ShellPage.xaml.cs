@@ -40,15 +40,7 @@ public sealed partial class ShellPage : Page
         Unloaded += OnUnloaded;
         VM.Playlists.CollectionChanged += OnPlaylistsChanged;
 
-        // Leertaste = Wiedergabe/Pause (außer beim Tippen)
-        var space = new KeyboardAccelerator { Key = Windows.System.VirtualKey.Space };
-        space.Invoked += (_, e) =>
-        {
-            if (e.Element is TextBox or AutoSuggestBox) return;
-            e.Handled = true;
-            _playback.TogglePlayPause();
-        };
-        KeyboardAccelerators.Add(space);
+        AddShortcuts();
 
         // Strg+F = ins Suchfeld, vorhandener Text markiert (Tippen ersetzt ihn)
         var find = new KeyboardAccelerator { Key = Windows.System.VirtualKey.F, Modifiers = Windows.System.VirtualKeyModifiers.Control };
@@ -70,6 +62,100 @@ public sealed partial class ShellPage : Page
         };
         KeyboardAccelerators.Add(escape);
         KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+    }
+
+    // ---------- Tastenkürzel (3A.9) ----------
+
+    /// <summary>Alle Kürzel mit Beschreibung, für die Übersicht hinter F1.</summary>
+    public static readonly (string Keys, string Action)[] Shortcuts =
+    [
+        ("Leertaste", "Wiedergabe / Pause"),
+        ("Strg+→ / Strg+←", "Nächster / vorheriger Titel"),
+        ("Umschalt+→ / Umschalt+←", "10 Sekunden vor / zurück"),
+        ("Strg+↑ / Strg+↓", "Lauter / leiser"),
+        ("M", "Stumm an/aus"),
+        ("S", "Zufallswiedergabe an/aus"),
+        ("R", "Wiederholen: aus, alle, einen"),
+        ("Strg+F", "Suchen"),
+        ("Esc", "„Jetzt läuft“ schließen, Suchfeld leeren"),
+        ("F1", "Diese Übersicht"),
+    ];
+
+    private void AddShortcuts()
+    {
+        const Windows.System.VirtualKeyModifiers ctrl = Windows.System.VirtualKeyModifiers.Control;
+        const Windows.System.VirtualKeyModifiers shift = Windows.System.VirtualKeyModifiers.Shift;
+        Key(Windows.System.VirtualKey.Space, default, () => _playback.TogglePlayPause());
+        Key(Windows.System.VirtualKey.Right, ctrl, () => _playback.Next(), withTrack: true);
+        Key(Windows.System.VirtualKey.Left, ctrl, () => _playback.Previous(), withTrack: true);
+        Key(Windows.System.VirtualKey.Right, shift, () => SeekBy(10), withTrack: true);
+        Key(Windows.System.VirtualKey.Left, shift, () => SeekBy(-10), withTrack: true);
+        Key(Windows.System.VirtualKey.Up, ctrl, () => _playback.Volume = Math.Min(100, _playback.Volume + 10));
+        Key(Windows.System.VirtualKey.Down, ctrl, () => _playback.Volume = Math.Max(0, _playback.Volume - 10));
+        Key(Windows.System.VirtualKey.M, default, _playback.ToggleMute);
+        Key(Windows.System.VirtualKey.S, default, () => _playback.IsShuffle = !_playback.IsShuffle, withTrack: true);
+        Key(Windows.System.VirtualKey.R, default, _playback.CycleRepeat, withTrack: true);
+        Key(Windows.System.VirtualKey.F1, default, () => _ = ShowShortcutsAsync(), whileTyping: true);
+    }
+
+    /// <summary>
+    /// Ein Kürzel der ganzen Seite. Beim Tippen (Suchfeld) gehören Buchstaben, Leertaste und Pfeile (Wort springen,
+    /// markieren) dem Textfeld, ein fokussierter Regler behält seine Pfeiltasten.
+    /// </summary>
+    private void Key(Windows.System.VirtualKey key, Windows.System.VirtualKeyModifiers modifiers, Action action,
+        bool withTrack = false, bool whileTyping = false)
+    {
+        var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
+        accelerator.Invoked += (_, e) =>
+        {
+            var focused = XamlRoot is { } root ? FocusManager.GetFocusedElement(root) : null;
+            if (!whileTyping && focused is TextBox or PasswordBox or RichEditBox) return;
+            if (focused is Microsoft.UI.Xaml.Controls.Primitives.RangeBase && key is >= Windows.System.VirtualKey.Left and <= Windows.System.VirtualKey.Down)
+                return;
+            if (withTrack && _playback.Current is null) return;
+            e.Handled = true;
+            action();
+        };
+        KeyboardAccelerators.Add(accelerator);
+    }
+
+    private void SeekBy(double seconds)
+    {
+        var max = _playback.DurationSeconds > 0 ? _playback.DurationSeconds - 1 : double.MaxValue;
+        _playback.Seek(Math.Clamp(_playback.PositionSeconds + seconds, 0, Math.Max(0, max)));
+    }
+
+    private bool _shortcutsOpen;
+
+    /// <summary>F1: Übersicht aller Tastenkürzel.</summary>
+    private async Task ShowShortcutsAsync()
+    {
+        if (_shortcutsOpen || XamlRoot is null) return;
+        var grid = new Grid { ColumnSpacing = 24, RowSpacing = 8 };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        for (var i = 0; i < Shortcuts.Length; i++)
+        {
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var keys = new TextBlock { Text = Shortcuts[i].Keys, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+            var action = new TextBlock { Text = Shortcuts[i].Action, TextWrapping = TextWrapping.Wrap };
+            Grid.SetRow(keys, i);
+            Grid.SetRow(action, i);
+            Grid.SetColumn(action, 1);
+            grid.Children.Add(keys);
+            grid.Children.Add(action);
+        }
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "Tastenkürzel",
+            Content = grid,
+            CloseButtonText = "Schließen",
+            DefaultButton = ContentDialogButton.Close,
+        };
+        _shortcutsOpen = true;
+        try { await dialog.ShowAsync(); }
+        finally { _shortcutsOpen = false; }
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)

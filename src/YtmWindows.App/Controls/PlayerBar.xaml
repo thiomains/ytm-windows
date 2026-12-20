@@ -16,11 +16,11 @@
         <StackPanel x:Name="Transport" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2"
                     IsHitTestVisible="True">
             <Button Style="{StaticResource TransportButtonStyle}" Click="Shuffle_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Zufallswiedergabe">
+                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Zufallswiedergabe (S)">
                 <FontIcon Glyph="&#xE8B1;" FontSize="14" Foreground="{x:Bind h:Ui.ActiveBrush(Player.IsShuffle), Mode=OneWay}" />
             </Button>
             <Button Style="{StaticResource TransportButtonStyle}" Click="Previous_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Zurück">
+                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Zurück (Strg+←)">
                 <FontIcon Glyph="&#xF8AC;" />
             </Button>
             <Button Style="{StaticResource PlayButtonStyle}" Click="PlayPause_Click"
@@ -28,11 +28,11 @@
                 <FontIcon Glyph="{x:Bind h:Ui.PlayGlyph(Player.IsPlaying), Mode=OneWay}" />
             </Button>
             <Button Style="{StaticResource TransportButtonStyle}" Click="Next_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Weiter">
+                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Weiter (Strg+→)">
                 <FontIcon Glyph="&#xF8AD;" />
             </Button>
             <Button Style="{StaticResource TransportButtonStyle}" Click="Repeat_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Wiederholen">
+                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Wiederholen (R)">
                 <FontIcon Glyph="{x:Bind h:Ui.RepeatGlyph(Player.Repeat), Mode=OneWay}" FontSize="14"
                           Foreground="{x:Bind h:Ui.RepeatBrush(Player.Repeat), Mode=OneWay}" />
             </Button>
@@ -108,7 +108,7 @@
 
         <!-- Lautstärke -->
         <StackPanel x:Name="VolumePanel" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
-            <Button Style="{StaticResource TransportButtonStyle}" Click="Mute_Click" ToolTipService.ToolTip="Stumm">
+            <Button Style="{StaticResource TransportButtonStyle}" Click="Mute_Click" ToolTipService.ToolTip="Stumm (M)">
                 <FontIcon Glyph="{x:Bind h:Ui.VolumeGlyph(Player.Volume), Mode=OneWay}" FontSize="14" />
             </Button>
             <Slider Width="110" Minimum="0" Maximum="100" VerticalAlignment="Center"
