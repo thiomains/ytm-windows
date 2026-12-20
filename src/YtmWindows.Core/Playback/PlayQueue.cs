@@ -217,15 +217,20 @@ public sealed class PlayQueue(Random? random = null)
     /// weiter, auch wenn andere an ihm vorbeiwandern. Autoplay bleibt hinten: Was vor einen eigenen Titel gerät,
     /// gehört danach selbst zur Liste. Bei Zufall ändert das nur die gemischte Reihenfolge.
     /// </summary>
+    /// <param name="autoplay">
+    /// Auf welcher Seite der Autoplay-Grenze der Platz abgelegt wurde; null behält seine Art.
+    /// </param>
     /// <returns>false, wenn sich nichts ändert.</returns>
-    public bool Move(QueueEntry entry, int toIndex)
+    public bool Move(QueueEntry entry, int toIndex, bool? autoplay = null)
     {
         var from = _order.IndexOf(entry);
         if (from < 0) return false;
         toIndex = Math.Clamp(toIndex, 0, _order.Count - 1);
-        if (toIndex == from) return false;
-
         var current = CurrentEntry;
+        var suggested = (autoplay ?? entry.IsAutoplay) && !ReferenceEquals(entry, current);
+        if (toIndex == from && suggested == entry.IsAutoplay) return false;
+
+        entry.IsAutoplay = suggested;
         _order.RemoveAt(from);
         _order.Insert(toIndex, entry);
         if (current is not null) _index = _order.IndexOf(current);

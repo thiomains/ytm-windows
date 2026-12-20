@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -19,7 +20,9 @@ namespace YtmWindows.App.Controls;
 public sealed partial class QueuePanel : UserControl
 {
     private readonly PlaybackService _playback = App.Services.GetRequiredService<PlaybackService>();
-    private readonly ObservableCollection<QueueRowViewModel> _rows = [];
+    private readonly ObservableCollection<object> _rows = []; // Titelzeilen und die Autoplay-Trennzeile
+    private static readonly object AutoplayKey = new();
+    private readonly AutoplayHeaderViewModel _autoplay;
     private QueueEntry? _shownCurrent;
     private bool _syncQueued;
     private bool _open;
@@ -28,9 +31,25 @@ public sealed partial class QueuePanel : UserControl
     public QueuePanel()
     {
         InitializeComponent();
+        _autoplay = new AutoplayHeaderViewModel(_playback);
         List.ItemsSource = _rows;
-        Loaded += (_, _) => { _playback.QueueChanged += QueueSync; QueueSync(); };
-        Unloaded += (_, _) => _playback.QueueChanged -= QueueSync;
+        Loaded += (_, _) =>
+        {
+            _playback.QueueChanged += QueueSync;
+            _playback.PropertyChanged += OnPlaybackChanged;
+            QueueSync();
+        };
+        Unloaded += (_, _) =>
+        {
+            _playback.QueueChanged -= QueueSync;
+            _playback.PropertyChanged -= OnPlaybackChanged;
+        };
+    }
+
+    // Schalter und „Wiederholen“ ändern den Hinweis, auch wenn die Liste gleich bleibt
+    private void OnPlaybackChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(PlaybackService.Autoplay) or nameof(PlaybackService.Repeat)) QueueSync();
     }
 
     public bool IsOpen
@@ -57,12 +76,25 @@ public sealed partial class QueuePanel : UserControl
     {
         _syncQueued = false;
         if (_dragging) return; // die Liste nicht unter dem Zeiger umbauen; DragItemsCompleted holt es nach
-        ListSync.Apply(_rows, _playback.QueueEntries, r => r.Entry, e => new QueueRowViewModel(e));
+        var entries = _playback.QueueEntries;
+        var keys = new List<object>(entries.Count + 1);
+        keys.AddRange(entries);
+        var firstAutoplay = -1;
+        for (var i = 0; i < entries.Count && firstAutoplay < 0; i++)
+            if (entries[i].IsAutoplay) firstAutoplay = i;
+        if (entries.Count > 0) keys.Insert(firstAutoplay < 0 ? entries.Count : firstAutoplay, AutoplayKey);
+        ListSync.Apply(_rows, keys, r => r is QueueRowViewModel q ? q.Entry : AutoplayKey,
+            k => k is QueueEntry entry ? new QueueRowViewModel(entry) : _autoplay);
+
         var current = _playback.CurrentEntry;
         QueueRowViewModel? row = null;
-        foreach (var r in _rows)
+        foreach (var r in _rows.OfType<QueueRowViewModel>())
             if (r.IsCurrent = ReferenceEquals(r.Entry, current)) row = r;
         EmptyText.Visibility = Ui.Visible(_rows.Count == 0);
+        _autoplay.Hint = !_playback.Autoplay ? "Es werden keine ähnlichen Titel angehängt."
+            : firstAutoplay >= 0 ? "Ähnliche Titel, passend zu deiner Liste"
+            : _playback.Repeat != RepeatMode.Off ? "Bei „Wiederholen“ läuft die Liste erneut."
+            : "Ähnliche Titel folgen, wenn die Liste zu Ende geht.";
 
         if (ReferenceEquals(current, _shownCurrent) || row is null) return;
         _shownCurrent = current;
@@ -73,13 +105,23 @@ public sealed partial class QueuePanel : UserControl
         });
     }
 
-    private void List_DragItemsStarting(object sender, DragItemsStartingEventArgs e) => _dragging = true;
+    private void List_DragItemsStarting(object sender, DragItemsStartingEventArgs e)
+    {
+        if (e.Items is not [QueueRowViewModel]) e.Cancel = true; // die Trennzeile bleibt, wo sie ist
+        else _dragging = true;
+    }
 
     // Die ListView hat die Zeile schon verschoben; die Warteschlange zieht nach
     private void List_DragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args)
     {
         _dragging = false;
-        if (args.Items is [QueueRowViewModel row]) _playback.Move(row.Entry, _rows.IndexOf(row));
+        if (args.Items is [QueueRowViewModel row])
+        {
+            var at = _rows.IndexOf(row);
+            var header = _rows.IndexOf(_autoplay);
+            var below = header >= 0 && header < at;
+            _playback.Move(row.Entry, below ? at - 1 : at, below);
+        }
         QueueSync();
     }
 

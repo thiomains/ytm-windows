@@ -1,10 +1,20 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml.Media;
 using YtmWindows.App.Helpers;
+using YtmWindows.App.Services;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
 
 namespace YtmWindows.App.ViewModels;
+
+/// <summary>Trennzeile vor den Autoplay-Titeln, mit dem Schalter.</summary>
+public sealed partial class AutoplayHeaderViewModel(PlaybackService playback) : ObservableObject
+{
+    public PlaybackService Playback { get; } = playback;
+
+    [ObservableProperty]
+    public partial string Hint { get; set; } = "";
+}
 
 /// <summary>Eine Zeile im Warteschlangen-Panel.</summary>
 public sealed partial class QueueRowViewModel(QueueEntry entry) : ObservableObject

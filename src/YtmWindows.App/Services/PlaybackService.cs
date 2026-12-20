@@ -133,9 +133,9 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     }
 
     /// <summary>Im Panel an eine andere Stelle gezogen.</summary>
-    public void Move(QueueEntry entry, int toIndex)
+    public void Move(QueueEntry entry, int toIndex, bool autoplay)
     {
-        if (!_queue.Move(entry, toIndex)) return;
+        if (!_queue.Move(entry, toIndex, autoplay)) return;
         PrefetchNext();
         _ = FillAsync();
     }
@@ -161,7 +161,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
     /// <summary>
     /// Autoplay wie im Web (Standard an): Am Ende der eigenen Liste laufen ähnliche Titel weiter. Endet, sobald
-    /// eine eigene Liste gestartet wird; bei „Wiederholen“ läuft stattdessen die Liste erneut. Schalter folgt in 3A.3.
+    /// eine eigene Liste gestartet wird; bei „Wiederholen“ läuft stattdessen die Liste erneut. Schalter im Warteschlangen-Panel.
     /// </summary>
     [ObservableProperty] public partial bool Autoplay { get; set; } = true;
 

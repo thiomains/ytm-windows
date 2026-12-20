@@ -131,6 +131,34 @@ public class QueueEditTests
         Assert.Equal(0, queue.AutoplayCount);
     }
 
+    [Fact]
+    public void Dragging_across_the_autoplay_border_changes_the_kind()
+    {
+        var queue = Queue(0, "a", "b");
+        queue.AppendAutoplay([T("x"), T("y")]);
+
+        Assert.True(queue.Move(queue.Entries[1], 1, autoplay: true)); // b unter die Trennzeile, gleiche Stelle
+        Assert.Equal(3, queue.AutoplayCount);
+        Assert.True(queue.Move(queue.Entries[3], 1, autoplay: false)); // y darüber
+        Assert.Equal("a,y,b,x", Ids(queue));
+        Assert.Equal(2, queue.AutoplayCount);
+
+        queue.ClearAutoplay();
+        Assert.Equal("a,y", Ids(queue));
+    }
+
+    [Fact]
+    public void Current_track_never_becomes_autoplay()
+    {
+        var queue = Queue(0, "a", "b");
+        queue.AppendAutoplay([T("x")]);
+
+        queue.Move(queue.CurrentEntry!, 2, autoplay: true);
+
+        Assert.Equal("b,x,a", Ids(queue));
+        Assert.Equal(0, queue.AutoplayCount);
+    }
+
     private sealed class Row(object key) { public object Key { get; } = key; }
 
     private static (ObservableCollection<Row> Rows, List<NotifyCollectionChangedAction> Log) Synced(IReadOnlyList<object> keys)
