@@ -9,7 +9,10 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.App.ViewModels;
 
 /// <summary>Überschrift einer Gruppe im Verlauf („Heute“, „Gestern“ …).</summary>
-public sealed record HistoryHeaderRow(string Title);
+public sealed record HistoryHeaderRow(string Title)
+{
+    public override string ToString() => Title; // Name für Screenreader
+}
 
 /// <summary>
 /// Verlauf (3C.4): Gruppen mit Überschrift, darunter die Titel. Eine flache Liste aus <see cref="HistoryHeaderRow"/>

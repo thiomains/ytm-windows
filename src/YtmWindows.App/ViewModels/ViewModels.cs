@@ -83,6 +83,9 @@ public sealed partial class TrackItemViewModel(Track track, int number) : Observ
     public string Title => Track.Title;
     public string Artists => Track.ArtistsText;
     public string Album => Track.Album?.Name ?? "";
+
+    /// <summary>Name der Zeile für Screenreader (sonst der Typname).</summary>
+    public override string ToString() => Artists.Length > 0 ? $"{Title}, {Artists}" : Title;
     public string Duration => Ui.Duration(Track.Duration);
     public bool IsExplicit => Track.IsExplicit;
     public double RowOpacity => Track.IsAvailable ? 1 : 0.4;
