@@ -125,14 +125,7 @@
     <ControlTemplate x:Key="YtmButtonTemplate" TargetType="Button">
         <Grid x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
-            <Grid.OpacityTransition>
-                <ScalarTransition Duration="0:0:0.1" />
-            </Grid.OpacityTransition>
-            <Border x:Name="Overlay" Background="{TemplateBinding Foreground}" Opacity="0">
-                <Border.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.1" />
-                </Border.OpacityTransition>
-            </Border>
+            <Border x:Name="Overlay" Background="{TemplateBinding Foreground}" Opacity="0" />
             <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}"
                               ContentTransitions="{TemplateBinding ContentTransitions}"
@@ -141,22 +134,27 @@
                               VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                               AutomationProperties.AccessibilityView="Raw" />
             <VisualStateManager.VisualStateGroups>
+                <!-- Storyboards with generated 100 ms transitions, not OpacityTransition: an implicit transition started
+                     from a visual state crashed WinUI (access violation in FacadeAnimationHelper) in 0.2.0 -->
                 <VisualStateGroup x:Name="CommonStates">
+                    <VisualStateGroup.Transitions>
+                        <VisualTransition GeneratedDuration="0:0:0.1" />
+                    </VisualStateGroup.Transitions>
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="PointerOver">
-                        <VisualState.Setters>
-                            <Setter Target="Overlay.Opacity" Value="0.1" />
-                        </VisualState.Setters>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Overlay" Storyboard.TargetProperty="Opacity" To="0.1" Duration="0" />
+                        </Storyboard>
                     </VisualState>
                     <VisualState x:Name="Pressed">
-                        <VisualState.Setters>
-                            <Setter Target="Overlay.Opacity" Value="0.18" />
-                        </VisualState.Setters>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Overlay" Storyboard.TargetProperty="Opacity" To="0.18" Duration="0" />
+                        </Storyboard>
                     </VisualState>
                     <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Target="Root.Opacity" Value="0.4" />
-                        </VisualState.Setters>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="Opacity" To="0.4" Duration="0" />
+                        </Storyboard>
                     </VisualState>
                 </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
