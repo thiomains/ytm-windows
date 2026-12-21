@@ -33,8 +33,11 @@ public sealed partial class LoadingSkeleton : Grid
         PageLayout.SetCentered(this, true);
         var animation = new DoubleAnimation
         {
-            From = 1, To = 0.45, Duration = TimeSpan.FromMilliseconds(900),
-            AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever,
+            From = 1,
+            To = 0.45,
+            Duration = TimeSpan.FromMilliseconds(900),
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
             EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
         };
         Storyboard.SetTarget(animation, this);
@@ -109,7 +112,9 @@ public sealed partial class LoadingSkeleton : Grid
 
     private static Border Box(double width, double height, double radius = 4) => new()
     {
-        Width = width, Height = height, CornerRadius = new CornerRadius(radius),
+        Width = width,
+        Height = height,
+        CornerRadius = new CornerRadius(radius),
         Background = (Brush)Application.Current.Resources["YtmFill10Brush"],
         HorizontalAlignment = HorizontalAlignment.Left,
     };
