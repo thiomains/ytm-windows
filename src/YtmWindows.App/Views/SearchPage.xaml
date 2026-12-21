@@ -12,10 +12,10 @@
     <Grid>
         <ScrollViewer x:Name="Scroller" ViewChanged="Scroller_ViewChanged">
             <StackPanel Padding="0,0,0,32" h:PageLayout.Centered="True" SizeChanged="Content_SizeChanged">
-                <TextBlock Text="{x:Bind VM.Query, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" Margin="6,28,0,14" />
-
-                <!-- Filter-Pillen: Auswahl zeigt die Liste des Filters, erneuter Klick führt zurück zu „Alle“ -->
-                <ItemsControl ItemsSource="{x:Bind VM.Chips}" IsTabStop="False" Margin="6,0,0,24">
+                <!-- No title as on the web: the query stays in the search box; filter chips on top (6D.11).
+                     Selecting one shows its list, clicking it again goes back to "All". -->
+                <ItemsControl ItemsSource="{x:Bind VM.Chips}" IsTabStop="False" Margin="6,24,0,28"
+                              AutomationProperties.Name="{x:Bind VM.Query, Mode=OneWay}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <c:WrapPanel />
@@ -59,13 +59,13 @@
                             <ColumnDefinition Width="400" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border CornerRadius="12" Padding="20" VerticalAlignment="Top" ContextRequested="TopCard_ContextRequested"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                        <!-- Card: picture, large name, type and the pills of the web (shuffle/mix or play) -->
+                        <Border CornerRadius="8" Padding="20" VerticalAlignment="Top" ContextRequested="TopCard_ContextRequested"
+                                Background="{StaticResource YtmFill10Brush}">
                             <StackPanel Spacing="4">
                                 <Button Style="{StaticResource FlatButtonStyle}" Padding="0" Click="TopTarget_Click"
                                         ToolTipService.ToolTip="{x:Bind VM.Top.Title, Mode=OneWay}">
-                                    <Grid Width="140" Height="140" Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                    <Grid Width="140" Height="140" Background="{StaticResource YtmFill10Brush}"
                                           CornerRadius="{x:Bind h:Ui.CoverRadius(VM.Top.IsArtist, 140), Mode=OneWay}">
                                         <FontIcon Glyph="{x:Bind VM.Top.PlaceholderGlyph, Mode=OneWay}" FontSize="40"
                                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
@@ -73,10 +73,11 @@
                                     </Grid>
                                 </Button>
                                 <HyperlinkButton Padding="0" Margin="0,12,0,0" Click="TopTarget_Click"
-                                                 Foreground="{ThemeResource TextFillColorPrimaryBrush}">
-                                    <TextBlock Text="{x:Bind VM.Top.Title, Mode=OneWay}" Style="{StaticResource AlbumTitleStyle}" />
+                                                 Foreground="{StaticResource YtmTextBrush}">
+                                    <TextBlock Text="{x:Bind VM.Top.Title, Mode=OneWay}" Style="{StaticResource HeadingTextStyle}" FontSize="32"
+                                               TextWrapping="Wrap" MaxLines="2" />
                                 </HyperlinkButton>
-                                <TextBlock Text="{x:Bind VM.Top.Subtitle, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" />
+                                <TextBlock Text="{x:Bind VM.Top.Subtitle, Mode=OneWay}" FontSize="14" Style="{StaticResource SecondaryTextStyle}" />
                                 <ItemsControl ItemsSource="{x:Bind VM.Top.Buttons, Mode=OneWay}" IsTabStop="False" Margin="0,14,0,0">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -85,11 +86,10 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:TopResultButtonViewModel">
-                                            <Button Padding="18,8" CornerRadius="18" Click="TopButton_Click"
-                                                    Style="{x:Bind h:Ui.CardButtonStyle(IsPrimary)}">
+                                            <Button Click="TopButton_Click" Style="{x:Bind h:Ui.CardButtonStyle(IsPrimary)}">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="13" />
-                                                    <TextBlock Text="{x:Bind Text}" FontWeight="SemiBold" />
+                                                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="14" />
+                                                    <TextBlock Text="{x:Bind Text}" FontWeight="Medium" />
                                                 </StackPanel>
                                             </Button>
                                         </DataTemplate>

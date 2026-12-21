@@ -55,7 +55,7 @@ public static class Ui
 
     /// <summary>Erster Knopf einer Karte in Akzentfarbe, die übrigen schlicht.</summary>
     public static Style CardButtonStyle(bool primary) =>
-        (Style)Application.Current.Resources[primary ? "AccentButtonStyle" : "DefaultButtonStyle"];
+        (Style)Application.Current.Resources[primary ? "PillPrimaryButtonStyle" : "PillButtonStyle"];
 
     public static Brush AppBrush(string key) => (Brush)Application.Current.Resources[key];
 

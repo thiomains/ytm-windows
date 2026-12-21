@@ -11,7 +11,8 @@
 
     <Page.Resources>
         <DataTemplate x:Key="HeaderTemplate" x:DataType="vm:HistoryHeaderRow">
-            <TextBlock Text="{x:Bind Title}" Style="{StaticResource HeadingTextStyle}" FontSize="24" Margin="0,28,0,8"
+            <!-- "Today", "Yesterday", "This week" … as shelf titles (6D.12) -->
+            <TextBlock Text="{x:Bind Title}" Style="{StaticResource ShelfTitleStyle}" Margin="0,32,0,10"
                        AutomationProperties.HeadingLevel="Level2" />
         </DataTemplate>
 
@@ -84,12 +85,12 @@
             <ListView.Header>
                 <Grid Margin="6,28,6,6">
                     <TextBlock x:Uid="History" Style="{StaticResource PageTitleStyle}" />
-                    <Button x:Uid="Play" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="22,8"
-                            Style="{StaticResource AccentButtonStyle}" Click="Play_Click"
+                    <Button x:Uid="Play" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Style="{StaticResource PillPrimaryButtonStyle}" Click="Play_Click"
                             IsEnabled="{x:Bind VM.HasContent, Mode=OneWay}" >
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xF5B0;" FontSize="13" />
-                            <TextBlock x:Uid="PlayTextBlock" FontWeight="SemiBold" />
+                            <FontIcon Glyph="&#xF5B0;" FontSize="14" />
+                            <TextBlock x:Uid="PlayTextBlock" FontWeight="Medium" />
                         </StackPanel>
                     </Button>
                 </Grid>

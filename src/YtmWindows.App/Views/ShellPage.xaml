@@ -71,6 +71,10 @@
                             <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#B3FFFFFF" />
                             <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#B3FFFFFF" />
                             <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#B3FFFFFF" />
+                            <!-- Drop-down right under the box, round only at the bottom (6D.11) -->
+                            <CornerRadius x:Key="OverlayCornerRadius">0,0,8,8</CornerRadius>
+                            <Thickness x:Key="AutoSuggestListMargin">0,0,0,0</Thickness>
+                            <Thickness x:Key="AutoSuggestListPadding">0,8,0,8</Thickness>
                         </AutoSuggestBox.Resources>
                 <AutoSuggestBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:SearchSuggestionViewModel">
@@ -80,11 +84,11 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="14" Visibility="{x:Bind h:Ui.Visible(IsText)}"
-                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Visibility="{x:Bind h:Ui.Visible(IsText)}"
+                                      Foreground="{StaticResource YtmTextSecondaryBrush}" />
                             <Grid Width="36" Height="36" Visibility="{x:Bind h:Ui.Visible(IsHit)}"
                                   CornerRadius="{x:Bind h:Ui.CoverRadius(IsRound, 36)}"
-                                  Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                  Background="{StaticResource YtmFill10Brush}">
                                 <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="14"
                                           Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                 <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
