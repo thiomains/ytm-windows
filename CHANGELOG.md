@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Added
 
 - Setting "Play your queue before the rest of the list": songs from "Add to queue" then play right
@@ -62,5 +64,6 @@ First public release.
 - Automatic updates from GitHub releases, installed on restart or when the app closes; can be turned
   off in the settings.
 
-[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/thiomains/ytm-windows/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/thiomains/ytm-windows/releases/tag/v0.1.0

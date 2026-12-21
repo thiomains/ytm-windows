@@ -142,7 +142,7 @@ Done in 0.1.0:
 - [x] English and German user interface
 - [x] Installer and automatic updates
 
-Done after 0.1.0:
+Done in 0.2.0:
 
 - [x] A look modelled on the YouTube Music website (player bar at the bottom, colour washes,
       hover buttons, loading placeholders)
