@@ -81,7 +81,8 @@
         Hover: light fill, ▶ on the cover; songs show 👍 👎 ⋮ instead of the duration, other entries ⋮.
     -->
     <DataTemplate x:Key="ShelfRowTemplate" x:DataType="vm:ShelfItemViewModel">
-        <Grid ColumnSpacing="12" Height="64" Padding="0,0,4,0" CornerRadius="4"
+        <!-- No column spacing: the chart place is collapsed outside charts and must not leave a gap -->
+        <Grid Height="64" Padding="0,0,4,0" CornerRadius="4"
               Background="{x:Bind h:Ui.HoverFill(IsHovered), Mode=OneWay}"
               PointerEntered="Row_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
             <Grid.ColumnDefinitions>
@@ -91,7 +92,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <!-- Charts: place with the trend below (▲ green, ▼ red, • grey) -->
-            <StackPanel Width="28" VerticalAlignment="Center" Visibility="{x:Bind h:Ui.VisibleIf(Rank)}">
+            <StackPanel Width="28" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="{x:Bind h:Ui.VisibleIf(Rank)}">
                 <TextBlock Text="{x:Bind Rank}" FontSize="16" FontWeight="Medium" HorizontalAlignment="Center" />
                 <TextBlock Text="{x:Bind TrendMark}" FontSize="10" HorizontalAlignment="Center" Foreground="{x:Bind TrendBrush}"
                            AutomationProperties.Name="{x:Bind TrendName}" />
@@ -104,7 +105,7 @@
                     <FontIcon Glyph="&#xF5B0;" FontSize="18" Foreground="{StaticResource YtmTextBrush}" />
                 </Grid>
             </Grid>
-            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+            <StackPanel Grid.Column="2" Margin="12,0" VerticalAlignment="Center">
                 <TextBlock Text="{x:Bind Title}" FontSize="16" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <TextBlock Text="{x:Bind Subtitle}" FontSize="14" Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />

@@ -96,7 +96,7 @@
 
         <!-- Red progress line at the bottom edge (6D.14), the same slider style as the player bar -->
         <Slider x:Uid="Position" x:Name="SeekSlider" Grid.Row="2" Style="{StaticResource ProgressLineSliderStyle}"
-                Height="16" Minimum="0" StepFrequency="1" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
+                Height="16" Margin="-8,0,-16,-7" Minimum="0" StepFrequency="1" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
                 Maximum="{x:Bind Player.DurationSeconds, Mode=OneWay}" ValueChanged="Seek_ValueChanged" />
     </Grid>
 </UserControl>
