@@ -352,7 +352,26 @@ public sealed record UpNext(
 
 /// <summary>Songtext eines Titels (Seite MPLY… aus dem Tab „Songtext“), Zeilen mit \n getrennt.</summary>
 /// <param name="Source">Quellenangabe unter dem Text (z. B. „Quelle: LyricFind“).</param>
-public sealed record Lyrics(string Text, string? Source);
+/// <param name="Lines">Lines with time stamps, if the lyrics can follow the song (from LRCLIB); otherwise null.</param>
+public sealed record Lyrics(string Text, string? Source, IReadOnlyList<LyricsLine>? Lines = null)
+{
+    /// <summary>Index in <see cref="Lines"/> of the line sung at this time; -1 before the first one.</summary>
+    public int LineAt(TimeSpan position)
+    {
+        if (Lines is null) return -1;
+        int low = 0, high = Lines.Count;
+        while (low < high)
+        {
+            var mid = (low + high) / 2;
+            if (Lines[mid].Start <= position) low = mid + 1;
+            else high = mid;
+        }
+        return low - 1;
+    }
+}
+
+/// <summary>Line of time-stamped lyrics; an empty text is a longer instrumental part.</summary>
+public sealed record LyricsLine(TimeSpan Start, string Text);
 
 /// <summary>
 /// Chip über der Warteschlange eines Mixes („Alle“, „Beliebt“, „Neu entdecken“, …): die kommenden Titel kommen

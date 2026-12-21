@@ -101,6 +101,7 @@ public partial class App : Application
         });
         s.AddSingleton<YouTubeMusicApi>();
         s.AddSingleton<LikeService>();
+        s.AddSingleton<LrcLibClient>();
         s.AddSingleton<TrackPages>();
 
         s.AddSingleton(sp => new YtDlpManager(sp.GetRequiredService<HttpClient>(), Path.Combine(DataDirectory, "bin")));

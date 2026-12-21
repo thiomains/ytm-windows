@@ -34,6 +34,8 @@ public sealed record AppSettings
     /// <summary>Gehörte Titel an YouTube melden (Verlauf, Empfehlungen).</summary>
     public bool ReportPlayback { get; init; } = true;
     public bool Autoplay { get; init; } = true;
+    /// <summary>Look up time-stamped lyrics on LRCLIB (sends artist, title and length there). Off: only YouTube's plain text.</summary>
+    public bool SyncedLyrics { get; init; } = true;
     /// <summary>
     /// „In die Wiedergabeliste“ spielt vor dem Rest von Album, Playlist oder Mix (an) oder erst nach deren Ende,
     /// vor Autoplay (aus, Standard).

@@ -76,6 +76,14 @@
             </Border>
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
+                    <ToggleSwitch x:Uid="SyncedLyricsSetting" x:Name="SyncedLyricsSwitch"
+                                  Toggled="SyncedLyrics_Toggled" />
+                    <TextBlock x:Uid="SyncedLyricsHint"
+                               FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
                     <ToggleSwitch x:Uid="ReportSetting" x:Name="ReportSwitch"
                                   Toggled="Report_Toggled" />
                     <TextBlock x:Uid="ReportHint"

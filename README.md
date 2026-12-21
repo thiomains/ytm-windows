@@ -21,7 +21,7 @@ the language and region of Windows, or the ones you choose in the settings.
 - Artist pages, albums, playlists, and a library with songs, subscriptions and history
 - Explore: new releases, charts and moods and genres
 - Queue with reordering, shuffle, repeat, autoplay and "start mix", saved as a playlist if you like
-- Lyrics, related tracks and a now-playing view
+- Synced lyrics that follow the song (plain text where there are none), related tracks and a now-playing view
 - Create, edit and reorder playlists; likes, subscriptions, saving albums and playlists
 - Context menus, keyboard shortcuts (F1), and pasting `music.youtube.com` links into the search box
 - Mini player, taskbar buttons, media keys, volume normalisation and audio quality settings
@@ -127,6 +127,10 @@ Everything stays on your computer in `%LOCALAPPDATA%\YtmWindows`:
 | `streams.json` | Cached stream URLs (no cookies) |
 | `log.txt` | Log file |
 | `dumps\` | Raw API responses, only if `YTM_DUMP=1` is set |
+
+Synced lyrics come from [LRCLIB](https://lrclib.net), a free community database. While the lyrics tab is
+open, the app sends it the artist, title and length of the current song, and nothing about you or your
+account. You can turn this off under **Settings → Playback → Synced lyrics**.
 
 Never attach a cookie header or raw dumps to an issue: they give access to, or describe, your account.
 

@@ -16,6 +16,18 @@ public sealed partial class AutoplayHeaderViewModel(PlaybackService playback) : 
     public partial string Hint { get; set; } = "";
 }
 
+/// <summary>A line of synced lyrics; a longer instrumental part shows a note.</summary>
+public sealed partial class LyricsLineViewModel(LyricsLine line) : ObservableObject
+{
+    public TimeSpan Start => line.Start;
+    public string Text => line.Text.Length > 0 ? line.Text : "\u266A";
+
+    [ObservableProperty]
+    public partial bool IsCurrent { get; set; }
+
+    public override string ToString() => Text; // name of the row for screen readers
+}
+
 /// <summary>Eine Zeile im Warteschlangen-Panel.</summary>
 public sealed partial class QueueRowViewModel(QueueEntry entry) : ObservableObject
 {

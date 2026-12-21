@@ -21,6 +21,7 @@ public class SettingsTests : IDisposable
         Assert.Equal(new AppSettings(), s);
         Assert.Equal(AudioQuality.High, s.Quality);
         Assert.True(s.ReportPlayback);
+        Assert.True(s.SyncedLyrics);
         Assert.False(s.QueueBeforeList); // eingereihte Titel standardmäßig erst nach der Liste
         Assert.False(s.SidebarCollapsed); // full side bar until the user folds it
     }

@@ -80,6 +80,7 @@ public sealed partial class SettingsPage : Page
         AutoplaySwitch.IsOn = s.Autoplay;
         QueueBeforeListSwitch.IsOn = s.QueueBeforeList;
         ReportSwitch.IsOn = s.ReportPlayback;
+        SyncedLyricsSwitch.IsOn = s.SyncedLyrics;
         PrefetchSwitch.IsOn = s.PrefetchHome;
         OnTopSwitch.IsOn = s.MiniPlayerOnTop;
         AutoUpdateSwitch.IsOn = s.AutoUpdate;
@@ -165,6 +166,7 @@ public sealed partial class SettingsPage : Page
         Change(s => s with { QueueBeforeList = QueueBeforeListSwitch.IsOn });
     private void Prefetch_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { PrefetchHome = PrefetchSwitch.IsOn });
     private void Report_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { ReportPlayback = ReportSwitch.IsOn });
+    private void SyncedLyrics_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { SyncedLyrics = SyncedLyricsSwitch.IsOn });
     private void OnTop_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { MiniPlayerOnTop = OnTopSwitch.IsOn });
 
     private void Cache_Click(object sender, RoutedEventArgs e)

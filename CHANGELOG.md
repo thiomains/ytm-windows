@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Synced lyrics: the current line lights up and stays in view, a click on a line jumps there. They come from
+  [LRCLIB](https://lrclib.net), a free community database, which receives the artist, title and length of the song
+  when the lyrics tab is open. Without a match the plain text from YouTube Music shows as before. You can turn this
+  off under **Settings → Playback → Synced lyrics**.
+
 ## [0.2.2] - 2026-12-21
 
 ### Changed

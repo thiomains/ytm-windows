@@ -168,6 +168,30 @@
                 <StackPanel Spacing="20">
                     <TextBlock x:Name="LyricsText" FontSize="18" LineHeight="30" FontWeight="Medium" Foreground="{StaticResource YtmTextBrush}" TextWrapping="Wrap"
                                IsTextSelectionEnabled="True" />
+                    <!-- Synced lyrics: the current line is white and stays in view, a click jumps there. No virtualization
+                         (StackPanel), so every line has a position to scroll to. -->
+                    <ListView x:Name="LyricsLines" x:Uid="SyncedLyricsList" Margin="-12,0" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True"
+                              ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                              ItemClick="LyricsLine_Click">
+                        <ListView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel />
+                            </ItemsPanelTemplate>
+                        </ListView.ItemsPanel>
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
+                                <Setter Property="Padding" Value="12,5" />
+                                <Setter Property="MinWidth" Value="0" />
+                                <Setter Property="MinHeight" Value="0" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LyricsLineViewModel">
+                                <TextBlock Text="{x:Bind Text}" FontSize="20" LineHeight="28" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           Foreground="{x:Bind h:Ui.LyricsBrush(IsCurrent), Mode=OneWay}" />
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
                     <TextBlock x:Name="LyricsSource" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
                 </StackPanel>
             </ScrollViewer>

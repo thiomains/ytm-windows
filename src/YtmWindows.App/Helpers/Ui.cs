@@ -103,6 +103,9 @@ public static class Ui
     public static Brush ActiveBrush(bool active) =>
         (Brush)Application.Current.Resources[active ? "YtmTextBrush" : "YtmTextSecondaryBrush"];
 
+    /// <summary>Line of synced lyrics: white while it is sung, dimmed before and after.</summary>
+    public static Brush LyricsBrush(bool current) => AppBrush(current ? "YtmTextBrush" : "YtmTextTertiaryBrush");
+
     // The filled thumbs only exist in Segoe Fluent Icons (Windows 11); Windows 10 keeps the outline in white
     private static readonly bool HasFilledThumbs = Environment.OSVersion.Version.Build >= 22000;
 

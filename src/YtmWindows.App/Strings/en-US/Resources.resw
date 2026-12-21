@@ -165,6 +165,12 @@
   <data name="PlayTextBlock.Text" xml:space="preserve"><value>Play</value></data>
   <data name="Playback.Text" xml:space="preserve"><value>Playback</value></data>
   <data name="LibraryTab.Content" xml:space="preserve"><value>Library</value></data>
+  <data name="Queue_LyricsFromLrcLib" xml:space="preserve"><value>Source: LRCLIB</value></data>
+  <data name="SyncedLyricsHint.Text" xml:space="preserve"><value>Looks for lyrics with time stamps on LRCLIB, a free database. It receives the artist, title and length of the song once you open the “Lyrics” tab. Off: only the text from YouTube Music.</value></data>
+  <data name="SyncedLyricsList.AutomationProperties.Name" xml:space="preserve"><value>Synced lyrics</value></data>
+  <data name="SyncedLyricsSetting.Header" xml:space="preserve"><value>Synced lyrics</value></data>
+  <data name="SyncedLyricsSetting.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="SyncedLyricsSetting.OnContent" xml:space="preserve"><value>On</value></data>
   <data name="Trend_Up" xml:space="preserve"><value>Up since last week</value></data>
   <data name="Trend_Down" xml:space="preserve"><value>Down since last week</value></data>
   <data name="Trend_Same" xml:space="preserve"><value>Unchanged</value></data>

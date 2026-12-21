@@ -382,6 +382,11 @@ def main():
     shelf["footer"]["runs"][0]["text"] = "Source: demo lyrics"
     (out / "lyrics.json").write_text(json.dumps(lyrics, ensure_ascii=False), encoding="utf-8")
 
+    # The same lyrics with time stamps, a line every four seconds; the app fills in the length of the song
+    synced = "\n".join(f"[{(i * 4 + 6) // 60:02}:{(i * 4 + 6) % 60:02}.00] {line}"
+                       for i, line in enumerate(LYRICS.split("\n")))
+    (out / "lrclib.json").write_text(json.dumps({"syncedLyrics": synced}), encoding="utf-8")
+
     print(f"Demo data written to {out}")
     if "--audit" in sys.argv:
         print("Texts left as they were:")
