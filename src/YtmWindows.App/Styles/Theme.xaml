@@ -67,14 +67,125 @@
 
     <SolidColorBrush x:Key="BrandBrush" Color="#FFFF0033" />
 
-    <!-- Runde, flache Knöpfe für die Wiedergabesteuerung -->
-    <Style x:Key="TransportButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+    <!-- Button template of the YouTube Music look: only a fill, an optional outline and the content. Hover and press
+         lay the button's own text colour over it, so dark buttons get lighter and the white primary button darker. -->
+    <ControlTemplate x:Key="YtmButtonTemplate" TargetType="Button">
+        <Grid x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+            <Grid.OpacityTransition>
+                <ScalarTransition Duration="0:0:0.1" />
+            </Grid.OpacityTransition>
+            <Border x:Name="Overlay" Background="{TemplateBinding Foreground}" Opacity="0">
+                <Border.OpacityTransition>
+                    <ScalarTransition Duration="0:0:0.1" />
+                </Border.OpacityTransition>
+            </Border>
+            <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              ContentTransitions="{TemplateBinding ContentTransitions}"
+                              Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                              AutomationProperties.AccessibilityView="Raw" />
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Target="Overlay.Opacity" Value="0.1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Target="Overlay.Opacity" Value="0.18" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Target="Root.Opacity" Value="0.4" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+        </Grid>
+    </ControlTemplate>
+
+    <Style x:Key="YtmButtonStyle" TargetType="Button">
+        <Setter Property="Template" Value="{StaticResource YtmButtonTemplate}" />
         <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="-3" />
+    </Style>
+
+    <!-- Pills: "New playlist", "Save" (filled), "More", "History", "Show all" (outline), "Shuffle", "Play" (primary) -->
+    <Style x:Key="PillButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+    <Style x:Key="PillOutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="BorderBrush" Value="{StaticResource YtmStroke20Brush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="15,0" />
+    </Style>
+    <Style x:Key="PillPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="Background" Value="#FFF1F1F1" />
+        <Setter Property="Foreground" Value="#FF030303" />
+    </Style>
+
+    <!-- Round icon buttons: arrows next to shelves (outline), actions on album pages (filled), big white play -->
+    <Style x:Key="CircleIconButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Width" Value="36" />
         <Setter Property="Height" Value="36" />
+        <Setter Property="MinHeight" Value="0" />
         <Setter Property="Padding" Value="0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="BorderBrush" Value="{StaticResource YtmStroke20Brush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style x:Key="CircleFillButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+    <Style x:Key="BigPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="Width" Value="56" />
+        <Setter Property="Height" Value="56" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="28" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="Background" Value="#FFF1F1F1" />
+        <Setter Property="Foreground" Value="#FF030303" />
+    </Style>
+
+    <!-- Icon without a fill; a round light shows on hover -->
+    <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+
+    <!-- Playback controls -->
+    <Style x:Key="TransportButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
         <Setter Property="CornerRadius" Value="18" />
         <Setter Property="FontSize" Value="15" />
     </Style>
@@ -92,16 +203,17 @@
         <Setter Property="BorderThickness" Value="0" />
     </Style>
 
-    <!-- Stimmungs-Chips (Pillen wie im Web): gewählt hell mit dunkler Schrift -->
-    <SolidColorBrush x:Key="ChipBrush" Color="#1FFFFFFF" />
+    <!-- Chips (moods, filters, autoplay): 10 % white, selected white with dark text -->
+    <SolidColorBrush x:Key="ChipBrush" Color="#1AFFFFFF" />
     <SolidColorBrush x:Key="ChipSelectedBrush" Color="#FFF1F1F1" />
-    <SolidColorBrush x:Key="ChipSelectedTextBrush" Color="#FF0F0F0F" />
-    <Style x:Key="ChipButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-        <Setter Property="BorderThickness" Value="0" />
+    <SolidColorBrush x:Key="ChipSelectedTextBrush" Color="#FF030303" />
+    <Style x:Key="ChipButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="Background" Value="{StaticResource ChipBrush}" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="14,6" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Normal" />
     </Style>
 
     <!-- Fonts: body text and the heavy, round headings of music.youtube.com (its own font is not free) -->
