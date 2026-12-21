@@ -103,6 +103,11 @@ Building blocks:
   that `TrackListPage.Place` moves between the two hosts. Actions that used to be separate buttons (artist page,
   edit, delete, sort, share) are in the ⋮ menu next to play.
 - The player page slides up from the player bar; `PlaybackService.SourceTitle` names the list it plays from.
+  It covers the side bar, so there the menu button takes the side bar out of its column and slides it in over the
+  page (`ShellPage.OpenDrawer`); `ResetDrawer` puts it back. The saved folded state does not change.
+- The volume panel sits in a `Canvas` above the speaker, so opening it moves nothing. Closed it is only
+  transparent, which keeps the slider reachable with Tab and for screen readers.
+- `Ui.LikeGlyph` / `Ui.DislikeGlyph` pick the filled thumbs, which only Segoe Fluent Icons (Windows 11) has.
 - Motion (`Helpers/Fade`): `h:Fade.Toggle="True"` on an element whose Visibility changes on hover fades it in
   in 100 ms; `h:Fade.Image="True"` on an `Image` fades the picture in once it has loaded; `ShellPage` fades every
   new page in (pages navigate with `SuppressNavigationTransitionInfo`). Row hover fills blend with a

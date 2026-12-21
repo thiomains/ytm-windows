@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -16,6 +17,7 @@ public sealed partial class PlayerBar : UserControl
 {
     private bool _updatingSlider;
     private bool _dragging;
+    private readonly DispatcherQueueTimer _volumeClose;
 
     public PlaybackService Player { get; } = App.Services.GetRequiredService<PlaybackService>();
     private readonly LikeService _likes = App.Services.GetRequiredService<LikeService>();
@@ -26,6 +28,13 @@ public sealed partial class PlayerBar : UserControl
         SeekSlider.AddHandler(PointerPressedEvent, new PointerEventHandler((_, _) => _dragging = true), true);
         SeekSlider.AddHandler(PointerReleasedEvent, new PointerEventHandler((_, _) => EndDrag()), true);
         SeekSlider.AddHandler(PointerCaptureLostEvent, new PointerEventHandler((_, _) => EndDrag()), true);
+        _volumeClose = DispatcherQueue.CreateTimer();
+        _volumeClose.Interval = TimeSpan.FromMilliseconds(250);
+        _volumeClose.IsRepeating = false;
+        _volumeClose.Tick += (_, _) => { if (!KeepVolumeOpen) ShowVolume(false); };
+        VolumeSlider.AddHandler(PointerPressedEvent, new PointerEventHandler((_, _) => _volumeDragging = true), true);
+        VolumeSlider.AddHandler(PointerReleasedEvent, new PointerEventHandler((_, _) => EndVolumeDrag()), true);
+        VolumeSlider.AddHandler(PointerCaptureLostEvent, new PointerEventHandler((_, _) => EndVolumeDrag()), true);
         Loaded += (_, _) =>
         {
             Player.PropertyChanged += OnPlayerChanged;
@@ -90,18 +99,35 @@ public sealed partial class PlayerBar : UserControl
 
     private void Seek_PointerExited(object sender, PointerRoutedEventArgs e) => HoverTime.Visibility = Visibility.Collapsed;
 
-    // The volume slider opens while the pointer is over the speaker or the slider has keyboard focus
-    private bool _overVolume;
-    private void Volume_PointerEntered(object sender, PointerRoutedEventArgs e) { _overVolume = true; UpdateVolumeSlider(); }
-    private void Volume_PointerExited(object sender, PointerRoutedEventArgs e) { _overVolume = false; UpdateVolumeSlider(); }
-    private void Volume_FocusChanged(object sender, RoutedEventArgs e) => UpdateVolumeSlider();
+    // ---------- Volume panel ----------
 
-    // Width 0 instead of hidden: the slider stays reachable with Tab and for screen readers
-    private void UpdateVolumeSlider()
+    private bool _overVolume;
+    private bool _volumeDragging;
+    private bool _volumeOpen;
+
+    /// <summary>Focus from a click does not count, otherwise the panel would stay open after using the mouse.</summary>
+    private bool KeepVolumeOpen => _overVolume || _volumeDragging
+        || VolumeSlider.FocusState is FocusState.Keyboard or FocusState.Programmatic;
+
+    private void Volume_PointerEntered(object sender, PointerRoutedEventArgs e) { _overVolume = true; UpdateVolume(); }
+    private void Volume_PointerExited(object sender, PointerRoutedEventArgs e) { _overVolume = false; UpdateVolume(); }
+    private void Volume_FocusChanged(object sender, RoutedEventArgs e) => UpdateVolume();
+    private void EndVolumeDrag() { _volumeDragging = false; UpdateVolume(); }
+
+    // Opens at once and closes a little later, so a short slip off the panel does not close it
+    private void UpdateVolume()
     {
-        var open = _overVolume || VolumeSlider.FocusState != FocusState.Unfocused;
-        VolumeSlider.Width = open ? 96 : 0;
-        VolumeSlider.Margin = new Thickness(0, 0, open ? 8 : 0, 0);
+        _volumeClose.Stop();
+        if (KeepVolumeOpen) ShowVolume(true);
+        else if (_volumeOpen) _volumeClose.Start();
+    }
+
+    private void ShowVolume(bool open)
+    {
+        if (_volumeOpen == open) return;
+        _volumeOpen = open;
+        VolumePanel.IsHitTestVisible = open;
+        Fade.To(VolumePanel, open ? 1 : 0);
     }
 
     private void PlayPause_Click(object sender, RoutedEventArgs e) => Player.TogglePlayPause();
@@ -119,7 +145,9 @@ public sealed partial class PlayerBar : UserControl
     {
         var status = Player.Current is { } t ? _likes.Get(t.VideoId) : null;
         LikeIcon.Foreground = Ui.ActiveBrush(status == LikeStatus.Like);
+        LikeIcon.Glyph = Ui.LikeGlyph(status == LikeStatus.Like);
         DislikeIcon.Foreground = Ui.ActiveBrush(status == LikeStatus.Dislike);
+        DislikeIcon.Glyph = Ui.DislikeGlyph(status == LikeStatus.Dislike);
     }
 
     private void Like_Click(object sender, RoutedEventArgs e)

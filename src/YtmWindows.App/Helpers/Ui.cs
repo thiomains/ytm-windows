@@ -103,6 +103,15 @@ public static class Ui
     public static Brush ActiveBrush(bool active) =>
         (Brush)Application.Current.Resources[active ? "YtmTextBrush" : "YtmTextSecondaryBrush"];
 
+    // The filled thumbs only exist in Segoe Fluent Icons (Windows 11); Windows 10 keeps the outline in white
+    private static readonly bool HasFilledThumbs = Environment.OSVersion.Version.Build >= 22000;
+
+    /// <summary>Thumbs up: filled when liked, outline otherwise.</summary>
+    public static string LikeGlyph(bool active) => active && HasFilledThumbs ? "\uF3BF" : "\uE8E1";
+
+    /// <summary>Thumbs down: filled when disliked, outline otherwise.</summary>
+    public static string DislikeGlyph(bool active) => active && HasFilledThumbs ? "\uF3C0" : "\uE8E0";
+
     public static Brush RepeatBrush(RepeatMode mode) => ActiveBrush(mode != RepeatMode.Off);
 
     public static ImageSource? Image(string? url, int decodeSize)

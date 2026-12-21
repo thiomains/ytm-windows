@@ -74,18 +74,32 @@
             </StackPanel>
         </Grid>
 
-        <!-- Volume (the slider opens while the pointer is over it or it has focus), repeat, shuffle, mini player, queue, player page -->
-        <StackPanel x:Name="Options" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
-            <StackPanel x:Name="VolumePanel" Orientation="Horizontal" Background="Transparent"
-                        PointerEntered="Volume_PointerEntered" PointerExited="Volume_PointerExited">
-                <Slider x:Name="VolumeSlider" x:Uid="VolumeSlider" Width="0" MinWidth="0" Minimum="0" Maximum="100"
-                        VerticalAlignment="Center"
-                        GotFocus="Volume_FocusChanged" LostFocus="Volume_FocusChanged"
-                        Value="{x:Bind Player.Volume, Mode=TwoWay}" />
+        <!-- Volume, repeat, shuffle, mini player, queue, player page. ZIndex: the open volume panel lies over the progress line -->
+        <StackPanel x:Name="Options" Grid.Column="2" Canvas.ZIndex="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
+            <Grid Width="40" Height="40" Background="Transparent"
+                  PointerEntered="Volume_PointerEntered" PointerExited="Volume_PointerExited">
+                <!-- Floats above the bar while the pointer is over the speaker or the slider has keyboard focus. In a
+                     canvas, so nothing in the bar moves. Closed it is only transparent: the slider stays reachable
+                     with Tab and for screen readers. -->
+                <Canvas>
+                    <Grid x:Name="VolumePanel" Canvas.Left="-64" Canvas.Top="-72" Width="168" Height="72"
+                          Opacity="0" IsHitTestVisible="False">
+                        <!-- Closes the gap to the speaker for the pointer -->
+                        <Border Width="40" Height="24" VerticalAlignment="Bottom" Background="Transparent" />
+                        <Border Height="48" VerticalAlignment="Top" CornerRadius="8" Padding="16,0"
+                                Background="{StaticResource YtmSurfaceBrush}" BorderThickness="1"
+                                BorderBrush="{StaticResource YtmFill10Brush}">
+                            <Slider x:Name="VolumeSlider" x:Uid="VolumeSlider" Minimum="0" Maximum="100"
+                                    VerticalAlignment="Center"
+                                    GotFocus="Volume_FocusChanged" LostFocus="Volume_FocusChanged"
+                                    Value="{x:Bind Player.Volume, Mode=TwoWay}" />
+                        </Border>
+                    </Grid>
+                </Canvas>
                 <Button x:Uid="MuteTip" Style="{StaticResource IconButtonStyle}" Click="Mute_Click">
                     <FontIcon Glyph="{x:Bind h:Ui.VolumeGlyph(Player.Volume), Mode=OneWay}" FontSize="18" />
                 </Button>
-            </StackPanel>
+            </Grid>
             <Button x:Uid="RepeatTip" Style="{StaticResource IconButtonStyle}" Click="Repeat_Click"
                     IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="{x:Bind h:Ui.RepeatGlyph(Player.Repeat), Mode=OneWay}" FontSize="18"
@@ -96,7 +110,8 @@
                 <FontIcon Glyph="&#xE8B1;" FontSize="18" Foreground="{x:Bind h:Ui.ActiveBrush(Player.IsShuffle), Mode=OneWay}" />
             </Button>
             <Button x:Uid="MiniPlayerTip" Style="{StaticResource IconButtonStyle}" Click="Mini_Click">
-                <FontIcon Glyph="&#xE8A7;" FontSize="17" />
+                <!-- Picture in picture: a frame with a small filled window at the bottom right -->
+                <PathIcon Width="18" Height="14" Data="F0 M2.5,0 H15.5 A2.5,2.5 0 0 1 18,2.5 V11.5 A2.5,2.5 0 0 1 15.5,14 H2.5 A2.5,2.5 0 0 1 0,11.5 V2.5 A2.5,2.5 0 0 1 2.5,0 Z M2.5,1.4 A1.1,1.1 0 0 0 1.4,2.5 V11.5 A1.1,1.1 0 0 0 2.5,12.6 H15.5 A1.1,1.1 0 0 0 16.6,11.5 V2.5 A1.1,1.1 0 0 0 15.5,1.4 Z M9.4,6.6 H14.2 A0.6,0.6 0 0 1 14.8,7.2 V10.2 A0.6,0.6 0 0 1 14.2,10.8 H9.4 A0.6,0.6 0 0 1 8.8,10.2 V7.2 A0.6,0.6 0 0 1 9.4,6.6 Z" />
             </Button>
             <Button x:Uid="Queue" Style="{StaticResource IconButtonStyle}" Click="Queue_Click">
                 <FontIcon x:Name="QueueIcon" Glyph="&#xE8FD;" FontSize="18" />

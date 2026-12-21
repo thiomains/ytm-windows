@@ -9,7 +9,7 @@ namespace YtmWindows.App.Helpers;
 /// Soft transitions of the YouTube Music look (6E.1):
 /// <c>h:Fade.Toggle="True"</c> fades an element in when it becomes visible (hover overlays, 100 ms);
 /// <c>h:Fade.Image="True"</c> fades a picture in once it has loaded instead of letting it pop up;
-/// <see cref="In"/> fades a freshly shown page in.
+/// <see cref="In"/> fades a freshly shown page in; <see cref="To"/> fades an element that stays in the tree in or out.
 /// </summary>
 /// <remarks>
 /// All fades are storyboards. Composition handoff visuals (<c>ElementCompositionPreview</c>) and
@@ -53,9 +53,12 @@ public static class Fade
     /// <summary>Fades a page in that the frame has just shown (instead of the Fluent slide).</summary>
     public static void In(UIElement page) => Run(page, 0, PageIn);
 
-    private static void Run(UIElement element, double from, TimeSpan duration)
+    /// <summary>Fades from the current opacity, so it can turn round halfway.</summary>
+    public static void To(UIElement element, double opacity) => Run(element, element.Opacity, PageIn, opacity);
+
+    private static void Run(UIElement element, double from, TimeSpan duration, double to = 1)
     {
-        var animation = new DoubleAnimation { From = from, To = 1, Duration = duration };
+        var animation = new DoubleAnimation { From = from, To = to, Duration = duration };
         Storyboard.SetTarget(animation, element);
         Storyboard.SetTargetProperty(animation, "Opacity");
         var board = new Storyboard();

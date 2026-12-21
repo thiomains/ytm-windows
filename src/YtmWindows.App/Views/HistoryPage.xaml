@@ -56,12 +56,12 @@
                     <Button x:Uid="LikeButton" Style="{StaticResource RowIconButtonStyle}"
                             Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
                             Click="Like_Click" DoubleTapped="Like_DoubleTapped">
-                        <FontIcon Glyph="&#xE8E1;" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
+                        <FontIcon Glyph="{x:Bind h:Ui.LikeGlyph(IsLiked), Mode=OneWay}" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
                     </Button>
                     <Button x:Uid="Dislike" Style="{StaticResource RowIconButtonStyle}"
                             Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"
                             Click="Dislike_Click" DoubleTapped="Like_DoubleTapped">
-                        <FontIcon Glyph="&#xE8E0;" Foreground="{x:Bind h:Ui.ActiveBrush(IsDisliked), Mode=OneWay}" />
+                        <FontIcon Glyph="{x:Bind h:Ui.DislikeGlyph(IsDisliked), Mode=OneWay}" Foreground="{x:Bind h:Ui.ActiveBrush(IsDisliked), Mode=OneWay}" />
                     </Button>
                     <Button x:Uid="MoreActions" Style="{StaticResource RowIconButtonStyle}"
                             Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"

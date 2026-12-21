@@ -93,9 +93,9 @@ public static class ContextMenus
         menu.Items.Add(Item(Loc.Get("Menu.AddToQueue"), "\uE710", () => Playback.AddToQueue(new[] { track }), playable));
         menu.Items.Add(Item(Loc.Get("Menu.AddToPlaylist"), "\uECC8", () => _ = ShellPage.Current?.AddToPlaylistAsync(new[] { track }), playable));
         menu.Items.Add(new MenuFlyoutSeparator());
-        menu.Items.Add(Item(like == LikeStatus.Like ? Loc.Get("Menu.RemoveLike") : Loc.Get("Menu.Like"), "\uE8E1",
+        menu.Items.Add(Item(like == LikeStatus.Like ? Loc.Get("Menu.RemoveLike") : Loc.Get("Menu.Like"), Ui.LikeGlyph(like == LikeStatus.Like),
             () => _ = Likes.ToggleLikeAsync(id), playable));
-        menu.Items.Add(Item(like == LikeStatus.Dislike ? Loc.Get("Menu.RemoveDislike") : Loc.Get("Menu.Dislike"), "\uE8E0",
+        menu.Items.Add(Item(like == LikeStatus.Dislike ? Loc.Get("Menu.RemoveDislike") : Loc.Get("Menu.Dislike"), Ui.DislikeGlyph(like == LikeStatus.Dislike),
             () => Dislike(id), playable));
 
         var pages = new List<MenuFlyoutItemBase>();

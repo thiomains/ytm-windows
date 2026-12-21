@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The volume slider opens in a small panel above the speaker, so the buttons next to it no longer jump aside.
+- Thumbs up and down are filled when they are on (Windows 11; on Windows 10 they stay a white outline).
+- On the player page the menu button shows the side bar on top of the page. Before, it folded the hidden side
+  bar underneath and only the search box moved.
+- Clearer icons for opening the mini player (picture in picture) and going back to the app (arrows outwards).
+
 ## [0.2.1] - 2026-12-21
 
 ### Fixed

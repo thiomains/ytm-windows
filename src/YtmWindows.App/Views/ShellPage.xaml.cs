@@ -68,13 +68,14 @@ public sealed partial class ShellPage : Page
         };
         KeyboardAccelerators.Add(find);
 
-        // Esc schließt „Jetzt läuft“ (das Suchfeld verbraucht Esc vorher selbst)
+        // Esc schließt „Jetzt läuft“ (das Suchfeld verbraucht Esc vorher selbst), davor die Seitenleiste darüber
         var escape = new KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
         escape.Invoked += (_, e) =>
         {
             if (!IsNowPlayingOpen) return;
             e.Handled = true;
-            CloseNowPlaying();
+            if (_drawerOpen) CloseDrawer();
+            else CloseNowPlaying();
         };
         KeyboardAccelerators.Add(escape);
         KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
@@ -250,9 +251,16 @@ public sealed partial class ShellPage : Page
     /// <summary>
     /// The menu button folds the side bar into the narrow strip and back. In wide windows the choice is kept in the
     /// settings; narrow windows always start with the strip and the button opens the full bar only for now.
+    /// The player page covers the side bar: there the button shows it on top instead and changes nothing else.
     /// </summary>
     private void Menu_Click(object sender, RoutedEventArgs e)
     {
+        if (IsNowPlayingOpen)
+        {
+            if (_drawerOpen) CloseDrawer();
+            else OpenDrawer();
+            return;
+        }
         if (ActualWidth < NarrowWidth) _narrowOpened = !_narrowOpened;
         else _settings.Update(s => s with { SidebarCollapsed = !s.SidebarCollapsed });
         UpdateSidebar();
@@ -270,6 +278,7 @@ public sealed partial class ShellPage : Page
     private void SetSidebarMini(bool mini)
     {
         SideColumn.Width = new GridLength(mini ? 72 : 240);
+        if (_drawerShown) mini = false; // over the player page it always shows in full
         PlaylistHead.Visibility = PlaylistList.Visibility = mini ? Visibility.Collapsed : Visibility.Visible;
         MainNav.Padding = new Thickness(mini ? 4 : 8);
         foreach (var button in NavButtons)
@@ -285,13 +294,96 @@ public sealed partial class ShellPage : Page
         }
     }
 
+    // ---------- Side bar over the player page ----------
+
+    private bool _drawerOpen;
+    private bool _drawerShown; // still true while it slides out
+    private Storyboard? _drawerSlide;
+
+    private void OpenDrawer()
+    {
+        _drawerOpen = true;
+        if (!_drawerShown)
+        {
+            _drawerShown = true;
+            // Out of its column, so neither the page nor the search box moves
+            Grid.SetColumnSpan(Sidebar, 3);
+            Sidebar.HorizontalAlignment = HorizontalAlignment.Left;
+            Sidebar.Width = 240;
+            Sidebar.Background = Ui.AppBrush("YtmBackgroundBrush");
+            Canvas.SetZIndex(Sidebar, 2);
+            UpdateSidebar();
+            DrawerShade.Visibility = Visibility.Visible;
+            SideSlide.X = -240;
+        }
+        SlideDrawer(0);
+        Fade.To(DrawerShade, 1);
+    }
+
+    private void CloseDrawer()
+    {
+        if (!_drawerOpen) return;
+        _drawerOpen = false;
+        SlideDrawer(-240);
+        Fade.To(DrawerShade, 0);
+    }
+
+    /// <summary>Puts the side bar back into its column, folded or not as before.</summary>
+    private void ResetDrawer()
+    {
+        _drawerOpen = false;
+        if (!_drawerShown) return;
+        _drawerShown = false;
+        _drawerSlide?.Stop();
+        _drawerSlide = null;
+        SideSlide.X = 0;
+        Grid.SetColumnSpan(Sidebar, 1);
+        Sidebar.HorizontalAlignment = HorizontalAlignment.Stretch;
+        Sidebar.Width = double.NaN;
+        Sidebar.Background = null;
+        Canvas.SetZIndex(Sidebar, 0);
+        DrawerShade.Visibility = Visibility.Collapsed;
+        UpdateSidebar();
+    }
+
+    private void SlideDrawer(double to)
+    {
+        var from = SideSlide.X;
+        _drawerSlide?.Stop();
+        SideSlide.X = to; // the value that stays when the animation is stopped
+        var animation = new DoubleAnimation
+        {
+            From = from,
+            To = to,
+            Duration = TimeSpan.FromMilliseconds(200),
+            EasingFunction = new CubicEase { EasingMode = to == 0 ? EasingMode.EaseOut : EasingMode.EaseIn },
+        };
+        Storyboard.SetTarget(animation, SideSlide);
+        Storyboard.SetTargetProperty(animation, nameof(TranslateTransform.X));
+        var board = _drawerSlide = new Storyboard();
+        board.Children.Add(animation);
+        board.Completed += (_, _) =>
+        {
+            if (board == _drawerSlide && !_drawerOpen) ResetDrawer();
+        };
+        board.Begin();
+    }
+
+    private void DrawerShade_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+        CloseDrawer();
+    }
+
     private void NavButton_Click(object sender, RoutedEventArgs e)
     {
+        CloseNowPlaying(); // also when the page below is already the chosen one
         if (sender is Button { Tag: string tag }) Show(tag);
     }
 
     private void Playlist_ItemClick(object sender, ItemClickEventArgs e)
     {
+        CloseNowPlaying();
         if (e.ClickedItem is LibraryItem p) Navigate(typeof(TrackListPage), new TrackListArgs(p.BrowseId, p.Title, p.Thumbnails));
     }
 
@@ -388,7 +480,9 @@ public sealed partial class ShellPage : Page
         {
             if (board != _nowSlide) return;
             NowSlide.Y = open ? 0 : height;
-            if (!_nowOpen) NowPlaying.Visibility = Visibility.Collapsed;
+            if (_nowOpen) return;
+            NowPlaying.Visibility = Visibility.Collapsed;
+            ResetDrawer();
         };
         NowSlide.Y = from;
         board.Begin();
@@ -407,6 +501,7 @@ public sealed partial class ShellPage : Page
         // Nur ein Panel auf einmal: das neben der Seite ruht, solange die Ansicht offen ist
         _queueBeforeNowPlaying = Queue.IsOpen;
         if (Queue.IsOpen) SetQueueOpen(false);
+        ResetDrawer();
         UpdateNowCover();
         _nowOpen = true;
         NowPlaying.Visibility = Visibility.Visible;
@@ -419,6 +514,9 @@ public sealed partial class ShellPage : Page
     {
         if (!IsNowPlayingOpen) return;
         _nowOpen = false;
+        // The side bar stays until the page has slid away, then goes back into its column
+        _drawerOpen = false;
+        if (_drawerShown) Fade.To(DrawerShade, 0);
         NowQueue.IsOpen = false;
         SlideNowPlaying(open: false);
         Player.ShowNowPlayingOpen(false);

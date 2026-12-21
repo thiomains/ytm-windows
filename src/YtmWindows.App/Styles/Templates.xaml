@@ -121,11 +121,11 @@
                             Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
                     <Button x:Uid="LikeButton" Style="{StaticResource RowIconButtonStyle}" Click="Like_Click"
                             Visibility="{x:Bind h:Ui.Visible(IsSong)}">
-                        <FontIcon Glyph="&#xE8E1;" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
+                        <FontIcon Glyph="{x:Bind h:Ui.LikeGlyph(IsLiked), Mode=OneWay}" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
                     </Button>
                     <Button x:Uid="Dislike" Style="{StaticResource RowIconButtonStyle}" Click="Dislike_Click"
                             Visibility="{x:Bind h:Ui.Visible(IsSong)}">
-                        <FontIcon Glyph="&#xE8E0;" Foreground="{x:Bind h:Ui.ActiveBrush(IsDisliked), Mode=OneWay}" />
+                        <FontIcon Glyph="{x:Bind h:Ui.DislikeGlyph(IsDisliked), Mode=OneWay}" Foreground="{x:Bind h:Ui.ActiveBrush(IsDisliked), Mode=OneWay}" />
                     </Button>
                     <Button x:Uid="MoreActions" Style="{StaticResource RowIconButtonStyle}" Click="More_Click">
                         <FontIcon Glyph="&#xE712;" />

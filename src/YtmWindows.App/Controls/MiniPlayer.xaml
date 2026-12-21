@@ -76,7 +76,7 @@
                             <FontIcon x:Name="LikeIcon" Glyph="&#xE8E1;" />
                         </Button>
                         <Button x:Uid="BackToApp" Style="{StaticResource TransportButtonStyle}" FontSize="18" Click="Expand_Click">
-                            <FontIcon Glyph="&#xE73F;" />
+                            <FontIcon Glyph="&#xE740;" />
                         </Button>
                     </StackPanel>
                     <TextBlock Grid.Column="1" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"

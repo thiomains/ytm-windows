@@ -144,6 +144,9 @@
 
         <!-- Side bar: Home, Explore, Library; line; "New playlist"; the playlists with their owner -->
         <Grid x:Name="Sidebar" Grid.Row="1" BorderBrush="{StaticResource YtmFill10Brush}" BorderThickness="0,0,1,0">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="SideSlide" />
+            </Grid.RenderTransform>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -242,18 +245,22 @@
             <c:QueuePanel x:Name="NowQueue" Grid.Column="1" Visibility="Collapsed" />
         </Grid>
 
+        <!-- Dims the player page while the menu button shows the side bar over it; a click closes the side bar -->
+        <Border x:Name="DrawerShade" Grid.Row="1" Grid.ColumnSpan="3" Canvas.ZIndex="1" Background="#99000000"
+                Opacity="0" Visibility="Collapsed" PointerPressed="DrawerShade_PointerPressed" />
+
         <!-- Player bar at the bottom over the full width; hidden until something plays, as on the web -->
-        <c:PlayerBar x:Name="Player" Grid.Row="2" Grid.ColumnSpan="3"
+        <c:PlayerBar x:Name="Player" Grid.Row="2" Grid.ColumnSpan="3" Canvas.ZIndex="3"
                      Visibility="{x:Bind h:Ui.Visible(Playback.HasTrack), Mode=OneWay}" />
 
         <!-- Meldungen über allem, auch über „Jetzt läuft“ -->
-        <InfoBar x:Name="UpdateBar" Grid.Row="1" Grid.ColumnSpan="3" Severity="Informational" IsClosable="True"
+        <InfoBar x:Name="UpdateBar" Grid.Row="1" Grid.ColumnSpan="3" Canvas.ZIndex="4" Severity="Informational" IsClosable="True"
                  VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="640" Margin="16">
             <InfoBar.ActionButton>
                 <Button x:Uid="UpdateRestart" Click="UpdateRestart_Click" Style="{StaticResource PillPrimaryButtonStyle}" />
             </InfoBar.ActionButton>
         </InfoBar>
-        <InfoBar x:Name="ErrorBar" Grid.Row="1" Grid.ColumnSpan="3" Severity="Error" IsClosable="True"
+        <InfoBar x:Name="ErrorBar" Grid.Row="1" Grid.ColumnSpan="3" Canvas.ZIndex="4" Severity="Error" IsClosable="True"
                  VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="640" Margin="16" />
     </Grid>
 </Page>

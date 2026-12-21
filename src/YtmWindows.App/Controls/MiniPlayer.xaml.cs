@@ -60,6 +60,7 @@ public sealed partial class MiniPlayer : UserControl
     {
         var status = Player.Current is { } t ? _likes.Get(t.VideoId) : null;
         LikeIcon.Foreground = Ui.ActiveBrush(status == LikeStatus.Like);
+        LikeIcon.Glyph = Ui.LikeGlyph(status == LikeStatus.Like);
     }
 
     private void OnLikeChanged(object? sender, LikeChangedEventArgs e)
