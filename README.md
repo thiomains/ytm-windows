@@ -66,8 +66,11 @@ Never attach a cookie header or raw dumps to an issue: they give access to, or d
 
 ## Contributing
 
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers the workflow,
+commit messages (Conventional Commits with a DCO sign-off) and the code rules.
 See [docs/architecture.md](docs/architecture.md) for how the code is organised and how to
-create test fixtures without committing personal data.
+create test fixtures without committing personal data. Report security problems as described in
+[SECURITY.md](SECURITY.md).
 
 ## License
 

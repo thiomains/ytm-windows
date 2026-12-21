@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore YtmWindows.slnx
+      - run: dotnet format YtmWindows.slnx --verify-no-changes --no-restore
+      - run: dotnet build YtmWindows.slnx --no-restore -c Release
+      - run: dotnet test tests/YtmWindows.Core.Tests --no-build -c Release
+
+  dco:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check Signed-off-by
+        run: |
+          missing=0
+          for c in $(git rev-list --no-merges "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"); do
+            if ! git show -s --format=%B "$c" | grep -qE '^Signed-off-by: .+ <.+>$'; then
+              echo "Missing Signed-off-by: $(git show -s --format='%h %s' "$c")"
+              missing=1
+            fi
+          done
+          if [ "$missing" = 1 ]; then
+            echo "Add the sign-off with 'git commit -s' (see CONTRIBUTING.md)."
+            exit 1
+          fi
