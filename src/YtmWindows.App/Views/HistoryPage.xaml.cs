@@ -60,6 +60,17 @@ public sealed partial class HistoryPage : Page
         if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = false;
     }
 
+    private void Dislike_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) ContextMenus.Dislike(item.Track.VideoId);
+    }
+
+    private void More_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item)
+            ContextMenus.ForRow(item).ShowAt((FrameworkElement)sender);
+    }
+
     private void Like_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) VM.ToggleLike(item);

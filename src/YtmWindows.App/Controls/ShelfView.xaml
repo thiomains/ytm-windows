@@ -16,10 +16,16 @@
             <ItemsWrapGrid Orientation="Vertical" MaximumRowsOrColumns="4" />
         </ItemsPanelTemplate>
 
+        <Style x:Key="ShelfListItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+
         <!-- Zeilen im Song-Raster mit fester Breite, damit mehrere Spalten nebeneinander passen -->
         <Style x:Key="SongGridItemStyle" TargetType="GridViewItem" BasedOn="{StaticResource DefaultGridViewItemStyle}">
-            <Setter Property="Width" Value="360" />
-            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Width" Value="380" />
+            <Setter Property="Margin" Value="0,0,10,0" />
             <Setter Property="Padding" Value="6,0" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
@@ -27,7 +33,7 @@
 
     <StackPanel Spacing="6">
         <!-- Kopf: Strapline, Titel, „Alle anzeigen“ und Pfeile -->
-        <Grid ColumnSpacing="8" Margin="6,0,0,0">
+        <Grid ColumnSpacing="8" Margin="6,0,6,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -41,18 +47,16 @@
                 </HyperlinkButton>
                 <TextBlock x:Name="TitleText" Style="{StaticResource ShelfTitleStyle}" />
             </StackPanel>
-            <Button x:Name="MoreButton" Grid.Column="1" Style="{StaticResource FlatButtonStyle}" Padding="12,5"
+            <Button x:Name="MoreButton" Grid.Column="1" Style="{StaticResource PillOutlineButtonStyle}"
                     VerticalAlignment="Bottom" Click="MoreButton_Click">
-                <TextBlock x:Name="MoreText" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource YtmTextBrush}" />
+                <TextBlock x:Name="MoreText" />
             </Button>
-            <StackPanel x:Name="Arrows" Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
-                <Button x:Uid="PreviousPage" x:Name="PrevButton" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
-                        Click="Prev_Click" >
-                    <FontIcon Glyph="&#xE76B;" FontSize="12" />
+            <StackPanel x:Name="Arrows" Grid.Column="2" Orientation="Horizontal" Spacing="12" Margin="8,0,0,0" VerticalAlignment="Bottom">
+                <Button x:Uid="PreviousPage" x:Name="PrevButton" Style="{StaticResource CircleIconButtonStyle}" Click="Prev_Click">
+                    <FontIcon Glyph="&#xE76B;" FontSize="14" />
                 </Button>
-                <Button x:Uid="NextPage" x:Name="NextButton" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
-                        Click="Next_Click" >
-                    <FontIcon Glyph="&#xE76C;" FontSize="12" />
+                <Button x:Uid="NextPage" x:Name="NextButton" Style="{StaticResource CircleIconButtonStyle}" Click="Next_Click">
+                    <FontIcon Glyph="&#xE76C;" FontSize="14" />
                 </Button>
             </StackPanel>
         </Grid>
@@ -78,9 +82,15 @@
             ItemClick="Items_ItemClick"
             ContextRequested="Items_ContextRequested"
             ItemTemplate="{StaticResource ShelfRowTemplate}"
-            ItemContainerStyle="{StaticResource TrackRowStyle}"
+            ItemContainerStyle="{StaticResource ShelfListItemStyle}"
             ScrollViewer.VerticalScrollMode="Disabled"
-            ScrollViewer.VerticalScrollBarVisibility="Disabled" />
+            ScrollViewer.VerticalScrollBarVisibility="Disabled">
+            <!-- The row template draws its own hover fill -->
+            <ListView.Resources>
+                <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="Transparent" />
+            </ListView.Resources>
+        </ListView>
 
         <!-- Kachelraster über die ganze Breite -->
         <GridView

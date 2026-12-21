@@ -12,7 +12,7 @@ namespace YtmWindows.App.Helpers;
 /// </summary>
 public static class NameLinks
 {
-    /// <summary>„Künstler — Album“ eines Titels (Player-Leiste).</summary>
+    /// <summary>„Künstler • Album“ eines Titels (Player-Leiste, Playlist-Zeilen).</summary>
     public static readonly DependencyProperty TrackProperty = Register("Track");
 
     /// <summary>Alle Künstler, durch Komma getrennt (IReadOnlyList&lt;ArtistRef&gt;).</summary>
@@ -44,7 +44,7 @@ public static class NameLinks
             block.Inlines.Add(Part(block, artist.Name, artist.BrowseId));
         }
         if (album is null) return;
-        if (block.Inlines.Count > 0) block.Inlines.Add(new Run { Text = " — " });
+        if (block.Inlines.Count > 0) block.Inlines.Add(new Run { Text = " • " });
         block.Inlines.Add(Part(block, album.Name, album.BrowseId));
     }
 

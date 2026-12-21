@@ -58,6 +58,18 @@
             <SolidColorBrush x:Key="ToolTipBackground" Color="#FF616161" />
             <SolidColorBrush x:Key="ToolTipBorderBrush" Color="Transparent" />
             <SolidColorBrush x:Key="ToolTipForeground" Color="#FFFFFFFF" />
+
+            <!-- List rows (track lists, queue, history): 10 % white on hover and when selected, no selection bar -->
+            <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#26FFFFFF" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#14FFFFFF" />
+
+            <!-- Tiles bring their own hover (darker cover, play button), so the grid item itself stays flat -->
+            <SolidColorBrush x:Key="GridViewItemBackgroundPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="GridViewItemBackgroundPressed" Color="Transparent" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
@@ -418,6 +430,97 @@
     <Style x:Key="TrackRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="8,0,12,0" />
-        <Setter Property="MinHeight" Value="54" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+
+    <!-- Hover on a tile cover: the cover darkens and a round play button shows bottom right, the menu top right -->
+    <SolidColorBrush x:Key="CoverShadeBrush" Color="#4D000000" />
+    <Style x:Key="TilePlayButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="Background" Value="#FFF1F1F1" />
+        <Setter Property="Foreground" Value="#FF030303" />
+    </Style>
+    <Style x:Key="TileMoreButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+
+    <!-- Small icon buttons in rows (thumbs, menu): shown on hover -->
+    <Style x:Key="RowIconButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <!-- Gradient behind the title inside a quick pick cover -->
+    <LinearGradientBrush x:Key="CoverCaptionBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#00000000" />
+        <GradientStop Offset="1" Color="#CC000000" />
+    </LinearGradientBrush>
+
+    <!--
+        Tab bar (now playing, later the library): upper-case labels, grey until selected; the selected tab gets
+        a 2 px white line under its full width. Tabs are RadioButtons in a Grid with one star column each; the
+        container draws the 1 px line under the whole bar.
+    -->
+    <Style x:Key="TabRadioButtonStyle" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Padding" Value="8,12,8,12" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                                          CharacterSpacing="20" TextWrapping="NoWrap"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                        <Rectangle x:Name="Underline" Height="2" VerticalAlignment="Bottom"
+                                   Fill="{StaticResource YtmTextBrush}" Opacity="0" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <!-- No colour change on hover: it would fight with the selected colour of CheckStates -->
+                                <VisualState x:Name="PointerOver" />
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="0.4" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Underline.Opacity" Value="1" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{StaticResource YtmTextBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Indeterminate" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 </ResourceDictionary>

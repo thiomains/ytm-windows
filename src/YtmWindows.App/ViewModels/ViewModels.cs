@@ -18,14 +18,32 @@ public sealed record TrackListArgs(string BrowseId, string? Title = null, IReadO
     string? Params = null);
 
 /// <summary>Grundlage der Kachel-Vorlagen in Styles/Templates.xaml (Mediathek und Regale).</summary>
-public abstract class TileViewModel
+public abstract class TileViewModel : ObservableObject
 {
+    private bool _isHovered;
+
     public abstract string Title { get; }
     public abstract string Subtitle { get; }
     public abstract bool IsArtist { get; }
     public abstract ImageSource? Cover { get; }
     /// <summary>Symbol, solange kein Cover geladen ist.</summary>
     public virtual string PlaceholderGlyph => "\uE8D6";
+
+    /// <summary>Pointer over the cover or row: shows the play button and the menu (6C.3, 6C.5).</summary>
+    public bool IsHovered
+    {
+        get => _isHovered;
+        set
+        {
+            if (SetProperty(ref _isHovered, value)) OnPropertyChanged(nameof(HoverPlayVisible));
+        }
+    }
+
+    /// <summary>▶ over a row cover while hovered.</summary>
+    public bool HoverPlayVisible => IsHovered && CanPlay;
+
+    /// <summary>The hover play button makes sense (user profiles have no mix to play).</summary>
+    public virtual bool CanPlay => !(IsArtist && Subtitle.StartsWith("Profil"));
 
     /// <summary>Name der Kachel für Screenreader (sonst der Typname).</summary>
     public override string ToString() => string.IsNullOrEmpty(Subtitle) ? Title : $"{Title}, {Subtitle}";
@@ -75,6 +93,32 @@ public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
 
     public override bool IsArtist => Tile?.Kind == LibraryItemKind.Artist;
     public override string PlaceholderGlyph => IsSong ? "\uEC4F" : IsArtist ? "\uE77B" : "\uE8D6";
+    public override bool CanPlay => !IsGenre && Song?.IsAvailable != false && base.CanPlay;
+
+    /// <summary>Album, playlist or mix in the quick picks: gets a "›" after its title.</summary>
+    public bool IsCollection => Tile is not null && !IsArtist;
+
+    /// <summary>Video id of a song entry, for the thumbs in its row.</summary>
+    public string? VideoId => Song?.VideoId;
+
+    private LikeStatus _like;
+
+    /// <summary>Like status of a song entry, read from the like cache when the pointer enters the row.</summary>
+    public LikeStatus Like
+    {
+        get => _like;
+        set
+        {
+            if (SetProperty(ref _like, value))
+            {
+                OnPropertyChanged(nameof(IsLiked));
+                OnPropertyChanged(nameof(IsDisliked));
+            }
+        }
+    }
+
+    public bool IsLiked => Like == LikeStatus.Like;
+    public bool IsDisliked => Like == LikeStatus.Dislike;
     public string Duration => Ui.Duration(Song?.Duration);
 
     private IReadOnlyList<Thumbnail>? Thumbs => Song?.Thumbnails ?? Tile?.Thumbnails;
@@ -106,16 +150,34 @@ public sealed partial class TrackItemViewModel(Track track, int number) : Observ
     public double RowOpacity => Track.IsAvailable ? 1 : 0.4;
     public ImageSource? Cover => _cover ??= Ui.Image(Thumbnails.Best(Track.Thumbnails, 96), 40);
 
-    [ObservableProperty] public partial bool IsPlaying { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNumber), nameof(ShowHoverPlay))]
+    public partial bool IsPlaying { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsLiked), nameof(LikeVisible))]
+    [NotifyPropertyChangedFor(nameof(IsLiked), nameof(IsDisliked), nameof(LikeVisible))]
     public partial LikeStatus Like { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LikeVisible))]
+    [NotifyPropertyChangedFor(nameof(LikeVisible), nameof(ActionsVisible), nameof(ShowNumber), nameof(ShowHoverPlay))]
     public partial bool IsHovered { get; set; }
 
+    /// <summary>Album rows show the track number instead of a cover (6C.6); set once by the list.</summary>
+    public bool IsAlbumRow { get; init; }
+
+    /// <summary>Playlist rows show a cover and name the album after the artists; album rows do neither.</summary>
+    public bool ShowCover => !IsAlbumRow;
+
+    /// <summary>Number in album rows, unless the row is hovered (▶) or playing (bars).</summary>
+    public bool ShowNumber => IsAlbumRow && !IsHovered && !IsPlaying;
+
+    /// <summary>▶ over the cover or number while the pointer is on the row (not on the playing row).</summary>
+    public bool ShowHoverPlay => IsHovered && !IsPlaying && Track.IsAvailable;
+
+    /// <summary>Dislike and menu buttons: only while the pointer is on the row.</summary>
+    public bool ActionsVisible => IsHovered && Track.IsAvailable;
+
+    public bool IsDisliked => Like == LikeStatus.Dislike;
     public bool IsLiked => Like == LikeStatus.Like;
 
     /// <summary>Daumen nur beim Überfahren oder wenn der Titel geliked ist (wie im Web).</summary>
@@ -396,6 +458,7 @@ public sealed partial class HomeViewModel(YouTubeMusicApi api, StreamUrlCache st
 public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackService playback, LikeService likes) : ObservableObject
 {
     private CancellationTokenSource? _cts;
+    private bool _isAlbum; // album pages number their rows instead of showing covers
     public ObservableCollection<TrackItemViewModel> Tracks { get; } = [];
 
     [ObservableProperty] public partial string Title { get; set; } = "";
@@ -443,6 +506,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
     {
         _cts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
+        _isAlbum = args.BrowseId.StartsWith("MPRE");
         Title = args.Title ?? "";
         Sorts = [];
         Cover = Ui.Image(Thumbnails.Best(args.Thumbnails, 480), 240);
@@ -519,6 +583,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
             {
                 IsPlaying = t.VideoId == current,
                 Like = likes.Get(t.VideoId) ?? LikeStatus.Indifferent,
+                IsAlbumRow = _isAlbum,
             };
             if (Edit is not null && t.SetVideoId is not null) row.RemoveFromPlaylist = () => _ = RemoveAsync(row);
             Tracks.Add(row);

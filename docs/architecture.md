@@ -78,10 +78,28 @@ into a 72 px strip with the menu button (kept as `SidebarCollapsed` in the setti
 window width. Controls in the header must be listed in `UpdateTitleBar`, or they cannot be clicked. The progress
 line on top of the player bar is a `Slider` with `ProgressLineSliderStyle`.
 
+Building blocks:
+
+- Content width: put `h:PageLayout.Centered="True"` on a page's scrolling content (or its `ListView`/`GridView`).
+  It centres the content at most 1480 px wide and puts the side margin into the padding, so the scroll bar stays
+  at the window edge.
+- Tiles and song rows (`Styles/Templates.xaml`) show their play button and menu while `TileViewModel.IsHovered`
+  is set; the template's code-behind sets it on pointer enter and exit. The play button calls
+  `ContextMenus.Play`, which plays songs, albums, playlists and mixes and starts an artist's shuffle.
+- Track rows (album, playlist, history) number album tracks and show covers elsewhere; thumbs and menu appear on
+  hover. List rows get their 10 % hover and selected fill from the `ListViewItemBackground*` overrides in the
+  theme; grid items stay flat.
+- The current track is marked with `Controls/PlayingBars` (three bouncing bars, standing still while paused). It
+  only animates while `IsActive` is set, so long lists run no animations.
+- Tabs are `RadioButton`s with `TabRadioButtonStyle` in a grid with one star column each; `Ui.UpperCaseTabs`
+  writes their labels in capitals and keeps the normal text as the automation name.
+
 ## WinUI pitfalls
 
 - `ShelfView` inside an `ItemsRepeater` causes an endless layout loop. Use an `ItemsControl`.
 - `x:Bind` does not call a function again when its argument becomes null. Bind to a bool property instead.
+- Two visual state groups that set the same property (for example the foreground on hover and when checked) fight
+  each other when one state ends. Give each property to one group only.
 - `AutoSuggestBox` consumes Esc, so clearing it uses `PreviewKeyDown`.
 - A `DispatcherQueueTimer` that only its own `Tick` handler refers to is garbage collected and stops. Keep it in a
   field.

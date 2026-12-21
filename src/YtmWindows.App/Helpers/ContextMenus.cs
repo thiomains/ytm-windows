@@ -52,6 +52,34 @@ public static class ContextMenus
         return source.DataContext;
     }
 
+    /// <summary>
+    /// Play button on a tile or row (6C.3): songs play with a mix behind them, personal mixes play directly,
+    /// albums and playlists play from the start, artists start their shuffle mix.
+    /// </summary>
+    public static void Play(object? item)
+    {
+        switch (item)
+        {
+            case ShelfItemViewModel entry:
+                Play(entry.Item);
+                break;
+            case LibraryItemViewModel saved:
+                Play(new TileItem(saved.Item));
+                break;
+            case SongItem or TileItem { MixPlaylistId: not null }:
+                ShellPage.Current?.Open((ShelfItem)item);
+                break;
+            case TileItem { Item: { Kind: LibraryItemKind.Artist } artist }:
+                var channel = artist.BrowseId.StartsWith("MPLA") ? artist.BrowseId[4..] : artist.BrowseId;
+                Run(() => ShuffleArtistAsync(channel));
+                break;
+            case TileItem tile:
+                var playlistId = tile.PlayPlaylistId ?? (tile.Item.BrowseId.StartsWith("VL") ? tile.Item.BrowseId[2..] : null);
+                Run(() => PlayPageAsync(tile.Item.BrowseId, playlistId, shuffle: false));
+                break;
+        }
+    }
+
     /// <summary>Song-Menü (2G.1), auch hinter dem „⋯“ der Player-Leiste.</summary>
     public static MenuFlyout ForTrack(Track track)
     {
@@ -271,7 +299,8 @@ public static class ContextMenus
     }
 
     // Daumen runter auf den laufenden Titel springt wie in der Player-Leiste weiter
-    private static void Dislike(string videoId)
+    /// <summary>Thumbs down in a row or the player: toggles the dislike and skips the track if it is playing.</summary>
+    public static void Dislike(string videoId)
     {
         var wasDisliked = Likes.Get(videoId) == LikeStatus.Dislike;
         _ = Likes.ToggleDislikeAsync(videoId);

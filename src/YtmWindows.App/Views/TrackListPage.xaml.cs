@@ -108,7 +108,18 @@ public sealed partial class TrackListPage : Page
         if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) VM.ToggleLike(item);
     }
 
-    // Doppelklick auf den Daumen soll den Titel nicht abspielen
+    private void Dislike_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) ContextMenus.Dislike(item.Track.VideoId);
+    }
+
+    private void More_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item)
+            ContextMenus.ForRow(item).ShowAt((FrameworkElement)sender);
+    }
+
+    // Doppelklick auf einen Knopf der Zeile soll den Titel nicht abspielen
     private void Like_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) => e.Handled = true;
 
     private void Mix_Click(object sender, RoutedEventArgs e)

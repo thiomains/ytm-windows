@@ -42,6 +42,7 @@ public sealed partial class QueuePanel : UserControl
     public QueuePanel()
     {
         InitializeComponent();
+        Ui.UpperCaseTabs(Tabs);
         _autoplay = new AutoplayHeaderViewModel(_playback);
         List.ItemsSource = _rows;
         Loaded += (_, _) =>
@@ -78,9 +79,9 @@ public sealed partial class QueuePanel : UserControl
         }
     }
 
-    private void Tabs_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    private void Tab_Checked(object sender, RoutedEventArgs e)
     {
-        if (sender.SelectedItem?.Tag is not string tab || tab == _tab) return;
+        if ((sender as FrameworkElement)?.Tag is not string tab || tab == _tab) return;
         _tab = tab;
         var queue = tab == "queue";
         ChipBar.Visibility = Ui.Visible(queue && _shownChips.Count > 0);

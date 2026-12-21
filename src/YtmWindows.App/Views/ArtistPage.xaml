@@ -16,7 +16,7 @@
                 <!-- Kopf: breites Bild, das nach unten ins Mica ausläuft, darüber Name, Beschreibung und Knöpfe -->
                 <Grid MinHeight="340">
                     <Border x:Name="BannerHost" />
-                    <StackPanel VerticalAlignment="Bottom" Spacing="8" Padding="36,48,36,20">
+                    <StackPanel VerticalAlignment="Bottom" Spacing="8" Padding="0,48,0,20" h:PageLayout.Centered="True">
                         <Grid Width="120" Height="120" HorizontalAlignment="Left" CornerRadius="60"
                               Background="{ThemeResource ControlFillColorSecondaryBrush}"
                               Visibility="{x:Bind h:Ui.Visible(VM.ShowAvatar), Mode=OneWay}">
@@ -60,12 +60,13 @@
                 </Grid>
 
                 <!-- Top-Songs: fünf Zeilen, Klick spielt den Titel mit Mix dahinter -->
-                <StackPanel Padding="30,0,30,0" Margin="0,8,0,30" Visibility="{x:Bind h:Ui.Visible(VM.HasTopSongs), Mode=OneWay}">
+                <StackPanel h:PageLayout.Centered="True">
+                <StackPanel Margin="0,8,0,30" Visibility="{x:Bind h:Ui.Visible(VM.HasTopSongs), Mode=OneWay}">
                     <Grid Margin="6,0,0,6">
                         <TextBlock Text="{x:Bind VM.TopSongsTitle, Mode=OneWay}" Style="{StaticResource ShelfTitleStyle}" />
-                        <Button HorizontalAlignment="Right" Style="{StaticResource FlatButtonStyle}" Padding="12,5" Click="AllSongs_Click"
+                        <Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Style="{StaticResource PillOutlineButtonStyle}" Click="AllSongs_Click"
                                 Visibility="{x:Bind h:Ui.Visible(VM.HasMoreSongs), Mode=OneWay}">
-                            <TextBlock x:Uid="ShowAll" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource YtmTextBrush}" />
+                            <TextBlock x:Uid="ShowAll" />
                         </Button>
                     </Grid>
                     <ListView ItemsSource="{x:Bind VM.TopSongs}" SelectionMode="None" IsItemClickEnabled="True"
@@ -89,7 +90,7 @@
                                           Background="{ThemeResource ControlFillColorSecondaryBrush}">
                                         <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
                                         <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}">
-                                            <FontIcon Glyph="&#xE995;" FontSize="16" Foreground="{StaticResource YtmTextBrush}" />
+                                            <c:PlayingBars IsActive="{x:Bind IsPlaying, Mode=OneWay}" />
                                         </Grid>
                                     </Grid>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -119,7 +120,7 @@
                 </StackPanel>
 
                 <!-- Alben, Singles & EPs, Videos, Liveauftritte, „Fans mögen auch“ … (kein ItemsRepeater, siehe HomePage) -->
-                <ItemsControl ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False" Margin="30,0,30,0">
+                <ItemsControl ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Spacing="30" />
@@ -131,8 +132,9 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                </StackPanel>
 
-                <TextBlock x:Uid="NothingHere" Margin="36,8,36,0" Style="{StaticResource SecondaryTextStyle}"
+                <TextBlock x:Uid="NothingHere" Margin="48,8,48,0" Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.Visible(VM.IsEmpty), Mode=OneWay}" />
             </StackPanel>
         </ScrollViewer>

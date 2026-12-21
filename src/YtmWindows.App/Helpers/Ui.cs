@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using YtmWindows.Core;
@@ -26,6 +27,26 @@ public static class Ui
     public static Visibility OwnerVisibility(string? subtitle) => VisibleIf(Owner(subtitle));
     /// <summary>Unsichtbar, aber weiter klickbar (z. B. Daumen, der erst beim Überfahren erscheint).</summary>
     public static double Opacity(bool visible) => visible ? 1 : 0;
+
+    /// <summary>
+    /// Tab labels in upper case as on the web (6C.9). The localized text stays the automation name, so screen
+    /// readers do not spell the capitals.
+    /// </summary>
+    public static void UpperCaseTabs(Panel tabs)
+    {
+        foreach (var tab in tabs.Children.OfType<RadioButton>())
+        {
+            if (tab.Content is not string text) continue;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(tab, text);
+            tab.Content = text.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
+        }
+    }
+
+    /// <summary>Light fill of a hovered row (song rows in shelves draw their own hover).</summary>
+    public static Brush HoverFill(bool hovered) => AppBrush(hovered ? "YtmFill10Brush" : "TransparentBrush");
+
+    /// <summary>"›" after the title of an album or playlist in the quick picks.</summary>
+    public static string CollectionMark(bool collection) => collection ? " \u203A" : "";
 
     public static Brush ChipBackground(bool selected) => AppBrush(selected ? "ChipSelectedBrush" : "ChipBrush");
     public static Brush ChipForeground(bool selected) =>

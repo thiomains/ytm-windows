@@ -116,7 +116,7 @@
   <data name="Login.NoSapisid" xml:space="preserve"><value>Im eingefügten Text fehlt das Cookie „SAPISID“.</value></data>
   <data name="Login.Rejected" xml:space="preserve"><value>Die Anmeldung wurde von YouTube Music nicht akzeptiert. Bitte versuche es erneut.</value></data>
   <data name="LoginIntro.Text" xml:space="preserve"><value>Melde dich mit deinem Google-Konto an, um deine Mediathek zu sehen und Musik abzuspielen. Die Anmeldung läuft direkt bei Google; die App speichert nur die Sitzungs-Cookies, verschlüsselt für deinen Windows-Benutzer.</value></data>
-  <data name="Lyrics.Text" xml:space="preserve"><value>Songtext</value></data>
+  <data name="Lyrics.Content" xml:space="preserve"><value>Songtext</value></data>
   <data name="Menu.AddToPlaylist" xml:space="preserve"><value>Zu Playlist hinzufügen</value></data>
   <data name="Menu.AddToQueue" xml:space="preserve"><value>In die Wiedergabeliste</value></data>
   <data name="Menu.Dislike" xml:space="preserve"><value>Gefällt mir nicht</value></data>
@@ -139,6 +139,8 @@
   <data name="MiniPlayerTip.ToolTipService.ToolTip" xml:space="preserve"><value>Miniplayer (Strg+Umschalt+M)</value></data>
   <data name="Mix.Text" xml:space="preserve"><value>Mix</value></data>
   <data name="More.Content" xml:space="preserve"><value>Mehr</value></data>
+  <data name="PlayTile.AutomationProperties.Name" xml:space="preserve"><value>Abspielen</value></data>
+  <data name="PlayTile.ToolTipService.ToolTip" xml:space="preserve"><value>Abspielen</value></data>
   <data name="MoreActions.ToolTipService.ToolTip" xml:space="preserve"><value>Weitere Aktionen</value></data>
   <data name="MuteTip.ToolTipService.ToolTip" xml:space="preserve"><value>Stumm (M)</value></data>
   <data name="NavExplore.Text" xml:space="preserve"><value>Entdecken</value></data>
@@ -207,7 +209,7 @@
   <data name="Region.Text" xml:space="preserve"><value>Region</value></data>
   <data name="RegionComboBox.AutomationProperties.Name" xml:space="preserve"><value>Region</value></data>
   <data name="RegionHint.Text" xml:space="preserve"><value>Bestimmt, welche Charts und Empfehlungen du siehst.</value></data>
-  <data name="Related.Text" xml:space="preserve"><value>Ähnliche</value></data>
+  <data name="Related.Content" xml:space="preserve"><value>Ähnliche</value></data>
   <data name="RemoveFromQueue.ToolTipService.ToolTip" xml:space="preserve"><value>Aus der Warteschlange entfernen</value></data>
   <data name="RemoveFromSearchHistory.ToolTipService.ToolTip" xml:space="preserve"><value>Aus dem Suchverlauf entfernen</value></data>
   <data name="RepeatTip.ToolTipService.ToolTip" xml:space="preserve"><value>Wiederholen (R)</value></data>
@@ -310,7 +312,7 @@ Wähle Nein, um sie für eine spätere Installation zu behalten.</value></data>
   <data name="UiLanguage.Text" xml:space="preserve"><value>Sprache der App</value></data>
   <data name="UiLanguageComboBox.AutomationProperties.Name" xml:space="preserve"><value>Sprache der App</value></data>
   <data name="UiLanguageHint.Text" xml:space="preserve"><value>Sprache von Menüs und Schaltflächen. Gilt sofort.</value></data>
-  <data name="UpNext.Text" xml:space="preserve"><value>Nächster Titel</value></data>
+  <data name="UpNext.Content" xml:space="preserve"><value>Nächster Titel</value></data>
   <data name="Dialog_Description" xml:space="preserve"><value>Beschreibung</value></data>
   <data name="Dialog_Visibility" xml:space="preserve"><value>Sichtbarkeit</value></data>
   <data name="Artist_Unsubscribe" xml:space="preserve"><value>Abo beenden</value></data>

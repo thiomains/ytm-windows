@@ -6,49 +6,69 @@
     xmlns:vm="using:YtmWindows.App.ViewModels"
     xmlns:h="using:YtmWindows.App.Helpers"
     xmlns:local="using:YtmWindows.App.Views"
+    xmlns:c="using:YtmWindows.App.Controls"
     Background="Transparent">
 
     <Page.Resources>
         <DataTemplate x:Key="HeaderTemplate" x:DataType="vm:HistoryHeaderRow">
-            <TextBlock Text="{x:Bind Title}" FontSize="18" FontWeight="SemiBold" Margin="0,22,0,6"
+            <TextBlock Text="{x:Bind Title}" Style="{StaticResource HeadingTextStyle}" FontSize="24" Margin="0,28,0,8"
                        AutomationProperties.HeadingLevel="Level2" />
         </DataTemplate>
 
         <DataTemplate x:Key="TrackTemplate" x:DataType="vm:TrackItemViewModel">
-            <Grid ColumnSpacing="12" Opacity="{x:Bind RowOpacity}" Background="Transparent"
-                  PointerEntered="Row_PointerEntered" PointerExited="Row_PointerExited" PointerCanceled="Row_PointerExited">
+            <Grid ColumnSpacing="16" Opacity="{x:Bind RowOpacity}" Background="Transparent"
+                  PointerEntered="Row_PointerEntered" PointerExited="Row_PointerExited"
+                  PointerCanceled="Row_PointerExited">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="40" />
-                    <ColumnDefinition Width="3*" />
-                    <ColumnDefinition Width="2*" />
-                    <ColumnDefinition Width="2*" />
-                    <ColumnDefinition Width="32" />
-                    <ColumnDefinition Width="52" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="48" />
                 </Grid.ColumnDefinitions>
-                <Grid Width="40" Height="40" CornerRadius="4" Background="{ThemeResource ControlFillColorSecondaryBrush}">
-                    <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
-                    <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}">
-                        <FontIcon Glyph="&#xE995;" FontSize="16" Foreground="{StaticResource YtmTextBrush}" />
+                <Grid Width="40" Height="40" CornerRadius="4">
+                    <Grid Background="{StaticResource YtmFill10Brush}" Visibility="{x:Bind h:Ui.Visible(ShowCover)}">
+                        <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                        <Border Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}" />
+                        <Border Background="#80000000" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}" />
                     </Grid>
+                    <TextBlock Text="{x:Bind Number, Mode=OneWay}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Style="{StaticResource SecondaryTextStyle}"
+                               Visibility="{x:Bind h:Ui.Visible(ShowNumber), Mode=OneWay}" />
+                    <FontIcon Glyph="&#xF5B0;" FontSize="16" Foreground="{StaticResource YtmTextBrush}"
+                              Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}" />
+                    <c:PlayingBars IsActive="{x:Bind IsPlaying, Mode=OneWay}" />
                 </Grid>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" MaxLines="1"
-                               Foreground="{x:Bind h:Ui.ActiveBrush(IsPlaying), Mode=OneWay}" />
-                    <Border Background="{ThemeResource ControlStrongFillColorDefaultBrush}" CornerRadius="2" Padding="3,0"
-                            VerticalAlignment="Center" Visibility="{x:Bind h:Ui.Visible(IsExplicit)}">
-                        <TextBlock Text="E" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-                    </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{x:Bind Title}" FontSize="15" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        <Border Background="{StaticResource YtmFill20Brush}" CornerRadius="2" Padding="3,0"
+                                VerticalAlignment="Center" Visibility="{x:Bind h:Ui.Visible(IsExplicit)}">
+                            <TextBlock Text="E" FontSize="9" FontWeight="Bold" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock h:NameLinks.Track="{x:Bind Track}" FontSize="14" HorizontalAlignment="Left"
+                               Style="{StaticResource SecondaryTextStyle}" Visibility="{x:Bind h:Ui.Visible(ShowCover)}" />
+                    <TextBlock h:NameLinks.Artists="{x:Bind Track.Artists}" FontSize="14" HorizontalAlignment="Left"
+                               Style="{StaticResource SecondaryTextStyle}" Visibility="{x:Bind h:Ui.Visible(IsAlbumRow)}" />
                 </StackPanel>
-                <TextBlock Grid.Column="2" h:NameLinks.Artists="{x:Bind Track.Artists}" VerticalAlignment="Center" HorizontalAlignment="Left"
-                           Style="{StaticResource SecondaryTextStyle}" />
-                <TextBlock Grid.Column="3" h:NameLinks.Album="{x:Bind Track.Album}" VerticalAlignment="Center" HorizontalAlignment="Left"
-                           Style="{StaticResource SecondaryTextStyle}" />
-                <Button x:Uid="LikeButton" Grid.Column="4" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
-                        Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
-                        Click="Like_Click" DoubleTapped="Like_DoubleTapped" >
-                    <FontIcon Glyph="&#xE8E1;" FontSize="14" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
-                </Button>
-                <TextBlock Grid.Column="5" Text="{x:Bind Duration}" FontSize="12" VerticalAlignment="Center"
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Uid="LikeButton" Style="{StaticResource RowIconButtonStyle}"
+                            Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
+                            Click="Like_Click" DoubleTapped="Like_DoubleTapped">
+                        <FontIcon Glyph="&#xE8E1;" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
+                    </Button>
+                    <Button x:Uid="Dislike" Style="{StaticResource RowIconButtonStyle}"
+                            Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"
+                            Click="Dislike_Click" DoubleTapped="Like_DoubleTapped">
+                        <FontIcon Glyph="&#xE8E0;" Foreground="{x:Bind h:Ui.ActiveBrush(IsDisliked), Mode=OneWay}" />
+                    </Button>
+                    <Button x:Uid="MoreActions" Style="{StaticResource RowIconButtonStyle}"
+                            Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"
+                            Click="More_Click" DoubleTapped="Like_DoubleTapped">
+                        <FontIcon Glyph="&#xE712;" />
+                    </Button>
+                </StackPanel>
+                <TextBlock Grid.Column="3" Text="{x:Bind Duration}" FontSize="14" VerticalAlignment="Center"
                            HorizontalAlignment="Right" Style="{StaticResource SecondaryTextStyle}" />
             </Grid>
         </DataTemplate>
@@ -58,7 +78,7 @@
     </Page.Resources>
 
     <Grid>
-        <ListView x:Name="List" ItemsSource="{x:Bind VM.Rows}" SelectionMode="Single" Padding="22,0,22,24"
+        <ListView x:Name="List" ItemsSource="{x:Bind VM.Rows}" SelectionMode="Single" Padding="0,0,0,24" h:PageLayout.Centered="True"
                   ItemContainerStyle="{StaticResource TrackRowStyle}" ItemTemplateSelector="{StaticResource RowSelector}"
                   DoubleTapped="List_DoubleTapped" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
             <ListView.Header>

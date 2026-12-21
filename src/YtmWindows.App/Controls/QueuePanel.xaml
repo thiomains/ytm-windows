@@ -35,18 +35,29 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Tabs wie auf der Player-Seite im Web -->
-        <Grid Margin="10,10,10,6">
-            <SelectorBar x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged">
-                <SelectorBarItem x:Uid="UpNext" Tag="queue" IsSelected="True" />
-                <SelectorBarItem x:Uid="Lyrics" Tag="lyrics" />
-                <SelectorBarItem x:Uid="Related" Tag="related" />
-            </SelectorBar>
+        <!-- Tabs as on the web player page: upper case, white line under the selected one, thin line under all -->
+        <Grid Margin="16,4,8,8" ColumnSpacing="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid x:Name="Tabs" BorderThickness="0,0,0,1" BorderBrush="{StaticResource YtmFill10Brush}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <RadioButton x:Uid="UpNext" Tag="queue" GroupName="QueueTabs" IsChecked="True"
+                             Style="{StaticResource TabRadioButtonStyle}" Checked="Tab_Checked" />
+                <RadioButton x:Uid="Lyrics" Grid.Column="1" Tag="lyrics" GroupName="QueueTabs"
+                             Style="{StaticResource TabRadioButtonStyle}" Checked="Tab_Checked" />
+                <RadioButton x:Uid="Related" Grid.Column="2" Tag="related" GroupName="QueueTabs"
+                             Style="{StaticResource TabRadioButtonStyle}" Checked="Tab_Checked" />
+            </Grid>
             <!-- Warteschlange als Playlist speichern (3A.5): eigene Titel, ohne Autoplay -->
-            <Button x:Uid="SaveAsPlaylist" x:Name="SaveQueueButton" HorizontalAlignment="Right" VerticalAlignment="Center"
-                    Style="{StaticResource FlatButtonStyle}" Padding="8" Click="SaveQueue_Click"
-                    >
-                <FontIcon Glyph="&#xE74E;" FontSize="14" />
+            <Button x:Uid="SaveAsPlaylist" x:Name="SaveQueueButton" Grid.Column="1" VerticalAlignment="Center"
+                    Style="{StaticResource IconButtonStyle}" Click="SaveQueue_Click">
+                <FontIcon Glyph="&#xE74E;" FontSize="16" />
             </Button>
         </Grid>
 
@@ -92,15 +103,15 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="40" Height="40" CornerRadius="4" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                        <Grid Width="40" Height="40" CornerRadius="4" Background="{StaticResource YtmFill10Brush}">
                             <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
                             <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsCurrent), Mode=OneWay}">
-                                <FontIcon Glyph="&#xE995;" FontSize="16" Foreground="{StaticResource YtmTextBrush}" />
+                                <c:PlayingBars IsActive="{x:Bind IsCurrent, Mode=OneWay}" />
                             </Grid>
                         </Grid>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                            <TextBlock h:NameLinks.Artists="{x:Bind Track.Artists}" FontSize="12" HorizontalAlignment="Left"
+                            <TextBlock Text="{x:Bind Title}" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            <TextBlock h:NameLinks.Artists="{x:Bind Track.Artists}" FontSize="13" HorizontalAlignment="Left"
                                        Style="{StaticResource SecondaryTextStyle}" />
                         </StackPanel>
                         <Grid Grid.Column="2" MinWidth="60">
@@ -109,8 +120,7 @@
                                        Visibility="{x:Bind h:Ui.Visible(ShowDuration), Mode=OneWay}" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
-                                <Button x:Uid="MoreActions" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="More_Click"
-                                        >
+                                <Button x:Uid="MoreActions" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="More_Click">
                                     <FontIcon Glyph="&#xE712;" FontSize="14" />
                                 </Button>
                                 <Button x:Uid="RemoveFromQueue" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="Remove_Click"
