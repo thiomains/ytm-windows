@@ -243,9 +243,11 @@
         <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
 
-    <!-- Fonts: body text and the heavy, round headings of music.youtube.com (its own font is not free) -->
-    <FontFamily x:Key="YtmTextFont">Segoe UI Variable Text</FontFamily>
-    <FontFamily x:Key="YtmHeadingFont">Segoe UI Variable Display</FontFamily>
+    <!-- Fonts (Assets/Fonts, SIL OFL 1.1): Roboto for text as on music.youtube.com; Outfit for headings, a free
+         font close to the heavy, round headings there (their own font is not free) -->
+    <FontFamily x:Key="YtmTextFont">ms-appx:///Assets/Fonts/Roboto.ttf#Roboto</FontFamily>
+    <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/Roboto.ttf#Roboto</FontFamily>
+    <FontFamily x:Key="YtmHeadingFont">ms-appx:///Assets/Fonts/Outfit.ttf#Outfit</FontFamily>
 
     <Style x:Key="HeadingTextStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource YtmHeadingFont}" />

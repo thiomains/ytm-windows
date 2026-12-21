@@ -3,7 +3,8 @@
     x:Class="YtmWindows.App.Controls.MiniPlayer"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:h="using:YtmWindows.App.Helpers">
+    xmlns:h="using:YtmWindows.App.Helpers"
+    FontFamily="{StaticResource YtmTextFont}">
 
     <Grid Background="{StaticResource YtmBackgroundBrush}">
         <Grid.RowDefinitions>

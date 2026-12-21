@@ -65,6 +65,9 @@ literal colours.
 | `YtmRed` | `#FF0000` | Progress line only |
 | `YtmBlue` | `#3EA6FF` | Switches and check boxes that are on |
 
+Fonts: Roboto for text and Outfit for headings, both in `Assets/Fonts` under the SIL Open Font License
+(`YtmTextFont`, `YtmHeadingFont`).
+
 Shapes: covers 8 px corner radius (4 px in rows), chips 8 px, pill buttons fully round, arrow buttons are circles.
 
 ## WinUI pitfalls
