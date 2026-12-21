@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- One click on the play icon of a song in albums, playlists and the history plays it. Before, only a double click did.
+
 ## [0.2.2] - 2026-12-21
 
 ### Changed

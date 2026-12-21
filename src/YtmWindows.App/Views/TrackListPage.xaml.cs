@@ -204,6 +204,13 @@ public sealed partial class TrackListPage : Page
         _dragFrom = -1;
     }
 
+    // One click on ▶ (cover or number) plays; the rest of the row needs a double click. The playing row is left alone,
+    // so a second click does not start the song again.
+    private void Cover_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel { IsPlaying: false } item) VM.PlayFrom(item);
+    }
+
     private void List_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);
 
     private void List_KeyDown(object sender, KeyRoutedEventArgs e)

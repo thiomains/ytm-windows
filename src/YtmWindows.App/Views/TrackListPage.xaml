@@ -67,7 +67,9 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="48" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="48" Height="48" CornerRadius="4">
+                        <!-- Transparent background: the whole cell takes the click, not just the glyph -->
+                        <Grid Width="48" Height="48" CornerRadius="4" Background="Transparent"
+                              Tapped="Cover_Tapped" DoubleTapped="Like_DoubleTapped">
                             <Grid Background="{StaticResource YtmFill10Brush}" Visibility="{x:Bind h:Ui.Visible(ShowCover)}">
                                 <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                                 <Border Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}" />
