@@ -142,7 +142,7 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>Bereiche innerhalb der Titelleiste, die Klicks bekommen sollen (Knöpfe, Regler).</summary>
-    public void SetPassthrough(IEnumerable<FrameworkElement> elements)
+    public void SetPassthrough(FrameworkElement[] elements)
     {
         var scale = Scale;
         var rects = elements
