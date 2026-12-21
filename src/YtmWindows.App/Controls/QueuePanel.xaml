@@ -12,7 +12,7 @@
         <!-- Abgesetzt wie im Web: was darunter steht, hängt Autoplay an -->
         <DataTemplate x:Key="AutoplayTemplate" x:DataType="vm:AutoplayHeaderViewModel">
             <Grid ColumnSpacing="10" Padding="0,14,0,8" Background="Transparent"
-                  BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                  BorderThickness="0,1,0,0" BorderBrush="{StaticResource YtmFill10Brush}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -28,7 +28,9 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid BorderThickness="1,0,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+    <!-- Black with a thin line on the left (6D.7); the same control serves the player page tab -->
+    <Grid x:Name="Root" BorderThickness="1,0,0,0" BorderBrush="{StaticResource YtmFill10Brush}"
+          Background="{StaticResource YtmBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

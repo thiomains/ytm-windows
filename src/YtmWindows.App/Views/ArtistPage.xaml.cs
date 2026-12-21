@@ -12,6 +12,7 @@ using Microsoft.UI.Xaml.Navigation;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
+using YtmWindows.Core;
 using YtmWindows.Core.Models;
 
 namespace YtmWindows.App.Views;
@@ -51,8 +52,16 @@ public sealed partial class ArtistPage : Page
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ArtistViewModel.BannerUrl)) SetBanner(VM.BannerUrl);
+        if (e.PropertyName != nameof(ArtistViewModel.BannerUrl)) return;
+        SetBanner(VM.BannerUrl);
+        SizeHead();
     }
+
+    private void Page_SizeChanged(object sender, SizeChangedEventArgs e) => SizeHead();
+
+    /// <summary>With a picture the head takes about 45 % of the window height, at most 520 (6D.8).</summary>
+    private void SizeHead() =>
+        Head.MinHeight = VM.BannerUrl is null ? 300 : Math.Clamp(ActualHeight * 0.45, 340, 520);
 
     /// <summary>
     /// Kopfbild über die Komposition, weil nur sie eine Deckkraft-Maske kann: das Bild wird nach unten
@@ -152,6 +161,24 @@ public sealed partial class ArtistPage : Page
     private void Like_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) VM.ToggleLike(item);
+    }
+
+    private void Dislike_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) ContextMenus.Dislike(item.Track.VideoId);
+    }
+
+    private void More_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item)
+            ContextMenus.ForRow(item).ShowAt((FrameworkElement)sender);
+    }
+
+    /// <summary>⋮ next to the pills: share the artist page.</summary>
+    private void HeadMore_Click(object sender, RoutedEventArgs e)
+    {
+        if (VM.Args is not { } args) return;
+        new MenuFlyout { Items = { ContextMenus.Share(MusicLinks.ForPage(args.BrowseId)) } }.ShowAt((FrameworkElement)sender);
     }
 
     private void Items_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);

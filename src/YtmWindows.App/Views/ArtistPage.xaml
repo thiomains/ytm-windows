@@ -9,16 +9,17 @@
     xmlns:vm="using:YtmWindows.App.ViewModels"
     Background="Transparent">
 
-    <Grid>
+    <Grid SizeChanged="Page_SizeChanged">
         <ScrollViewer x:Name="Scroller">
             <StackPanel Padding="0,0,0,32">
 
-                <!-- Kopf: breites Bild, das nach unten ins Mica ausläuft, darüber Name, Beschreibung und Knöpfe -->
-                <Grid MinHeight="340">
+                <!-- Head: wide picture fading into the black page, name, listeners, description and pills on top.
+                     With a picture it takes about 45 % of the window height (at most 520), see Page_SizeChanged. -->
+                <Grid x:Name="Head" MinHeight="300">
                     <Border x:Name="BannerHost" />
                     <StackPanel VerticalAlignment="Bottom" Spacing="8" Padding="0,48,0,20" h:PageLayout.Centered="True">
-                        <Grid Width="120" Height="120" HorizontalAlignment="Left" CornerRadius="60"
-                              Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                        <Grid Width="160" Height="160" HorizontalAlignment="Left" CornerRadius="80" Margin="0,0,0,8"
+                              Background="{StaticResource YtmFill10Brush}"
                               Visibility="{x:Bind h:Ui.Visible(VM.ShowAvatar), Mode=OneWay}">
                             <FontIcon Glyph="&#xE77B;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                             <Image Source="{x:Bind VM.Avatar, Mode=OneWay}" Stretch="UniformToFill" />
@@ -29,31 +30,35 @@
                                    Visibility="{x:Bind h:Ui.Visible(VM.HasMonthlyListeners), Mode=OneWay}" />
                         <StackPanel MaxWidth="720" HorizontalAlignment="Left" Spacing="2"
                                     Visibility="{x:Bind h:Ui.Visible(VM.HasDescription), Mode=OneWay}">
-                            <TextBlock x:Name="DescriptionText" Text="{x:Bind VM.Description, Mode=OneWay}" FontSize="13"
+                            <TextBlock x:Name="DescriptionText" Text="{x:Bind VM.Description, Mode=OneWay}" FontSize="14"
                                        TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <HyperlinkButton x:Uid="More" x:Name="DescriptionToggle" Padding="0" FontSize="13"
-                                             Click="Description_Click" />
+                                       Foreground="{StaticResource YtmTextSecondaryBrush}" />
+                            <HyperlinkButton x:Uid="More" x:Name="DescriptionToggle" Padding="0" FontSize="14" FontWeight="Medium"
+                                             Foreground="{StaticResource YtmTextBrush}" Click="Description_Click" />
                         </StackPanel>
+                        <!-- Pills as on the web (6D.8): shuffle and mix white, subscribe outlined, ⋮ -->
                         <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0"
                                     Visibility="{x:Bind h:Ui.Visible(VM.HasHeader), Mode=OneWay}">
-                            <Button Style="{StaticResource AccentButtonStyle}" Padding="20,8" CornerRadius="18" Click="Shuffle_Click"
+                            <Button Style="{StaticResource PillPrimaryButtonStyle}" Click="Shuffle_Click"
                                     Visibility="{x:Bind h:Ui.Visible(VM.HasShuffle), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE8B1;" FontSize="13" />
-                                    <TextBlock x:Uid="ShuffleMix" FontWeight="SemiBold" />
+                                    <FontIcon Glyph="&#xE8B1;" FontSize="14" />
+                                    <TextBlock x:Uid="ShuffleMix" FontWeight="Medium" />
                                 </StackPanel>
                             </Button>
-                            <Button Padding="20,8" CornerRadius="18" Click="Mix_Click"
+                            <Button Style="{StaticResource PillPrimaryButtonStyle}" Click="Mix_Click"
                                     Visibility="{x:Bind h:Ui.Visible(VM.HasMix), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE93E;" FontSize="13" />
-                                    <TextBlock x:Uid="Mix" FontWeight="SemiBold" />
+                                    <FontIcon Glyph="&#xE93E;" FontSize="14" />
+                                    <TextBlock x:Uid="Mix" FontWeight="Medium" />
                                 </StackPanel>
                             </Button>
-                            <Button Padding="20,8" CornerRadius="18" Click="Subscribe_Click"
+                            <Button Style="{StaticResource PillOutlineButtonStyle}" Click="Subscribe_Click"
                                     Visibility="{x:Bind h:Ui.Visible(VM.CanSubscribe), Mode=OneWay}">
-                                <TextBlock Text="{x:Bind VM.SubscribeText, Mode=OneWay}" FontWeight="SemiBold" />
+                                <TextBlock Text="{x:Bind VM.SubscribeText, Mode=OneWay}" FontWeight="Medium" />
+                            </Button>
+                            <Button x:Uid="HeadMore" Style="{StaticResource CircleIconButtonStyle}" Click="HeadMore_Click">
+                                <FontIcon Glyph="&#xE712;" FontSize="14" />
                             </Button>
                         </StackPanel>
                     </StackPanel>
@@ -75,43 +80,55 @@
                               ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="vm:TrackItemViewModel">
-                                <Grid ColumnSpacing="12" Opacity="{x:Bind RowOpacity}" Background="Transparent"
+                                <!-- Table as on the web: title, artist, album; thumbs and ⋮ on hover, then the length -->
+                                <Grid ColumnSpacing="12" Height="64" Padding="6,0,8,0" Opacity="{x:Bind RowOpacity}" Background="Transparent"
                                       PointerEntered="Row_PointerEntered" PointerExited="Row_PointerExited"
                                       PointerCanceled="Row_PointerExited">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="40" />
+                                        <ColumnDefinition Width="48" />
                                         <ColumnDefinition Width="3*" />
                                         <ColumnDefinition Width="2*" />
                                         <ColumnDefinition Width="2*" />
-                                        <ColumnDefinition Width="32" />
-                                        <ColumnDefinition Width="52" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="54" />
                                     </Grid.ColumnDefinitions>
-                                    <Grid Width="40" Height="40" CornerRadius="4"
-                                          Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                    <Grid Width="48" Height="48" CornerRadius="4" VerticalAlignment="Center"
+                                          Background="{StaticResource YtmFill10Brush}">
                                         <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                                        <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}">
+                                            <FontIcon Glyph="&#xF5B0;" FontSize="16" Foreground="{StaticResource YtmTextBrush}" />
+                                        </Grid>
                                         <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}">
                                             <c:PlayingBars IsActive="{x:Bind IsPlaying, Mode=OneWay}" />
                                         </Grid>
                                     </Grid>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                        <Border Background="{ThemeResource ControlStrongFillColorDefaultBrush}" CornerRadius="2"
+                                        <TextBlock Text="{x:Bind Title}" FontSize="15" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                        <Border Background="{StaticResource YtmFill20Brush}" CornerRadius="2"
                                                 Padding="3,0" VerticalAlignment="Center" Visibility="{x:Bind h:Ui.Visible(IsExplicit)}">
-                                            <TextBlock Text="E" FontSize="9" FontWeight="Bold"
-                                                       Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                                            <TextBlock Text="E" FontSize="9" FontWeight="Bold" />
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Grid.Column="2" h:NameLinks.Artists="{x:Bind Track.Artists}" VerticalAlignment="Center"
+                                    <TextBlock Grid.Column="2" h:NameLinks.Artists="{x:Bind Track.Artists}" FontSize="14" VerticalAlignment="Center"
                                                HorizontalAlignment="Left" Style="{StaticResource SecondaryTextStyle}" />
-                                    <TextBlock Grid.Column="3" h:NameLinks.Album="{x:Bind Track.Album}" VerticalAlignment="Center"
+                                    <TextBlock Grid.Column="3" h:NameLinks.Album="{x:Bind Track.Album}" FontSize="14" VerticalAlignment="Center"
                                                HorizontalAlignment="Left" Style="{StaticResource SecondaryTextStyle}" />
-                                    <Button x:Uid="LikeButton" Grid.Column="4" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
-                                            Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}"
-                                            IsEnabled="{x:Bind Track.IsAvailable}" Click="Like_Click" >
-                                        <FontIcon Glyph="&#xE8E1;" FontSize="14"
-                                                  Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
-                                    </Button>
-                                    <TextBlock Grid.Column="5" Text="{x:Bind Duration}" FontSize="12" VerticalAlignment="Center"
+                                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Uid="LikeButton" Style="{StaticResource RowIconButtonStyle}"
+                                                Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}"
+                                                IsEnabled="{x:Bind Track.IsAvailable}" Click="Like_Click">
+                                            <FontIcon Glyph="&#xE8E1;" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
+                                        </Button>
+                                        <Button x:Uid="Dislike" Style="{StaticResource RowIconButtonStyle}"
+                                                Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}" Click="Dislike_Click">
+                                            <FontIcon Glyph="&#xE8E0;" Foreground="{x:Bind h:Ui.ActiveBrush(IsDisliked), Mode=OneWay}" />
+                                        </Button>
+                                        <Button x:Uid="MoreActions" Style="{StaticResource RowIconButtonStyle}"
+                                                Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}" Click="More_Click">
+                                            <FontIcon Glyph="&#xE712;" />
+                                        </Button>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="5" Text="{x:Bind Duration}" FontSize="14" VerticalAlignment="Center"
                                                HorizontalAlignment="Right" Style="{StaticResource SecondaryTextStyle}" />
                                 </Grid>
                             </DataTemplate>
