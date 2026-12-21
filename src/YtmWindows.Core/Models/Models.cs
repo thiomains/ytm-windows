@@ -61,6 +61,12 @@ public sealed record TrackListHeader(
 
     /// <summary>Angaben zum Bearbeiten, nur bei eigenen Playlists (sonst null).</summary>
     public PlaylistEditInfo? Edit { get; init; }
+
+    /// <summary>Description text shown under the title (playlists, some albums); null when there is none.</summary>
+    public string? Description { get; init; }
+
+    /// <summary>Small round picture of the artist or owner next to their name; empty when the response has none.</summary>
+    public IReadOnlyList<Thumbnail> AuthorThumbnails { get; init; } = [];
 }
 
 // ---------- Eigene Playlists (3B) ----------

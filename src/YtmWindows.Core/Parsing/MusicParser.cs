@@ -142,6 +142,8 @@ public static partial class MusicParser
         {
             AuthorArtists = ParseAuthorArtists(h),
             Edit = ParseEditInfo(root, shelf),
+            Description = h.P("description").P("musicDescriptionShelfRenderer").P("description").Text() is { Length: > 0 } d ? d : null,
+            AuthorThumbnails = h.P("straplineThumbnail").Thumbs(),
         };
     }
 
