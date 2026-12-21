@@ -43,8 +43,9 @@ never leaves the process, and `DemoStreamResolver` plays a silent WAV file. The 
 
 Create the folder with `python tools/Demo/make_demo.py <folder>`. The script takes the test fixtures, replaces all
 names with invented ones, translates the German server strings, fills short lists up and draws abstract covers.
-Use it for screenshots (the README images come from it) and for UI work without an account. Pages without a demo
-file show up empty.
+Use it for screenshots (the README images come from it) and for UI work without an account. It covers home,
+explore, charts, an album, a playlist, an artist, a search, the library playlists and saved songs, history, up next,
+lyrics and related songs. Pages without a demo file show up empty.
 
 With `YTM_SNAPSHOT=<file.png>` as well, the app saves its window to that file every two seconds
 (`DevSnapshot`). This works while the display is off or the window is covered; menus and other pop-ups are not
@@ -112,6 +113,8 @@ Building blocks:
 - `AutoSuggestBox` consumes Esc, so clearing it uses `PreviewKeyDown`.
 - A `DispatcherQueueTimer` that only its own `Tick` handler refers to is garbage collected and stops. Keep it in a
   field.
+- A collapsed element in an `Auto` column still gets the grid's `ColumnSpacing`. For optional columns (the chart
+  place in song rows) set the gaps with margins instead.
 
 ## Test fixtures
 
