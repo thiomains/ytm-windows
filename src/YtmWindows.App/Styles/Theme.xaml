@@ -88,14 +88,71 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <Style x:Key="PageTitleStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="30" />
+    <!-- Fonts: body text and the heavy, round headings of music.youtube.com (its own font is not free) -->
+    <FontFamily x:Key="YtmTextFont">Segoe UI Variable Text</FontFamily>
+    <FontFamily x:Key="YtmHeadingFont">Segoe UI Variable Display</FontFamily>
+
+    <Style x:Key="HeadingTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource YtmHeadingFont}" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+
+    <!-- Page titles (search, library lists, settings) -->
+    <Style x:Key="PageTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
+        <Setter Property="FontSize" Value="32" />
+    </Style>
+
+    <!-- Shelf titles: the large headings above every row of tiles -->
+    <Style x:Key="ShelfTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
+        <Setter Property="FontSize" Value="30" />
+    </Style>
+
+    <!-- Artist name over the header image -->
+    <Style x:Key="DisplayTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
+        <Setter Property="FontSize" Value="52" />
+    </Style>
+
+    <!-- Album, playlist and now-playing titles -->
+    <Style x:Key="AlbumTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+    </Style>
+
+    <!-- Small grey line above a shelf title -->
+    <Style x:Key="StraplineStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="CharacterSpacing" Value="40" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+
+    <!-- Title and subtitle of a tile or row -->
+    <Style x:Key="ItemTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style x:Key="ItemSubtitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+
+    <!-- Tab headers (now playing, library): upper case, grey until selected -->
+    <Style x:Key="TabHeaderStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CharacterSpacing" Value="20" />
     </Style>
 
     <Style x:Key="SecondaryTextStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         <Setter Property="MaxLines" Value="1" />
     </Style>

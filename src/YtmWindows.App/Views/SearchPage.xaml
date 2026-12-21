@@ -53,7 +53,7 @@
 
                 <!-- Top-Ergebnis: Karte links, Einträge (Top-Songs, „Mehr von YouTube“) rechts -->
                 <StackPanel Spacing="10" Margin="0,0,0,30" Visibility="{x:Bind h:Ui.Visible(VM.HasTop), Mode=OneWay}">
-                    <TextBlock x:Uid="TopResult" FontSize="22" FontWeight="Bold" Margin="6,0,0,0" />
+                    <TextBlock x:Uid="TopResult" Style="{StaticResource ShelfTitleStyle}" Margin="6,0,0,0" />
                     <Grid ColumnSpacing="24">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="400" />
@@ -74,8 +74,7 @@
                                 </Button>
                                 <HyperlinkButton Padding="0" Margin="0,12,0,0" Click="TopTarget_Click"
                                                  Foreground="{ThemeResource TextFillColorPrimaryBrush}">
-                                    <TextBlock Text="{x:Bind VM.Top.Title, Mode=OneWay}" FontSize="26" FontWeight="Bold"
-                                               TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2" />
+                                    <TextBlock Text="{x:Bind VM.Top.Title, Mode=OneWay}" Style="{StaticResource AlbumTitleStyle}" />
                                 </HyperlinkButton>
                                 <TextBlock Text="{x:Bind VM.Top.Subtitle, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" />
                                 <ItemsControl ItemsSource="{x:Bind VM.Top.Buttons, Mode=OneWay}" IsTabStop="False" Margin="0,14,0,0">

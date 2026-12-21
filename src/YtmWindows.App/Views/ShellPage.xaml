@@ -186,8 +186,8 @@
                             <Image x:Name="NowCover" Stretch="UniformToFill" />
                         </Grid>
                     </Border>
-                    <TextBlock Text="{x:Bind Playback.Current.Title, Mode=OneWay}" FontSize="26" FontWeight="Bold"
-                               HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" />
+                    <TextBlock Text="{x:Bind Playback.Current.Title, Mode=OneWay}" Style="{StaticResource AlbumTitleStyle}"
+                               HorizontalAlignment="Center" TextAlignment="Center" />
                     <TextBlock h:NameLinks.Track="{x:Bind Playback.Current, Mode=OneWay}" FontSize="16"
                                HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
                 </StackPanel>

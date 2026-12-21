@@ -23,8 +23,8 @@
                             <FontIcon Glyph="&#xE77B;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                             <Image Source="{x:Bind VM.Avatar, Mode=OneWay}" Stretch="UniformToFill" />
                         </Grid>
-                        <TextBlock Text="{x:Bind VM.Name, Mode=OneWay}" FontSize="48" FontWeight="Bold"
-                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{x:Bind VM.Name, Mode=OneWay}" Style="{StaticResource DisplayTitleStyle}"
+                                   TextWrapping="Wrap" MaxLines="2" />
                         <TextBlock Text="{x:Bind VM.MonthlyListeners, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}"
                                    Visibility="{x:Bind h:Ui.Visible(VM.HasMonthlyListeners), Mode=OneWay}" />
                         <StackPanel MaxWidth="720" HorizontalAlignment="Left" Spacing="2"
@@ -62,7 +62,7 @@
                 <!-- Top-Songs: fünf Zeilen, Klick spielt den Titel mit Mix dahinter -->
                 <StackPanel Padding="30,0,30,0" Margin="0,8,0,30" Visibility="{x:Bind h:Ui.Visible(VM.HasTopSongs), Mode=OneWay}">
                     <Grid Margin="6,0,0,6">
-                        <TextBlock Text="{x:Bind VM.TopSongsTitle, Mode=OneWay}" FontSize="22" FontWeight="Bold" />
+                        <TextBlock Text="{x:Bind VM.TopSongsTitle, Mode=OneWay}" Style="{StaticResource ShelfTitleStyle}" />
                         <Button HorizontalAlignment="Right" Style="{StaticResource FlatButtonStyle}" Padding="12,5" Click="AllSongs_Click"
                                 Visibility="{x:Bind h:Ui.Visible(VM.HasMoreSongs), Mode=OneWay}">
                             <TextBlock x:Uid="ShowAll" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrandTextBrush}" />
