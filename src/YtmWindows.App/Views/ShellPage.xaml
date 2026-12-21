@@ -53,6 +53,10 @@
                 <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
                 <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
                 <Thickness x:Key="NavigationViewContentMargin">0</Thickness>
+                <!-- No grey card around the page: one black surface as on music.youtube.com -->
+                <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
             </NavigationView.Resources>
 
             <NavigationView.AutoSuggestBox>

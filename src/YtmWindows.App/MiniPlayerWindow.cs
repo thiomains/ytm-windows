@@ -69,7 +69,6 @@ public sealed class MiniPlayerWindow : Window
     {
         Title = "Miniplayer";
         Content = _view;
-        SystemBackdrop = new Microsoft.UI.Xaml.Media.MicaBackdrop { Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.Base };
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(_view.TitleBarArea);
 
@@ -78,9 +77,9 @@ public sealed class MiniPlayerWindow : Window
         tb.ButtonInactiveBackgroundColor = Colors.Transparent;
         tb.ButtonForegroundColor = Colors.White;
         tb.ButtonInactiveForegroundColor = Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF);
-        tb.ButtonHoverBackgroundColor = Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF);
+        tb.ButtonHoverBackgroundColor = Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF);
         tb.ButtonHoverForegroundColor = Colors.White;
-        tb.ButtonPressedBackgroundColor = Color.FromArgb(0x10, 0xFF, 0xFF, 0xFF);
+        tb.ButtonPressedBackgroundColor = Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF);
 
         var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
         if (File.Exists(icon)) AppWindow.SetIcon(icon);

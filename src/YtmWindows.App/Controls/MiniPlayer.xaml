@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:h="using:YtmWindows.App.Helpers">
 
-    <Grid>
+    <Grid Background="{StaticResource YtmBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="36" />
             <RowDefinition Height="*" />
