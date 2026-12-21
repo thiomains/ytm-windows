@@ -46,6 +46,23 @@ names with invented ones, translates the German server strings, fills short list
 Use it for screenshots (the README images come from it) and for UI work without an account. Pages without a demo
 file show up empty.
 
+## Look
+
+The app follows the look of music.youtube.com so that it is easy to recognise, without copying its logo or its
+font. The design values live in `src/YtmWindows.App/Styles/Theme.xaml` as `Ytm*` resources; use them instead of
+literal colours.
+
+| Resource | Value | Used for |
+|---|---|---|
+| `YtmBackground` | `#030303` | Window, side bar, pages |
+| `YtmSurface` | `#212121` | Player bar, menus, dialogs |
+| `YtmFill10` / `YtmFill20` | white 10 % / 20 % | Chips, hover, selected item / outlines |
+| `YtmTextSecondary` | white 70 % | Subtitles, metadata |
+| `YtmRed` | `#FF0000` | Progress line only |
+| `YtmBlue` | `#3EA6FF` | Switches and check boxes that are on |
+
+Shapes: covers 8 px corner radius (4 px in rows), chips 8 px, pill buttons fully round, arrow buttons are circles.
+
 ## WinUI pitfalls
 
 - `ShelfView` inside an `ItemsRepeater` causes an endless layout loop. Use an `ItemsControl`.
