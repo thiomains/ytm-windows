@@ -2,6 +2,10 @@
 
 An unofficial, native Windows client for YouTube Music, built with WinUI 3 and .NET.
 
+<p align="center">
+  <img src="docs/images/home.png" alt="Home page with mood chips, speed dial and playlists from the library" width="820">
+</p>
+
 > This project is not affiliated with, endorsed by, or sponsored by Google or YouTube.
 > "YouTube" and "YouTube Music" are trademarks of Google LLC. The app talks to
 > undocumented internal APIs, which can change or break at any time, and using it may
@@ -25,6 +29,19 @@ the language and region of Windows, or the ones you choose in the settings.
 - Installer with automatic updates
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+
+<table>
+  <tr>
+    <td><img src="docs/images/album.png" alt="Album page while a song is playing"></td>
+    <td><img src="docs/images/now-playing.png" alt="Now playing view with large cover and lyrics"></td>
+  </tr>
+  <tr>
+    <td align="center">Album page</td>
+    <td align="center">Now playing with lyrics</td>
+  </tr>
+</table>
+
+The screenshots show the app's demo mode: every name, cover and lyric in them is made up.
 
 ## Install
 
