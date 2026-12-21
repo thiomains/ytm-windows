@@ -1,3 +1,4 @@
+using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -25,11 +26,26 @@ public static class PlaylistDialogs
     {
         if (_open) return ContentDialogResult.None;
         _open = true;
+        ApplyLook(dialog);
         try { return await dialog.ShowAsync(); }
         finally { _open = false; }
     }
 
     public static bool IsOpen => _open;
+
+    /// <summary>
+    /// YouTube Music look for a dialog. A dialog made in code does not pick up implicit styles or theme overrides
+    /// from the app resources, so the style and the colours are set on the dialog itself.
+    /// </summary>
+    private static void ApplyLook(ContentDialog dialog)
+    {
+        dialog.Style = (Style)Application.Current.Resources["YtmContentDialogStyle"];
+        var surface = (Brush)Application.Current.Resources["YtmSurfaceBrush"];
+        dialog.Resources["ContentDialogBackground"] = surface;
+        dialog.Resources["ContentDialogTopOverlay"] = surface;
+        dialog.Resources["ContentDialogBorderBrush"] = new SolidColorBrush(Colors.Transparent);
+        dialog.Resources["ContentDialogSeparatorBorderBrush"] = new SolidColorBrush(Colors.Transparent);
+    }
 
     /// <summary>
     /// Fragt Titel, Beschreibung und Sichtbarkeit ab (Neue Playlist, Bearbeiten). null bei Abbruch.

@@ -38,6 +38,26 @@
             <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#FF3EA6FF" />
             <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="#FF65B8FF" />
             <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="#FF2B8FE6" />
+
+            <!-- Menus, flyouts, drop-downs and dialogs: flat #212121 without an outline, roomier menu items -->
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FF212121" />
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="Transparent" />
+            <Thickness x:Key="MenuFlyoutPresenterThemePadding">0,6,0,6</Thickness>
+            <Thickness x:Key="MenuFlyoutItemThemePadding">16,10,24,10</Thickness>
+            <SolidColorBrush x:Key="MenuFlyoutSeparatorBackground" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#FF212121" />
+            <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="AutoSuggestBoxSuggestionsListBackground" Color="#FF212121" />
+            <SolidColorBrush x:Key="AutoSuggestBoxSuggestionsListBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FF212121" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="ContentDialogBackground" Color="#FF212121" />
+            <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#FF212121" />
+            <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="ContentDialogSeparatorBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="ToolTipBackground" Color="#FF616161" />
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="ToolTipForeground" Color="#FFFFFFFF" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
@@ -214,6 +234,13 @@
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+
+    <!-- Dialogs: rounder corners than menus, as on music.youtube.com (set in PlaylistDialogs.ApplyLook) -->
+    <Style x:Key="YtmContentDialogStyle" TargetType="ContentDialog" BasedOn="{StaticResource DefaultContentDialogStyle}">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Background" Value="{StaticResource YtmSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
 
     <!-- Fonts: body text and the heavy, round headings of music.youtube.com (its own font is not free) -->
