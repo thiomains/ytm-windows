@@ -42,11 +42,11 @@
 
 ## Roadmap
 
-- Queue panel: reorder, autoplay section and chips, save as playlist
-- Lyrics, related tracks, now-playing view, keyboard shortcuts
-- Create, edit and reorder playlists
-- Library: songs, profiles, sorting, history
-- Explore: new releases, charts, moods and genres
-- Settings (audio quality, language and region), volume normalisation, mini player, taskbar buttons, app icon
+Everything planned for the first release is in 0.1.0. Ideas for later:
+
+- Start playback faster: the first track waits about 4 to 5 seconds for yt-dlp to resolve the stream
+- More UI languages (a new `Strings/<language>/Resources.resw`)
+- Installer and update notifications
+- Translate the remaining German code comments into English
 
 Not planned: podcasts, comments, uploads, casting, account switching, video view.
