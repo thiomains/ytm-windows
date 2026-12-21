@@ -21,7 +21,7 @@ public sealed partial class PlayerBar : UserControl
     private readonly LikeService _likes = App.Services.GetRequiredService<LikeService>();
 
     /// <summary>Elemente, die in der Titelleiste anklickbar bleiben müssen.</summary>
-    public IEnumerable<FrameworkElement> InteractiveElements => [Transport, Lcd, VolumePanel];
+    public IEnumerable<FrameworkElement> InteractiveElements => new FrameworkElement[] { Transport, Lcd, VolumePanel };
 
     public PlayerBar()
     {

@@ -478,7 +478,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
                 Author = h.Author;
                 // Ohne verlinkte Namen bleibt der Autor reiner Text
                 AuthorArtists = h.AuthorArtists.Count > 0 ? h.AuthorArtists
-                    : h.Author is { } a ? [new ArtistRef(a, null)] : [];
+                    : h.Author is { } a ? new[] { new ArtistRef(a, null) } : Array.Empty<ArtistRef>();
                 Meta = MetaText(h);
                 if (h.Thumbnails.Count > 0) Cover = Ui.Image(Thumbnails.Best(h.Thumbnails, 480), 240);
                 Edit = h.Edit;

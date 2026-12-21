@@ -60,9 +60,9 @@ public static class ContextMenus
         var menu = new MenuFlyout();
 
         menu.Items.Add(Item("Mix starten", "\uE93E", () => Playback.PlayWithMix(track), playable));
-        menu.Items.Add(Item(Loc.Get("Menu.PlayNext"), "\uE893", () => Playback.PlayNext([track]), playable));
-        menu.Items.Add(Item(Loc.Get("Menu.AddToQueue"), "\uE710", () => Playback.AddToQueue([track]), playable));
-        menu.Items.Add(Item(Loc.Get("Menu.AddToPlaylist"), "\uECC8", () => _ = ShellPage.Current?.AddToPlaylistAsync([track]), playable));
+        menu.Items.Add(Item(Loc.Get("Menu.PlayNext"), "\uE893", () => Playback.PlayNext(new[] { track }), playable));
+        menu.Items.Add(Item(Loc.Get("Menu.AddToQueue"), "\uE710", () => Playback.AddToQueue(new[] { track }), playable));
+        menu.Items.Add(Item(Loc.Get("Menu.AddToPlaylist"), "\uECC8", () => _ = ShellPage.Current?.AddToPlaylistAsync(new[] { track }), playable));
         menu.Items.Add(new MenuFlyoutSeparator());
         menu.Items.Add(Item(like == LikeStatus.Like ? Loc.Get("Menu.RemoveLike") : Loc.Get("Menu.Like"), "\uE8E1",
             () => _ = Likes.ToggleLikeAsync(id), playable));
@@ -285,7 +285,7 @@ public static class ContextMenus
         ShellPage.Current?.ShowInfo(Loc.Get("Info_LinkCopied"));
     });
 
-    private static void Group(MenuFlyout menu, IReadOnlyList<MenuFlyoutItemBase> items)
+    private static void Group(MenuFlyout menu, List<MenuFlyoutItemBase> items)
     {
         if (items.Count == 0) return;
         if (menu.Items.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());

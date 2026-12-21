@@ -329,7 +329,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     /// </summary>
     public void PlayWithMix(Track track)
     {
-        if (!_queue.Start([track], 0, IsShuffle)) return;
+        if (!_queue.Start(new[] { track }, 0, IsShuffle)) return;
         _feeder.Begin(MixSource.ForSong(track.VideoId));
         _likeFromMix = track.VideoId;
         StartPlayback();
