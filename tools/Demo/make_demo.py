@@ -76,6 +76,21 @@ UI = {
     "Weiter": "Next", "Zurück": "Back", "Kurzwahl": "Speed dial", "Vor Kurzem angehört": "Recently played", "Musik, die ich mag": "Liked music",
     "Heute": "Today", "Gestern": "Yesterday", "Letzte Woche": "Last week",
     "Titel wird als Nächstes wiedergegeben": "Song plays next", "Titel wurde der Wiedergabeliste hinzugefügt": "Song added to queue",
+    "Künstler": "Artists", "Community-Playlists": "Community playlists", "Angesagte Playlists": "Featured playlists",
+    "Profile": "Profiles", "Titel": "Songs", "Video": "Video", "Noch mal anhören": "Listen again", "Mehr Ergebnisse": "More results",
+    "Weitere Informationen zu diesen Ergebnissen": "About these results", "Mediathek": "Library", "Downloads": "Downloads",
+    "Uploads": "Uploads", "Folgen": "Episodes", "Abo für ": "Unsubscribe from ", " beenden?": "?",
+    "Top-Künstler": "Top artists", "Tägliche Charts": "Daily charts", "Wöchentliche Charts": "Weekly charts",
+    "Land auswählen": "Choose country", "Argentinien": "Argentina", "Deutschland": "Germany", "Frankreich": "France",
+    "Global": "Global", "Sortieren nach": "Sort by", "A bis Z": "A to Z", "Z bis A": "Z to A",
+    "Zuletzt gespeichert": "Recently saved",
+}
+
+# Real names that some older fixtures still carry; the demo replaces them like the placeholders.
+REAL_NAMES = {
+    "Coldplay": "artist", "Clocks": "song", "Fix You": "song", "The Scientist": "song", "Viva La Vida": "song",
+    "Viva La Vida (Live)": "song", "Yellow": "song", "A Sky Full of Stars (Live at River Plate)": "song",
+    "Coldplay - BEST SONGS - TOP 10": "playlist", "Coldplay - Greatest Hits": "playlist",
 }
 BIO = ("An invented band for the demo mode of YTM for Windows. Four friends, one van and a lot of synthesizers, "
        "writing songs about night drives, small towns and the sea.")
@@ -177,6 +192,8 @@ class Transformer:
 
     def text(self, value, role=None):
         if role is None:
+            role = REAL_NAMES.get(value)
+        if role is None:
             for pattern, r in PLACEHOLDER_ROLES:
                 if pattern.match(value):
                     role = r
@@ -217,6 +234,8 @@ class Transformer:
                 out[key] = self.text(value)
             elif key in ("thumbnails", "sources") and isinstance(value, list) and all("url" in x for x in value):
                 out[key] = [self.thumb(t) for t in value]
+            elif key == "query" and isinstance(value, str):
+                out[key] = ARTISTS[0]
             elif key == "urlEndpoint" and isinstance(value, dict):
                 out[key] = value | {"url": "https://example.com/"}
             elif key == "videoId" and isinstance(value, str) and self.copy_index:
@@ -328,6 +347,8 @@ def main():
         "next.json": ("next.json", 14), "related.json": ("related.json", 0), "explore.json": ("explore.json", 0),
         "library_playlists.json": ("library_playlists.json", 7), "account_account_menu.json": ("account_menu.json", 0),
         "player.json": ("player.json", 0), "history.json": ("history.json", 12),
+        "artist.json": ("artist.json", 0), "search.json": ("search_all.json", 0),
+        "browse_FEmusiccharts.json": ("charts.json", 0), "browse_FEmusiclikedvideos.json": ("library_titles.json", 12),
     }
     for name, (fixture, size) in files.items():
         t = Transformer(Faker(), covers, audit)  # names are unique within a page
