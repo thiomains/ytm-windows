@@ -261,6 +261,13 @@
   <data name="SignOut.Content" xml:space="preserve"><value>Sign out</value></data>
   <data name="Settings_Version" xml:space="preserve"><value>YTM for Windows {0}</value></data>
   <data name="SourceLink.Content" xml:space="preserve"><value>Source code and issues on GitHub</value></data>
+  <data name="Uninstall_Title" xml:space="preserve"><value>Uninstall YTM for Windows</value></data>
+  <data name="Uninstall_DeleteData" xml:space="preserve"><value>Also delete your data?
+
+This removes your sign-in, settings and the downloaded yt-dlp in
+{0}
+
+Choose No to keep them for a later installation.</value></data>
   <data name="SignOutHint.Text" xml:space="preserve"><value>You will have to sign in again afterwards.</value></data>
   <data name="SignOutMenuFlyoutItem.Text" xml:space="preserve"><value>Sign out</value></data>
   <data name="SongsNav.Content" xml:space="preserve"><value>Songs</value></data>
