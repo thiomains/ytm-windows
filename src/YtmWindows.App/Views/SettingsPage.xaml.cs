@@ -60,6 +60,7 @@ public sealed partial class SettingsPage : Page
         foreach (var u in UiLanguages) UiLanguageBox.Items.Add(u.Name);
         Show(_settings.Current);
         DataPath.Text = App.DataDirectory;
+        VersionText.Text = Loc.Get("Settings_Version", App.Version);
         AccountText.Text = App.Services.GetRequiredService<ShellViewModel>().Account?.Name is { Length: > 0 } name
             ? Loc.Get("Settings_SignedInAs", name) : Loc.Get("Settings_Account");
         _loading = false;

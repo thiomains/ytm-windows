@@ -259,6 +259,8 @@
   <data name="SignInStatus.Text" xml:space="preserve"><value>Bei Google anmelden</value></data>
   <data name="SignInWithGoogle.Text" xml:space="preserve"><value>Mit Google anmelden</value></data>
   <data name="SignOut.Content" xml:space="preserve"><value>Abmelden</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>YTM for Windows {0}</value></data>
+  <data name="SourceLink.Content" xml:space="preserve"><value>Quellcode und Fehlermeldungen auf GitHub</value></data>
   <data name="SignOutHint.Text" xml:space="preserve"><value>Danach musst du dich wieder anmelden.</value></data>
   <data name="SignOutMenuFlyoutItem.Text" xml:space="preserve"><value>Abmelden</value></data>
   <data name="SongsNav.Content" xml:space="preserve"><value>Titel</value></data>

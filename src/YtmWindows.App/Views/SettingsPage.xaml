@@ -171,6 +171,13 @@
                     <Button x:Uid="SignOut" Grid.Column="1" Click="SignOut_Click" />
                 </Grid>
             </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock x:Name="VersionText" IsTextSelectionEnabled="True" />
+                    <HyperlinkButton x:Uid="SourceLink" Padding="0" Margin="0,4,0,0"
+                                     NavigateUri="https://github.com/thiomains/ytm-windows" />
+                </StackPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </Page>

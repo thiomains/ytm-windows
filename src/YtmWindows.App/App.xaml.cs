@@ -1,4 +1,5 @@
 using System.Net;
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using YtmWindows.App.Helpers;
@@ -16,6 +17,11 @@ public partial class App : Application
 {
     public static string DataDirectory { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YtmWindows");
+
+    /// <summary>Version from Directory.Build.props, without the commit hash the SDK appends.</summary>
+    public static string Version { get; } =
+        (typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "")
+        .Split('+')[0];
 
     public static IServiceProvider Services { get; private set; } = null!;
     public static MainWindow MainWindow { get; private set; } = null!;
@@ -41,7 +47,7 @@ public partial class App : Application
         }
         Directory.CreateDirectory(DataDirectory);
         Log.FilePath = Path.Combine(DataDirectory, "log.txt");
-        Log.Info("Start");
+        Log.Info($"Start {Version}");
         // Eigener WebView2-Profilordner statt neben der EXE
         Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", Path.Combine(DataDirectory, "WebView2"));
 

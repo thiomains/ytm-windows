@@ -65,7 +65,7 @@ public sealed class RangedHttpStream : Stream
             {
                 var index = _position / BlockSize;
                 var block = await GetBlock(index).WaitAsync(ct).ConfigureAwait(false);
-                for (var i = 1; i <= ReadAhead; i++) GetBlock(index + i);
+                for (var i = 1; i <= ReadAhead; i++) _ = GetBlock(index + i);
 
                 var inBlock = (int)(_position - index * BlockSize);
                 var n = Math.Min(buffer.Length, block.Length - inBlock);
