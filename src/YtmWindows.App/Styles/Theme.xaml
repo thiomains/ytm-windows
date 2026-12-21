@@ -67,6 +67,21 @@
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#26FFFFFF" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#14FFFFFF" />
 
+            <!-- Scroll bars grey as on the web (6E.2): the thin indicator and the thumb in grey, the track only a faint
+                 strip while the bar is wide under the pointer, arrows dim -->
+            <SolidColorBrush x:Key="ScrollBarPanningThumbBackground" Color="#FF717171" />
+            <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#FF717171" />
+            <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#FF909090" />
+            <SolidColorBrush x:Key="ScrollBarThumbFillPressed" Color="#FFAAAAAA" />
+            <SolidColorBrush x:Key="ScrollBarThumbFillDisabled" Color="#40717171" />
+            <SolidColorBrush x:Key="ScrollBarTrackFill" Color="#0DFFFFFF" />
+            <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="#0DFFFFFF" />
+            <SolidColorBrush x:Key="ScrollBarTrackStroke" Color="Transparent" />
+            <SolidColorBrush x:Key="ScrollBarTrackStrokePointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForeground" Color="#FF717171" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPointerOver" Color="#FFAAAAAA" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPressed" Color="#FFFFFFFF" />
+
             <!-- Tiles bring their own hover (darker cover, play button), so the grid item itself stays flat -->
             <SolidColorBrush x:Key="GridViewItemBackgroundPointerOver" Color="Transparent" />
             <SolidColorBrush x:Key="GridViewItemBackgroundPressed" Color="Transparent" />
