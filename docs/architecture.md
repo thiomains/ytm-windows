@@ -46,6 +46,10 @@ names with invented ones, translates the German server strings, fills short list
 Use it for screenshots (the README images come from it) and for UI work without an account. Pages without a demo
 file show up empty.
 
+With `YTM_SNAPSHOT=<file.png>` as well, the app saves its window to that file every two seconds
+(`DevSnapshot`). This works while the display is off or the window is covered; menus and other pop-ups are not
+in the picture.
+
 ## Look
 
 The app follows the look of music.youtube.com so that it is easy to recognise, without copying its logo or its

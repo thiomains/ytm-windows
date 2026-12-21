@@ -40,6 +40,7 @@ public sealed partial class MainWindow : Window
             _taskbarButtons?.Dispose();
             App.Services.GetRequiredService<UpdateService>().ApplyOnExit();
         };
+        DevSnapshot.Start(this);
         // Zurück/Wiedergabe/Weiter in der Fenstervorschau der Taskleiste
         _taskbarButtons = new TaskbarButtons(Win32Interop.GetWindowFromWindowId(AppWindow.Id),
             App.Services.GetRequiredService<PlaybackService>());
