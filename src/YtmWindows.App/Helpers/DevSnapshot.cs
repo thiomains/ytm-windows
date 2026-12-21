@@ -15,13 +15,16 @@ namespace YtmWindows.App.Helpers;
 /// </summary>
 public static class DevSnapshot
 {
+    // Held here: a timer only its own Tick handler refers to gets collected and stops ticking
+    private static DispatcherQueueTimer? _timer;
+
     public static void Start(Window window)
     {
         if (!DemoMode.IsOn) return;
         if (Environment.GetEnvironmentVariable("YTM_SNAPSHOT") is not { Length: > 0 } path) return;
         path = Path.GetFullPath(path);
 
-        var timer = DispatcherQueue.GetForCurrentThread().CreateTimer();
+        var timer = _timer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         timer.Interval = TimeSpan.FromSeconds(2);
         var busy = false;
         timer.Tick += async (_, _) =>
