@@ -17,15 +17,30 @@
             ItemClick="Grid_ItemClick"
             ContextRequested="Grid_ContextRequested">
             <GridView.Header>
-                <Grid Margin="6,28,0,18">
-                    <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" />
-                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <!-- One library page as on the web: chips for the sections, sort, new playlist and history on the right -->
+                <Grid Margin="6,24,0,20" ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="Chips" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Button x:Uid="Playlists" Tag="playlists" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
+                        <Button x:Uid="SongsNav" Tag="songs" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
+                        <Button x:Uid="Albums" Tag="albums" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
+                        <Button x:Uid="Artists" Tag="artists" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
+                        <Button x:Uid="Subscriptions" Tag="subscriptions" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <DropDownButton x:Name="SortButton" Visibility="Collapsed" />
-                        <Button x:Name="NewPlaylistButton" Visibility="Collapsed" Click="NewPlaylist_Click">
+                        <Button x:Name="NewPlaylistButton" Style="{StaticResource PillButtonStyle}" Visibility="Collapsed"
+                                Click="NewPlaylist_Click">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon Glyph="&#xE710;" FontSize="14" />
                                 <TextBlock x:Uid="NewPlaylist" />
                             </StackPanel>
+                        </Button>
+                        <Button x:Uid="HistoryTip" Style="{StaticResource IconButtonStyle}" Click="History_Click">
+                            <FontIcon Glyph="&#xE81C;" FontSize="18" />
                         </Button>
                     </StackPanel>
                 </Grid>

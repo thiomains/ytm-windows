@@ -28,11 +28,31 @@ public sealed partial class LibraryPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         if (e.Parameter is not LibrarySection section) return;
+        MarkChip(section);
         if (e.NavigationMode == NavigationMode.Back && section == _section && VM.Items.Count > 0) return;
         _section = section;
         NewPlaylistButton.Visibility = section == LibrarySection.Playlists ? Visibility.Visible : Visibility.Collapsed;
         _ = VM.LoadAsync(section);
     }
+
+    private void MarkChip(LibrarySection section)
+    {
+        var tag = section.ToString().ToLowerInvariant();
+        foreach (var chip in Chips.Children.OfType<Button>())
+        {
+            var selected = tag.Equals(chip.Tag);
+            chip.Background = Ui.ChipBackground(selected);
+            chip.Foreground = Ui.ChipForeground(selected);
+        }
+    }
+
+    // Each chip is its own place in the history, as the side bar entries were before
+    private void Chip_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string tag }) ShellPage.Current?.Show(tag);
+    }
+
+    private void History_Click(object sender, RoutedEventArgs e) => ShellPage.Current?.Show("history");
 
     private void Grid_ItemClick(object sender, ItemClickEventArgs e)
     {
