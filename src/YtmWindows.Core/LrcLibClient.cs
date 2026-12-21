@@ -12,7 +12,8 @@ namespace YtmWindows.Core;
 /// Time-stamped lyrics from LRCLIB (https://lrclib.net), a free community database without sign-in. YouTube Music
 /// only gives them to its mobile apps. A request carries artist, title and length of the song, nothing about the user.
 /// </summary>
-public sealed partial class LrcLibClient(HttpClient http)
+/// <param name="userAgent">Name, version and project page of the app; LRCLIB asks every client to say who it is.</param>
+public sealed partial class LrcLibClient(HttpClient http, string userAgent)
 {
     private const string Api = "https://lrclib.net/api/";
     /// <summary>Lyrics of a version with another length (live, video with intro) would run out of step.</summary>
@@ -93,7 +94,7 @@ public sealed partial class LrcLibClient(HttpClient http)
     private async Task<JsonDocument?> GetAsync(string path, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, Api + path);
-        request.Headers.TryAddWithoutValidation("User-Agent", "desktop-music-player");
+        request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
         using var response = await http.SendAsync(request, ct).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();

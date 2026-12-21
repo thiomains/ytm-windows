@@ -130,7 +130,8 @@ Everything stays on your computer in `%LOCALAPPDATA%\YtmWindows`:
 
 Synced lyrics come from [LRCLIB](https://lrclib.net), a free community database. While the lyrics tab is
 open, the app sends it the artist, title and length of the current song, and nothing about you or your
-account. You can turn this off under **Settings → Playback → Synced lyrics**.
+account. As LRCLIB asks, it also names itself with its version and a link to this project. You can turn
+synced lyrics off under **Settings → Playback → Synced lyrics**.
 
 Never attach a cookie header or raw dumps to an issue: they give access to, or describe, your account.
 

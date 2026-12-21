@@ -60,7 +60,7 @@ public class DemoModeTests : IDisposable
         await File.WriteAllTextAsync(Path.Combine(_dir, "lrclib.json"), """{"syncedLyrics":"[00:01.00]a"}""");
         using var http = new HttpClient(new DemoHandler(_dir));
 
-        var lines = await new LrcLibClient(http).FindAsync("Song", "Artist", TimeSpan.FromSeconds(123));
+        var lines = await new LrcLibClient(http, "test").FindAsync("Song", "Artist", TimeSpan.FromSeconds(123));
 
         Assert.Equal("a", Assert.Single(lines!).Text);
     }

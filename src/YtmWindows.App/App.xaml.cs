@@ -101,7 +101,8 @@ public partial class App : Application
         });
         s.AddSingleton<YouTubeMusicApi>();
         s.AddSingleton<LikeService>();
-        s.AddSingleton<LrcLibClient>();
+        s.AddSingleton(sp => new LrcLibClient(sp.GetRequiredService<HttpClient>(),
+            $"ytm-windows/{Version} ({VelopackUpdateClient.RepositoryUrl})"));
         s.AddSingleton<TrackPages>();
 
         s.AddSingleton(sp => new YtDlpManager(sp.GetRequiredService<HttpClient>(), Path.Combine(DataDirectory, "bin")));

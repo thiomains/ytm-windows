@@ -53,6 +53,7 @@ public class TrackPagesTests
         /// <summary>Answer of LRCLIB; null = 404, "" = server error.</summary>
         public string? LrcLib { get; set; }
         public List<string> Requests { get; } = [];
+        public string? LrcLibUserAgent { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
@@ -60,6 +61,7 @@ public class TrackPagesTests
             if (request.RequestUri!.Host == "lrclib.net")
             {
                 Requests.Add(request.RequestUri.PathAndQuery);
+                LrcLibUserAgent = request.Headers.UserAgent.ToString();
                 return new HttpResponseMessage(LrcLib is null ? System.Net.HttpStatusCode.NotFound
                     : LrcLib == "" ? System.Net.HttpStatusCode.InternalServerError : System.Net.HttpStatusCode.OK)
                 { Content = new StringContent(LrcLib ?? "{}") };
@@ -76,13 +78,15 @@ public class TrackPagesTests
         }
     }
 
+    private const string UserAgent = "app/1.2.3 (https://example.org/app)";
+
     private static (TrackPages Pages, Handler Handler) Create()
     {
         var handler = new Handler();
         var http = new HttpClient(handler);
         var api = new YouTubeMusicApi(new InnerTube.InnerTubeClient(http,
             new Auth.SessionService(new InnerTubeClientTests.NullStore())));
-        return (new TrackPages(api, new LrcLibClient(http)), handler);
+        return (new TrackPages(api, new LrcLibClient(http, UserAgent)), handler);
     }
 
     private static Track Song(string videoId, TimeSpan? duration = null) =>
@@ -149,6 +153,7 @@ public class TrackPagesTests
         Assert.Equal([new LyricsLine(TimeSpan.FromSeconds(1), "One"), new LyricsLine(TimeSpan.FromSeconds(5.5), "Two")], lyrics!.Lines!);
         Assert.Same(lyrics, await pages.GetLyricsAsync(song, synced: true));
         Assert.Equal(["/api/get?track_name=Song%20A&artist_name=Artist%20A&duration=200"], handler.Requests);
+        Assert.Equal(UserAgent, handler.LrcLibUserAgent);
     }
 
     [Theory]
