@@ -36,6 +36,7 @@ public static class ContextMenus
         QueueRowViewModel queued => ForQueued(queued.Entry),
         ShelfItemViewModel entry => WithFeedback(For(entry.Item), entry),
         LibraryItemViewModel saved => ForTile(new TileItem(saved.Item)),
+        LibraryItem playlist => ForTile(new TileItem(playlist)), // side bar
         SearchSuggestionViewModel { Hit: { } hit } => For(hit),
         SongItem song => ForTrack(song.Track),
         TileItem tile => ForTile(tile),

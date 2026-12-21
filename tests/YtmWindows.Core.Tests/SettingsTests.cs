@@ -22,6 +22,7 @@ public class SettingsTests : IDisposable
         Assert.Equal(AudioQuality.High, s.Quality);
         Assert.True(s.ReportPlayback);
         Assert.False(s.QueueBeforeList); // eingereihte Titel standardmäßig erst nach der Liste
+        Assert.False(s.SidebarCollapsed); // full side bar until the user folds it
     }
 
     [Fact]
@@ -30,7 +31,7 @@ public class SettingsTests : IDisposable
         var store = new SettingsStore(FilePath);
         AppSettings? seen = null;
         store.Changed += x => seen = x;
-        store.Update(s => s with { Quality = AudioQuality.Low, Language = "en", Region = "US", Start = StartView.Explore, Volume = 35 });
+        store.Update(s => s with { Quality = AudioQuality.Low, Language = "en", Region = "US", Start = StartView.Explore, Volume = 35, SidebarCollapsed = true });
         Assert.Equal(AudioQuality.Low, seen?.Quality);
 
         var again = new SettingsStore(FilePath).Load();
@@ -38,6 +39,7 @@ public class SettingsTests : IDisposable
         Assert.Equal("en", again.Language);
         Assert.Equal(StartView.Explore, again.Start);
         Assert.Equal(35, again.Volume);
+        Assert.True(again.SidebarCollapsed);
         Assert.Contains("\"Low\"", File.ReadAllText(FilePath)); // lesbar, nicht als Zahl
         Assert.False(File.Exists(FilePath + ".tmp"));
     }

@@ -25,8 +25,12 @@ public sealed partial class ShellPage : Page
     private readonly LikeService _likes = App.Services.GetRequiredService<LikeService>();
     private readonly YouTubeMusicApi _api = App.Services.GetRequiredService<YouTubeMusicApi>();
     private readonly UpdateService _updates = App.Services.GetRequiredService<UpdateService>();
+    private readonly SettingsStore _settings = App.Services.GetRequiredService<SettingsStore>();
     private readonly DispatcherQueueTimer _errorTimer;
-    private bool _syncingSelection;
+    /// <summary>Below this window width the side bar is the narrow strip unless the menu button opened it.</summary>
+    private const double NarrowWidth = 1000;
+    private bool _narrowOpened;
+    private bool _wasNarrow;
 
     public ShellViewModel VM { get; } = App.Services.GetRequiredService<ShellViewModel>();
     public PlaybackService Playback => _playback;
@@ -49,6 +53,7 @@ public sealed partial class ShellPage : Page
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         VM.Playlists.CollectionChanged += OnPlaylistsChanged;
+        foreach (var button in NavButtons) AutomationProperties.SetName(button, NavText(button).Text);
 
         AddShortcuts();
 
@@ -112,6 +117,7 @@ public sealed partial class ShellPage : Page
         Key((Windows.System.VirtualKey)188, ctrl, OpenSettings, whileTyping: true); // Strg+, wie in Windows-Apps üblich
         Key(Windows.System.VirtualKey.M, ctrl | shift, MiniPlayerWindow.Toggle, whileTyping: true);
         Key(Windows.System.VirtualKey.F1, default, () => _ = ShowShortcutsAsync(), whileTyping: true);
+        Key(Windows.System.VirtualKey.Left, Windows.System.VirtualKeyModifiers.Menu, GoBack); // Alt+Left as in browsers
     }
 
     /// <summary>
@@ -178,22 +184,22 @@ public sealed partial class ShellPage : Page
     {
         VM.Account = e.Parameter as Account;
         _ = VM.LoadPlaylistsAsync();
-        var start = App.Services.GetRequiredService<SettingsStore>().Current.Start switch
+        Show(_settings.Current.Start switch
         {
-            StartView.Explore => Item("explore"),
-            StartView.Playlists => Item("playlists"),
-            StartView.Liked => Item("liked"),
-            StartView.History => Item("history"),
-            _ => null,
-        };
-        Nav.SelectedItem = start ?? Nav.MenuItems.OfType<NavigationViewItem>().First();
+            StartView.Explore => "explore",
+            StartView.Playlists => "library",
+            StartView.Liked => "liked",
+            StartView.History => "history",
+            _ => "home",
+        });
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         App.MainWindow.SetTitleBar(TopBar);
         TopBar.SizeChanged += (_, _) => UpdateTitleBar();
-        Player.SizeChanged += (_, _) => UpdateTitleBar();
+        SizeChanged += (_, _) => UpdateSidebar();
+        UpdateSidebar();
         _playback.Error += OnPlaybackError;
         _playback.PropertyChanged += OnPlaybackChanged;
         _likes.Failed += OnLikeFailed;
@@ -226,7 +232,88 @@ public sealed partial class ShellPage : Page
     {
         CaptionColumn.Width = new GridLength(Math.Max(140, App.MainWindow.CaptionButtonsWidth + 16));
         // Erst nach dem Layout sind die Positionen gültig
-        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => App.MainWindow.SetPassthrough(Player.InteractiveElements));
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
+            () => App.MainWindow.SetPassthrough([MenuButton, BackButton, SearchBox, AccountButton]));
+    }
+
+    // ---------- Side bar (6B.5–6B.8) ----------
+
+    private Button[] NavButtons => [NavHome, NavExplore, NavLibrary];
+
+    private static StackPanel NavStack(Button button) => (StackPanel)button.Content;
+    private static TextBlock NavText(Button button) => (TextBlock)NavStack(button).Children[1];
+
+    /// <summary>
+    /// The menu button folds the side bar into the narrow strip and back. In wide windows the choice is kept in the
+    /// settings; narrow windows always start with the strip and the button opens the full bar only for now.
+    /// </summary>
+    private void Menu_Click(object sender, RoutedEventArgs e)
+    {
+        if (ActualWidth < NarrowWidth) _narrowOpened = !_narrowOpened;
+        else _settings.Update(s => s with { SidebarCollapsed = !s.SidebarCollapsed });
+        UpdateSidebar();
+    }
+
+    private void UpdateSidebar()
+    {
+        var narrow = ActualWidth > 0 && ActualWidth < NarrowWidth;
+        if (narrow != _wasNarrow) _narrowOpened = false;
+        _wasNarrow = narrow;
+        SetSidebarMini(narrow ? !_narrowOpened : _settings.Current.SidebarCollapsed);
+    }
+
+    /// <summary>Narrow strip as on the web: 72 wide, icon over a small label, no playlists.</summary>
+    private void SetSidebarMini(bool mini)
+    {
+        SideColumn.Width = new GridLength(mini ? 72 : 240);
+        PlaylistHead.Visibility = PlaylistList.Visibility = mini ? Visibility.Collapsed : Visibility.Visible;
+        MainNav.Padding = new Thickness(mini ? 4 : 8);
+        foreach (var button in NavButtons)
+        {
+            var stack = NavStack(button);
+            stack.Orientation = mini ? Orientation.Vertical : Orientation.Horizontal;
+            stack.Spacing = mini ? 6 : 20;
+            var text = NavText(button);
+            text.FontSize = mini ? 10 : 16;
+            text.HorizontalAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+            button.Padding = mini ? new Thickness(0, 14, 0, 12) : new Thickness(16, 0, 16, 0);
+            button.HorizontalContentAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        }
+    }
+
+    private void NavButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string tag }) Show(tag);
+    }
+
+    private void Playlist_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is LibraryItem p) Navigate(typeof(TrackListPage), new TrackListArgs(p.BrowseId, p.Title, p.Thumbnails));
+    }
+
+    // Screen readers read the title, not the record
+    private void Playlist_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (args.Item is LibraryItem p) AutomationProperties.SetName(args.ItemContainer, p.Title);
+    }
+
+    private void Playlist_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);
+
+    private void NewPlaylist_Click(object sender, RoutedEventArgs e) => _ = NewPlaylistAsync();
+
+    private void Back_Click(object sender, RoutedEventArgs e) => GoBack();
+
+    private void GoBack()
+    {
+        if (ContentFrame.CanGoBack) ContentFrame.GoBack();
+    }
+
+    private void UpdateBackButton()
+    {
+        var visible = ContentFrame.CanGoBack ? Visibility.Visible : Visibility.Collapsed;
+        if (BackButton.Visibility == visible) return;
+        BackButton.Visibility = visible;
+        UpdateTitleBar(); // the search box moves
     }
 
     /// <summary>
@@ -269,6 +356,7 @@ public sealed partial class ShellPage : Page
         UpdateNowCover();
         NowPlaying.Visibility = Visibility.Visible;
         NowQueue.IsOpen = true;
+        Player.ShowNowPlayingOpen(true);
     }
 
     public void CloseNowPlaying()
@@ -276,6 +364,7 @@ public sealed partial class ShellPage : Page
         if (!IsNowPlayingOpen) return;
         NowQueue.IsOpen = false;
         NowPlaying.Visibility = Visibility.Collapsed;
+        Player.ShowNowPlayingOpen(false);
         if (_queueBeforeNowPlaying) SetQueueOpen(true);
     }
 
@@ -526,7 +615,7 @@ public sealed partial class ShellPage : Page
         if (replace && fromSearch && back.Count > 0 && back[^1].SourcePageType == typeof(SearchPage))
         {
             back.RemoveAt(back.Count - 1);
-            Nav.IsBackEnabled = ContentFrame.CanGoBack;
+            UpdateBackButton();
         }
     }
 
@@ -726,12 +815,6 @@ public sealed partial class ShellPage : Page
     /// <summary>Eine eigene Playlist hat sich geändert (Playlist-ID); eine offene Seite dazu lädt neu.</summary>
     public event EventHandler<string>? PlaylistChanged;
 
-    // „Neue Playlist“ in der Seitenleiste wird nicht markiert (SelectsOnInvoked=False), nur ausgelöst
-    private void Nav_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
-    {
-        if (args.InvokedItemContainer == NewPlaylistItem) _ = NewPlaylistAsync();
-    }
-
     /// <summary>„Neue Playlist“ aus Seitenleiste oder Mediathek: anlegen und gleich öffnen.</summary>
     public async Task NewPlaylistAsync()
     {
@@ -777,21 +860,23 @@ public sealed partial class ShellPage : Page
 
     private void Settings_Click(object sender, RoutedEventArgs e) => OpenSettings();
 
-    private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    /// <summary>
+    /// Opens a place of the side bar by its tag. Besides home, explore and library there are the former library
+    /// entries (liked, songs, history and the library sections), reached from chips, links and the start setting.
+    /// </summary>
+    public void Show(string tag)
     {
-        if (_syncingSelection || args.SelectedItemContainer is not { Tag: { } tag }) return;
         switch (tag)
         {
             case "home": Navigate(typeof(HomePage), null); break;
-            case "playlists": Navigate(typeof(LibraryPage), LibrarySection.Playlists); break;
+            case "explore": Navigate(typeof(ShelfGridPage), new ShelfGridArgs(ExploreBrowseId, null, Loc.Get("Explore.Content"))); break;
+            case "library" or "playlists": Navigate(typeof(LibraryPage), LibrarySection.Playlists); break;
             case "albums": Navigate(typeof(LibraryPage), LibrarySection.Albums); break;
             case "artists": Navigate(typeof(LibraryPage), LibrarySection.Artists); break;
             case "subscriptions": Navigate(typeof(LibraryPage), LibrarySection.Subscriptions); break;
-            case "explore": Navigate(typeof(ShelfGridPage), new ShelfGridArgs(ExploreBrowseId, null, Loc.Get("Explore.Content"))); break;
             case "history": Navigate(typeof(HistoryPage), null); break;
             case "songs": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LibraryTitlesBrowseId, Loc.Get("SongsNav.Content"))); break;
             case "liked": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LikedMusicBrowseId, Loc.Get("LikedSongs.Content"))); break;
-            case LibraryItem p: Navigate(typeof(TrackListPage), new TrackListArgs(p.BrowseId, p.Title, p.Thumbnails)); break;
         }
     }
 
@@ -806,82 +891,36 @@ public sealed partial class ShellPage : Page
     private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
     {
         CurrentParameter = e.Parameter;
-        Nav.IsBackEnabled = ContentFrame.CanGoBack;
         CloseNowPlaying(); // Namen und Kacheln in der Ansicht öffnen ihre Seite darunter
         // Suchfeld zeigt die Anfrage der gezeigten Suche (auch nach „Zurück“), auf anderen Seiten ist es leer
         SearchBox.Text = e.Parameter is SearchArgs search ? search.Query : "";
-        // Seitenleiste passend markieren (auch nach "Zurück")
-        object? match = e.SourcePageType == typeof(HomePage) ? Item("home")
-            : e.SourcePageType == typeof(HistoryPage) ? Item("history") : e.Parameter switch
-            {
-                LibrarySection.Playlists => Item("playlists"),
-                LibrarySection.Albums => Item("albums"),
-                LibrarySection.Artists => Item("artists"),
-                LibrarySection.Subscriptions => Item("subscriptions"),
-                ShelfGridArgs { BrowseId: ExploreBrowseId } => Item("explore"),
-                TrackListArgs { BrowseId: YouTubeMusicApi.LikedMusicBrowseId } => Item("liked"),
-                TrackListArgs { BrowseId: YouTubeMusicApi.LibraryTitlesBrowseId } => Item("songs"),
-                TrackListArgs a => Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag is LibraryItem p && p.BrowseId == a.BrowseId),
-                _ => null,
-            };
-        _syncingSelection = true;
-        Nav.SelectedItem = match;
-        _syncingSelection = false;
-    }
-
-    private NavigationViewItem? Item(string tag) =>
-        Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => tag.Equals(i.Tag));
-
-    private void Nav_BackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
-    {
-        if (ContentFrame.CanGoBack) ContentFrame.GoBack();
-    }
-
-    private void OnPlaylistsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        var start = Nav.MenuItems.IndexOf(NewPlaylistItem) + 1;
-        switch (e.Action)
-        {
-            case NotifyCollectionChangedAction.Reset:
-                while (Nav.MenuItems.Count > start) Nav.MenuItems.RemoveAt(start);
-                break;
-            case NotifyCollectionChangedAction.Add when e.NewItems is not null:
-                var at = e.NewStartingIndex < 0 ? Nav.MenuItems.Count : start + e.NewStartingIndex;
-                foreach (LibraryItem p in e.NewItems)
-                {
-                    var item = new NavigationViewItem { Icon = new FontIcon { Glyph = "\uE8D6" } };
-                    FillPlaylistItem(item, p);
-                    Nav.MenuItems.Insert(at++, item);
-                }
-                break;
-            case NotifyCollectionChangedAction.Remove when e.OldStartingIndex >= 0:
-                for (var i = 0; i < (e.OldItems?.Count ?? 0); i++) Nav.MenuItems.RemoveAt(start + e.OldStartingIndex);
-                break;
-            case NotifyCollectionChangedAction.Replace when e.NewItems is [LibraryItem changed]:
-                if (Nav.MenuItems[start + e.NewStartingIndex] is NavigationViewItem entry) FillPlaylistItem(entry, changed);
-                break;
-        }
+        UpdateBackButton();
+        MarkSidebar();
     }
 
     /// <summary>
-    /// Eintrag der Seitenleiste wie im Web (3C.5): Name und darunter der Ersteller. Der Untertitel der Mediathek
-    /// lautet „Thimo • 457 Titel“, „YouTube Music“ oder „Für Thimo erstellt • 100 Songs“; nur der Teil vor „ • “ zählt.
+    /// Marks the side bar entry of the shown page, also after "Back": the library covers its sections, the songs,
+    /// liked music and history; a playlist page marks its playlist.
     /// </summary>
-    private static void FillPlaylistItem(NavigationViewItem item, LibraryItem p)
+    private void MarkSidebar()
     {
-        item.Tag = p;
-        AutomationProperties.SetName(item, p.Title); // der Name des Eintrags sonst der Typ des Inhalts
-        var creator = p.Subtitle?.Split(" • ")[0].Trim();
-        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(0, 4, 0, 4) };
-        text.Children.Add(new TextBlock { Text = p.Title, TextTrimming = TextTrimming.CharacterEllipsis });
-        if (!string.IsNullOrEmpty(creator))
-            text.Children.Add(new TextBlock
+        var page = ContentFrame.Content?.GetType();
+        var playlist = CurrentParameter is TrackListArgs open ? VM.Playlists.FirstOrDefault(p => p.BrowseId == open.BrowseId) : null;
+        var tag = playlist is not null ? null
+            : page == typeof(HomePage) ? "home"
+            : page == typeof(LibraryPage) || page == typeof(HistoryPage) ? "library"
+            : CurrentParameter switch
             {
-                Text = creator,
-                FontSize = 11,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
-            });
-        item.Content = text;
+                ShelfGridArgs { BrowseId: ExploreBrowseId } => "explore",
+                TrackListArgs { BrowseId: YouTubeMusicApi.LikedMusicBrowseId or YouTubeMusicApi.LibraryTitlesBrowseId } => "library",
+                _ => null,
+            };
+        foreach (var button in NavButtons)
+            button.Background = Ui.AppBrush(tag is not null && tag.Equals(button.Tag) ? "YtmFill10Brush" : "TransparentBrush");
+        PlaylistList.SelectedItem = playlist;
     }
+
+    // A reloaded or changed list loses the mark
+    private void OnPlaylistsChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(MarkSidebar);
 }

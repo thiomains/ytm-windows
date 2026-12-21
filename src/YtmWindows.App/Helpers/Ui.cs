@@ -16,6 +16,14 @@ public static class Ui
     public static Visibility VisibleIf(string? text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
     public static Visibility VisibleIfNull(object? value) => value is null ? Visibility.Visible : Visibility.Collapsed;
     public static bool Not(bool value) => !value;
+
+    /// <summary>
+    /// Owner of a library playlist for the side bar: the library subtitle reads "Thimo • 457 songs", "YouTube Music"
+    /// or "Made for Thimo • 100 songs"; only the part before " • " counts.
+    /// </summary>
+    public static string Owner(string? subtitle) => subtitle?.Split(" • ")[0].Trim() ?? "";
+
+    public static Visibility OwnerVisibility(string? subtitle) => VisibleIf(Owner(subtitle));
     /// <summary>Unsichtbar, aber weiter klickbar (z. B. Daumen, der erst beim Überfahren erscheint).</summary>
     public static double Opacity(bool visible) => visible ? 1 : 0;
 

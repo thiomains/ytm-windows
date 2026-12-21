@@ -20,9 +20,6 @@ public sealed partial class PlayerBar : UserControl
     public PlaybackService Player { get; } = App.Services.GetRequiredService<PlaybackService>();
     private readonly LikeService _likes = App.Services.GetRequiredService<LikeService>();
 
-    /// <summary>Elemente, die in der Titelleiste anklickbar bleiben müssen.</summary>
-    public IEnumerable<FrameworkElement> InteractiveElements => new FrameworkElement[] { Transport, Lcd, VolumePanel };
-
     public PlayerBar()
     {
         InitializeComponent();
@@ -73,8 +70,39 @@ public sealed partial class PlayerBar : UserControl
     private void Queue_Click(object sender, RoutedEventArgs e) => ShellPage.Current?.ToggleQueue();
     private void Cover_Click(object sender, RoutedEventArgs e) => ShellPage.Current?.ToggleNowPlaying();
 
-    /// <summary>Knopf rot, solange das Warteschlangen-Panel offen ist.</summary>
+    /// <summary>Queue button lit while the queue panel is open.</summary>
     public void ShowQueueOpen(bool open) => QueueIcon.Foreground = Ui.ActiveBrush(open);
+
+    /// <summary>The arrow on the right points down while the player page is open (click closes it).</summary>
+    public void ShowNowPlayingOpen(bool open) => ExpandIcon.Glyph = open ? "\uE70D" : "\uE70E";
+
+    // Time under the pointer above the progress line, as on the web
+    private void Seek_PointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        if (Player.DurationSeconds <= 0 || SeekSlider.ActualWidth <= 0) return;
+        var x = Math.Clamp(e.GetCurrentPoint(SeekSlider).Position.X, 0, SeekSlider.ActualWidth);
+        HoverTimeText.Text = Ui.Time(x / SeekSlider.ActualWidth * Player.DurationSeconds);
+        HoverTime.Visibility = Visibility.Visible;
+        HoverTime.UpdateLayout();
+        var width = HoverTime.ActualWidth;
+        Canvas.SetLeft(HoverTime, Math.Clamp(x - width / 2, 0, Math.Max(0, SeekSlider.ActualWidth - width)));
+    }
+
+    private void Seek_PointerExited(object sender, PointerRoutedEventArgs e) => HoverTime.Visibility = Visibility.Collapsed;
+
+    // The volume slider opens while the pointer is over the speaker or the slider has keyboard focus
+    private bool _overVolume;
+    private void Volume_PointerEntered(object sender, PointerRoutedEventArgs e) { _overVolume = true; UpdateVolumeSlider(); }
+    private void Volume_PointerExited(object sender, PointerRoutedEventArgs e) { _overVolume = false; UpdateVolumeSlider(); }
+    private void Volume_FocusChanged(object sender, RoutedEventArgs e) => UpdateVolumeSlider();
+
+    // Width 0 instead of hidden: the slider stays reachable with Tab and for screen readers
+    private void UpdateVolumeSlider()
+    {
+        var open = _overVolume || VolumeSlider.FocusState != FocusState.Unfocused;
+        VolumeSlider.Width = open ? 96 : 0;
+        VolumeSlider.Margin = new Thickness(0, 0, open ? 8 : 0, 0);
+    }
 
     private void PlayPause_Click(object sender, RoutedEventArgs e) => Player.TogglePlayPause();
     private void Previous_Click(object sender, RoutedEventArgs e) => Player.Previous();

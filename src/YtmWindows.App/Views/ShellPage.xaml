@@ -5,168 +5,204 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:YtmWindows.App.Controls"
     xmlns:h="using:YtmWindows.App.Helpers"
+    xmlns:m="using:YtmWindows.Core.Models"
     xmlns:vm="using:YtmWindows.App.ViewModels"
     Background="Transparent">
 
-    <Grid>
+    <!-- Frame as on music.youtube.com: header with search on top, side bar left, page, player bar at the bottom -->
+    <Grid x:Name="LayoutRoot">
         <Grid.RowDefinitions>
-            <RowDefinition Height="68" />
+            <RowDefinition Height="64" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SideColumn" Width="240" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <!-- Titelleiste mit Player (Apple-Music-Layout) -->
-        <Grid x:Name="TopBar" Grid.ColumnSpan="2" Background="Transparent">
+        <!-- Header = title bar: menu and mark over the side bar, back and search, account; window buttons on the right -->
+        <Grid x:Name="TopBar" Grid.ColumnSpan="3" Background="Transparent">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="240" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition x:Name="CaptionColumn" Width="140" />
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" Spacing="10" Margin="20,0,0,0" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="16,0,0,0" VerticalAlignment="Center">
+                <Button x:Name="MenuButton" x:Uid="SideBarToggle" Style="{StaticResource IconButtonStyle}" Click="Menu_Click">
+                    <FontIcon Glyph="&#xE700;" FontSize="18" />
+                </Button>
                 <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource BrandBrush}">
                     <FontIcon Glyph="&#xF5B0;" FontSize="10" Foreground="White" Margin="1,0,0,0" />
                 </Border>
-                <TextBlock Text="Music" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="Music" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
+                           FontFamily="{StaticResource YtmHeadingFont}" />
             </StackPanel>
-            <c:PlayerBar x:Name="Player" Grid.Column="1" />
+
+            <Grid Grid.Column="1" ColumnSpacing="12" Margin="16,0" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" MaxWidth="480" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackButton" x:Uid="BackTip" Style="{StaticResource CircleIconButtonStyle}" Visibility="Collapsed"
+                        Click="Back_Click">
+                    <FontIcon Glyph="&#xE72B;" FontSize="14" />
+                </Button>
+                <Grid Grid.Column="1">
+                    <!-- Suggestions while typing: texts (history first) and direct hits with cover; an empty box shows the history -->
+                    <AutoSuggestBox x:Uid="Search" x:Name="SearchBox" Height="40" CornerRadius="8"
+                                    TextBoxStyle="{StaticResource SearchTextBoxStyle}"
+                                    ItemsSource="{x:Bind VM.Suggestions}" UpdateTextOnSelect="False"
+                                    TextChanged="SearchBox_TextChanged" GotFocus="SearchBox_GotFocus"
+                                    QuerySubmitted="SearchBox_QuerySubmitted" PreviewKeyDown="SearchBox_PreviewKeyDown">
+                        <AutoSuggestBox.Resources>
+                            <SolidColorBrush x:Key="TextControlBackground" Color="#1AFFFFFF" />
+                            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#26FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FF212121" />
+                            <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#33FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlElevationBorderBrush" Color="Transparent" />
+                            <SolidColorBrush x:Key="TextControlElevationBorderFocusedBrush" Color="#33FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#B3FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#B3FFFFFF" />
+                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#B3FFFFFF" />
+                        </AutoSuggestBox.Resources>
+                <AutoSuggestBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SearchSuggestionViewModel">
+                        <Grid ColumnSpacing="12" Padding="0,4" Background="Transparent" ContextRequested="Suggestion_ContextRequested">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="36" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="14" Visibility="{x:Bind h:Ui.Visible(IsText)}"
+                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <Grid Width="36" Height="36" Visibility="{x:Bind h:Ui.Visible(IsHit)}"
+                                  CornerRadius="{x:Bind h:Ui.CoverRadius(IsRound, 36)}"
+                                  Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="14"
+                                          Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{x:Bind Subtitle}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                           Style="{StaticResource SecondaryTextStyle}" Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />
+                            </StackPanel>
+                            <!-- Verlaufseintrag entfernen; nimmt den Fokus nicht, damit die Liste offen bleibt -->
+                            <Button x:Uid="RemoveFromSearchHistory" Grid.Column="2" Style="{StaticResource FlatButtonStyle}" Padding="6"
+                                    AllowFocusOnInteraction="False" Click="RemoveSuggestion_Click"
+                                    Visibility="{x:Bind h:Ui.Visible(CanRemove)}"
+                                    >
+                                <FontIcon Glyph="&#xE711;" FontSize="12" />
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </AutoSuggestBox.ItemTemplate>
+                    </AutoSuggestBox>
+                    <FontIcon Glyph="&#xE721;" FontSize="16" Margin="14,0,0,0" HorizontalAlignment="Left"
+                              VerticalAlignment="Center" IsHitTestVisible="False"
+                              Foreground="{StaticResource YtmTextSecondaryBrush}" />
+                </Grid>
+            </Grid>
+
+            <!-- Account: picture with the menu (settings, sign out), as on the web -->
+            <Button x:Name="AccountButton" x:Uid="AccountTip" Grid.Column="2" Style="{StaticResource IconButtonStyle}"
+                    Margin="0,0,8,0" ToolTipService.ToolTip="{x:Bind VM.AccountName, Mode=OneWay}">
+                <PersonPicture Width="32" Height="32" DisplayName="{x:Bind VM.AccountName, Mode=OneWay}"
+                               ProfilePicture="{x:Bind VM.AccountPhoto, Mode=OneWay}" />
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuFlyoutItem Text="{x:Bind VM.AccountName, Mode=OneWay}" IsEnabled="False" />
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem x:Uid="SettingsMenuFlyoutItem" Click="Settings_Click">
+                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE713;" /></MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem x:Uid="SignOutMenuFlyoutItem" Command="{x:Bind VM.SignOutCommand}">
+                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xF3B1;" /></MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
         </Grid>
 
-        <!-- Rechts ausklappbar; schiebt die Seite zusammen, statt sie zu verdecken -->
-        <c:QueuePanel x:Name="Queue" Grid.Row="1" Grid.Column="1" Width="360" Visibility="Collapsed" />
-
-        <NavigationView
-            x:Name="Nav"
-            Grid.Row="1"
-            PaneDisplayMode="Left"
-            IsPaneToggleButtonVisible="False"
-            IsSettingsVisible="False"
-            IsBackButtonVisible="Auto"
-            IsTitleBarAutoPaddingEnabled="False"
-            OpenPaneLength="260"
-            SelectionChanged="Nav_SelectionChanged"
-            ItemInvoked="Nav_ItemInvoked"
-            BackRequested="Nav_BackRequested">
-            <NavigationView.Resources>
-                <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
-                <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
-                <Thickness x:Key="NavigationViewContentMargin">0</Thickness>
-                <!-- No grey card around the page: one black surface as on music.youtube.com -->
-                <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
-                <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
-                <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
-            </NavigationView.Resources>
-
-            <NavigationView.AutoSuggestBox>
-                <!-- Vorschläge beim Tippen: Texte (Verlauf zuerst) und direkte Treffer mit Cover; leeres Feld zeigt den Verlauf -->
-                <AutoSuggestBox x:Uid="Search" x:Name="SearchBox" QueryIcon="Find"
-                                ItemsSource="{x:Bind VM.Suggestions}" UpdateTextOnSelect="False"
-                                TextChanged="SearchBox_TextChanged" GotFocus="SearchBox_GotFocus"
-                                QuerySubmitted="SearchBox_QuerySubmitted" PreviewKeyDown="SearchBox_PreviewKeyDown"
-                                >
-                    <AutoSuggestBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:SearchSuggestionViewModel">
-                            <Grid ColumnSpacing="12" Padding="0,4" Background="Transparent" ContextRequested="Suggestion_ContextRequested">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="36" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="{x:Bind Glyph}" FontSize="14" Visibility="{x:Bind h:Ui.Visible(IsText)}"
-                                          Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <Grid Width="36" Height="36" Visibility="{x:Bind h:Ui.Visible(IsHit)}"
-                                      CornerRadius="{x:Bind h:Ui.CoverRadius(IsRound, 36)}"
-                                      Background="{ThemeResource ControlFillColorSecondaryBrush}">
-                                    <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="14"
-                                              Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                                    <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
-                                </Grid>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{x:Bind Subtitle}" FontSize="12" TextTrimming="CharacterEllipsis"
-                                               Style="{StaticResource SecondaryTextStyle}" Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />
-                                </StackPanel>
-                                <!-- Verlaufseintrag entfernen; nimmt den Fokus nicht, damit die Liste offen bleibt -->
-                                <Button x:Uid="RemoveFromSearchHistory" Grid.Column="2" Style="{StaticResource FlatButtonStyle}" Padding="6"
-                                        AllowFocusOnInteraction="False" Click="RemoveSuggestion_Click"
-                                        Visibility="{x:Bind h:Ui.Visible(CanRemove)}"
-                                        >
-                                    <FontIcon Glyph="&#xE711;" FontSize="12" />
-                                </Button>
-                            </Grid>
-                        </DataTemplate>
-                    </AutoSuggestBox.ItemTemplate>
-                </AutoSuggestBox>
-            </NavigationView.AutoSuggestBox>
-
-            <NavigationView.MenuItems>
-                <NavigationViewItem x:Uid="HomeNavigationViewItem" Tag="home">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem x:Uid="Explore" Tag="explore">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE774;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItemHeader x:Uid="Library" />
-                <NavigationViewItem x:Uid="Playlists" Tag="playlists">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE90B;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem x:Uid="LikedSongs" Tag="liked">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xEB52;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem x:Uid="SongsNav" Tag="songs">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8D6;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem x:Uid="Albums" Tag="albums">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE93C;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem x:Uid="Artists" Tag="artists">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE77B;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem x:Uid="Subscriptions" Tag="subscriptions">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE716;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem x:Uid="HistoryNavigationViewItem" Tag="history">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE81C;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItemHeader x:Uid="PlaylistsNavigationViewItemHeader" x:Name="PlaylistsHeader" />
-                <!-- „Neue Playlist“ wie im Web direkt über der Liste; wird nicht markiert -->
-                <NavigationViewItem x:Uid="NewPlaylistNavigationViewItem" x:Name="NewPlaylistItem" SelectsOnInvoked="False">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE710;" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-            </NavigationView.MenuItems>
-
-            <NavigationView.PaneFooter>
-                <Button x:Name="AccountButton" Style="{StaticResource FlatButtonStyle}" HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Left" Margin="4,4,4,8" Padding="10,8">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <PersonPicture Width="30" Height="30" DisplayName="{x:Bind VM.AccountName, Mode=OneWay}"
-                                       ProfilePicture="{x:Bind VM.AccountPhoto, Mode=OneWay}" />
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{x:Bind VM.AccountName, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind VM.AccountHandle, Mode=OneWay}" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
-                        </StackPanel>
+        <!-- Side bar: Home, Explore, Library; line; "New playlist"; the playlists with their owner -->
+        <Grid x:Name="Sidebar" Grid.Row="1" BorderBrush="{StaticResource YtmFill10Brush}" BorderThickness="0,0,1,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel x:Name="MainNav" Padding="8" Spacing="4">
+                <Button x:Name="NavHome" Tag="home" Style="{StaticResource SideNavButtonStyle}" Click="NavButton_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="20">
+                        <FontIcon Glyph="&#xE80F;" FontSize="20" />
+                        <TextBlock x:Uid="NavHome" />
                     </StackPanel>
-                    <Button.Flyout>
-                        <MenuFlyout Placement="TopEdgeAlignedLeft">
-                            <MenuFlyoutItem x:Uid="SettingsMenuFlyoutItem" Click="Settings_Click">
-                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE713;" /></MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-                            <MenuFlyoutItem x:Uid="SignOutMenuFlyoutItem" Command="{x:Bind VM.SignOutCommand}">
-                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xF3B1;" /></MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-                        </MenuFlyout>
-                    </Button.Flyout>
                 </Button>
-            </NavigationView.PaneFooter>
+                <Button x:Name="NavExplore" Tag="explore" Style="{StaticResource SideNavButtonStyle}" Click="NavButton_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="20">
+                        <FontIcon Glyph="&#xE774;" FontSize="20" />
+                        <TextBlock x:Uid="NavExplore" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="NavLibrary" Tag="library" Style="{StaticResource SideNavButtonStyle}" Click="NavButton_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="20">
+                        <FontIcon Glyph="&#xE8F1;" FontSize="20" />
+                        <TextBlock x:Uid="NavLibrary" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel x:Name="PlaylistHead" Grid.Row="1">
+                <Border Height="1" Margin="24,8,24,20" Background="{StaticResource YtmFill10Brush}" />
+                <Button x:Name="NewPlaylistButton" Style="{StaticResource PillButtonStyle}" HorizontalAlignment="Stretch"
+                        MinHeight="40" CornerRadius="20" Margin="16,0,16,12" Click="NewPlaylist_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        <TextBlock x:Uid="NewPlaylist" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <ListView x:Name="PlaylistList" Grid.Row="2" ItemsSource="{x:Bind VM.Playlists}" SelectionMode="Single"
+                      IsItemClickEnabled="True" ItemClick="Playlist_ItemClick" Padding="0,0,0,12"
+                      ItemContainerStyle="{StaticResource SidePlaylistItemStyle}"
+                      ContainerContentChanging="Playlist_ContainerContentChanging"
+                      ContextRequested="Playlist_ContextRequested">
+                <ListView.Resources>
+                    <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+                    <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#14FFFFFF" />
+                </ListView.Resources>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="m:LibraryItem">
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="{x:Bind Title}" FontSize="14" FontWeight="Medium" MaxLines="1"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind h:Ui.Owner(Subtitle)}" FontSize="12" MaxLines="1"
+                                       TextTrimming="CharacterEllipsis" Foreground="{StaticResource YtmTextSecondaryBrush}"
+                                       Visibility="{x:Bind h:Ui.OwnerVisibility(Subtitle)}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
 
-            <Frame x:Name="ContentFrame" Navigated="ContentFrame_Navigated" />
-        </NavigationView>
+        <Frame x:Name="ContentFrame" Grid.Row="1" Grid.Column="1" Navigated="ContentFrame_Navigated" />
+
+        <!-- Opens on the right and narrows the page instead of covering it -->
+        <c:QueuePanel x:Name="Queue" Grid.Row="1" Grid.Column="2" Width="360" Visibility="Collapsed" />
 
         <!-- „Jetzt läuft“ (3A.8): über Seitenleiste und Seite, großes Cover links, Tabs rechts. Die Seite darunter
              bleibt, wie sie war. -->
-        <Grid x:Name="NowPlaying" Grid.Row="1" Grid.ColumnSpan="2" Visibility="Collapsed"
+        <Grid x:Name="NowPlaying" Grid.Row="1" Grid.ColumnSpan="3" Visibility="Collapsed"
               Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -195,14 +231,18 @@
             <c:QueuePanel x:Name="NowQueue" Grid.Column="1" Visibility="Collapsed" />
         </Grid>
 
+        <!-- Player bar at the bottom over the full width; hidden until something plays, as on the web -->
+        <c:PlayerBar x:Name="Player" Grid.Row="2" Grid.ColumnSpan="3"
+                     Visibility="{x:Bind h:Ui.Visible(Playback.HasTrack), Mode=OneWay}" />
+
         <!-- Meldungen über allem, auch über „Jetzt läuft“ -->
-        <InfoBar x:Name="UpdateBar" Grid.Row="1" Grid.ColumnSpan="2" Severity="Informational" IsClosable="True"
+        <InfoBar x:Name="UpdateBar" Grid.Row="1" Grid.ColumnSpan="3" Severity="Informational" IsClosable="True"
                  VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="640" Margin="16">
             <InfoBar.ActionButton>
                 <Button x:Uid="UpdateRestart" Click="UpdateRestart_Click" />
             </InfoBar.ActionButton>
         </InfoBar>
-        <InfoBar x:Name="ErrorBar" Grid.Row="1" Grid.ColumnSpan="2" Severity="Error" IsClosable="True"
+        <InfoBar x:Name="ErrorBar" Grid.Row="1" Grid.ColumnSpan="3" Severity="Error" IsClosable="True"
                  VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="640" Margin="16" />
     </Grid>
 </Page>

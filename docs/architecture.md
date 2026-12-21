@@ -70,11 +70,21 @@ Fonts: Roboto for text and Outfit for headings, both in `Assets/Fonts` under the
 
 Shapes: covers 8 px corner radius (4 px in rows), chips 8 px, pill buttons fully round, arrow buttons are circles.
 
+Frame (`Views/ShellPage.xaml`): a 64 px header that is also the title bar (menu button, mark, back, search,
+account), the side bar on the left and the player bar (`Controls/PlayerBar.xaml`) at the bottom, hidden until
+something plays. The side bar is a plain button stack and a `ListView` of playlists, not a `NavigationView`;
+`ShellPage.Show(tag)` opens its places and the former library entries (`liked`, `songs`, `history`, …). It folds
+into a 72 px strip with the menu button (kept as `SidebarCollapsed` in the settings) and always below 1000 px
+window width. Controls in the header must be listed in `UpdateTitleBar`, or they cannot be clicked. The progress
+line on top of the player bar is a `Slider` with `ProgressLineSliderStyle`.
+
 ## WinUI pitfalls
 
 - `ShelfView` inside an `ItemsRepeater` causes an endless layout loop. Use an `ItemsControl`.
 - `x:Bind` does not call a function again when its argument becomes null. Bind to a bool property instead.
 - `AutoSuggestBox` consumes Esc, so clearing it uses `PreviewKeyDown`.
+- A `DispatcherQueueTimer` that only its own `Tick` handler refers to is garbage collected and stops. Keep it in a
+  field.
 
 ## Test fixtures
 

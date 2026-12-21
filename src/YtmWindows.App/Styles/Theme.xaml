@@ -83,6 +83,7 @@
     <SolidColorBrush x:Key="YtmTextTertiaryBrush" Color="{StaticResource YtmTextTertiaryColor}" />
     <SolidColorBrush x:Key="YtmTextDisabledBrush" Color="{StaticResource YtmTextDisabledColor}" />
     <SolidColorBrush x:Key="YtmRedBrush" Color="{StaticResource YtmRedColor}" />
+    <SolidColorBrush x:Key="TransparentBrush" Color="Transparent" />
     <SolidColorBrush x:Key="YtmBlueBrush" Color="{StaticResource YtmBlueColor}" />
 
     <SolidColorBrush x:Key="BrandBrush" Color="#FFFF0033" />
@@ -215,6 +216,106 @@
         <Setter Property="Height" Value="42" />
         <Setter Property="CornerRadius" Value="21" />
         <Setter Property="FontSize" Value="18" />
+    </Style>
+
+    <!-- Side bar entry (Home, Explore, Library): 48 high, radius 8; the selected one gets YtmFill10 from code -->
+    <Style x:Key="SideNavButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+
+    <!-- Playlists in the side bar: title and owner, 56 high, radius 8, no selection bar -->
+    <Style x:Key="SidePlaylistItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Margin" Value="8,0" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
+    <!--
+        Progress line on top of the player bar: 2 px, played part red, rest 20 % white. On hover it grows to 4 px
+        and shows a red dot. The thumb has no width, so the red part ends exactly at the position; clicking or
+        dragging anywhere on the line seeks (the Slider handles presses on its track itself).
+    -->
+    <Style x:Key="ProgressLineSliderStyle" TargetType="Slider">
+        <Setter Property="IsThumbToolTipEnabled" Value="False" />
+        <Setter Property="ManipulationMode" Value="None" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid x:Name="SliderContainer" Background="Transparent">
+                        <Grid x:Name="HorizontalTemplate">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Rectangle x:Name="HorizontalTrackRect" Grid.ColumnSpan="3" Height="2" VerticalAlignment="Center"
+                                       Fill="{StaticResource YtmFill20Brush}" />
+                            <Rectangle x:Name="HorizontalDecreaseRect" Height="2" VerticalAlignment="Center"
+                                       Fill="{StaticResource YtmRedBrush}" />
+                            <Thumb x:Name="HorizontalThumb" Grid.Column="1" Width="0" Height="12" Opacity="0"
+                                   DataContext="{TemplateBinding Value}" AutomationProperties.AccessibilityView="Raw">
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb">
+                                        <Ellipse Width="12" Height="12" Margin="-6,0" Fill="{StaticResource YtmRedBrush}" />
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HorizontalTrackRect.Height" Value="4" />
+                                        <Setter Target="HorizontalDecreaseRect.Height" Value="4" />
+                                        <Setter Target="HorizontalThumb.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HorizontalTrackRect.Height" Value="4" />
+                                        <Setter Target="HorizontalDecreaseRect.Height" Value="4" />
+                                        <Setter Target="HorizontalThumb.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="HorizontalDecreaseRect.Opacity" Value="0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="FocusEngagementStates">
+                                <VisualState x:Name="FocusDisengaged" />
+                                <VisualState x:Name="FocusEngagedHorizontal">
+                                    <VisualState.Setters>
+                                        <Setter Target="HorizontalThumb.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="FocusEngagedVertical" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Search box in the header: 40 high, radius 8, room for the magnifier on the left -->
+    <Style x:Key="SearchTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource AutoSuggestBoxTextBoxStyle}">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="44,9,12,9" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <Style x:Key="FlatButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">

@@ -46,6 +46,8 @@ public sealed record AppSettings
     public bool MiniPlayerOnTop { get; init; } = true;
     /// <summary>Look for new releases in the background and download them (installed app only).</summary>
     public bool AutoUpdate { get; init; } = true;
+    /// <summary>Side bar shown as the narrow strip (icons over text) in wide windows; narrow windows always use it.</summary>
+    public bool SidebarCollapsed { get; init; }
 
     /// <summary>Ungültige Werte (z. B. aus einer von Hand bearbeiteten Datei) auf Standard zurücksetzen.</summary>
     public AppSettings Sanitized() => this with
