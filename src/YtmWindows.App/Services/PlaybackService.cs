@@ -62,6 +62,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _feeder = new QueueFeeder(api, likes, _queue);
         Volume = settings.Current.Volume;
         Autoplay = settings.Current.Autoplay;
+        _queue.QueueBeforeList = settings.Current.QueueBeforeList;
         ApplyVolume();
         _quality = settings.Current.Quality;
         _normalizing = settings.Current.NormalizeVolume;
@@ -242,6 +243,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             PrefetchNext();
         }
         if (s.Autoplay != Autoplay) Autoplay = s.Autoplay;
+        _queue.QueueBeforeList = s.QueueBeforeList;
         if (s.NormalizeVolume != _normalizing) _ = RefreshGainAsync();
     }
 
@@ -384,7 +386,10 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     /// <summary>„Als Nächstes abspielen“. Läuft nichts, startet die Wiedergabe damit.</summary>
     public void PlayNext(IEnumerable<Track> tracks) => AfterInsert(_queue.PlayNext(tracks));
 
-    /// <summary>„In die Wiedergabeliste“: hinter die eigenen Titel, vor Autoplay.</summary>
+    /// <summary>
+    /// „In die Wiedergabeliste“: je nach Einstellung vor den Rest der laufenden Liste oder hinter die eigenen Titel,
+    /// immer vor Autoplay.
+    /// </summary>
     public void AddToQueue(IEnumerable<Track> tracks) => AfterInsert(_queue.AddToQueue(tracks));
 
     /// <summary>Verlängert die laufende Liste (z. B. weitere Titel eines Mixes).</summary>

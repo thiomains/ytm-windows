@@ -232,4 +232,107 @@ public class PlayQueueTests
         q.AppendAutoplay(Tracks("r1"));
         Assert.Equal(["a", "b", "r1", "a", "b"], PlayAll(q, 5));
     }
+
+    private static PlayQueue QueueFirst(Random? random = null) => new(random) { QueueBeforeList = true };
+
+    [Fact]
+    public void QueueBeforeList_puts_added_tracks_before_the_rest_of_the_list_in_order()
+    {
+        var q = QueueFirst();
+        q.Start(Tracks("a", "b", "c"));
+        q.AppendAutoplay(Tracks("r1"));
+        q.AddToQueue(Tracks("x"));
+        q.AddToQueue(Tracks("y"));
+
+        Assert.Equal("a,x,y,b,c,r1", Ids(q));
+    }
+
+    [Fact]
+    public void QueueBeforeList_keeps_play_next_in_front_of_earlier_queued_tracks()
+    {
+        var q = QueueFirst();
+        q.Start(Tracks("a", "b"));
+        q.AddToQueue(Tracks("x"));
+        q.PlayNext(Tracks("n"));
+        q.AddToQueue(Tracks("y"));
+
+        Assert.Equal("a,n,x,y,b", Ids(q));
+    }
+
+    [Fact]
+    public void QueueBeforeList_played_tracks_leave_the_queue()
+    {
+        var q = QueueFirst();
+        q.Start(Tracks("a", "b", "c"));
+        q.AddToQueue(Tracks("x"));
+        q.MoveNext();
+        q.AddToQueue(Tracks("y"));
+
+        Assert.False(q.CurrentEntry!.IsQueued);
+        Assert.Equal("a,x,y,b,c", Ids(q));
+    }
+
+    [Fact]
+    public void QueueBeforeList_jump_past_queued_tracks_ends_their_turn()
+    {
+        var q = QueueFirst();
+        q.Start(Tracks("a", "b", "c"));
+        q.AddToQueue(Tracks("x"));
+        q.JumpTo(q.Entries[2]); // b
+        q.AddToQueue(Tracks("y"));
+
+        Assert.Equal("a,x,b,y,c", Ids(q));
+    }
+
+    [Fact]
+    public void QueueBeforeList_goes_before_the_rest_of_a_mix_and_later_pages()
+    {
+        var q = QueueFirst();
+        q.Start(Tracks("m0", "m1", "m2"), suggested: true);
+        q.AddToQueue(Tracks("x"));
+        q.Append(Tracks("m3"), suggested: true);
+
+        Assert.Equal("m0,x,m1,m2,m3", Ids(q));
+    }
+
+    [Fact]
+    public void QueueBeforeList_with_shuffle_keeps_queued_tracks_next_and_unshuffled()
+    {
+        var q = QueueFirst(new Random(7));
+        q.Start(Tracks("a", "b", "c", "d", "e"), shuffle: true);
+        q.AddToQueue(Tracks("x"));
+        q.AddToQueue(Tracks("y"));
+        Assert.Equal(["x", "y"], q.Entries.Skip(1).Take(2).Select(e => e.Track.VideoId));
+
+        q.Append(Tracks("m1", "m2", "m3"));
+        Assert.Equal(["x", "y"], q.Entries.Skip(1).Take(2).Select(e => e.Track.VideoId));
+
+        q.SetShuffle(false);
+        q.SetShuffle(true);
+        Assert.Equal(["x", "y"], q.Entries.Skip(1).Take(2).Select(e => e.Track.VideoId));
+    }
+
+    [Fact]
+    public void QueueBeforeList_shuffle_off_shows_queued_tracks_after_current()
+    {
+        var q = QueueFirst(new Random(8));
+        q.Start(Tracks("a", "b", "c", "d"), startIndex: 2, shuffle: true);
+        q.AddToQueue(Tracks("x"));
+        q.SetShuffle(false);
+
+        Assert.Equal("a,b,c,x,d", Ids(q));
+        Assert.Equal("c", q.Current!.VideoId);
+    }
+
+    [Fact]
+    public void QueueBeforeList_adding_to_empty_queue_starts_a_normal_list()
+    {
+        var q = QueueFirst(new Random(9));
+        q.SetShuffle(true);
+        Assert.True(q.AddToQueue(Tracks("a", "b", "c")));
+        Assert.All(q.Entries, e => Assert.False(e.IsQueued));
+
+        q.AddToQueue(Tracks("x"));
+        Assert.Equal("x", q.PeekNext()!.VideoId);
+    }
 }

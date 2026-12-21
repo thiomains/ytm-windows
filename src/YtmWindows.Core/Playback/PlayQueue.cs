@@ -21,6 +21,12 @@ public sealed class QueueEntry(Track track, bool isAutoplay = false)
     /// <summary>Von YouTube vorgeschlagen (Mix, Autoplay), nicht selbst ausgesucht: ein Chip ersetzt solche Titel.</summary>
     public bool IsSuggested { get; internal set; } = isAutoplay;
 
+    /// <summary>
+    /// Selbst eingereiht („Als Nächstes“, „In die Wiedergabeliste“) und noch nicht dran. Nur mit
+    /// <see cref="PlayQueue.QueueBeforeList"/>: Solche Titel laufen vor dem Rest der Liste.
+    /// </summary>
+    public bool IsQueued { get; internal set; }
+
     public override string ToString() => Track.Title;
 }
 
@@ -48,6 +54,12 @@ public sealed class PlayQueue(Random? random = null)
     public bool IsEmpty => _order.Count == 0;
     public bool IsShuffle { get; private set; }
     public RepeatMode Repeat { get; set; }
+
+    /// <summary>
+    /// An: „In die Wiedergabeliste“ reiht direkt hinter den laufenden und die schon eingereihten Titel ein, also
+    /// vor den Rest von Album, Playlist oder Mix. Aus: erst hinter der ganzen Liste, nur vor Autoplay.
+    /// </summary>
+    public bool QueueBeforeList { get; set; }
 
     /// <summary>Titel nach dem aktuellen, ohne Wiederholen gerechnet.</summary>
     public int Remaining => _order.Count == 0 ? 0 : _order.Count - _index - 1;
@@ -110,7 +122,7 @@ public sealed class PlayQueue(Random? random = null)
     /// <returns>true, wenn die Warteschlange leer war und mit diesen Titeln neu beginnt.</returns>
     public bool PlayNext(IEnumerable<Track> tracks)
     {
-        var entries = NewEntries(tracks);
+        var entries = NewEntries(tracks, queued: QueueBeforeList);
         if (entries.Count == 0) return false;
         if (CurrentEntry is not { } cur) return StartWith(entries);
         _order.InsertRange(_index + 1, entries);
@@ -119,13 +131,23 @@ public sealed class PlayQueue(Random? random = null)
         return false;
     }
 
-    /// <summary>„In die Wiedergabeliste“: hinter die eigenen Titel, vor Autoplay, auch bei Zufall am Ende.</summary>
+    /// <summary>
+    /// „In die Wiedergabeliste“. Mit <see cref="QueueBeforeList"/> hinter den laufenden und die schon eingereihten
+    /// Titel, vor den Rest der Liste; sonst hinter die eigenen Titel, vor Autoplay (auch bei Zufall am Ende).
+    /// </summary>
     /// <returns>true, wenn die Warteschlange leer war und mit diesen Titeln neu beginnt.</returns>
     public bool AddToQueue(IEnumerable<Track> tracks)
     {
-        var entries = NewEntries(tracks);
+        var entries = NewEntries(tracks, queued: QueueBeforeList);
         if (entries.Count == 0) return false;
-        if (CurrentEntry is null) return StartWith(entries);
+        if (CurrentEntry is not { } cur) return StartWith(entries);
+        if (QueueBeforeList)
+        {
+            _order.InsertRange(QueuedEnd(_order, _index), entries);
+            _original.InsertRange(QueuedEnd(_original, _original.IndexOf(cur)), entries);
+            Changed?.Invoke();
+            return false;
+        }
         _order.InsertRange(FirstAutoplay(_order), entries);
         _original.InsertRange(FirstAutoplay(_original), entries);
         Changed?.Invoke();
@@ -152,9 +174,10 @@ public sealed class PlayQueue(Random? random = null)
         }
         foreach (var e in entries)
         {
-            // Zwischen dem aktuellen Titel und dem Autoplay-Bereich einsortieren
+            // Zwischen dem aktuellen Titel (und den eingereihten) und dem Autoplay-Bereich einsortieren
+            var start = QueueBeforeList ? QueuedEnd(_order, _index) : _index + 1;
             var end = FirstAutoplay(_order);
-            _order.Insert(_random.Next(_index + 1, end + 1), e);
+            _order.Insert(_random.Next(start, end + 1), e);
         }
         Changed?.Invoke();
         return false;
@@ -210,6 +233,7 @@ public sealed class PlayQueue(Random? random = null)
         else if (Repeat == RepeatMode.All) _index = 0;
         else return false;
         _order[_index].IsAutoplay = false;
+        _order[_index].IsQueued = false;
         Changed?.Invoke();
         return true;
     }
@@ -233,7 +257,7 @@ public sealed class PlayQueue(Random? random = null)
         var i = _order.IndexOf(entry);
         if (i < 0) return false;
         _index = i;
-        for (var k = 0; k <= i; k++) _order[k].IsAutoplay = false;
+        for (var k = 0; k <= i; k++) { _order[k].IsAutoplay = false; _order[k].IsQueued = false; }
         Changed?.Invoke();
         return true;
     }
@@ -289,11 +313,21 @@ public sealed class PlayQueue(Random? random = null)
         : Repeat == RepeatMode.All && _order.Count > 0 ? _order[0].Track
         : null;
 
-    private static List<QueueEntry> NewEntries(IEnumerable<Track> tracks) =>
-        tracks.Where(t => t.IsAvailable).Select(t => new QueueEntry(t)).ToList();
+    private static List<QueueEntry> NewEntries(IEnumerable<Track> tracks, bool queued = false) =>
+        tracks.Where(t => t.IsAvailable).Select(t => new QueueEntry(t) { IsQueued = queued }).ToList();
+
+    /// <summary>Platz hinter dem Titel an <paramref name="at"/> und den direkt folgenden eingereihten Titeln.</summary>
+    private static int QueuedEnd(List<QueueEntry> list, int at)
+    {
+        var i = at + 1;
+        while (i < list.Count && list[i].IsQueued) i++;
+        return i;
+    }
 
     private bool StartWith(List<QueueEntry> entries)
     {
+        // Die Titel sind jetzt selbst die Liste, nichts mehr davor einzureihen
+        foreach (var e in entries) e.IsQueued = false;
         _original = entries;
         _order = IsShuffle ? Shuffled(entries[0]) : [.. entries];
         _index = 0;
@@ -309,8 +343,10 @@ public sealed class PlayQueue(Random? random = null)
 
     private List<QueueEntry> Shuffled(QueueEntry first)
     {
-        var rest = _original.Where(e => !ReferenceEquals(e, first) && !e.IsAutoplay).ToArray();
+        // Eingereihte Titel bleiben in ihrer Reihenfolge vorn, gemischt wird nur der Rest der Liste
+        var queued = QueueBeforeList ? _original.Where(e => e.IsQueued && !ReferenceEquals(e, first)).ToArray() : [];
+        var rest = _original.Where(e => !ReferenceEquals(e, first) && !e.IsAutoplay && !queued.Contains(e)).ToArray();
         _random.Shuffle(rest);
-        return [first, .. rest, .. _original.Where(e => e.IsAutoplay && !ReferenceEquals(e, first))];
+        return [first, .. queued, .. rest, .. _original.Where(e => e.IsAutoplay && !ReferenceEquals(e, first))];
     }
 }

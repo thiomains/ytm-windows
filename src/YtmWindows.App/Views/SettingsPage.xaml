@@ -51,6 +51,14 @@
             </Border>
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
+                    <ToggleSwitch x:Uid="QueueBeforeListSetting" x:Name="QueueBeforeListSwitch"
+                                  Toggled="QueueBeforeList_Toggled" />
+                    <TextBlock x:Uid="QueueBeforeListHint"
+                               FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
                     <ToggleSwitch x:Uid="PrefetchSetting" x:Name="PrefetchSwitch"
                                   Toggled="Prefetch_Toggled" />
                     <TextBlock x:Uid="PrefetchHint"

@@ -193,6 +193,10 @@
   <data name="Queue_NothingPlaying" xml:space="preserve"><value>Es wird nichts abgespielt.</value></data>
   <data name="Queue_RelatedFailed" xml:space="preserve"><value>Ähnliche Titel konnten nicht geladen werden. {0}</value></data>
   <data name="Queue.ToolTipService.ToolTip" xml:space="preserve"><value>Warteschlange</value></data>
+  <data name="QueueBeforeListHint.Text" xml:space="preserve"><value>An: Titel aus „In die Wiedergabeliste“ kommen direkt nach dem laufenden Titel und den schon eingereihten, vor dem Rest von Album, Playlist oder Mix. Aus: erst wenn die Liste zu Ende ist, vor Autoplay.</value></data>
+  <data name="QueueBeforeListSetting.Header" xml:space="preserve"><value>Wiedergabeliste vor dem Rest der Liste spielen</value></data>
+  <data name="QueueBeforeListSetting.OffContent" xml:space="preserve"><value>Aus</value></data>
+  <data name="QueueBeforeListSetting.OnContent" xml:space="preserve"><value>An</value></data>
   <data name="QueueEmpty.Text" xml:space="preserve"><value>Die Warteschlange ist leer.</value></data>
   <data name="Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Region.Text" xml:space="preserve"><value>Region</value></data>

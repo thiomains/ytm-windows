@@ -34,6 +34,11 @@ public sealed record AppSettings
     /// <summary>Gehörte Titel an YouTube melden (Verlauf, Empfehlungen).</summary>
     public bool ReportPlayback { get; init; } = true;
     public bool Autoplay { get; init; } = true;
+    /// <summary>
+    /// „In die Wiedergabeliste“ spielt vor dem Rest von Album, Playlist oder Mix (an) oder erst nach deren Ende,
+    /// vor Autoplay (aus, Standard).
+    /// </summary>
+    public bool QueueBeforeList { get; init; }
     /// <summary>Die ersten Titel der Startseite schon beim Laden auflösen, damit sie sofort starten.</summary>
     public bool PrefetchHome { get; init; } = true;
     public double Volume { get; init; } = 80;

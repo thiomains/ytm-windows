@@ -78,6 +78,7 @@ public sealed partial class SettingsPage : Page
         UiLanguageBox.SelectedIndex = Math.Max(0, Array.FindIndex(UiLanguages, u => u.Tag == s.UiLanguage));
         NormalizeSwitch.IsOn = s.NormalizeVolume;
         AutoplaySwitch.IsOn = s.Autoplay;
+        QueueBeforeListSwitch.IsOn = s.QueueBeforeList;
         ReportSwitch.IsOn = s.ReportPlayback;
         PrefetchSwitch.IsOn = s.PrefetchHome;
         OnTopSwitch.IsOn = s.MiniPlayerOnTop;
@@ -160,6 +161,8 @@ public sealed partial class SettingsPage : Page
 
     private void Normalize_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { NormalizeVolume = NormalizeSwitch.IsOn });
     private void Autoplay_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { Autoplay = AutoplaySwitch.IsOn });
+    private void QueueBeforeList_Toggled(object sender, RoutedEventArgs e) =>
+        Change(s => s with { QueueBeforeList = QueueBeforeListSwitch.IsOn });
     private void Prefetch_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { PrefetchHome = PrefetchSwitch.IsOn });
     private void Report_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { ReportPlayback = ReportSwitch.IsOn });
     private void OnTop_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { MiniPlayerOnTop = OnTopSwitch.IsOn });

@@ -21,6 +21,7 @@ public class SettingsTests : IDisposable
         Assert.Equal(new AppSettings(), s);
         Assert.Equal(AudioQuality.High, s.Quality);
         Assert.True(s.ReportPlayback);
+        Assert.False(s.QueueBeforeList); // eingereihte Titel standardmäßig erst nach der Liste
     }
 
     [Fact]

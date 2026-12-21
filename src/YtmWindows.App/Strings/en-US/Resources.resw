@@ -193,6 +193,10 @@
   <data name="Queue_NothingPlaying" xml:space="preserve"><value>Nothing is playing.</value></data>
   <data name="Queue_RelatedFailed" xml:space="preserve"><value>Related songs could not be loaded. {0}</value></data>
   <data name="Queue.ToolTipService.ToolTip" xml:space="preserve"><value>Queue</value></data>
+  <data name="QueueBeforeListHint.Text" xml:space="preserve"><value>On: songs from “Add to queue” play right after the current song and the ones already queued, before the rest of the album, playlist or mix. Off: only after the list ends, before autoplay.</value></data>
+  <data name="QueueBeforeListSetting.Header" xml:space="preserve"><value>Play your queue before the rest of the list</value></data>
+  <data name="QueueBeforeListSetting.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="QueueBeforeListSetting.OnContent" xml:space="preserve"><value>On</value></data>
   <data name="QueueEmpty.Text" xml:space="preserve"><value>The queue is empty.</value></data>
   <data name="Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>Refresh</value></data>
   <data name="Region.Text" xml:space="preserve"><value>Region</value></data>

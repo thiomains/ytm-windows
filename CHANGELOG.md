@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Setting "Play your queue before the rest of the list": songs from "Add to queue" then play right
+  after the current song and the ones already queued, before the rest of the album, playlist or mix.
+  Off by default, which keeps the previous order (after the list, before autoplay).
+
 ## [0.1.0] - 2026-12-21
 
 First public release.
