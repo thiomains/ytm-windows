@@ -19,6 +19,7 @@ public sealed partial class LibraryPage : Page
     {
         InitializeComponent();
         NavigationCacheMode = NavigationCacheMode.Enabled; // "Back" without reloading
+        Head.SizeChanged += (_, e) => Skeleton.Margin = new Thickness(0, e.NewSize.Height - 16, 0, 0);
         VM.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(VM.Sorts)) SortMenu.Fill(SortButton, VM.Sorts, sort => _ = VM.LoadAsync(_section, sort));

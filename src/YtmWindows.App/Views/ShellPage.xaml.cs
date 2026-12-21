@@ -538,7 +538,7 @@ public sealed partial class ShellPage : Page
     // ---------- Navigation ----------
 
     public void OpenTrackList(TrackListArgs args) =>
-        ContentFrame.Navigate(typeof(TrackListPage), args, new EntranceNavigationTransitionInfo());
+        ContentFrame.Navigate(typeof(TrackListPage), args, new SuppressNavigationTransitionInfo());
 
     /// <summary>
     /// Zentrale Navigation für Regal-Einträge: Titel spielen (mit Mix dahinter), persönliche Mixe ohne eigene
@@ -559,7 +559,7 @@ public sealed partial class ShellPage : Page
                 break;
             case GenreItem genre when CanOpenPage(genre.BrowseId, genre.Params):
                 ContentFrame.Navigate(typeof(ShelfGridPage), new ShelfGridArgs(genre.BrowseId, genre.Params, genre.Title),
-                    new EntranceNavigationTransitionInfo());
+                    new SuppressNavigationTransitionInfo());
                 break;
         }
     }
@@ -650,7 +650,7 @@ public sealed partial class ShellPage : Page
                 OpenArtist(id, title);
             else if (IsGridPage(id))
                 ContentFrame.Navigate(typeof(ShelfGridPage), new ShelfGridArgs(id, more.Params, title),
-                    new EntranceNavigationTransitionInfo());
+                    new SuppressNavigationTransitionInfo());
             else if (id == YouTubeMusicApi.HistoryBrowseId)
                 Navigate(typeof(HistoryPage), null);
             else
@@ -938,7 +938,7 @@ public sealed partial class ShellPage : Page
     private bool Navigate(Type page, object? parameter)
     {
         if (ContentFrame.Content?.GetType() == page && Equals(CurrentParameter, parameter)) return false;
-        return ContentFrame.Navigate(page, parameter, new EntranceNavigationTransitionInfo());
+        return ContentFrame.Navigate(page, parameter, new SuppressNavigationTransitionInfo());
     }
 
     private object? CurrentParameter { get; set; }
@@ -946,6 +946,7 @@ public sealed partial class ShellPage : Page
     private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
     {
         CurrentParameter = e.Parameter;
+        if (e.Content is UIElement page) Fade.In(page); // sanftes Einblenden statt Fluent-Slide (6E.1)
         CloseNowPlaying(); // Namen und Kacheln in der Ansicht öffnen ihre Seite darunter
         // Suchfeld zeigt die Anfrage der gezeigten Suche (auch nach „Zurück“), auf anderen Seiten ist es leer
         SearchBox.Text = e.Parameter is SearchArgs search ? search.Query : "";

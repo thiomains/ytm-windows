@@ -106,6 +106,7 @@
   <data name="LikedSongs.Content" xml:space="preserve"><value>Lieblingssongs</value></data>
   <data name="ListEmpty.Text" xml:space="preserve"><value>Diese Liste ist leer.</value></data>
   <data name="LoadingMore.ToolTipService.ToolTip" xml:space="preserve"><value>Weitere Titel werden geladen</value></data>
+  <data name="PageLoading" xml:space="preserve"><value>Wird geladen</value></data>
   <data name="Login.BrowserFailed" xml:space="preserve"><value>Der Anmeldebrowser (WebView2) konnte nicht gestartet werden. Du kannst die Cookies auch unter „Erweitert“ einfügen.</value></data>
   <data name="Login.Checking" xml:space="preserve"><value>Konto wird geprüft …</value></data>
   <data name="Login.NoSapisid" xml:space="preserve"><value>Im eingefügten Text fehlt das Cookie „SAPISID“.</value></data>

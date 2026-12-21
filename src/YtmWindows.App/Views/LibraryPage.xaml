@@ -38,7 +38,8 @@
             </GridView.Header>
         </GridView>
 
-        <ProgressRing IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Width="36" Height="36" />
+        <!-- Placeholders start below the header, which stays usable while the section loads -->
+        <c:LoadingSkeleton x:Name="Skeleton" IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Tiles" />
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="420"
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">

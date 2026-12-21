@@ -50,7 +50,7 @@
                     VerticalAlignment="Center" Click="Cover_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <Grid Width="40" Height="40" CornerRadius="2" Background="{StaticResource YtmFill10Brush}">
                     <FontIcon Glyph="&#xEC4F;" FontSize="16" Foreground="{StaticResource YtmTextTertiaryBrush}" />
-                    <Image Source="{x:Bind Player.Cover, Mode=OneWay}" Stretch="UniformToFill" />
+                    <Image h:Fade.Image="True" Source="{x:Bind Player.Cover, Mode=OneWay}" Stretch="UniformToFill" />
                 </Grid>
             </Button>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">

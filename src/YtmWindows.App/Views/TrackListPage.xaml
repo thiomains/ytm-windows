@@ -50,6 +50,11 @@
                 </StackPanel>
             </ListView.Header>
 
+            <!-- While the list loads: grey rows below the head, in the list's own column (6E.1) -->
+            <ListView.Footer>
+                <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" h:PageLayout.Centered="False" Padding="0,8,0,0" />
+            </ListView.Footer>
+
             <ListView.ItemTemplate>
                 <!-- Album rows: number; playlist rows: cover. Hover shows ▶ there and the thumbs and menu on the right. -->
                 <DataTemplate x:DataType="vm:TrackItemViewModel">
@@ -64,14 +69,14 @@
                         </Grid.ColumnDefinitions>
                         <Grid Width="48" Height="48" CornerRadius="4">
                             <Grid Background="{StaticResource YtmFill10Brush}" Visibility="{x:Bind h:Ui.Visible(ShowCover)}">
-                                <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                                <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                                 <Border Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}" />
-                                <Border Background="#80000000" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}" />
+                                <Border h:Fade.Toggle="True" Background="#80000000" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}" />
                             </Grid>
                             <TextBlock Text="{x:Bind Number, Mode=OneWay}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Style="{StaticResource SecondaryTextStyle}"
                                        Visibility="{x:Bind h:Ui.Visible(ShowNumber), Mode=OneWay}" />
-                            <FontIcon Glyph="&#xF5B0;" FontSize="16" Foreground="{StaticResource YtmTextBrush}"
+                            <FontIcon h:Fade.Toggle="True" Glyph="&#xF5B0;" FontSize="16" Foreground="{StaticResource YtmTextBrush}"
                                       Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}" />
                             <c:PlayingBars IsActive="{x:Bind IsPlaying, Mode=OneWay}" />
                         </Grid>
@@ -94,12 +99,12 @@
                                     Click="Like_Click" DoubleTapped="Like_DoubleTapped">
                                 <FontIcon Glyph="&#xE8E1;" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
                             </Button>
-                            <Button x:Uid="Dislike" Style="{StaticResource RowIconButtonStyle}"
+                            <Button h:Fade.Toggle="True" x:Uid="Dislike" Style="{StaticResource RowIconButtonStyle}"
                                     Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"
                                     Click="Dislike_Click" DoubleTapped="Like_DoubleTapped">
                                 <FontIcon Glyph="&#xE8E0;" Foreground="{x:Bind h:Ui.ActiveBrush(IsDisliked), Mode=OneWay}" />
                             </Button>
-                            <Button x:Uid="MoreActions" Style="{StaticResource RowIconButtonStyle}"
+                            <Button h:Fade.Toggle="True" x:Uid="MoreActions" Style="{StaticResource RowIconButtonStyle}"
                                     Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"
                                     Click="More_Click" DoubleTapped="Like_DoubleTapped">
                                 <FontIcon Glyph="&#xE712;" />
@@ -118,7 +123,7 @@
                 <Grid x:Name="CoverBox" Width="264" Height="264" CornerRadius="8" HorizontalAlignment="Center" Margin="0,0,0,20"
                       Background="{StaticResource YtmFill10Brush}">
                     <FontIcon Glyph="&#xE8D6;" FontSize="56" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                    <Image Source="{x:Bind VM.Cover, Mode=OneWay}" Stretch="UniformToFill" />
+                    <Image h:Fade.Image="True" Source="{x:Bind VM.Cover, Mode=OneWay}" Stretch="UniformToFill" />
                 </Grid>
                 <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource AlbumTitleStyle}"
                            TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" MaxLines="3" />
@@ -127,7 +132,7 @@
                             Visibility="{x:Bind h:Ui.VisibleIf(VM.Author), Mode=OneWay}">
                     <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource YtmFill10Brush}"
                             Visibility="{x:Bind h:Ui.VisibleIfSet(VM.AuthorCover), Mode=OneWay}">
-                        <Image Source="{x:Bind VM.AuthorCover, Mode=OneWay}" Stretch="UniformToFill" />
+                        <Image h:Fade.Image="True" Source="{x:Bind VM.AuthorCover, Mode=OneWay}" Stretch="UniformToFill" />
                     </Border>
                     <TextBlock h:NameLinks.Artists="{x:Bind VM.AuthorArtists, Mode=OneWay}" FontSize="14" FontWeight="Medium"
                                VerticalAlignment="Center" Foreground="{StaticResource YtmTextBrush}" TextTrimming="CharacterEllipsis" />
@@ -174,8 +179,6 @@
                               IsActive="{x:Bind VM.IsLoadingMore, Mode=OneWay}" />
             </StackPanel>
         </ScrollViewer>
-
-        <ProgressRing IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Width="36" Height="36" VerticalAlignment="Center" />
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="420"
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">

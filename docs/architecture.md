@@ -45,7 +45,8 @@ Create the folder with `python tools/Demo/make_demo.py <folder>`. The script tak
 names with invented ones, translates the German server strings, fills short lists up and draws abstract covers.
 Use it for screenshots (the README images come from it) and for UI work without an account. It covers home,
 explore, charts, an album, a playlist, an artist, a search, the library playlists and saved songs, history, up next,
-lyrics and related songs. Pages without a demo file show up empty.
+lyrics and related songs. Pages without a demo file show up empty. `YTM_DEMO_DELAY=<ms>` holds every answer
+back by that long, to look at loading placeholders and fades.
 
 With `YTM_SNAPSHOT=<file.png>` as well, the app saves its window to that file every two seconds
 (`DevSnapshot`). This works while the display is off or the window is covered; menus and other pop-ups are not

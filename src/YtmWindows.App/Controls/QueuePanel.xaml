@@ -118,13 +118,16 @@
                     <Grid ColumnSpacing="10" Padding="8,0" CornerRadius="4" Background="{x:Bind h:Ui.HoverFill(IsCurrent), Mode=OneWay}"
                           PointerEntered="Row_PointerEntered"
                           PointerExited="Row_PointerExited" PointerCanceled="Row_PointerExited">
+                        <Grid.BackgroundTransition>
+                            <BrushTransition Duration="0:0:0.1" />
+                        </Grid.BackgroundTransition>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="40" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Grid Width="40" Height="40" CornerRadius="4" VerticalAlignment="Center" Background="{StaticResource YtmFill10Brush}">
-                            <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                            <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                             <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsCurrent), Mode=OneWay}">
                                 <c:PlayingBars IsActive="{x:Bind IsCurrent, Mode=OneWay}" />
                             </Grid>
@@ -138,7 +141,7 @@
                             <TextBlock Text="{x:Bind Duration}" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Right"
                                        Style="{StaticResource SecondaryTextStyle}"
                                        Visibility="{x:Bind h:Ui.Visible(ShowDuration), Mode=OneWay}" />
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            <StackPanel h:Fade.Toggle="True" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
                                 <Button x:Uid="MoreActions" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="More_Click">
                                     <FontIcon Glyph="&#xE712;" FontSize="14" />

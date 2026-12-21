@@ -33,7 +33,7 @@
 
             <Grid Width="96" Height="96" CornerRadius="4" Background="{StaticResource YtmFill10Brush}">
                 <FontIcon Glyph="&#xEC4F;" FontSize="28" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                <Image x:Name="Cover" Stretch="UniformToFill" />
+                <Image h:Fade.Image="True" x:Name="Cover" Stretch="UniformToFill" />
             </Grid>
 
             <Grid Grid.Column="1" Height="96">

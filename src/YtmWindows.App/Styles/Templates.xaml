@@ -12,8 +12,8 @@
             <Grid Width="200" Height="200" CornerRadius="8" Background="{StaticResource YtmFill10Brush}"
                   PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
                 <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
-                <Grid Background="{StaticResource CoverShadeBrush}" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
+                <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                <Grid h:Fade.Toggle="True" Background="{StaticResource CoverShadeBrush}" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
                     <Button x:Uid="MoreActions" Style="{StaticResource TileMoreButtonStyle}" Margin="6"
                             HorizontalAlignment="Right" VerticalAlignment="Top" Click="More_Click">
                         <FontIcon Glyph="&#xE712;" />
@@ -38,8 +38,8 @@
             <Grid Width="184" Height="184" CornerRadius="92" HorizontalAlignment="Center" Background="{StaticResource YtmFill10Brush}"
                   PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
                 <FontIcon Glyph="&#xE77B;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
-                <Grid Background="{StaticResource CoverShadeBrush}" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
+                <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                <Grid h:Fade.Toggle="True" Background="{StaticResource CoverShadeBrush}" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
                     <Button x:Uid="PlayTile" Style="{StaticResource TilePlayButtonStyle}"
                             HorizontalAlignment="Center" VerticalAlignment="Center" Click="Play_Click"
                             Visibility="{x:Bind h:Ui.Visible(CanPlay)}">
@@ -60,9 +60,9 @@
               Background="{StaticResource YtmFill10Brush}"
               PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
             <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-            <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+            <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
             <Border Height="72" VerticalAlignment="Bottom" Background="{StaticResource CoverCaptionBrush}" />
-            <Grid Background="{StaticResource CoverShadeBrush}" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
+            <Grid h:Fade.Toggle="True" Background="{StaticResource CoverShadeBrush}" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
                 <Button x:Uid="PlayTile" Style="{StaticResource TilePlayButtonStyle}"
                         HorizontalAlignment="Center" VerticalAlignment="Center" Click="Play_Click"
                         Visibility="{x:Bind h:Ui.Visible(CanPlay)}">
@@ -85,6 +85,9 @@
         <Grid Height="64" Padding="0,0,4,0" CornerRadius="4"
               Background="{x:Bind h:Ui.HoverFill(IsHovered), Mode=OneWay}"
               PointerEntered="Row_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
+            <Grid.BackgroundTransition>
+                <BrushTransition Duration="0:0:0.1" />
+            </Grid.BackgroundTransition>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="48" />
@@ -100,8 +103,8 @@
             <Grid Grid.Column="1" Width="48" Height="48" CornerRadius="{x:Bind h:Ui.CoverRadius(IsArtist, 48)}"
                   Background="{StaticResource YtmFill10Brush}">
                 <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="16" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                <Image Source="{x:Bind SmallCover}" Stretch="UniformToFill" />
-                <Grid Background="#80000000" Visibility="{x:Bind h:Ui.Visible(HoverPlayVisible), Mode=OneWay}">
+                <Image h:Fade.Image="True" Source="{x:Bind SmallCover}" Stretch="UniformToFill" />
+                <Grid h:Fade.Toggle="True" Background="#80000000" Visibility="{x:Bind h:Ui.Visible(HoverPlayVisible), Mode=OneWay}">
                     <FontIcon Glyph="&#xF5B0;" FontSize="18" Foreground="{StaticResource YtmTextBrush}" />
                 </Grid>
             </Grid>
@@ -111,10 +114,10 @@
                            Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />
             </StackPanel>
             <Grid Grid.Column="3" MinWidth="40">
-                <TextBlock Text="{x:Bind Duration}" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Right"
+                <TextBlock h:Fade.Toggle="True" Text="{x:Bind Duration}" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Right"
                            Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.Collapsed(IsHovered), Mode=OneWay}" />
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                <StackPanel h:Fade.Toggle="True" Orientation="Horizontal" VerticalAlignment="Center"
                             Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
                     <Button x:Uid="LikeButton" Style="{StaticResource RowIconButtonStyle}" Click="Like_Click"
                             Visibility="{x:Bind h:Ui.Visible(IsSong)}">

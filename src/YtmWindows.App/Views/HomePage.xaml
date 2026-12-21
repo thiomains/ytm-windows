@@ -62,7 +62,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <ProgressRing IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Width="36" Height="36" />
+        <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Shelves" />
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="420"
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">

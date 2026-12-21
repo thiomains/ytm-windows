@@ -106,6 +106,7 @@
   <data name="LikedSongs.Content" xml:space="preserve"><value>Liked songs</value></data>
   <data name="ListEmpty.Text" xml:space="preserve"><value>This list is empty.</value></data>
   <data name="LoadingMore.ToolTipService.ToolTip" xml:space="preserve"><value>Loading more songs</value></data>
+  <data name="PageLoading" xml:space="preserve"><value>Loading</value></data>
   <data name="Login.BrowserFailed" xml:space="preserve"><value>The sign-in browser (WebView2) could not be started. You can also paste the cookies under “Advanced”.</value></data>
   <data name="Login.Checking" xml:space="preserve"><value>Checking account …</value></data>
   <data name="Login.NoSapisid" xml:space="preserve"><value>The pasted text does not contain the “SAPISID” cookie.</value></data>

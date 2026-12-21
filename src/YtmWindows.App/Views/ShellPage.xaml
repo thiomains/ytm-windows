@@ -91,7 +91,7 @@
                                   Background="{StaticResource YtmFill10Brush}">
                                 <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="14"
                                           Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                                <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                                <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                             </Grid>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
@@ -230,7 +230,7 @@
                             Background="{StaticResource YtmFill10Brush}">
                         <Grid>
                             <FontIcon Glyph="&#xEC4F;" FontSize="64" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                            <Image x:Name="NowCover" Stretch="UniformToFill" />
+                            <Image h:Fade.Image="True" x:Name="NowCover" Stretch="UniformToFill" />
                         </Grid>
                     </Border>
                     <TextBlock Text="{x:Bind Playback.Current.Title, Mode=OneWay}" Style="{StaticResource AlbumTitleStyle}"

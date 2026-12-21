@@ -22,7 +22,7 @@
                               Background="{StaticResource YtmFill10Brush}"
                               Visibility="{x:Bind h:Ui.Visible(VM.ShowAvatar), Mode=OneWay}">
                             <FontIcon Glyph="&#xE77B;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                            <Image Source="{x:Bind VM.Avatar, Mode=OneWay}" Stretch="UniformToFill" />
+                            <Image h:Fade.Image="True" Source="{x:Bind VM.Avatar, Mode=OneWay}" Stretch="UniformToFill" />
                         </Grid>
                         <TextBlock Text="{x:Bind VM.Name, Mode=OneWay}" Style="{StaticResource DisplayTitleStyle}"
                                    TextWrapping="Wrap" MaxLines="2" />
@@ -94,7 +94,7 @@
                                     </Grid.ColumnDefinitions>
                                     <Grid Width="48" Height="48" CornerRadius="4" VerticalAlignment="Center"
                                           Background="{StaticResource YtmFill10Brush}">
-                                        <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                                        <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                                         <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}">
                                             <FontIcon Glyph="&#xF5B0;" FontSize="16" Foreground="{StaticResource YtmTextBrush}" />
                                         </Grid>
@@ -156,7 +156,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <ProgressRing IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Width="36" Height="36" />
+        <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" />
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="420"
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">

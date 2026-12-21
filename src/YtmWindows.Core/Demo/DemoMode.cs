@@ -17,6 +17,10 @@ public static class DemoMode
         Environment.GetEnvironmentVariable("YTM_DEMO") is { Length: > 0 } dir ? Path.GetFullPath(dir) : null;
 
     public static bool IsOn => Folder is not null;
+
+    /// <summary><c>YTM_DEMO_DELAY=&lt;ms&gt;</c> holds every demo answer back, to see loading states.</summary>
+    public static TimeSpan Delay { get; } =
+        int.TryParse(Environment.GetEnvironmentVariable("YTM_DEMO_DELAY"), out var ms) && ms > 0 ? TimeSpan.FromMilliseconds(ms) : TimeSpan.Zero;
 }
 
 /// <summary>Serves InnerTube requests from the demo folder and refuses every other request.</summary>
@@ -30,6 +34,7 @@ public sealed class DemoHandler(string folder) : HttpMessageHandler
             return new HttpResponseMessage(uri.AbsolutePath.Contains("stats", StringComparison.Ordinal)
                 ? HttpStatusCode.NoContent : HttpStatusCode.NotFound);
 
+        if (DemoMode.Delay > TimeSpan.Zero) await Task.Delay(DemoMode.Delay, ct).ConfigureAwait(false);
         var endpoint = uri.AbsolutePath[prefix.Length..];
         JsonNode? body = null;
         if (request.Content is not null)

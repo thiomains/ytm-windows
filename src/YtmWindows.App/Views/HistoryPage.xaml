@@ -28,7 +28,7 @@
                 </Grid.ColumnDefinitions>
                 <Grid Width="48" Height="48" CornerRadius="4">
                     <Grid Background="{StaticResource YtmFill10Brush}" Visibility="{x:Bind h:Ui.Visible(ShowCover)}">
-                        <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                        <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                         <Border Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}" />
                         <Border Background="#80000000" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}" />
                     </Grid>
@@ -97,7 +97,7 @@
             </ListView.Header>
         </ListView>
 
-        <ProgressRing IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Width="36" Height="36" VerticalAlignment="Center" />
+        <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" />
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="420"
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">
