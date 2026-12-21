@@ -250,7 +250,7 @@
         <InfoBar x:Name="UpdateBar" Grid.Row="1" Grid.ColumnSpan="3" Severity="Informational" IsClosable="True"
                  VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="640" Margin="16">
             <InfoBar.ActionButton>
-                <Button x:Uid="UpdateRestart" Click="UpdateRestart_Click" />
+                <Button x:Uid="UpdateRestart" Click="UpdateRestart_Click" Style="{StaticResource PillPrimaryButtonStyle}" />
             </InfoBar.ActionButton>
         </InfoBar>
         <InfoBar x:Name="ErrorBar" Grid.Row="1" Grid.ColumnSpan="3" Severity="Error" IsClosable="True"

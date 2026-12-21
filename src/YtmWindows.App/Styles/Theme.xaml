@@ -67,6 +67,11 @@
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#26FFFFFF" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#14FFFFFF" />
 
+            <!-- Notices (update, errors) on the dark grey of the web's toasts -->
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#FF212121" />
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#FF212121" />
+            <SolidColorBrush x:Key="InfoBarBorderBrush" Color="Transparent" />
+
             <!-- Scroll bars grey as on the web (6E.2): the thin indicator and the thumb in grey, the track only a faint
                  strip while the bar is wide under the pointer, arrows dim -->
             <SolidColorBrush x:Key="ScrollBarPanningThumbBackground" Color="#FF717171" />
@@ -464,17 +469,21 @@
         <Setter Property="CornerRadius" Value="4" />
     </Style>
 
-    <!-- Hover on a tile cover: the cover darkens and a round play button shows bottom right, the menu top right -->
-    <SolidColorBrush x:Key="CoverShadeBrush" Color="#4D000000" />
+    <!-- Hover on a tile cover: the cover darkens towards the bottom, a round play button shows bottom right, the menu top right -->
+    <!-- As on the web (measured 2026-12-21): clear at the top, 65 % black at the bottom edge -->
+    <LinearGradientBrush x:Key="CoverShadeBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0.35" Color="#00000000" />
+        <GradientStop Offset="1" Color="#A6000000" />
+    </LinearGradientBrush>
     <Style x:Key="TilePlayButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Width" Value="40" />
         <Setter Property="Height" Value="40" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="CornerRadius" Value="20" />
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="Background" Value="#FFF1F1F1" />
-        <Setter Property="Foreground" Value="#FF030303" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="Background" Value="#99000000" />
+        <Setter Property="Foreground" Value="#FFFFFFFF" />
     </Style>
     <Style x:Key="TileMoreButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
         <Setter Property="Width" Value="32" />
