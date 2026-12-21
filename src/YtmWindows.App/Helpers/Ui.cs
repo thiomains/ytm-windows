@@ -69,8 +69,9 @@ public static class Ui
         _ => "\uE995",
     };
 
+    /// <summary>Icons that can be on (shuffle, repeat, like, queue): white when on, grey when off.</summary>
     public static Brush ActiveBrush(bool active) =>
-        (Brush)Application.Current.Resources[active ? "BrandTextBrush" : "TextFillColorPrimaryBrush"];
+        (Brush)Application.Current.Resources[active ? "YtmTextBrush" : "YtmTextSecondaryBrush"];
 
     public static Brush RepeatBrush(RepeatMode mode) => ActiveBrush(mode != RepeatMode.Off);
 

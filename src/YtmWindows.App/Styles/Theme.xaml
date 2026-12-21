@@ -21,6 +21,23 @@
             <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FF212121" />
             <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#FF030303" />
             <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="Transparent" />
+
+            <!-- Switches, check boxes and radio buttons that are on: YouTube blue -->
+            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#FF3EA6FF" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#FF65B8FF" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#FF2B8FE6" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FF030303" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FF030303" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FF030303" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#FF3EA6FF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#FF65B8FF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#FF2B8FE6" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FF030303" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FF030303" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FF030303" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#FF3EA6FF" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="#FF65B8FF" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="#FF2B8FE6" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
@@ -49,7 +66,6 @@
     <SolidColorBrush x:Key="YtmBlueBrush" Color="{StaticResource YtmBlueColor}" />
 
     <SolidColorBrush x:Key="BrandBrush" Color="#FFFF0033" />
-    <SolidColorBrush x:Key="BrandTextBrush" Color="#FFFF4F6F" />
 
     <!-- Runde, flache Knöpfe für die Wiedergabesteuerung -->
     <Style x:Key="TransportButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">

@@ -28,7 +28,7 @@
                 <Grid Width="40" Height="40" CornerRadius="4" Background="{ThemeResource ControlFillColorSecondaryBrush}">
                     <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
                     <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}">
-                        <FontIcon Glyph="&#xE995;" FontSize="16" Foreground="{StaticResource BrandTextBrush}" />
+                        <FontIcon Glyph="&#xE995;" FontSize="16" Foreground="{StaticResource YtmTextBrush}" />
                     </Grid>
                 </Grid>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">

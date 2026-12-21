@@ -41,7 +41,7 @@
                             <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource PageTitleStyle}"
                                        TextWrapping="Wrap" MaxLines="2" />
                             <TextBlock h:NameLinks.Artists="{x:Bind VM.AuthorArtists, Mode=OneWay}" FontSize="20" FontWeight="SemiBold"
-                                       Foreground="{StaticResource BrandTextBrush}" TextTrimming="CharacterEllipsis"
+                                       Foreground="{StaticResource YtmTextBrush}" TextTrimming="CharacterEllipsis"
                                        Visibility="{x:Bind h:Ui.VisibleIf(VM.Author), Mode=OneWay}" />
                             <TextBlock Text="{x:Bind VM.Meta, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}"
                                        Visibility="{x:Bind h:Ui.VisibleIf(VM.Meta), Mode=OneWay}" />
@@ -139,7 +139,7 @@
                         <TextBlock Text="{x:Bind Number, Mode=OneWay}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"
                                    Style="{StaticResource SecondaryTextStyle}"
                                    Visibility="{x:Bind h:Ui.Collapsed(IsPlaying), Mode=OneWay}" />
-                        <FontIcon Glyph="&#xE995;" FontSize="14" HorizontalAlignment="Right" Foreground="{StaticResource BrandTextBrush}"
+                        <FontIcon Glyph="&#xE995;" FontSize="14" HorizontalAlignment="Right" Foreground="{StaticResource YtmTextBrush}"
                                   Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}" />
                         <Grid Grid.Column="1" Width="40" Height="40" CornerRadius="4"
                               Background="{ThemeResource ControlFillColorSecondaryBrush}">

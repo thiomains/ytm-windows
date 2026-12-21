@@ -12,14 +12,15 @@
                 <styles:Templates />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- YouTube-Rot als Akzentfarbe statt der Systemfarbe -->
-            <Color x:Key="SystemAccentColor">#FFFF0033</Color>
-            <Color x:Key="SystemAccentColorLight1">#FFFF2E57</Color>
-            <Color x:Key="SystemAccentColorLight2">#FFFF4F6F</Color>
-            <Color x:Key="SystemAccentColorLight3">#FFFF7A91</Color>
-            <Color x:Key="SystemAccentColorDark1">#FFE0002D</Color>
-            <Color x:Key="SystemAccentColorDark2">#FFB80025</Color>
-            <Color x:Key="SystemAccentColorDark3">#FF8F001D</Color>
+            <!-- White accent as on music.youtube.com: primary buttons are white with black text, focus and selection
+                 are white. Red is kept for the progress line (YtmRed) and the logo only. -->
+            <Color x:Key="SystemAccentColor">#FFF1F1F1</Color>
+            <Color x:Key="SystemAccentColorLight1">#FFFFFFFF</Color>
+            <Color x:Key="SystemAccentColorLight2">#FFFFFFFF</Color>
+            <Color x:Key="SystemAccentColorLight3">#FFFFFFFF</Color>
+            <Color x:Key="SystemAccentColorDark1">#FFD9D9D9</Color>
+            <Color x:Key="SystemAccentColorDark2">#FFBDBDBD</Color>
+            <Color x:Key="SystemAccentColorDark3">#FF9E9E9E</Color>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

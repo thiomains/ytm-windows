@@ -65,7 +65,7 @@
                         <TextBlock Text="{x:Bind VM.TopSongsTitle, Mode=OneWay}" Style="{StaticResource ShelfTitleStyle}" />
                         <Button HorizontalAlignment="Right" Style="{StaticResource FlatButtonStyle}" Padding="12,5" Click="AllSongs_Click"
                                 Visibility="{x:Bind h:Ui.Visible(VM.HasMoreSongs), Mode=OneWay}">
-                            <TextBlock x:Uid="ShowAll" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrandTextBrush}" />
+                            <TextBlock x:Uid="ShowAll" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource YtmTextBrush}" />
                         </Button>
                     </Grid>
                     <ListView ItemsSource="{x:Bind VM.TopSongs}" SelectionMode="None" IsItemClickEnabled="True"
@@ -88,10 +88,12 @@
                                     <Grid Width="40" Height="40" CornerRadius="4"
                                           Background="{ThemeResource ControlFillColorSecondaryBrush}">
                                         <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
+                                        <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}">
+                                            <FontIcon Glyph="&#xE995;" FontSize="16" Foreground="{StaticResource YtmTextBrush}" />
+                                        </Grid>
                                     </Grid>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" MaxLines="1"
-                                                   Foreground="{x:Bind h:Ui.ActiveBrush(IsPlaying), Mode=OneWay}" />
+                                        <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                                         <Border Background="{ThemeResource ControlStrongFillColorDefaultBrush}" CornerRadius="2"
                                                 Padding="3,0" VerticalAlignment="Center" Visibility="{x:Bind h:Ui.Visible(IsExplicit)}">
                                             <TextBlock Text="E" FontSize="9" FontWeight="Bold"

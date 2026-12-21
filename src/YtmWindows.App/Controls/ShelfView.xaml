@@ -43,7 +43,7 @@
             </StackPanel>
             <Button x:Name="MoreButton" Grid.Column="1" Style="{StaticResource FlatButtonStyle}" Padding="12,5"
                     VerticalAlignment="Bottom" Click="MoreButton_Click">
-                <TextBlock x:Name="MoreText" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrandTextBrush}" />
+                <TextBlock x:Name="MoreText" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource YtmTextBrush}" />
             </Button>
             <StackPanel x:Name="Arrows" Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
                 <Button x:Uid="PreviousPage" x:Name="PrevButton" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
