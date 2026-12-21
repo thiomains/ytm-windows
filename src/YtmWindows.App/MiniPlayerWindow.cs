@@ -15,7 +15,7 @@ namespace YtmWindows.App;
 /// </summary>
 public sealed class MiniPlayerWindow : Window
 {
-    private const int WidthDips = 440, HeightDips = 168;
+    private const int WidthDips = 440, HeightDips = 160;
     private static MiniPlayerWindow? _instance;
     private static RectInt32? _lastPlace;
 

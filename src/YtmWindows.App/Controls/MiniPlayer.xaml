@@ -23,19 +23,20 @@
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" Margin="14,0,14,4" ColumnSpacing="14">
+        <!-- Cover and text column have the same height: title and artist at the top, the buttons on the cover's
+             bottom edge, the time at the right end of the button row. All buttons share one size. -->
+        <Grid Grid.Row="1" Margin="14,0,14,4" ColumnSpacing="14" VerticalAlignment="Center">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Grid Width="96" Height="96" VerticalAlignment="Top" CornerRadius="4"
-                  Background="{StaticResource YtmFill10Brush}">
+            <Grid Width="96" Height="96" CornerRadius="4" Background="{StaticResource YtmFill10Brush}">
                 <FontIcon Glyph="&#xEC4F;" FontSize="28" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <Image x:Name="Cover" Stretch="UniformToFill" />
             </Grid>
 
-            <Grid Grid.Column="1" RowSpacing="2">
+            <Grid Grid.Column="1" Height="96">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -43,49 +44,44 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Text="{x:Bind Player.Current.Title, Mode=OneWay}" FontSize="15" FontWeight="Medium"
-                           TextTrimming="CharacterEllipsis" MaxLines="1"
+                           Margin="0,-3,0,0" TextTrimming="CharacterEllipsis" MaxLines="1"
                            Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}" />
-                <TextBlock Grid.Row="1" Text="{x:Bind Player.Current.ArtistsText, Mode=OneWay}" FontSize="12"
-                           Style="{StaticResource SecondaryTextStyle}"
+                <TextBlock Grid.Row="1" Text="{x:Bind Player.Current.ArtistsText, Mode=OneWay}" FontSize="13"
+                           TextTrimming="CharacterEllipsis" MaxLines="1" Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}" />
                 <TextBlock x:Uid="NothingPlaying" Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.Collapsed(Player.HasTrack), Mode=OneWay}" />
 
-                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="-6,0,0,0">
-                    <Button x:Uid="Previous" Style="{StaticResource TransportButtonStyle}" Click="Previous_Click"
-                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
-                            >
-                        <FontIcon Glyph="&#xF8AC;" />
-                    </Button>
-                    <Button x:Uid="PlayPause" Style="{StaticResource PlayButtonStyle}" Click="PlayPause_Click"
-                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
-                            >
-                        <FontIcon Glyph="{x:Bind h:Ui.PlayGlyph(Player.IsPlaying), Mode=OneWay}" />
-                    </Button>
-                    <Button x:Uid="Next" Style="{StaticResource TransportButtonStyle}" Click="Next_Click"
-                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
-                            >
-                        <FontIcon Glyph="&#xF8AD;" />
-                    </Button>
-                    <Button x:Uid="Like" Style="{StaticResource TransportButtonStyle}" Click="Like_Click"
-                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
-                            >
-                        <FontIcon x:Name="LikeIcon" Glyph="&#xE8E1;" FontSize="14" />
-                    </Button>
-                    <Button x:Uid="BackToApp" Style="{StaticResource TransportButtonStyle}" Click="Expand_Click"
-                            >
-                        <FontIcon Glyph="&#xE73F;" FontSize="14" />
-                    </Button>
-                </StackPanel>
-
-                <Grid Grid.Row="3" Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}">
+                <!-- Margin -8: the first glyph lines up with the text above (button 36, glyph 20) -->
+                <Grid Grid.Row="3" Margin="-8,0,0,-2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <!-- "0:42 / 3:15" as in the player bar; the line itself runs along the bottom of the window -->
-                    <TextBlock FontSize="11" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button x:Uid="Previous" Style="{StaticResource TransportButtonStyle}" FontSize="18" Click="Previous_Click"
+                                IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+                            <FontIcon Glyph="&#xF8AC;" />
+                        </Button>
+                        <Button x:Uid="PlayPause" Style="{StaticResource TransportButtonStyle}" FontSize="18" Click="PlayPause_Click"
+                                IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+                            <FontIcon Glyph="{x:Bind h:Ui.PlayGlyph(Player.IsPlaying), Mode=OneWay}" />
+                        </Button>
+                        <Button x:Uid="Next" Style="{StaticResource TransportButtonStyle}" FontSize="18" Click="Next_Click"
+                                IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+                            <FontIcon Glyph="&#xF8AD;" />
+                        </Button>
+                        <Button x:Uid="Like" Style="{StaticResource TransportButtonStyle}" FontSize="18" Click="Like_Click"
+                                IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+                            <FontIcon x:Name="LikeIcon" Glyph="&#xE8E1;" />
+                        </Button>
+                        <Button x:Uid="BackToApp" Style="{StaticResource TransportButtonStyle}" FontSize="18" Click="Expand_Click">
+                            <FontIcon Glyph="&#xE73F;" />
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Style="{StaticResource SecondaryTextStyle}"
+                               Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}">
                         <Run Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" />
                         <Run Text="/" />
                         <Run Text="{x:Bind h:Ui.Time(Player.DurationSeconds), Mode=OneWay}" />
@@ -94,9 +90,9 @@
             </Grid>
         </Grid>
 
-        <!-- Red progress line at the bottom edge (6D.14), the same slider style as the player bar -->
+        <!-- Red progress line along the bottom edge, edge to edge (6D.14); 12 high to hit, the line sits at the bottom -->
         <Slider x:Uid="Position" x:Name="SeekSlider" Grid.Row="2" Style="{StaticResource ProgressLineSliderStyle}"
-                Height="16" Margin="-8,0,-16,-7" Minimum="0" StepFrequency="1" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
+                Height="12" Margin="0,0,0,-5" Minimum="0" StepFrequency="1" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
                 Maximum="{x:Bind Player.DurationSeconds, Mode=OneWay}" ValueChanged="Seek_ValueChanged" />
     </Grid>
 </UserControl>
