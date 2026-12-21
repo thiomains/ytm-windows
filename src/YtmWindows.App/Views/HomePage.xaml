@@ -10,7 +10,7 @@
 
     <Grid>
         <ScrollViewer x:Name="Scroller" ViewChanged="Scroller_ViewChanged">
-            <StackPanel Padding="30,0,30,32" SizeChanged="Content_SizeChanged">
+            <StackPanel Padding="0,0,0,32" h:PageLayout.Centered="True" SizeChanged="Content_SizeChanged">
                 <Grid Margin="6,28,0,14">
                     <TextBlock x:Uid="Home" Style="{StaticResource PageTitleStyle}" />
                     <Button x:Uid="Refresh" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource TransportButtonStyle}"

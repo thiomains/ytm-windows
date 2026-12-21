@@ -10,7 +10,7 @@
 
     <Grid>
         <ScrollViewer x:Name="Scroller">
-            <StackPanel Padding="30,0,30,32">
+            <StackPanel Padding="0,0,0,32" h:PageLayout.Centered="True">
                 <Grid Margin="6,28,0,18">
                     <StackPanel>
                         <TextBlock Text="{x:Bind VM.Subtitle, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}"

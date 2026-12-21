@@ -3,6 +3,7 @@
     x:Class="YtmWindows.App.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:YtmWindows.App.Helpers"
     Background="Transparent">
 
     <Page.Resources>
@@ -22,7 +23,8 @@
     </Page.Resources>
 
     <ScrollViewer>
-        <StackPanel MaxWidth="760" HorizontalAlignment="Left" Padding="36,28,36,36">
+        <Grid Padding="0,28,0,36" h:PageLayout.Centered="True">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
             <TextBlock x:Uid="Settings" Style="{StaticResource PageTitleStyle}" AutomationProperties.HeadingLevel="Level1" />
 
             <TextBlock x:Uid="Playback" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
@@ -204,5 +206,6 @@
                 </StackPanel>
             </Border>
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

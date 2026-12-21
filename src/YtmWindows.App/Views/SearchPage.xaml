@@ -11,7 +11,7 @@
 
     <Grid>
         <ScrollViewer x:Name="Scroller" ViewChanged="Scroller_ViewChanged">
-            <StackPanel Padding="30,0,30,32" SizeChanged="Content_SizeChanged">
+            <StackPanel Padding="0,0,0,32" h:PageLayout.Centered="True" SizeChanged="Content_SizeChanged">
                 <TextBlock Text="{x:Bind VM.Query, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" Margin="6,28,0,14" />
 
                 <!-- Filter-Pillen: Auswahl zeigt die Liste des Filters, erneuter Klick führt zurück zu „Alle“ -->
