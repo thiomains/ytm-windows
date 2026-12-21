@@ -229,7 +229,7 @@ class Transformer:
         out = {}
         for key, value in node.items():
             if key == "runs" and isinstance(value, list):
-                out[key] = [self.run(r) for r in value]
+                out[key] = self.runs(value)
             elif key in ("text", "simpleText", "content", "title") and isinstance(value, str):
                 out[key] = self.text(value)
             elif key in ("thumbnails", "sources") and isinstance(value, list) and all("url" in x for x in value):
@@ -244,6 +244,17 @@ class Transformer:
                 continue
             else:
                 out[key] = self.walk(value)
+        return out
+
+    def runs(self, runs):
+        # The sanitized fixtures replaced every part of a subtitle with "Info n" and lost the separators between
+        # them: keep only the first of such parts that follow each other without a separator
+        out = []
+        for r in runs:
+            placeholder = isinstance(r.get("text"), str) and re.fullmatch(r"Info \d+", r["text"])
+            if placeholder and out and not re.fullmatch(r"\s*[•&,]\s*", out[-1].get("text", "")):
+                continue
+            out.append(self.run(r))
         return out
 
     def run(self, run):
