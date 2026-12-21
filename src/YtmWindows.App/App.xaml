@@ -12,6 +12,31 @@
                 <styles:Templates />
             </ResourceDictionary.MergedDictionaries>
 
+            <!-- Fluent colours moved to the YouTube Music palette: flat, near black, white fills instead of grey cards -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#B3FFFFFF" />
+                    <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#FF909090" />
+                    <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="#FF717171" />
+
+                    <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="ControlFillColorDisabledBrush" Color="#0DFFFFFF" />
+                    <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#14FFFFFF" />
+
+                    <SolidColorBrush x:Key="ControlElevationBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FF212121" />
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#FF030303" />
+                    <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="Transparent" />
+
+                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
             <!-- YouTube-Rot als Akzentfarbe statt der Systemfarbe -->
             <Color x:Key="SystemAccentColor">#FFFF0033</Color>
             <Color x:Key="SystemAccentColorLight1">#FFFF2E57</Color>
