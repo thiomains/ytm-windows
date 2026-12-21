@@ -43,6 +43,22 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 The screenshots show the app's demo mode: every name, cover and lyric in them is made up.
 
+## Look
+
+The app follows the dark look of the YouTube Music website, built with native WinUI controls:
+
+- A near-black window with a side bar that collapses to icons, a search field in the title bar and
+  the player bar at the bottom with a thin red progress line
+- Album, playlist and home pages tinted with a colour wash taken from the cover
+- Tiles that show play and menu buttons on hover, song rows with thumbs and a menu, and moving bars
+  on the song that is playing
+- A now-playing page that slides up from the player bar, with up next, lyrics and related songs
+- Grey placeholders while a page loads, soft fades instead of sliding pages
+- Roboto for text and Outfit for headings, both under the SIL Open Font License and shipped with
+  the app (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md))
+
+It uses its own logo mark and no YouTube logos or brand fonts.
+
 ## Install
 
 Download `ytm-windows-win-x64-Setup.exe` (or `win-arm64` for ARM devices) from the
@@ -125,6 +141,11 @@ Done in 0.1.0:
 - [x] Settings, mini player, taskbar buttons, volume normalisation
 - [x] English and German user interface
 - [x] Installer and automatic updates
+
+Done after 0.1.0:
+
+- [x] A look modelled on the YouTube Music website (player bar at the bottom, colour washes,
+      hover buttons, loading placeholders)
 
 Next:
 

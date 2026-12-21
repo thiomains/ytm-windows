@@ -12,6 +12,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Setting "Play your queue before the rest of the list": songs from "Add to queue" then play right
   after the current song and the ones already queued, before the rest of the album, playlist or mix.
   Off by default, which keeps the previous order (after the list, before autoplay).
+- Loading placeholders: pages show grey, pulsing shapes while they load instead of a spinning ring.
+- Demo mode: `YTM_DEMO_DELAY=<ms>` holds every answer back to look at loading states.
+
+### Changed
+
+- New look modelled on the YouTube Music website: near-black window without Mica, Roboto and
+  Outfit fonts, white primary buttons and pills, YouTube blue switches.
+- The player bar moved to the bottom of the window, with a red progress line, a time tool tip and
+  a volume slider that opens on hover.
+- Own side bar that collapses to icons, search field and account in the title bar, and one library
+  page with chips for playlists, songs, albums, artists and subscriptions.
+- Tiles show play and menu buttons on hover; song rows show thumbs and a menu on hover and moving
+  bars on the song that is playing.
+- Album and playlist pages in two columns on wide windows, with a colour wash from the cover; the
+  home page has the wash too and no title.
+- Artist pages with a large header picture, Explore with entry tiles and chart places with trends,
+  search results with a top result card, and history grouped by day.
+- The now-playing page slides up from the player bar and shows where the queue was started from.
+- Settings, sign-in page, dialogs, menus, notices and the mini player in the same dark style.
+- Content is centred with a maximum width on wide windows; scroll bars are grey.
+- Pages fade in instead of sliding, covers fade in once loaded and hover effects blend in.
 
 ## [0.1.0] - 2026-12-21
 
