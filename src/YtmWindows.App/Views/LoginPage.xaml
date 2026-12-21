@@ -3,7 +3,7 @@
     x:Class="YtmWindows.App.Views.LoginPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Background="Transparent">
+    Background="{StaticResource YtmBackgroundBrush}">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -17,7 +17,8 @@
                 <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource BrandBrush}">
                     <FontIcon Glyph="&#xF5B0;" FontSize="9" Foreground="White" Margin="1,0,0,0" />
                 </Border>
-                <TextBlock Text="Music" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="Music" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
+                           FontFamily="{StaticResource YtmHeadingFont}" />
             </StackPanel>
         </Grid>
 
@@ -27,38 +28,37 @@
                 <Border Width="88" Height="88" CornerRadius="44" Background="{StaticResource BrandBrush}" HorizontalAlignment="Center">
                     <FontIcon Glyph="&#xF5B0;" FontSize="34" Foreground="White" Margin="5,0,0,0" />
                 </Border>
-                <TextBlock x:Uid="AppTitle" FontSize="28" FontWeight="SemiBold"
+                <TextBlock x:Uid="AppTitle" Style="{StaticResource HeadingTextStyle}" FontSize="32"
                            HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" />
                 <TextBlock x:Uid="LoginIntro" Style="{StaticResource SecondaryTextStyle}" MaxLines="0" TextWrapping="Wrap" TextAlignment="Center"
                            />
 
                 <InfoBar x:Name="MessageBar" IsClosable="True" Severity="Warning" />
 
-                <Button x:Name="SignInButton" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Center"
-                        Padding="28,10" Click="SignIn_Click" Margin="0,8,0,0">
+                <!-- White pill as on the web (6D.13) -->
+                <Button x:Name="SignInButton" Style="{StaticResource PillPrimaryButtonStyle}" HorizontalAlignment="Center"
+                        Height="44" Padding="28,0" CornerRadius="22" Click="SignIn_Click" Margin="0,8,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <FontIcon Glyph="&#xE77B;" FontSize="16" />
-                        <TextBlock x:Uid="SignInWithGoogle" FontWeight="SemiBold" />
+                        <TextBlock x:Uid="SignInWithGoogle" FontSize="15" FontWeight="Medium" />
                     </StackPanel>
                 </Button>
 
                 <HyperlinkButton x:Uid="PasteCookies" x:Name="AdvancedToggle"
-                                 HorizontalAlignment="Center" Click="AdvancedToggle_Click" />
+                                 HorizontalAlignment="Center" Foreground="{StaticResource YtmTextSecondaryBrush}" Click="AdvancedToggle_Click" />
                 <StackPanel x:Name="AdvancedPanel" Visibility="Collapsed" Spacing="8">
                     <TextBlock x:Uid="CookieHelp" Style="{StaticResource SecondaryTextStyle}" MaxLines="0" TextWrapping="Wrap" FontSize="12"
                                />
                     <TextBox x:Name="CookieBox" AcceptsReturn="True" TextWrapping="Wrap" Height="96"
                              PlaceholderText="SID=…; HSID=…; SAPISID=…" FontFamily="Consolas" FontSize="12" />
-                    <Button x:Uid="Apply" HorizontalAlignment="Right" Click="ApplyCookies_Click" />
+                    <Button x:Uid="Apply" HorizontalAlignment="Right" Style="{StaticResource PillButtonStyle}" Click="ApplyCookies_Click" />
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
 
         <!-- Google-Anmeldung im eingebetteten Edge (WebView2) -->
         <Grid x:Name="WebHost" Grid.Row="1" Visibility="Collapsed" Margin="16,0,16,16"
-              CornerRadius="8" BorderThickness="1"
-              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-              Background="{ThemeResource LayerFillColorDefaultBrush}">
+              CornerRadius="8" Background="{StaticResource YtmSurfaceBrush}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />

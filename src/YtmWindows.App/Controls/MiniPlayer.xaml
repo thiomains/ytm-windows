@@ -10,6 +10,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="36" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Zieh-Fläche der Titelleiste; Schließen-Knopf des Fensters liegt rechts darüber -->
@@ -22,14 +23,14 @@
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" Margin="14,0,14,12" ColumnSpacing="14">
+        <Grid Grid.Row="1" Margin="14,0,14,4" ColumnSpacing="14">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Grid Width="96" Height="96" VerticalAlignment="Top" CornerRadius="8"
-                  Background="{ThemeResource ControlFillColorSecondaryBrush}">
+            <Grid Width="96" Height="96" VerticalAlignment="Top" CornerRadius="4"
+                  Background="{StaticResource YtmFill10Brush}">
                 <FontIcon Glyph="&#xEC4F;" FontSize="28" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <Image x:Name="Cover" Stretch="UniformToFill" />
             </Grid>
@@ -41,7 +42,7 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="{x:Bind Player.Current.Title, Mode=OneWay}" FontSize="15" FontWeight="SemiBold"
+                <TextBlock Text="{x:Bind Player.Current.Title, Mode=OneWay}" FontSize="15" FontWeight="Medium"
                            TextTrimming="CharacterEllipsis" MaxLines="1"
                            Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}" />
                 <TextBlock Grid.Row="1" Text="{x:Bind Player.Current.ArtistsText, Mode=OneWay}" FontSize="12"
@@ -83,15 +84,19 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" FontSize="10"
-                               VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
-                    <Slider x:Uid="Position" x:Name="SeekSlider" Grid.Column="1" Margin="8,-6,8,-8" Minimum="0" StepFrequency="1"
-                            IsThumbToolTipEnabled="False" Maximum="{x:Bind Player.DurationSeconds, Mode=OneWay}"
-                            ValueChanged="Seek_ValueChanged" />
-                    <TextBlock Grid.Column="2" Text="{x:Bind h:Ui.Remaining(Player.PositionSeconds, Player.DurationSeconds), Mode=OneWay}"
-                               FontSize="10" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
+                    <!-- "0:42 / 3:15" as in the player bar; the line itself runs along the bottom of the window -->
+                    <TextBlock FontSize="11" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}">
+                        <Run Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" />
+                        <Run Text="/" />
+                        <Run Text="{x:Bind h:Ui.Time(Player.DurationSeconds), Mode=OneWay}" />
+                    </TextBlock>
                 </Grid>
             </Grid>
         </Grid>
+
+        <!-- Red progress line at the bottom edge (6D.14), the same slider style as the player bar -->
+        <Slider x:Uid="Position" x:Name="SeekSlider" Grid.Row="2" Style="{StaticResource ProgressLineSliderStyle}"
+                Height="16" Minimum="0" StepFrequency="1" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
+                Maximum="{x:Bind Player.DurationSeconds, Mode=OneWay}" ValueChanged="Seek_ValueChanged" />
     </Grid>
 </UserControl>

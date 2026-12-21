@@ -45,6 +45,16 @@ public static class PlaylistDialogs
         dialog.Resources["ContentDialogTopOverlay"] = surface;
         dialog.Resources["ContentDialogBorderBrush"] = new SolidColorBrush(Colors.Transparent);
         dialog.Resources["ContentDialogSeparatorBorderBrush"] = new SolidColorBrush(Colors.Transparent);
+        // Fields in the dialog: light fill without the Fluent bottom line, a thin white edge while typing (6D.13)
+        var fill = (Brush)Application.Current.Resources["YtmFill10Brush"];
+        var none = new SolidColorBrush(Colors.Transparent);
+        foreach (var key in new[] { "TextControlBackground", "TextControlBackgroundPointerOver", "ComboBoxBackground", "ComboBoxBackgroundPointerOver" })
+            dialog.Resources[key] = fill;
+        dialog.Resources["TextControlBackgroundFocused"] = surface;
+        foreach (var key in new[] { "TextControlBorderBrush", "TextControlBorderBrushPointerOver", "TextControlElevationBorderBrush", "ComboBoxBorderBrush", "ComboBoxBorderBrushPointerOver" })
+            dialog.Resources[key] = none;
+        dialog.Resources["TextControlBorderBrushFocused"] = dialog.Resources["TextControlElevationBorderFocusedBrush"] =
+            (Brush)Application.Current.Resources["YtmStroke20Brush"];
     }
 
     /// <summary>
