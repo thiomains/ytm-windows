@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-21
+
+### Fixed
+
+- The app no longer hangs and closes when the pointer moves over buttons after opening the player page
+  (or over hover buttons in lists): button hover effects and fades no longer use a WinUI animation that crashed.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
@@ -64,6 +71,7 @@ First public release.
 - Automatic updates from GitHub releases, installed on restart or when the app closes; can be turned
   off in the settings.
 
-[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/thiomains/ytm-windows/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/thiomains/ytm-windows/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/thiomains/ytm-windows/releases/tag/v0.1.0
