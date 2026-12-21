@@ -16,8 +16,10 @@ namespace YtmWindows.App;
 
 public partial class App : Application
 {
+    /// <summary>Data folder; <c>YTM_DATA_DIR</c> points it elsewhere, e.g. to test with a second account.</summary>
     public static string DataDirectory { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YtmWindows");
+        Environment.GetEnvironmentVariable("YTM_DATA_DIR") is { Length: > 0 } custom ? Path.GetFullPath(custom)
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YtmWindows");
 
     /// <summary>Version from Directory.Build.props, without the commit hash the SDK appends.</summary>
     public static string Version { get; } =
