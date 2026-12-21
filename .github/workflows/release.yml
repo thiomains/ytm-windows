@@ -14,6 +14,7 @@ jobs:
   build:
     runs-on: windows-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - platform: x64
@@ -31,6 +32,7 @@ jobs:
         run: |
           $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
           if ("v$version" -ne "${{ github.ref_name }}") {
+            Write-Host "::error::Tag ${{ github.ref_name }} does not match version $version in Directory.Build.props"
             Write-Error "Tag ${{ github.ref_name }} does not match version $version in Directory.Build.props"
             exit 1
           }
@@ -52,28 +54,50 @@ jobs:
           $sdk = Get-ChildItem "$env:USERPROFILE/.nuget/packages/microsoft.windowsappsdk" -Directory | Select-Object -First 1
           Copy-Item "$($sdk.FullName)/license.txt" publish/LICENSE-WindowsAppSDK.txt
 
+      - name: Install vpk
+        shell: pwsh
+        run: |
+          dotnet tool install --global vpk --version ${{ env.VPK_VERSION }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "$env:USERPROFILE\.dotnet\tools" | Out-File $env:GITHUB_PATH -Append -Encoding utf8
+
+      # The previous release lets vpk build a small delta update; there is none before the first release.
+      - name: Download previous release
+        shell: pwsh
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          vpk download github --repoUrl "${{ github.server_url }}/${{ github.repository }}"
+          --channel ${{ matrix.rid }} --token $env:GH_TOKEN -o releases
+
       # Velopack builds Setup.exe, the portable zip, the update packages and the release feed of the channel.
       # The channel is the runtime, so an installed app only ever updates to its own architecture.
       - name: Package with Velopack
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           $version = "${{ github.ref_name }}".TrimStart('v')
-          dotnet tool install -g vpk --version ${{ env.VPK_VERSION }}
-          # The previous release lets vpk build a small delta update; there is none before the first release.
-          vpk download github --repoUrl "${{ github.server_url }}/${{ github.repository }}" --channel ${{ matrix.rid }} --token $env:GH_TOKEN -o releases
-          if ($LASTEXITCODE -ne 0) { Write-Host "No previous release, building full packages only" }
-          vpk pack --packId ytm-windows --packVersion $version --packDir publish `
+          $output = vpk pack --packId ytm-windows --packVersion $version --packDir publish `
             --mainExe YtmWindows.exe --packTitle "YTM for Windows" --packAuthors thiomains `
-            --icon src/YtmWindows.App/Assets/AppIcon.ico --channel ${{ matrix.rid }} --runtime ${{ matrix.rid }} -o releases
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # Only the files of this version are uploaded; the downloaded package is already on its release.
-          $old = Get-ChildItem releases -Filter *.nupkg | Where-Object { $_.Name -notlike "*-$version-*" }
-          $old | Remove-Item
-          Get-ChildItem releases | ForEach-Object {
+            --icon src/YtmWindows.App/Assets/AppIcon.ico --channel ${{ matrix.rid }} --runtime ${{ matrix.rid }} -o releases 2>&1
+          $output | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0) {
+            # Annotations are visible without signing in, unlike the log.
+            $output | Select-Object -Last 8 | ForEach-Object { Write-Host "::error::$_" }
+            exit $LASTEXITCODE
+          }
+
+      - name: Keep only this version and add checksums
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          # The downloaded package of the previous version is already attached to its own release.
+          Get-ChildItem releases -Filter *.nupkg | Where-Object { $_.Name -notlike "*-$version-*" } | Remove-Item
+          $sums = Get-ChildItem releases -File | ForEach-Object {
             (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + "  " + $_.Name
-          } | Out-File releases/SHA256SUMS-${{ matrix.rid }}.txt -Encoding ascii
+          }
+          $sums | Out-File "releases/SHA256SUMS-${{ matrix.rid }}.txt" -Encoding ascii
+          Get-ChildItem releases | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
