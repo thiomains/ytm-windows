@@ -19,12 +19,17 @@ public interface IUpdateClient
     void ApplyOnExit();
 }
 
-/// <summary><see cref="IUpdateClient"/> backed by Velopack, reading releases from GitHub.</summary>
+/// <summary>
+/// <see cref="IUpdateClient"/> backed by Velopack, reading releases from GitHub. For testing, the environment variable
+/// <c>YTM_UPDATE_SOURCE</c> can name a local folder with packages made by <c>vpk pack</c> instead.
+/// </summary>
 public sealed class VelopackUpdateClient : IUpdateClient
 {
     public const string RepositoryUrl = "https://github.com/thiomains/ytm-windows";
 
-    private readonly UpdateManager _manager = new(new GithubSource(RepositoryUrl, accessToken: null, prerelease: false));
+    private readonly UpdateManager _manager = new(Environment.GetEnvironmentVariable("YTM_UPDATE_SOURCE") is { Length: > 0 } local
+        ? new SimpleFileSource(new DirectoryInfo(local))
+        : new GithubSource(RepositoryUrl, accessToken: null, prerelease: false));
     private UpdateInfo? _downloaded;
 
     public bool IsInstalled => _manager.IsInstalled && !_manager.IsPortable;
