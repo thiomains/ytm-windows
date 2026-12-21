@@ -165,6 +165,10 @@
         <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
     </Style>
     <!-- Sort pill of the library ("Recent activity ⌄"): the drop-down keeps its own template, only the look changes -->
+    <!-- Chart trend arrows (Explore, Charts) -->
+    <SolidColorBrush x:Key="TrendUpBrush" Color="#FF2BA640" />
+    <SolidColorBrush x:Key="TrendDownBrush" Color="#FFFF4E45" />
+
     <Style x:Key="PillDropDownButtonStyle" TargetType="DropDownButton">
         <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
         <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />

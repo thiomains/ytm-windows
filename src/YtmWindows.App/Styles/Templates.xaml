@@ -85,11 +85,18 @@
               Background="{x:Bind h:Ui.HoverFill(IsHovered), Mode=OneWay}"
               PointerEntered="Row_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="48" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Grid Width="48" Height="48" CornerRadius="{x:Bind h:Ui.CoverRadius(IsArtist, 48)}"
+            <!-- Charts: place with the trend below (▲ green, ▼ red, • grey) -->
+            <StackPanel Width="28" VerticalAlignment="Center" Visibility="{x:Bind h:Ui.VisibleIf(Rank)}">
+                <TextBlock Text="{x:Bind Rank}" FontSize="16" FontWeight="Medium" HorizontalAlignment="Center" />
+                <TextBlock Text="{x:Bind TrendMark}" FontSize="10" HorizontalAlignment="Center" Foreground="{x:Bind TrendBrush}"
+                           AutomationProperties.Name="{x:Bind TrendName}" />
+            </StackPanel>
+            <Grid Grid.Column="1" Width="48" Height="48" CornerRadius="{x:Bind h:Ui.CoverRadius(IsArtist, 48)}"
                   Background="{StaticResource YtmFill10Brush}">
                 <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="16" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <Image Source="{x:Bind SmallCover}" Stretch="UniformToFill" />
@@ -97,12 +104,12 @@
                     <FontIcon Glyph="&#xF5B0;" FontSize="18" Foreground="{StaticResource YtmTextBrush}" />
                 </Grid>
             </Grid>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <StackPanel Grid.Column="2" VerticalAlignment="Center">
                 <TextBlock Text="{x:Bind Title}" FontSize="16" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <TextBlock Text="{x:Bind Subtitle}" FontSize="14" Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />
             </StackPanel>
-            <Grid Grid.Column="2" MinWidth="40">
+            <Grid Grid.Column="3" MinWidth="40">
                 <TextBlock Text="{x:Bind Duration}" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Right"
                            Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.Collapsed(IsHovered), Mode=OneWay}" />
@@ -126,9 +133,19 @@
 
     <!-- Stimmungen, Genres und Einstiege von Entdecken: Knopf mit farbigem Streifen links -->
     <DataTemplate x:Key="GenreTemplate" x:DataType="vm:ShelfItemViewModel">
-        <Grid Width="210" Height="52" Margin="6" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+        <Grid Width="210" Height="52" Margin="6" CornerRadius="8" Background="{StaticResource YtmFill10Brush}">
             <Border Width="6" HorizontalAlignment="Left" Background="{x:Bind GenreBrush}" />
             <TextBlock Text="{x:Bind Title}" Margin="22,0,12,0" VerticalAlignment="Center" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" MaxLines="1" />
+        </Grid>
+    </DataTemplate>
+
+    <!-- Entries at the top of Explore (New releases, Charts, Moods & genres): large light tiles, symbol top left, text bottom left -->
+    <DataTemplate x:Key="EntryTemplate" x:DataType="vm:ShelfItemViewModel">
+        <Grid Width="300" Height="104" Margin="6" Padding="18,16" CornerRadius="8" Background="{StaticResource YtmFill10Brush}">
+            <FontIcon Glyph="{x:Bind EntryGlyph}" FontSize="22" HorizontalAlignment="Left" VerticalAlignment="Top"
+                      Foreground="{StaticResource YtmTextBrush}" />
+            <TextBlock Text="{x:Bind Title}" FontSize="16" FontWeight="Medium" VerticalAlignment="Bottom"
                        TextTrimming="CharacterEllipsis" MaxLines="1" />
         </Grid>
     </DataTemplate>
@@ -136,5 +153,6 @@
     <s:TileTemplateSelector x:Key="TileTemplateSelector"
                             Square="{StaticResource TileSquareTemplate}"
                             Round="{StaticResource TileRoundTemplate}"
-                            Genre="{StaticResource GenreTemplate}" />
+                            Genre="{StaticResource GenreTemplate}"
+                            Entry="{StaticResource EntryTemplate}" />
 </ResourceDictionary>

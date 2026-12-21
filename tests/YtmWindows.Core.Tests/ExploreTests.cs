@@ -48,6 +48,28 @@ public class ExploreTests
     }
 
     [Fact]
+    public void Top_songs_carry_their_chart_place_and_trend()
+    {
+        var page = Page("explore.json");
+        var songs = page.Shelves.First(s => s.Title == "Top-Songs").Items.OfType<SongItem>().ToList();
+        Assert.NotEmpty(songs);
+        Assert.Equal("1", songs[0].Rank);
+        Assert.All(songs, s => Assert.NotNull(s.Trend));
+        // Rows outside charts have neither
+        var releases = Page("new_releases.json").Shelves.SelectMany(s => s.Items).OfType<SongItem>();
+        Assert.All(releases, s => Assert.Null(s.Rank));
+    }
+
+    [Fact]
+    public void Chart_rows_know_up_down_and_unchanged()
+    {
+        var songs = Page("charts.json").Shelves.SelectMany(s => s.Items).Where(s => s.Rank is not null).ToList(); // artists here
+        Assert.Contains(songs, s => s.Trend == ChartTrend.Up);
+        Assert.Contains(songs, s => s.Trend == ChartTrend.Down);
+        Assert.Contains(songs, s => s.Trend == ChartTrend.Same);
+    }
+
+    [Fact]
     public void New_releases_have_albums_and_videos_with_more_links()
     {
         var page = Page("new_releases.json");

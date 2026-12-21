@@ -80,6 +80,44 @@ public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
     /// <summary>Stimmung, Genre oder Einstieg von Entdecken: ein Knopf mit Farbstreifen statt einer Kachel (3D).</summary>
     public bool IsGenre => Genre is not null;
 
+    /// <summary>Entry at the top of Explore (no colour, with a symbol): drawn as a large tile (6D.9).</summary>
+    public bool IsEntry => Genre is { Color: 0, Icon: not null };
+
+    /// <summary>Symbol of an Explore entry from the icon type of the answer.</summary>
+    public string EntryGlyph => Genre?.Icon switch
+    {
+        "MUSIC_NEW_RELEASE" => "\uE8D6",
+        "TRENDING_UP" => "\uE9D2",
+        "STICKER_EMOTICON" => "\uE76E",
+        _ => "\uE8B9",
+    };
+
+    /// <summary>Place in a chart, null elsewhere.</summary>
+    public string? Rank => Item.Rank;
+
+    public string TrendMark => Item.Trend switch
+    {
+        ChartTrend.Up => "\u25B2",
+        ChartTrend.Down => "\u25BC",
+        ChartTrend.Same => "\u25CF",
+        _ => "",
+    };
+
+    public Brush TrendBrush => Item.Trend switch
+    {
+        ChartTrend.Up => Ui.AppBrush("TrendUpBrush"),
+        ChartTrend.Down => Ui.AppBrush("TrendDownBrush"),
+        _ => Ui.AppBrush("YtmTextTertiaryBrush"),
+    };
+
+    public string TrendName => Item.Trend switch
+    {
+        ChartTrend.Up => Loc.Get("Trend_Up"),
+        ChartTrend.Down => Loc.Get("Trend_Down"),
+        ChartTrend.Same => Loc.Get("Trend_Same"),
+        _ => "",
+    };
+
     /// <summary>Farbstreifen des Knopfs; die Einstiege oben auf Entdecken (ohne Farbe) tragen das Rot der App.</summary>
     public Brush GenreBrush => Genre is { Color: not 0 } g
         ? new SolidColorBrush(Windows.UI.Color.FromArgb((byte)(g.Color >> 24), (byte)(g.Color >> 16), (byte)(g.Color >> 8), (byte)g.Color))

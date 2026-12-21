@@ -147,6 +147,12 @@ public sealed record HistoryGroup(string Title, IReadOnlyList<Track> Tracks);
 /// <summary>Ein Eintrag in einem Regal: entweder ein abspielbarer Titel oder eine Kachel mit eigener Seite.</summary>
 public abstract record ShelfItem
 {
+    /// <summary>Place in a chart (Explore, Charts), e.g. "1"; null outside charts.</summary>
+    public string? Rank { get; init; }
+
+    /// <summary>Movement in the chart since last week, if the chart shows it.</summary>
+    public ChartTrend? Trend { get; init; }
+
     /// <summary>„An Kurzwahl anpinnen“ und „Kein Interesse“ aus dem Menü des Eintrags (Startseite), sonst null.</summary>
     public ItemFeedback? Feedback { get; init; }
 }
@@ -168,6 +174,9 @@ public sealed record ItemFeedback(
 }
 
 public sealed record SongItem(Track Track) : ShelfItem;
+
+/// <summary>Arrow next to a chart place: up (green), down (red) or unchanged (grey dot).</summary>
+public enum ChartTrend { Same, Up, Down }
 
 /// <param name="PlayPlaylistId">Playlist, die der Abspiel-Knopf auf der Kachel startet (falls vorhanden).</param>
 public sealed record TileItem(LibraryItem Item, string? PlayPlaylistId = null) : ShelfItem

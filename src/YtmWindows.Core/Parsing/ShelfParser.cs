@@ -162,9 +162,23 @@ public static partial class MusicParser
         if (wrapper.P("musicResponsiveListItemRenderer") is { } row)
         {
             // Zeile mit Browse-Ziel = Album/Playlist/Künstler, sonst ein Titel
-            if (row.P("navigationEndpoint").BrowseId() is not null)
-                return ParseTile(row) is { } tile ? new TileItem(tile, PlayPlaylistId(row.P("overlay"))) : null;
-            return ParseTrack(row) is { } t ? new SongItem(t) : null;
+            ShelfItem? item = row.P("navigationEndpoint").BrowseId() is not null
+                ? ParseTile(row) is { } tile ? new TileItem(tile, PlayPlaylistId(row.P("overlay"))) : null
+                : ParseTrack(row) is { } t ? new SongItem(t) : null;
+            if (item is null) return null;
+            // Charts: place and arrow in their own column (musicCustomIndexColumnRenderer)
+            var index = row.P("customIndexColumn").P("musicCustomIndexColumnRenderer");
+            return item with
+            {
+                Rank = index.P("text").Text(),
+                Trend = index.P("icon").P("iconType").Str() switch
+                {
+                    "ARROW_DROP_UP" => ChartTrend.Up,
+                    "ARROW_DROP_DOWN" => ChartTrend.Down,
+                    "ARROW_CHART_NEUTRAL" => ChartTrend.Same,
+                    _ => null,
+                },
+            };
         }
         if (wrapper.P("lockupViewModel") is { } lockup)
             return ParseLockup(lockup);

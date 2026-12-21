@@ -65,9 +65,11 @@ public sealed partial class TileTemplateSelector : DataTemplateSelector
     public DataTemplate? Square { get; set; }
     public DataTemplate? Round { get; set; }
     public DataTemplate? Genre { get; set; }
+    public DataTemplate? Entry { get; set; }
 
     protected override DataTemplate? SelectTemplateCore(object item) => item switch
     {
+        ShelfItemViewModel { IsEntry: true } => Entry,
         ShelfItemViewModel { IsGenre: true } => Genre,
         TileViewModel { IsArtist: true } => Round,
         _ => Square,
