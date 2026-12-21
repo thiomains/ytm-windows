@@ -269,6 +269,18 @@ Dabei werden Anmeldung, Einstellungen und das heruntergeladene yt-dlp in
 entfernt.
 
 Wähle Nein, um sie für eine spätere Installation zu behalten.</value></data>
+  <data name="Updates.Text" xml:space="preserve"><value>Updates</value></data>
+  <data name="AutoUpdateSetting.Header" xml:space="preserve"><value>Automatisch aktualisieren</value></data>
+  <data name="AutoUpdateSetting.OnContent" xml:space="preserve"><value>An</value></data>
+  <data name="AutoUpdateSetting.OffContent" xml:space="preserve"><value>Aus</value></data>
+  <data name="UpdateCheck.Content" xml:space="preserve"><value>Jetzt suchen</value></data>
+  <data name="UpdateRestart.Content" xml:space="preserve"><value>Jetzt neu starten</value></data>
+  <data name="Update_Hint" xml:space="preserve"><value>Neue Versionen werden im Hintergrund geladen und beim Neustart oder Schließen der App installiert.</value></data>
+  <data name="Update_NotInstalled" xml:space="preserve"><value>Updates gibt es nur in der installierten App. Diese Kopie ist portabel oder ein Entwickler-Build.</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Suche nach Updates …</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Du hast die neueste Version ({0}).</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Die Suche nach Updates hat nicht geklappt. Versuch es später noch einmal.</value></data>
+  <data name="Update_Ready" xml:space="preserve"><value>Version {0} ist bereit. Starte neu, um sie zu verwenden.</value></data>
   <data name="SignOutHint.Text" xml:space="preserve"><value>Danach musst du dich wieder anmelden.</value></data>
   <data name="SignOutMenuFlyoutItem.Text" xml:space="preserve"><value>Abmelden</value></data>
   <data name="SongsNav.Content" xml:space="preserve"><value>Titel</value></data>

@@ -39,6 +39,8 @@ public sealed record AppSettings
     public double Volume { get; init; } = 80;
     /// <summary>Miniplayer liegt über anderen Fenstern.</summary>
     public bool MiniPlayerOnTop { get; init; } = true;
+    /// <summary>Look for new releases in the background and download them (installed app only).</summary>
+    public bool AutoUpdate { get; init; } = true;
 
     /// <summary>Ungültige Werte (z. B. aus einer von Hand bearbeiteten Datei) auf Standard zurücksetzen.</summary>
     public AppSettings Sanitized() => this with

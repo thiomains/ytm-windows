@@ -15,6 +15,7 @@ using YtmWindows.Core;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
 using YtmWindows.Core.Settings;
+using YtmWindows.Core.Updates;
 
 namespace YtmWindows.App.Views;
 
@@ -23,6 +24,7 @@ public sealed partial class ShellPage : Page
     private readonly PlaybackService _playback = App.Services.GetRequiredService<PlaybackService>();
     private readonly LikeService _likes = App.Services.GetRequiredService<LikeService>();
     private readonly YouTubeMusicApi _api = App.Services.GetRequiredService<YouTubeMusicApi>();
+    private readonly UpdateService _updates = App.Services.GetRequiredService<UpdateService>();
     private readonly DispatcherQueueTimer _errorTimer;
     private bool _syncingSelection;
 
@@ -195,14 +197,27 @@ public sealed partial class ShellPage : Page
         _playback.Error += OnPlaybackError;
         _playback.PropertyChanged += OnPlaybackChanged;
         _likes.Failed += OnLikeFailed;
+        _updates.UpdateReady += OnUpdateReady;
+        if (_updates.ReadyVersion is { } ready) ShowUpdate(ready);
         UpdateTitleBar();
     }
+
+    private void OnUpdateReady(object? sender, string version) => DispatcherQueue.TryEnqueue(() => ShowUpdate(version));
+
+    private void ShowUpdate(string version)
+    {
+        UpdateBar.Message = Loc.Get("Update_Ready", version);
+        UpdateBar.IsOpen = true;
+    }
+
+    private void UpdateRestart_Click(object sender, RoutedEventArgs e) => _updates.ApplyAndRestart();
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         _playback.Error -= OnPlaybackError;
         _playback.PropertyChanged -= OnPlaybackChanged;
         _likes.Failed -= OnLikeFailed;
+        _updates.UpdateReady -= OnUpdateReady;
         VM.Playlists.CollectionChanged -= OnPlaylistsChanged;
         if (Current == this) Current = null;
     }

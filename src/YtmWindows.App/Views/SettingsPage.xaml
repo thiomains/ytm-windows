@@ -129,6 +129,23 @@
                               Toggled="OnTop_Toggled" />
             </Border>
 
+            <TextBlock x:Uid="Updates" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <ToggleSwitch x:Uid="AutoUpdateSetting" x:Name="AutoUpdateSwitch" Toggled="AutoUpdate_Toggled" />
+                        <TextBlock x:Name="UpdateStatus" FontSize="12" TextWrapping="Wrap" MaxLines="3"
+                                   Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                    <Button x:Uid="UpdateCheck" x:Name="UpdateButton" Grid.Column="1" VerticalAlignment="Center"
+                            Click="UpdateCheck_Click" />
+                </Grid>
+            </Border>
+
             <TextBlock x:Uid="StorageAndAccount" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
             <Border Style="{StaticResource CardStyle}">
                 <Grid ColumnSpacing="16">

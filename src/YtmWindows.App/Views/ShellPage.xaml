@@ -192,6 +192,12 @@
         </Grid>
 
         <!-- Meldungen über allem, auch über „Jetzt läuft“ -->
+        <InfoBar x:Name="UpdateBar" Grid.Row="1" Grid.ColumnSpan="2" Severity="Informational" IsClosable="True"
+                 VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="640" Margin="16">
+            <InfoBar.ActionButton>
+                <Button x:Uid="UpdateRestart" Click="UpdateRestart_Click" />
+            </InfoBar.ActionButton>
+        </InfoBar>
         <InfoBar x:Name="ErrorBar" Grid.Row="1" Grid.ColumnSpan="2" Severity="Error" IsClosable="True"
                  VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="640" Margin="16" />
     </Grid>

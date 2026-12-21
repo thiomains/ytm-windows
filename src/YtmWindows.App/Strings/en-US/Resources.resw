@@ -268,6 +268,18 @@ This removes your sign-in, settings and the downloaded yt-dlp in
 {0}
 
 Choose No to keep them for a later installation.</value></data>
+  <data name="Updates.Text" xml:space="preserve"><value>Updates</value></data>
+  <data name="AutoUpdateSetting.Header" xml:space="preserve"><value>Update automatically</value></data>
+  <data name="AutoUpdateSetting.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="AutoUpdateSetting.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="UpdateCheck.Content" xml:space="preserve"><value>Check now</value></data>
+  <data name="UpdateRestart.Content" xml:space="preserve"><value>Restart now</value></data>
+  <data name="Update_Hint" xml:space="preserve"><value>New versions are downloaded in the background and installed when you restart or close the app.</value></data>
+  <data name="Update_NotInstalled" xml:space="preserve"><value>Updates only work in the installed app. This copy is a portable or developer build.</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>You have the latest version ({0}).</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Could not check for updates. Try again later.</value></data>
+  <data name="Update_Ready" xml:space="preserve"><value>Version {0} is ready. Restart to use it.</value></data>
   <data name="SignOutHint.Text" xml:space="preserve"><value>You will have to sign in again afterwards.</value></data>
   <data name="SignOutMenuFlyoutItem.Text" xml:space="preserve"><value>Sign out</value></data>
   <data name="SongsNav.Content" xml:space="preserve"><value>Songs</value></data>

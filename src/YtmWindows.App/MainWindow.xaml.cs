@@ -14,6 +14,7 @@ using YtmWindows.App.Views;
 using YtmWindows.Core;
 using YtmWindows.Core.Auth;
 using YtmWindows.Core.Models;
+using YtmWindows.Core.Updates;
 
 namespace YtmWindows.App;
 
@@ -37,6 +38,7 @@ public sealed partial class MainWindow : Window
         {
             MiniPlayerWindow.CloseSilently();
             _taskbarButtons?.Dispose();
+            App.Services.GetRequiredService<UpdateService>().ApplyOnExit();
         };
         // Zurück/Wiedergabe/Weiter in der Fenstervorschau der Taskleiste
         _taskbarButtons = new TaskbarButtons(Win32Interop.GetWindowFromWindowId(AppWindow.Id),

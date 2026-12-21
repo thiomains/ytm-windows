@@ -10,6 +10,7 @@ using YtmWindows.Core.Auth;
 using YtmWindows.Core.InnerTube;
 using YtmWindows.Core.Settings;
 using YtmWindows.Core.Streams;
+using YtmWindows.Core.Updates;
 
 namespace YtmWindows.App;
 
@@ -56,6 +57,7 @@ public partial class App : Application
         MainWindow = new MainWindow();
         MainWindow.Activate();
         _ = MainWindow.StartAsync();
+        _ = Services.GetRequiredService<UpdateService>().RunAsync(CancellationToken.None);
     }
 
     private static ServiceProvider ConfigureServices()
@@ -70,6 +72,11 @@ public partial class App : Application
         { Timeout = TimeSpan.FromSeconds(30) });
 
         s.AddSingleton(_ => new SettingsStore(Path.Combine(DataDirectory, "settings.json")));
+        s.AddSingleton(sp =>
+        {
+            var settings = sp.GetRequiredService<SettingsStore>();
+            return new UpdateService(new VelopackUpdateClient(), () => settings.Current.AutoUpdate);
+        });
         s.AddSingleton<ISessionStore>(_ => new DpapiSessionStore(Path.Combine(DataDirectory, "session.bin")));
         s.AddSingleton<SessionService>();
         s.AddSingleton(sp =>

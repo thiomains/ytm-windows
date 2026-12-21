@@ -8,6 +8,7 @@ using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
 using YtmWindows.Core.Settings;
 using YtmWindows.Core.Streams;
+using YtmWindows.Core.Updates;
 
 namespace YtmWindows.App.Views;
 
@@ -61,6 +62,7 @@ public sealed partial class SettingsPage : Page
         Show(_settings.Current);
         DataPath.Text = App.DataDirectory;
         VersionText.Text = Loc.Get("Settings_Version", App.Version);
+        ShowUpdateState();
         AccountText.Text = App.Services.GetRequiredService<ShellViewModel>().Account?.Name is { Length: > 0 } name
             ? Loc.Get("Settings_SignedInAs", name) : Loc.Get("Settings_Account");
         _loading = false;
@@ -79,6 +81,40 @@ public sealed partial class SettingsPage : Page
         ReportSwitch.IsOn = s.ReportPlayback;
         PrefetchSwitch.IsOn = s.PrefetchHome;
         OnTopSwitch.IsOn = s.MiniPlayerOnTop;
+        AutoUpdateSwitch.IsOn = s.AutoUpdate;
+    }
+
+    private void ShowUpdateState()
+    {
+        var updates = App.Services.GetRequiredService<UpdateService>();
+        AutoUpdateSwitch.IsEnabled = UpdateButton.IsEnabled = updates.IsInstalled;
+        UpdateStatus.Text = !updates.IsInstalled ? Loc.Get("Update_NotInstalled")
+            : updates.ReadyVersion is { } v ? Loc.Get("Update_Ready", v)
+            : Loc.Get("Update_Hint");
+    }
+
+    private void AutoUpdate_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { AutoUpdate = AutoUpdateSwitch.IsOn });
+
+    private async void UpdateCheck_Click(object sender, RoutedEventArgs e)
+    {
+        var updates = App.Services.GetRequiredService<UpdateService>();
+        if (updates.ReadyVersion is not null)
+        {
+            updates.ApplyAndRestart();
+            return;
+        }
+        UpdateButton.IsEnabled = false;
+        UpdateStatus.Text = Loc.Get("Update_Checking");
+        var result = await updates.CheckNowAsync();
+        UpdateButton.IsEnabled = true;
+        UpdateStatus.Text = result switch
+        {
+            UpdateCheckResult.Ready => Loc.Get("Update_Ready", updates.ReadyVersion),
+            UpdateCheckResult.UpToDate => Loc.Get("Update_UpToDate", App.Version),
+            UpdateCheckResult.Failed => Loc.Get("Update_Failed"),
+            _ => Loc.Get("Update_NotInstalled"),
+        };
+        if (result == UpdateCheckResult.Ready) UpdateButton.Content = Loc.Get("UpdateRestart.Content");
     }
 
     private void Change(Func<AppSettings, AppSettings> change)
