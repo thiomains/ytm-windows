@@ -103,6 +103,13 @@ Building blocks:
   that `TrackListPage.Place` moves between the two hosts. Actions that used to be separate buttons (artist page,
   edit, delete, sort, share) are in the ⋮ menu next to play.
 - The player page slides up from the player bar; `PlaybackService.SourceTitle` names the list it plays from.
+- Motion (`Helpers/Fade`): `h:Fade.Toggle="True"` on an element whose Visibility changes on hover fades it in and
+  out in 100 ms (implicit show and hide animations); `h:Fade.Image="True"` on an `Image` fades the picture in once
+  it has loaded; `ShellPage` fades every new page in (pages navigate with `SuppressNavigationTransitionInfo`).
+  Row hover fills blend with a `BrushTransition`.
+- Loading: `Controls/LoadingSkeleton` (kinds `Shelves`, `Tiles`, `Rows`) shows grey pulsing shapes while
+  `IsActive`; pages bind it to `VM.IsLoading` instead of a `ProgressRing`. It centres itself like the page
+  content; inside a list's footer set `h:PageLayout.Centered="False"`.
 
 ## WinUI pitfalls
 
