@@ -111,13 +111,13 @@ public sealed partial class MainWindow : Window
             }
             catch (HttpRequestException ex)
             {
-                Log.Error("Keine Verbindung beim Start", ex);
+                Log.Error("No connection at startup", ex);
                 ShowShell(null); // offline: Oberfläche trotzdem zeigen
                 return;
             }
             catch (Exception ex)
             {
-                Log.Error("Kontoabfrage fehlgeschlagen", ex);
+                Log.Error("Account request failed", ex);
             }
         }
         ShowLogin();

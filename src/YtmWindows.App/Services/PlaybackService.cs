@@ -84,7 +84,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _player.MediaOpened += (s, _) =>
         {
             var d = s.PlaybackSession.NaturalDuration;
-            Log.Info($"MediaOpened, Dauer {d}");
+            Log.Info($"MediaOpened, duration {d}");
             _dispatcher.TryEnqueue(() =>
             {
                 _consecutiveErrors = 0;
@@ -94,7 +94,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         };
         _player.MediaEnded += (s, _) =>
         {
-            Log.Info($"MediaEnded bei {s.PlaybackSession.Position} / {s.PlaybackSession.NaturalDuration}");
+            Log.Info($"MediaEnded at {s.PlaybackSession.Position} / {s.PlaybackSession.NaturalDuration}");
             _dispatcher.TryEnqueue(OnEnded);
         };
         _player.MediaFailed += (_, e) => _dispatcher.TryEnqueue(() => OnFailed(e.ErrorMessage, e.ExtendedErrorCode));
@@ -119,7 +119,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
                 await _ytDlp.EnsureAsync();
                 await _ytDlp.UpdateIfDueAsync();
             }
-            catch (Exception ex) { Log.Error("yt-dlp konnte nicht bereitgestellt werden", ex); }
+            catch (Exception ex) { Log.Error("Could not set up yt-dlp", ex); }
         });
     }
 
@@ -158,7 +158,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            Log.Error($"Chip „{chip.Title}“ nicht ladbar", ex);
+            Log.Error($"Could not load chip \"{chip.Title}\"", ex);
             Error?.Invoke(this, Loc.Get("Error.SongsFailed", Ui.ErrorText(ex)));
         }
     }
@@ -256,7 +256,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         {
             var db = await LoudnessOf(videoId).WaitAsync(TimeSpan.FromSeconds(2));
             var gain = Loudness.Gain(db);
-            Log.Info($"Lautstärke angleichen {videoId}: {db?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) ?? "unbekannt"} dB → Faktor {gain:0.00}");
+            Log.Info($"Volume normalisation {videoId}: {db?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) ?? "unknown"} dB → gain {gain:0.00}");
             return gain;
         }
         catch (Exception ex) when (ex is TimeoutException or OperationCanceledException) { return 1; }
@@ -274,7 +274,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         try { return await _api.GetLoudnessDbAsync(videoId); }
         catch (Exception ex)
         {
-            Log.Error($"Lautheit von {videoId} nicht abrufbar", ex);
+            Log.Error($"Could not get loudness of {videoId}", ex);
             _dispatcher.TryEnqueue(() => _loudness.Remove(videoId));
             return null;
         }
@@ -352,7 +352,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            Log.Error($"Mix {mix.PlaylistId ?? mix.VideoId} nicht ladbar", ex);
+            Log.Error($"Could not load mix {mix.PlaylistId ?? mix.VideoId}", ex);
             if (_feeder.Source == source) Error?.Invoke(this, Loc.Get("Error.MixFailed", Ui.ErrorText(ex)));
             return;
         }
@@ -473,7 +473,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             });
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { Log.Error($"Details von {track.VideoId} nicht abrufbar", ex); }
+        catch (Exception ex) { Log.Error($"Could not get details of {track.VideoId}", ex); }
     }
 
     private async Task LoadCurrentAsync(bool autoplay)
@@ -484,7 +484,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
         if (Current?.VideoId != track.VideoId) _retriedCurrent = false;
         Current = track;
-        Log.Info($"Titel {track.VideoId} „{track.Title}“ ({_queue.Index + 1}/{_queue.Entries.Count}, Autoplay offen: {_queue.AutoplayCount})");
+        Log.Info($"Track {track.VideoId} \"{track.Title}\" ({_queue.Index + 1}/{_queue.Entries.Count}, autoplay left: {_queue.AutoplayCount})");
         _listen.Begin(track.VideoId, track.Duration?.TotalSeconds);
         _gain = 1;
         ApplyVolume();
@@ -518,7 +518,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         {
             if (cts.IsCancellationRequested) return;
             IsResolving = false;
-            Log.Error($"Auflösen von {track.VideoId} fehlgeschlagen", ex);
+            Log.Error($"Could not resolve {track.VideoId}", ex);
             Error?.Invoke(this, Loc.Get("Error.CannotPlayWithReason", track.Title, Ui.ErrorText(ex)));
             SkipAfterError();
         }
@@ -555,7 +555,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private void OnFailed(string message, Exception? code)
     {
         if (Current is not { } track) return;
-        Log.Error($"Wiedergabefehler {track.VideoId}: {message} {code?.HResult:X8}");
+        Log.Error($"Playback error {track.VideoId}: {message} {code?.HResult:X8}");
         if (!_retriedCurrent)
         {
             // Häufigste Ursache: abgelaufene oder gesperrte URL -> einmal neu auflösen
@@ -576,7 +576,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             var reported = await _api.ReportPlaybackAsync(videoId, seconds);
             Log.Info(reported ? $"Wiedergabe von {videoId} gemeldet" : $"Keine Statistik-URLs für {videoId}");
         }
-        catch (Exception ex) { Log.Error($"Wiedergabe von {videoId} nicht gemeldet", ex); }
+        catch (Exception ex) { Log.Error($"Could not report playback of {videoId}", ex); }
     }
 
     private void SkipAfterError()

@@ -70,7 +70,7 @@ public sealed class TaskbarButtons : IDisposable
         }
         catch (Exception ex) when (ex is COMException or InvalidCastException)
         {
-            Log.Error("Taskleisten-Schaltflächen nicht angelegt", ex);
+            Log.Error("Could not add taskbar buttons", ex);
         }
     }
 
@@ -78,7 +78,7 @@ public sealed class TaskbarButtons : IDisposable
     {
         if (!_added || _taskbar is null) return;
         try { _taskbar.ThumbBarUpdateButtons(_hwnd, 3, Buttons()); }
-        catch (COMException ex) { Log.Error("Taskleisten-Schaltflächen nicht aktualisiert", ex); }
+        catch (COMException ex) { Log.Error("Could not update taskbar buttons", ex); }
     }
 
     private THUMBBUTTON[] Buttons()

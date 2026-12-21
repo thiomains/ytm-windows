@@ -14,7 +14,7 @@ public class InnerTubeException(string message, HttpStatusCode? status = null) :
     public HttpStatusCode? Status { get; } = status;
 }
 
-public sealed class AuthExpiredException() : InnerTubeException("Die Anmeldung ist abgelaufen.", HttpStatusCode.Unauthorized);
+public sealed class AuthExpiredException() : InnerTubeException("The sign-in has expired.", HttpStatusCode.Unauthorized);
 
 /// <summary>Spricht die interne API von music.youtube.com (Client WEB_REMIX) an.</summary>
 public sealed class InnerTubeClient(HttpClient http, SessionService session)
@@ -45,7 +45,7 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         catch (AuthExpiredException) when (session.Current is not null)
         {
             if (!await session.TryRefreshAsync().ConfigureAwait(false)) throw;
-            Log.Info("Sitzung still erneuert, Anfrage wird wiederholt");
+            Log.Info("Session renewed silently, retrying request");
             return await SendAsync(endpoint, body, query, ct).ConfigureAwait(false);
         }
     }
@@ -85,7 +85,7 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         if (!res.IsSuccessStatusCode)
         {
             var msg = TryErrorMessage(bytes) ?? res.ReasonPhrase ?? "Unbekannter Fehler";
-            throw new InnerTubeException($"YouTube Music meldet {(int)res.StatusCode}: {msg}", res.StatusCode);
+            throw new InnerTubeException($"YouTube Music returned {(int)res.StatusCode}: {msg}", res.StatusCode);
         }
         return JsonDocument.Parse(bytes);
     }
@@ -106,7 +106,7 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         if (res.Headers.TryGetValues("Set-Cookie", out var setCookies)) session.ApplySetCookies(setCookies);
         if (res.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) throw new AuthExpiredException();
         if (!res.IsSuccessStatusCode)
-            throw new InnerTubeException($"Statistik-Aufruf meldet {(int)res.StatusCode}", res.StatusCode);
+            throw new InnerTubeException($"Stats request returned {(int)res.StatusCode}", res.StatusCode);
     }
 
     public Task<JsonDocument> BrowseAsync(string browseId, CancellationToken ct = default) =>

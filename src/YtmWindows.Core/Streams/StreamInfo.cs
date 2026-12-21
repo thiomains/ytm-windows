@@ -98,7 +98,7 @@ public sealed class StreamUrlCache : IStreamResolver
         {
             try { await ResolveAsync(id, ct).ConfigureAwait(false); }
             catch (OperationCanceledException) { return; }
-            catch (Exception ex) { Log.Info($"Vorladen von {id} fehlgeschlagen: {ex.Message}"); }
+            catch (Exception ex) { Log.Info($"Could not prefetch {id}: {ex.Message}"); }
         }
     }
 
@@ -177,7 +177,7 @@ public sealed class StreamCacheFile(string path)
         }
         catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or UnauthorizedAccessException)
         {
-            Log.Error("Gemerkte Stream-Adressen nicht lesbar", ex);
+            Log.Error("Could not read cached stream URLs", ex);
             return [];
         }
     }
@@ -199,7 +199,7 @@ public sealed class StreamCacheFile(string path)
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Error("Stream-Adressen nicht gespeichert", ex);
+            Log.Error("Could not save stream URLs", ex);
         }
     }
 }

@@ -80,7 +80,7 @@ public sealed class SettingsStore(string path)
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
-            Log.Error("Einstellungen nicht lesbar, Standard wird verwendet", ex);
+            Log.Error("Could not read settings, using defaults", ex);
             Current = new();
         }
         return Current;
@@ -110,7 +110,7 @@ public sealed class SettingsStore(string path)
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Error("Einstellungen nicht gespeichert", ex);
+            Log.Error("Could not save settings", ex);
         }
     }
 }

@@ -439,7 +439,7 @@ public sealed partial class ShellPage : Page
     private async Task OpenLinkedPageAsync(string browseId)
     {
         try { browseId = await _api.ResolvePageAsync(browseId); }
-        catch (Exception ex) { Log.Error($"Link zu {browseId} nicht auflösbar", ex); } // die Seite meldet ihren Fehler selbst
+        catch (Exception ex) { Log.Error($"Could not resolve link to {browseId}", ex); } // die Seite meldet ihren Fehler selbst
         OpenTrackList(new TrackListArgs(browseId));
     }
 
@@ -527,7 +527,7 @@ public sealed partial class ShellPage : Page
         }
         catch (Exception ex)
         {
-            Log.Error($"Speichern von {playlistId} fehlgeschlagen", ex);
+            Log.Error($"Could not save {playlistId}", ex);
             ShowError(Loc.Get("Error.LibraryFailed", Ui.ErrorText(ex)));
             return false;
         }
@@ -563,7 +563,7 @@ public sealed partial class ShellPage : Page
         }
         catch (Exception ex)
         {
-            Log.Error("Playlist anlegen fehlgeschlagen", ex);
+            Log.Error("Could not create playlist", ex);
             ShowError(Loc.Get("Error.PlaylistCreateFailed", Ui.ErrorText(ex)));
             return null;
         }
@@ -581,7 +581,7 @@ public sealed partial class ShellPage : Page
         try { targets = await _api.GetPlaylistTargetsAsync(ids[0]); }
         catch (Exception ex)
         {
-            Log.Error("Playlists für den Dialog nicht ladbar", ex);
+            Log.Error("Could not load playlists for the dialog", ex);
             ShowError(Loc.Get("Error.PlaylistsFailed", Ui.ErrorText(ex)));
             return;
         }
@@ -625,7 +625,7 @@ public sealed partial class ShellPage : Page
         }
         catch (Exception ex)
         {
-            Log.Error($"Hinzufügen zu {target.PlaylistId} fehlgeschlagen", ex);
+            Log.Error($"Could not add to {target.PlaylistId}", ex);
             ShowError(Loc.Get("Error.AddFailed", Ui.ErrorText(ex)));
         }
     }
@@ -658,7 +658,7 @@ public sealed partial class ShellPage : Page
         }
         catch (Exception ex)
         {
-            Log.Error($"Bearbeiten von {edit.PlaylistId} fehlgeschlagen", ex);
+            Log.Error($"Could not edit {edit.PlaylistId}", ex);
             ShowError(Loc.Get("Error.PlaylistEditFailed", Ui.ErrorText(ex)));
             return null;
         }
@@ -687,7 +687,7 @@ public sealed partial class ShellPage : Page
         }
         catch (Exception ex)
         {
-            Log.Error($"Löschen von {edit.PlaylistId} fehlgeschlagen", ex);
+            Log.Error($"Could not delete {edit.PlaylistId}", ex);
             ShowError(Loc.Get("Error.PlaylistDeleteFailed", Ui.ErrorText(ex)));
             return false;
         }
@@ -749,7 +749,7 @@ public sealed partial class ShellPage : Page
         }
         catch (Exception ex)
         {
-            Log.Error($"Mix zu {browseId} nicht ermittelbar", ex);
+            Log.Error($"Could not find mix for {browseId}", ex);
             ShowError(Loc.Get("Error.MixStartFailed", Ui.ErrorText(ex)));
         }
     }

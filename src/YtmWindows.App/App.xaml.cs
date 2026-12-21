@@ -25,7 +25,7 @@ public partial class App : Application
         InitializeComponent();
         UnhandledException += (_, e) =>
         {
-            Log.Error("Unbehandelte Ausnahme", e.Exception);
+            Log.Error("Unhandled exception", e.Exception);
             e.Handled = true;
         };
     }

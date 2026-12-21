@@ -264,7 +264,7 @@ public static class ContextMenus
         }
         catch (Exception ex)
         {
-            Log.Error("Menüaktion fehlgeschlagen", ex);
+            Log.Error("Menu action failed", ex);
             ShellPage.Current?.ShowError(Loc.Get("Error.ActionFailed", Ui.ErrorText(ex)));
         }
     }

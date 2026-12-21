@@ -49,7 +49,7 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
             Log.Info($"yt-dlp -U: {r.StdOut.Trim()} {r.StdErr.Trim()}");
             await File.WriteAllTextAsync(StampPath, DateTime.UtcNow.ToString("O"), ct).ConfigureAwait(false);
         }
-        catch (Exception ex) { Log.Error("yt-dlp-Update fehlgeschlagen", ex); }
+        catch (Exception ex) { Log.Error("yt-dlp update failed", ex); }
         finally { _gate.Release(); }
     }
 
@@ -60,18 +60,18 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
         var expected = sums.Split('\n')
             .Select(l => l.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries))
             .FirstOrDefault(p => p.Length == 2 && p[1] == "yt-dlp.exe")?[0];
-        if (expected is null) throw new StreamResolveException("Prüfsumme für yt-dlp.exe nicht gefunden.");
+        if (expected is null) throw new StreamResolveException("Checksum for yt-dlp.exe not found.");
 
         var bytes = await http.GetByteArrayAsync(ReleaseBase + "yt-dlp.exe", ct).ConfigureAwait(false);
         var actual = Convert.ToHexStringLower(SHA256.HashData(bytes));
         if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
-            throw new StreamResolveException("yt-dlp.exe: Prüfsumme stimmt nicht überein, Download verworfen.");
+            throw new StreamResolveException("yt-dlp.exe: checksum mismatch, download discarded.");
 
         var tmp = ExePath + ".download";
         await File.WriteAllBytesAsync(tmp, bytes, ct).ConfigureAwait(false);
         File.Move(tmp, ExePath, overwrite: true);
         await File.WriteAllTextAsync(StampPath, DateTime.UtcNow.ToString("O"), ct).ConfigureAwait(false);
-        Log.Info($"yt-dlp heruntergeladen ({bytes.Length / 1024} KB)");
+        Log.Info($"Downloaded yt-dlp ({bytes.Length / 1024} KB)");
     }
 
     private static string? FindOnPath(string exe) =>
@@ -100,7 +100,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         }
         catch (StreamResolveException first) when (session.Current is not null)
         {
-            Log.Info($"Erneuter Versuch ohne Cookies für {videoId}: {first.Message}");
+            Log.Info($"Retrying {videoId} without cookies: {first.Message}");
             return await RunAsync(exe, videoId, useCookies: false, ct).ConfigureAwait(false);
         }
     }
@@ -129,9 +129,9 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
             var sw = Stopwatch.StartNew();
             var r = await ProcessRunner.RunAsync(exe, args, TimeSpan.FromSeconds(60), ct).ConfigureAwait(false);
             if (r.ExitCode != 0 || string.IsNullOrWhiteSpace(r.StdOut))
-                throw new StreamResolveException(ErrorLine(r.StdErr) ?? $"yt-dlp beendet mit Code {r.ExitCode}");
+                throw new StreamResolveException(ErrorLine(r.StdErr) ?? $"yt-dlp exited with code {r.ExitCode}");
             var info = Parse(videoId, r.StdOut, DateTimeOffset.UtcNow);
-            Log.Info($"Aufgelöst {videoId} in {sw.ElapsedMilliseconds} ms ({info.Extension}/{info.Codec}, Cookies: {useCookies})");
+            Log.Info($"Resolved {videoId} in {sw.ElapsedMilliseconds} ms ({info.Extension}/{info.Codec}, Cookies: {useCookies})");
             return info;
         }
         finally
@@ -148,7 +148,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         if (urlText is null && root.TryGetProperty("requested_formats", out var rf) && rf.GetArrayLength() > 0)
             urlText = rf[0].GetProperty("url").GetString();
         if (urlText is null || !Uri.TryCreate(urlText, UriKind.Absolute, out var url))
-            throw new StreamResolveException("yt-dlp hat keine Stream-URL geliefert.");
+            throw new StreamResolveException("yt-dlp returned no stream URL.");
 
         var headers = new Dictionary<string, string>();
         if (root.TryGetProperty("http_headers", out var h) && h.ValueKind == JsonValueKind.Object)
@@ -190,7 +190,7 @@ internal static class ProcessRunner
         foreach (var a in args) psi.ArgumentList.Add(a);
         psi.Environment["PYTHONIOENCODING"] = "utf-8";
 
-        using var p = Process.Start(psi) ?? throw new StreamResolveException("yt-dlp konnte nicht gestartet werden.");
+        using var p = Process.Start(psi) ?? throw new StreamResolveException("Could not start yt-dlp.");
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeoutCts.CancelAfter(timeout);
         var stdout = p.StandardOutput.ReadToEndAsync(timeoutCts.Token);
@@ -204,7 +204,7 @@ internal static class ProcessRunner
         {
             try { p.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
             if (ct.IsCancellationRequested) throw;
-            throw new StreamResolveException("yt-dlp hat nicht rechtzeitig geantwortet.");
+            throw new StreamResolveException("yt-dlp timed out.");
         }
     }
 }

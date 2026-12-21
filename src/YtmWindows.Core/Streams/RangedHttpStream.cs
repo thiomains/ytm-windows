@@ -78,7 +78,7 @@ public sealed class RangedHttpStream : Stream
         }
         catch (Exception ex)
         {
-            Log.Error($"RangedHttpStream.Read bei {startPos}", ex);
+            Log.Error($"RangedHttpStream.Read at {startPos}", ex);
             throw;
         }
         return total;
@@ -110,10 +110,10 @@ public sealed class RangedHttpStream : Stream
                 using var res = await _http.SendAsync(req, HttpCompletionOption.ResponseContentRead, _disposeCts.Token)
                     .ConfigureAwait(false);
                 if (!res.IsSuccessStatusCode)
-                    throw new IOException($"googlevideo antwortet {(int)res.StatusCode} für Bytes {start}-{end}");
+                    throw new IOException($"googlevideo returned {(int)res.StatusCode} for bytes {start}-{end}");
                 var bytes = await res.Content.ReadAsByteArrayAsync(_disposeCts.Token).ConfigureAwait(false);
                 // Dateikopf von DASH-m4a korrigieren, sonst meldet Media Foundation sofort "Ende"
-                if (index == 0 && FragmentedMp4.FixEditLists(bytes)) Log.Info("Edit-List im fragmentierten MP4 korrigiert");
+                if (index == 0 && FragmentedMp4.FixEditLists(bytes)) Log.Info("Fixed edit list in fragmented MP4");
                 return bytes;
             }
             catch (Exception ex) when (attempt < 6 && !_disposeCts.IsCancellationRequested && ex is HttpRequestException or IOException)

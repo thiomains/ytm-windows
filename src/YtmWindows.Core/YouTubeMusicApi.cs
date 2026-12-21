@@ -218,7 +218,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     public async Task<UpNext> GetUpNextAsync(string? videoId, string? playlistId = null, string? @params = null,
         CancellationToken ct = default)
     {
-        if (videoId is null && playlistId is null) throw new ArgumentException("videoId oder playlistId ist nötig.");
+        if (videoId is null && playlistId is null) throw new ArgumentException("videoId or playlistId is required.");
         var body = NextBody(playlistId ?? "RDAMVM" + videoId, @params);
         if (videoId is not null) body["videoId"] = videoId;
         using var doc = await client.PostAsync("next", body, ct: ct).ConfigureAwait(false);
@@ -368,7 +368,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         if (first.Count > 0) body["videoIds"] = new JsonArray(first.Select(v => (JsonNode)v).ToArray());
         using var doc = await client.PostAsync("playlist/create", body, ct: ct).ConfigureAwait(false);
         var created = MusicParser.ParseCreatedPlaylist(doc.RootElement)
-                      ?? throw new InnerTubeException("Die Playlist wurde nicht angelegt.");
+                      ?? throw new InnerTubeException("The playlist was not created.");
         if (videoIds is { Count: > PlaylistBatchSize })
         {
             PlaylistEditResult rest;

@@ -67,7 +67,7 @@ public sealed class LikeService(YouTubeMusicApi api)
             Remember(videoId, next.CurrentLike);
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { Log.Error($"Bewertung von {videoId} nicht abrufbar", ex); }
+        catch (Exception ex) { Log.Error($"Could not get rating of {videoId}", ex); }
         finally
         {
             lock (_gate) _fetching.Remove(videoId);

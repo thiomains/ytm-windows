@@ -70,7 +70,7 @@ public sealed partial class LoginPage : Page
         }
         catch (Exception ex)
         {
-            Log.Error("WebView2 konnte nicht gestartet werden", ex);
+            Log.Error("Could not start WebView2", ex);
             BackToWelcome(Loc.Get("Login.BrowserFailed"));
         }
     }
@@ -119,12 +119,12 @@ public sealed partial class LoginPage : Page
                 BackToWelcome(Loc.Get("Login.Rejected"));
                 return;
             }
-            Log.Info("Angemeldet");
+            Log.Info("Signed in");
             App.MainWindow.ShowShell(account);
         }
         catch (Exception ex)
         {
-            Log.Error("Anmeldung fehlgeschlagen", ex);
+            Log.Error("Sign-in failed", ex);
             BackToWelcome(ex is HttpRequestException ? Loc.Get("Error.NoConnection") : ex.Message);
         }
         finally { _completing = false; }

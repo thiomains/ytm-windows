@@ -124,7 +124,7 @@ public sealed partial class QueuePanel : UserControl
         try { lyrics = await _pages.GetLyricsAsync(videoId); }
         catch (Exception ex)
         {
-            Log.Error($"Songtext zu {videoId} nicht ladbar", ex);
+            Log.Error($"Could not load lyrics for {videoId}", ex);
             error = Loc.Get("Queue_LyricsFailed", Ui.ErrorText(ex));
         }
         if (_lyricsFor != videoId) return; // inzwischen läuft ein anderer Titel
@@ -161,7 +161,7 @@ public sealed partial class QueuePanel : UserControl
         try { page = await _pages.GetRelatedAsync(videoId); }
         catch (Exception ex)
         {
-            Log.Error($"Ähnliche Titel zu {videoId} nicht ladbar", ex);
+            Log.Error($"Could not load related tracks for {videoId}", ex);
             error = Loc.Get("Queue_RelatedFailed", Ui.ErrorText(ex));
         }
         if (_relatedFor != videoId) return;

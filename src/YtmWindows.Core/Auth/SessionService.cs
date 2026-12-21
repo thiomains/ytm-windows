@@ -85,7 +85,7 @@ public sealed class SessionService(ISessionStore store)
                 return true;
             }
         }
-        catch (Exception ex) { Log.Error("Sitzung konnte nicht erneuert werden", ex); }
+        catch (Exception ex) { Log.Error("Could not renew session", ex); }
         finally
         {
             lock (_gate) _refreshing = null;

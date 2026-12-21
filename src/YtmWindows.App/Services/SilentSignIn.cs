@@ -36,7 +36,7 @@ public static class SilentSignIn
         if (!ui.TryEnqueue(async () =>
         {
             try { tcs.SetResult(await RunOnUiAsync(host())); }
-            catch (Exception ex) { Log.Error("Stille Anmeldung fehlgeschlagen", ex); tcs.SetResult(null); }
+            catch (Exception ex) { Log.Error("Silent sign-in failed", ex); tcs.SetResult(null); }
         })) tcs.SetResult(null);
         return tcs.Task;
     }

@@ -88,13 +88,13 @@ public static class Ui
             case AuthExpiredException:
                 App.MainWindow.DispatcherQueue.TryEnqueue(() =>
                     App.MainWindow.ShowLogin(Loc.Get("Error.SessionExpired")));
-                return ex.Message;
+                return Loc.Get("Error.SessionExpired");
             case HttpRequestException:
                 return Loc.Get("Error.NoConnection");
             case InnerTubeException or StreamResolveException:
                 return ex.Message;
             default:
-                Log.Error("Unerwarteter Fehler", ex);
+                Log.Error("Unexpected error", ex);
                 return Loc.Get("Error.Unexpected", ex.Message);
         }
     }

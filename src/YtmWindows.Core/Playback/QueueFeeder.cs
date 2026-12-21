@@ -172,7 +172,7 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
         catch (OperationCanceledException) { return false; }
         catch (Exception ex)
         {
-            Log.Error("Weitere Titel konnten nicht geladen werden", ex);
+            Log.Error("Could not load more tracks", ex);
             return false;
         }
         finally
