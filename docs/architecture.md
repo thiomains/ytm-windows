@@ -34,6 +34,18 @@
 - `UpdateService` (Core) checks 30 seconds after start and then every six hours; `VelopackUpdateClient` reads the GitHub releases of the channel the app was installed from (`win-x64` or `win-arm64`). Developer builds and the portable zip do not update.
 - `YTM_UPDATE_SOURCE=<folder>` makes the updater read packages made by `vpk pack` from a local folder (see CONTRIBUTING.md).
 
+## Demo mode
+
+`YTM_DEMO=<folder>` runs the app without a Google account and without network access to YouTube: `DemoHandler`
+answers every InnerTube request from JSON files in that folder, `DemoSessionStore` provides a fake session that
+never leaves the process, and `DemoStreamResolver` plays a silent WAV file. The data folder moves to
+`<folder>\data`, so your own settings and sign-in stay untouched.
+
+Create the folder with `python tools/Demo/make_demo.py <folder>`. The script takes the test fixtures, replaces all
+names with invented ones, translates the German server strings, fills short lists up and draws abstract covers.
+Use it for screenshots (the README images come from it) and for UI work without an account. Pages without a demo
+file show up empty.
+
 ## WinUI pitfalls
 
 - `ShelfView` inside an `ItemsRepeater` causes an endless layout loop. Use an `ItemsControl`.

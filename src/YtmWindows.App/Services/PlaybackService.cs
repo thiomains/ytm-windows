@@ -7,6 +7,7 @@ using Windows.Media.Playback;
 using Windows.Storage.Streams;
 using YtmWindows.App.Helpers;
 using YtmWindows.Core;
+using YtmWindows.Core.Demo;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
 using YtmWindows.Core.Settings;
@@ -112,7 +113,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _timer.Start();
 
         // yt-dlp schon beim Start bereitstellen/aktualisieren, damit der erste Titel schneller startet
-        _ = Task.Run(async () =>
+        if (!DemoMode.IsOn) _ = Task.Run(async () =>
         {
             try
             {

@@ -7,6 +7,7 @@ using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
 using YtmWindows.Core.Auth;
+using YtmWindows.Core.Demo;
 using YtmWindows.Core.InnerTube;
 using YtmWindows.Core.Settings;
 using YtmWindows.Core.Streams;
@@ -16,9 +17,13 @@ namespace YtmWindows.App;
 
 public partial class App : Application
 {
-    /// <summary>Data folder; <c>YTM_DATA_DIR</c> points it elsewhere, e.g. to test with a second account.</summary>
+    /// <summary>
+    /// Data folder; <c>YTM_DATA_DIR</c> points it elsewhere, e.g. to test with a second account. In demo mode it is
+    /// inside the demo folder, so a demo never touches your own settings or sign-in.
+    /// </summary>
     public static string DataDirectory { get; } =
         Environment.GetEnvironmentVariable("YTM_DATA_DIR") is { Length: > 0 } custom ? Path.GetFullPath(custom)
+            : DemoMode.Folder is { } demo ? Path.Combine(demo, "data")
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YtmWindows");
 
     /// <summary>Version from Directory.Build.props, without the commit hash the SDK appends.</summary>
@@ -65,7 +70,7 @@ public partial class App : Application
     private static ServiceProvider ConfigureServices()
     {
         var s = new ServiceCollection();
-        s.AddSingleton(_ => new HttpClient(new SocketsHttpHandler
+        s.AddSingleton(_ => new HttpClient(DemoMode.Folder is { } demo ? new DemoHandler(demo) : new SocketsHttpHandler
         {
             AutomaticDecompression = DecompressionMethods.All,
             UseCookies = false,
@@ -79,7 +84,8 @@ public partial class App : Application
             var settings = sp.GetRequiredService<SettingsStore>();
             return new UpdateService(new VelopackUpdateClient(), () => settings.Current.AutoUpdate);
         });
-        s.AddSingleton<ISessionStore>(_ => new DpapiSessionStore(Path.Combine(DataDirectory, "session.bin")));
+        s.AddSingleton<ISessionStore>(_ => DemoMode.IsOn ? new DemoSessionStore()
+            : new DpapiSessionStore(Path.Combine(DataDirectory, "session.bin")));
         s.AddSingleton<SessionService>();
         s.AddSingleton(sp =>
         {
@@ -101,7 +107,8 @@ public partial class App : Application
         s.AddSingleton(sp => new YtDlpResolver(sp.GetRequiredService<YtDlpManager>(),
             sp.GetRequiredService<SessionService>(), Path.Combine(DataDirectory, "tmp"),
             () => sp.GetRequiredService<SettingsStore>().Current.Quality.YtDlpFormat()));
-        s.AddSingleton(sp => new StreamUrlCache(sp.GetRequiredService<YtDlpResolver>(),
+        s.AddSingleton(sp => new StreamUrlCache(
+            DemoMode.Folder is { } demo ? new DemoStreamResolver(demo) : sp.GetRequiredService<YtDlpResolver>(),
             file: new StreamCacheFile(Path.Combine(DataDirectory, "streams.json")),
             key: () => sp.GetRequiredService<SettingsStore>().Current.Quality.YtDlpFormat()));
         s.AddSingleton<PlaybackService>();

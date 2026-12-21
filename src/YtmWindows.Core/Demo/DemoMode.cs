@@ -1,0 +1,106 @@
+using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
+using YtmWindows.Core.Auth;
+using YtmWindows.Core.Streams;
+
+namespace YtmWindows.Core.Demo;
+
+/// <summary>
+/// Demo mode for screenshots and UI work without a Google account: with <c>YTM_DEMO=&lt;folder&gt;</c> the app answers
+/// every YouTube Music request from JSON files in that folder (made by <c>tools/Demo/make_demo.py</c>) and plays
+/// silence. Nothing is sent to YouTube or Google.
+/// </summary>
+public static class DemoMode
+{
+    public static string? Folder { get; } =
+        Environment.GetEnvironmentVariable("YTM_DEMO") is { Length: > 0 } dir ? Path.GetFullPath(dir) : null;
+
+    public static bool IsOn => Folder is not null;
+}
+
+/// <summary>Serves InnerTube requests from the demo folder and refuses every other request.</summary>
+public sealed class DemoHandler(string folder) : HttpMessageHandler
+{
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        var uri = request.RequestUri!;
+        const string prefix = "/youtubei/v1/";
+        if (uri.Host != "music.youtube.com" || !uri.AbsolutePath.StartsWith(prefix, StringComparison.Ordinal))
+            return new HttpResponseMessage(uri.AbsolutePath.Contains("stats", StringComparison.Ordinal)
+                ? HttpStatusCode.NoContent : HttpStatusCode.NotFound);
+
+        var endpoint = uri.AbsolutePath[prefix.Length..];
+        JsonNode? body = null;
+        if (request.Content is not null)
+        {
+            var text = await request.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+            if (text.Length > 0) body = JsonNode.Parse(text);
+        }
+        var file = FileFor(endpoint, body, uri.Query);
+        var path = file is null ? null : Path.Combine(folder, file);
+        var json = path is not null && File.Exists(path) ? await File.ReadAllTextAsync(path, ct).ConfigureAwait(false) : "{}";
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+    }
+
+    /// <summary>Which demo file answers a request; null gives an empty response.</summary>
+    internal static string? FileFor(string endpoint, JsonNode? body, string query)
+    {
+        // Continuations (more shelves, more songs) end the list.
+        if (body?["continuation"] is not null || query.Contains("ctoken=", StringComparison.Ordinal)) return null;
+        if (endpoint != "browse") return endpoint.Replace('/', '_') + ".json";
+
+        var id = body?["browseId"]?.GetValue<string>() ?? "";
+        return id switch
+        {
+            "FEmusic_home" => "home.json",
+            "FEmusic_explore" => "explore.json",
+            "FEmusic_liked_playlists" => "library_playlists.json",
+            "FEmusic_history" => "history.json",
+            _ when id.StartsWith("MPRE", StringComparison.Ordinal) => "album.json",
+            _ when id.StartsWith("VL", StringComparison.Ordinal) => "playlist.json",
+            _ when id.StartsWith("MPLY", StringComparison.Ordinal) => "lyrics.json",
+            _ when id.StartsWith("MPTR", StringComparison.Ordinal) => "related.json",
+            _ when id.StartsWith("UC", StringComparison.Ordinal) => "artist.json",
+            _ => "browse_" + string.Concat(id.Where(char.IsAsciiLetterOrDigit)) + ".json",
+        };
+    }
+}
+
+/// <summary>A signed-in session that only exists in memory; the demo handler never sends it anywhere.</summary>
+public sealed class DemoSessionStore : ISessionStore
+{
+    public CookieSession? Load() => new()
+    {
+        Cookies = [new SessionCookie("SAPISID", "demo", ".youtube.com")],
+    };
+
+    public void Save(CookieSession session) { }
+    public void Delete() { }
+}
+
+/// <summary>Plays a silent WAV file for every song.</summary>
+public sealed class DemoStreamResolver(string folder) : IStreamResolver
+{
+    private static readonly TimeSpan Length = TimeSpan.FromMinutes(4);
+
+    public Task<StreamInfo> ResolveAsync(string videoId, CancellationToken ct = default)
+    {
+        var path = Path.Combine(folder, "silence.wav");
+        if (!File.Exists(path)) WriteSilence(path, Length);
+        return Task.FromResult(new StreamInfo(videoId, new Uri(path), "wav", "pcm", Length,
+            DateTimeOffset.UtcNow.AddYears(1), new Dictionary<string, string>()));
+    }
+
+    /// <summary>8 kHz, 8-bit mono: four minutes are under 2 MB.</summary>
+    private static void WriteSilence(string path, TimeSpan length)
+    {
+        const int rate = 8000;
+        var samples = (int)(rate * length.TotalSeconds);
+        using var w = new BinaryWriter(File.Create(path));
+        w.Write("RIFF"u8); w.Write(36 + samples); w.Write("WAVE"u8);
+        w.Write("fmt "u8); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(rate); w.Write(rate); w.Write((short)1); w.Write((short)8);
+        w.Write("data"u8); w.Write(samples);
+        w.Write(Enumerable.Repeat((byte)128, samples).ToArray());
+    }
+}

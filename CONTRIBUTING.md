@@ -79,6 +79,12 @@ The sign-off is not a cryptographic signature. Signing commits with your own key
 - Fixtures must contain no personal data. Follow the steps in [docs/architecture.md](docs/architecture.md#test-fixtures) and review the diff before you commit.
 - Never commit cookies, tokens, `session.bin`, `dumps/` or log files, and never attach them to an issue.
 
+## Screenshots
+
+Take screenshots for issues, pull requests and the README in demo mode (see
+[docs/architecture.md](docs/architecture.md#demo-mode)), never with your own account: they would show your name,
+playlists and listening history.
+
 ## User interface and accessibility
 
 - Every interactive element and every list item needs an accessible name (`AutomationProperties.Name`) so screen readers read it properly.
