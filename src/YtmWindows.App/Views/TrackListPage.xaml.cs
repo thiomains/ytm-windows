@@ -27,6 +27,7 @@ public sealed partial class TrackListPage : Page
     private const double TwoColumnsFrom = 1000;
     private const double BlockMaxWidth = 1310, ColumnGap = 24;
     private bool? _wide;
+    private bool _library; // the library's saved songs: chips on top, no cover head
 
     private void Root_SizeChanged(object sender, SizeChangedEventArgs e) => Arrange(e.NewSize.Width);
 
@@ -36,6 +37,12 @@ public sealed partial class TrackListPage : Page
     /// </summary>
     private void Arrange(double width)
     {
+        if (_library)
+        {
+            var side = PageLayout.SideMargin(width);
+            List.Padding = new Thickness(side, 0, side, 24);
+            return;
+        }
         var wide = width >= TwoColumnsFrom;
         Place(wide);
         if (wide)
@@ -133,9 +140,11 @@ public sealed partial class TrackListPage : Page
         VM.Attach();
         if (ShellPage.Current is { } shell) shell.PlaylistChanged += OnPlaylistChanged;
         VM.EditFailed += OnEditFailed;
+        VM.PropertyChanged += OnSortsChanged;
         if (e.Parameter is TrackListArgs args)
         {
             _args = args;
+            SetLibraryMode(args.BrowseId == YouTubeMusicApi.LibraryTitlesBrowseId);
             // Zum Verlauf und zu allen gespeicherten Titeln gibt es keinen Mix
             MixButton.Visibility = args.BrowseId is YouTubeMusicApi.HistoryBrowseId or YouTubeMusicApi.LibraryTitlesBrowseId
                 ? Visibility.Collapsed : Visibility.Visible;
@@ -143,11 +152,28 @@ public sealed partial class TrackListPage : Page
         }
     }
 
+    private void SetLibraryMode(bool library)
+    {
+        _library = library;
+        LibraryHead.Visibility = library ? Visibility.Visible : Visibility.Collapsed;
+        HeadPanel.Visibility = library ? Visibility.Collapsed : Visibility.Visible;
+        if (library) Place(wide: false);
+        else _wide = null; // place again for the width
+        if (Root.ActualWidth > 0) Arrange(Root.ActualWidth);
+    }
+
+    private void OnSortsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(VM.Sorts) && _args is { } args)
+            SortMenu.Fill(LibrarySort, VM.Sorts, sort => _ = VM.LoadAsync(args, sort));
+    }
+
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         VM.Detach();
         if (ShellPage.Current is { } shell) shell.PlaylistChanged -= OnPlaylistChanged;
         VM.EditFailed -= OnEditFailed;
+        VM.PropertyChanged -= OnSortsChanged;
     }
 
     private void OnEditFailed(object? sender, string message) => ShellPage.Current?.ShowError(message);

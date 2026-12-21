@@ -164,6 +164,17 @@
     <Style x:Key="PillButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
     </Style>
+    <!-- Sort pill of the library ("Recent activity ⌄"): the drop-down keeps its own template, only the look changes -->
+    <Style x:Key="PillDropDownButtonStyle" TargetType="DropDownButton">
+        <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Padding" Value="16,0,12,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
     <Style x:Key="PillOutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="BorderBrush" Value="{StaticResource YtmStroke20Brush}" />
         <Setter Property="BorderThickness" Value="1" />

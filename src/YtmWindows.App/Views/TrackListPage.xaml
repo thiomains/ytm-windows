@@ -30,7 +30,24 @@
 
             <!-- Narrow window: the head sits above the list (moved here from SideHost in code) -->
             <ListView.Header>
-                <Border x:Name="ListHeaderHost" />
+                <StackPanel>
+                    <!-- Saved songs of the library: its tab and chips instead of a cover head (6D.10) -->
+                    <c:LibraryHeader x:Name="LibraryHead" Section="songs" Visibility="Collapsed">
+                        <c:LibraryHeader.Actions>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <DropDownButton x:Name="LibrarySort" Style="{StaticResource PillDropDownButtonStyle}" Visibility="Collapsed" />
+                                <Button Style="{StaticResource PillPrimaryButtonStyle}" Command="{x:Bind VM.ShuffleCommand}"
+                                        IsEnabled="{x:Bind VM.CanPlay, Mode=OneWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE8B1;" FontSize="14" />
+                                        <TextBlock x:Uid="ShuffleMix" FontWeight="Medium" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </c:LibraryHeader.Actions>
+                    </c:LibraryHeader>
+                    <Border x:Name="ListHeaderHost" />
+                </StackPanel>
             </ListView.Header>
 
             <ListView.ItemTemplate>

@@ -35,24 +35,7 @@ public sealed partial class LibraryPage : Page
         _ = VM.LoadAsync(section);
     }
 
-    private void MarkChip(LibrarySection section)
-    {
-        var tag = section.ToString().ToLowerInvariant();
-        foreach (var chip in Chips.Children.OfType<Button>())
-        {
-            var selected = tag.Equals(chip.Tag);
-            chip.Background = Ui.ChipBackground(selected);
-            chip.Foreground = Ui.ChipForeground(selected);
-        }
-    }
-
-    // Each chip is its own place in the history, as the side bar entries were before
-    private void Chip_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button { Tag: string tag }) ShellPage.Current?.Show(tag);
-    }
-
-    private void History_Click(object sender, RoutedEventArgs e) => ShellPage.Current?.Show("history");
+    private void MarkChip(LibrarySection section) => Head.Section = section.ToString().ToLowerInvariant();
 
     private void Grid_ItemClick(object sender, ItemClickEventArgs e)
     {

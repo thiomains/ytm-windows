@@ -111,8 +111,14 @@
                 </Grid>
             </Grid>
 
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <!-- History as a clock in the header, only on the library (as on the web, 6D.10) -->
+            <Button x:Name="HistoryButton" x:Uid="HistoryTip" Style="{StaticResource IconButtonStyle}" Visibility="Collapsed"
+                    Click="History_Click">
+                <FontIcon Glyph="&#xE81C;" FontSize="18" />
+            </Button>
             <!-- Account: picture with the menu (settings, sign out), as on the web -->
-            <Button x:Name="AccountButton" x:Uid="AccountTip" Grid.Column="2" Style="{StaticResource IconButtonStyle}"
+            <Button x:Name="AccountButton" x:Uid="AccountTip" Style="{StaticResource IconButtonStyle}"
                     Margin="0,0,8,0" ToolTipService.ToolTip="{x:Bind VM.AccountName, Mode=OneWay}">
                 <PersonPicture Width="32" Height="32" DisplayName="{x:Bind VM.AccountName, Mode=OneWay}"
                                ProfilePicture="{x:Bind VM.AccountPhoto, Mode=OneWay}" />
@@ -129,6 +135,7 @@
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
+            </StackPanel>
         </Grid>
 
         <!-- Side bar: Home, Explore, Library; line; "New playlist"; the playlists with their owner -->

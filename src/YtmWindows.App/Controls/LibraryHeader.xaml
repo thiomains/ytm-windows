@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="YtmWindows.App.Controls.LibraryHeader"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Head of the library as on the web (6D.10): a tab row (room for DOWNLOADS later), chips for the sections and
+         the page's own actions on the right (sort pill, new playlist, shuffle). -->
+    <StackPanel Spacing="20" Margin="6,16,0,20">
+        <Grid x:Name="Tabs" HorizontalAlignment="Left" BorderThickness="0,0,0,1" BorderBrush="{StaticResource YtmFill10Brush}">
+            <RadioButton x:Uid="LibraryTab" GroupName="LibraryTabs" IsChecked="True" MinWidth="120"
+                         Style="{StaticResource TabRadioButtonStyle}" />
+        </Grid>
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel x:Name="Chips" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <Button x:Uid="Playlists" Tag="playlists" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
+                <Button x:Uid="SongsNav" Tag="songs" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
+                <Button x:Uid="Albums" Tag="albums" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
+                <Button x:Uid="Artists" Tag="artists" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
+                <Button x:Uid="Subscriptions" Tag="subscriptions" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
+            </StackPanel>
+            <ContentPresenter Grid.Column="1" Content="{x:Bind Actions, Mode=OneWay}" VerticalAlignment="Center" />
+        </Grid>
+    </StackPanel>
+</UserControl>

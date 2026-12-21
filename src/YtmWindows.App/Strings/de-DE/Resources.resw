@@ -163,6 +163,7 @@
   <data name="PlayPauseTip.ToolTipService.ToolTip" xml:space="preserve"><value>Wiedergabe/Pause (Leertaste)</value></data>
   <data name="PlayTextBlock.Text" xml:space="preserve"><value>Abspielen</value></data>
   <data name="Playback.Text" xml:space="preserve"><value>Wiedergabe</value></data>
+  <data name="LibraryTab.Content" xml:space="preserve"><value>Mediathek</value></data>
   <data name="Playlists.Content" xml:space="preserve"><value>Playlists</value></data>
   <data name="Position.AutomationProperties.Name" xml:space="preserve"><value>Position</value></data>
   <data name="PrefetchHint.Text" xml:space="preserve"><value>Die ersten Titel werden schon beim Öffnen vorbereitet und starten dann sofort. Kostet etwas Rechenzeit im Hintergrund.</value></data>

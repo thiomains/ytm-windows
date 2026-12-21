@@ -163,6 +163,7 @@
   <data name="PlayPauseTip.ToolTipService.ToolTip" xml:space="preserve"><value>Play/Pause (Space)</value></data>
   <data name="PlayTextBlock.Text" xml:space="preserve"><value>Play</value></data>
   <data name="Playback.Text" xml:space="preserve"><value>Playback</value></data>
+  <data name="LibraryTab.Content" xml:space="preserve"><value>Library</value></data>
   <data name="Playlists.Content" xml:space="preserve"><value>Playlists</value></data>
   <data name="Position.AutomationProperties.Name" xml:space="preserve"><value>Position</value></data>
   <data name="PrefetchHint.Text" xml:space="preserve"><value>The first songs are prepared while the page opens and then start instantly. Costs a little background processing.</value></data>

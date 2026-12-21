@@ -230,12 +230,14 @@ public sealed partial class ShellPage : Page
         if (Current == this) Current = null;
     }
 
+    private void History_Click(object sender, RoutedEventArgs e) => Show("history");
+
     private void UpdateTitleBar()
     {
         CaptionColumn.Width = new GridLength(Math.Max(140, App.MainWindow.CaptionButtonsWidth + 16));
         // Erst nach dem Layout sind die Positionen gültig
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
-            () => App.MainWindow.SetPassthrough([MenuButton, BackButton, SearchBox, AccountButton]));
+            () => App.MainWindow.SetPassthrough([MenuButton, BackButton, SearchBox, HistoryButton, AccountButton]));
     }
 
     // ---------- Side bar (6B.5–6B.8) ----------
@@ -970,6 +972,14 @@ public sealed partial class ShellPage : Page
             };
         foreach (var button in NavButtons)
             button.Background = Ui.AppBrush(tag is not null && tag.Equals(button.Tag) ? "YtmFill10Brush" : "TransparentBrush");
+        // The clock to the history belongs to the library pages, as on the web
+        var history = page == typeof(LibraryPage) || CurrentParameter is TrackListArgs { BrowseId: YouTubeMusicApi.LibraryTitlesBrowseId }
+            ? Visibility.Visible : Visibility.Collapsed;
+        if (HistoryButton.Visibility != history)
+        {
+            HistoryButton.Visibility = history;
+            UpdateTitleBar(); // the clickable areas moved
+        }
         PlaylistList.SelectedItem = playlist;
     }
 
