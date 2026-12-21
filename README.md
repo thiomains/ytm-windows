@@ -28,14 +28,24 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each release, and
 
 ## Install
 
-1. Download `YtmWindows-<version>-win-x64.zip` (or `win-arm64`) from the
-   [latest release](https://github.com/thiomains/ytm-windows/releases/latest).
-2. Extract it to a folder of your choice and run `YtmWindows.exe`.
+Download `ytm-windows-win-x64-Setup.exe` (or `win-arm64` for ARM devices) from the
+[latest release](https://github.com/thiomains/ytm-windows/releases/latest) and run it. It installs
+for your user only, without administrator rights, adds shortcuts to the Start menu and the desktop
+and starts the app. The download contains the .NET runtime and the Windows App SDK; you only need
+the runtime requirements below.
+
+The installed app keeps itself up to date: it looks for a new release in the background and
+installs it when you restart or close the app. You can turn this off or check by hand under
+**Settings → Updates**.
+
+Prefer no installer? `ytm-windows-win-x64-Portable.zip` runs from any folder, but does not update
+itself.
 
 The app is not signed, so Windows SmartScreen may warn you on first start
-("More info" → "Run anyway"). The download contains the .NET runtime and the Windows App SDK;
-you only need the runtime requirements below. To remove the app, delete its folder and
-`%LOCALAPPDATA%\YtmWindows`.
+("More info" → "Run anyway").
+
+To uninstall, use **Settings → Apps → Installed apps** in Windows. You are asked whether to delete
+your data in `%LOCALAPPDATA%\YtmWindows` (sign-in, settings, yt-dlp) as well; by default it is kept.
 
 ## Requirements
 

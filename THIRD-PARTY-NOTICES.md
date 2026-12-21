@@ -8,6 +8,7 @@ the following third-party components, each under its own license.
 | [.NET runtime](https://github.com/dotnet/runtime) | MIT |
 | [Windows App SDK](https://github.com/microsoft/WindowsAppSDK) (WinUI 3) | Microsoft Software License Terms, shipped as `LICENSE-WindowsAppSDK.txt` |
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | MIT |
+| [Velopack](https://github.com/velopack/velopack) (installer and updates) | MIT |
 | [Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime) | MIT |
 | [System.Security.Cryptography.ProtectedData](https://github.com/dotnet/runtime) | MIT |
 

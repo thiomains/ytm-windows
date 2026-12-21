@@ -31,6 +31,9 @@ First public release.
   playback reporting and prefetching.
 - Mini player, taskbar thumbnail buttons and an app icon.
 - User interface in English and German, switchable in the settings.
+- Installer for x64 and ARM64 that installs per user without administrator rights, and a portable zip.
+- Automatic updates from GitHub releases, installed on restart or when the app closes; can be turned
+  off in the settings.
 
 [Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/thiomains/ytm-windows/releases/tag/v0.1.0
