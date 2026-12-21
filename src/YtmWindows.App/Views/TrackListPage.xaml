@@ -28,7 +28,7 @@
             <ListView.Header>
                 <StackPanel>
                     <!-- Kopf: großes Cover + Titel -->
-                    <Grid Margin="8,30,8,22" ColumnSpacing="28">
+                    <Grid Margin="6,30,6,22" ColumnSpacing="28">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />

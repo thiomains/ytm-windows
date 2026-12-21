@@ -12,6 +12,9 @@ namespace YtmWindows.App.Helpers;
 public static class PageLayout
 {
     public const double MaxWidth = 1480;
+
+    /// <summary>Tiles, shelf heads and page titles sit this far in from the content edge (the tiles' margin).</summary>
+    public const double ItemInset = 6;
     private const double WideMargin = 48, NarrowMargin = 24, WideFrom = 1100;
 
     public static readonly DependencyProperty CenteredProperty = DependencyProperty.RegisterAttached(

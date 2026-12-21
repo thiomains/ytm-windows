@@ -82,7 +82,7 @@
                   ItemContainerStyle="{StaticResource TrackRowStyle}" ItemTemplateSelector="{StaticResource RowSelector}"
                   DoubleTapped="List_DoubleTapped" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
             <ListView.Header>
-                <Grid Margin="8,28,8,6">
+                <Grid Margin="6,28,6,6">
                     <TextBlock x:Uid="History" Style="{StaticResource PageTitleStyle}" />
                     <Button x:Uid="Play" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="22,8"
                             Style="{StaticResource AccentButtonStyle}" Click="Play_Click"

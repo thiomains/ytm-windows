@@ -41,7 +41,8 @@
                            FontFamily="{StaticResource YtmHeadingFont}" />
             </StackPanel>
 
-            <Grid Grid.Column="1" ColumnSpacing="12" Margin="16,0" VerticalAlignment="Center">
+            <!-- Left margin set in AlignSearch: the search box lines up with the page content -->
+            <Grid x:Name="SearchArea" Grid.Column="1" ColumnSpacing="12" Margin="16,0" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" MaxWidth="480" />

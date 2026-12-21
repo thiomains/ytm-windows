@@ -199,7 +199,9 @@ public sealed partial class ShellPage : Page
         App.MainWindow.SetTitleBar(TopBar);
         TopBar.SizeChanged += (_, _) => UpdateTitleBar();
         SizeChanged += (_, _) => UpdateSidebar();
+        ContentFrame.SizeChanged += (_, _) => AlignSearch();
         UpdateSidebar();
+        AlignSearch(); // the frame has its first size before Loaded, so no SizeChanged follows
         _playback.Error += OnPlaybackError;
         _playback.PropertyChanged += OnPlaybackChanged;
         _likes.Failed += OnLikeFailed;
@@ -313,7 +315,27 @@ public sealed partial class ShellPage : Page
         var visible = ContentFrame.CanGoBack ? Visibility.Visible : Visibility.Collapsed;
         if (BackButton.Visibility == visible) return;
         BackButton.Visibility = visible;
-        UpdateTitleBar(); // the search box moves
+        AlignSearch(); // the search box keeps its place, the back button sits in the margin left of it
+    }
+
+    /// <summary>
+    /// Lines the search box up with the page content, as on the web: its left edge sits on the content edge
+    /// (<see cref="PageLayout"/>), the back button in the margin left of it. When the content starts further left
+    /// than the header allows (folded side bar, narrow window), the box keeps its smallest margin.
+    /// </summary>
+    private void AlignSearch()
+    {
+        if (ContentFrame.ActualWidth <= 0) return;
+        var contentLeft = SideColumn.Width.Value + PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset;
+        var areaLeft = TopBar.ColumnDefinitions[0].ActualWidth;
+        var before = SearchArea.ColumnSpacing + (BackButton.Visibility == Visibility.Visible ? BackButton.Width : 0);
+        var margin = new Thickness(Math.Max(4, contentLeft - areaLeft - before), 0, 16, 0);
+        if (margin != SearchArea.Margin)
+        {
+            SearchArea.Margin = margin;
+            SearchArea.UpdateLayout();
+        }
+        UpdateTitleBar(); // the clickable areas moved
     }
 
     /// <summary>
