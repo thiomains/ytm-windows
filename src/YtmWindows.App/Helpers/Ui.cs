@@ -16,6 +16,7 @@ public static class Ui
     public static Visibility Collapsed(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
     public static Visibility VisibleIf(string? text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
     public static Visibility VisibleIfNull(object? value) => value is null ? Visibility.Visible : Visibility.Collapsed;
+    public static Visibility VisibleIfSet(object? value) => value is null ? Visibility.Collapsed : Visibility.Visible;
     public static bool Not(bool value) => !value;
 
     /// <summary>

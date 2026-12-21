@@ -18,11 +18,114 @@ public sealed partial class TrackListPage : Page
     public TrackListPage()
     {
         InitializeComponent();
-        VM.PropertyChanged += (_, e) =>
+        DescriptionMore.Content = Loc.Get("More.Content");
+        Place(wide: false);
+    }
+
+    // ---------- Layout (6D.3): two columns from this content width, one column below ----------
+
+    private const double TwoColumnsFrom = 1000;
+    private const double BlockMaxWidth = 1310, ColumnGap = 24;
+    private bool? _wide;
+
+    private void Root_SizeChanged(object sender, SizeChangedEventArgs e) => Arrange(e.NewSize.Width);
+
+    /// <summary>
+    /// Wide: a centred block like the web (80 % of the page, at most 1310), the head on the left (312–365 wide) and
+    /// the list on its right. Narrow: the head above the list, both with the usual page margins.
+    /// </summary>
+    private void Arrange(double width)
+    {
+        var wide = width >= TwoColumnsFrom;
+        Place(wide);
+        if (wide)
         {
-            if (e.PropertyName == nameof(VM.Sorts))
-                SortMenu.Fill(SortButton, VM.Sorts, sort => { if (_args is not null) _ = VM.LoadAsync(_args, sort); });
+            var block = Math.Min(BlockMaxWidth, width * 0.8);
+            var left = (width - block) / 2;
+            var side = Math.Clamp(312 + (block - 882) * 0.124, 290, 365);
+            SideHost.Margin = new Thickness(left, 0, 0, 0);
+            SideHost.Width = side;
+            CoverBox.Width = CoverBox.Height = Math.Min(264, side - 48);
+            List.Padding = new Thickness(left + side + ColumnGap, 24, width - left - block, 24);
+        }
+        else
+        {
+            var margin = PageLayout.SideMargin(width);
+            CoverBox.Width = CoverBox.Height = Math.Min(264, Math.Max(160, width - 2 * margin - 48));
+            List.Padding = new Thickness(margin, 0, margin, 24);
+        }
+    }
+
+    // The same head panel moves between the left column and the top of the list
+    private void Place(bool wide)
+    {
+        if (_wide == wide) return;
+        _wide = wide;
+        // Parent is not reliable for a ScrollViewer's content: detach from both hosts
+        SideHost.Content = null;
+        ListHeaderHost.Child = null;
+        if (wide) SideHost.Content = HeadPanel;
+        else ListHeaderHost.Child = HeadPanel;
+        SideHost.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
+        HeadPanel.MaxWidth = wide ? double.PositiveInfinity : 560;
+        HeadPanel.Margin = new Thickness(0, 0, 0, wide ? 0 : 16);
+    }
+
+    // ---------- Head ----------
+
+    private void Description_TrimmedChanged(TextBlock sender, IsTextTrimmedChangedEventArgs args) =>
+        DescriptionMore.Visibility = sender.IsTextTrimmed ? Visibility.Visible : Visibility.Collapsed;
+
+    private async void DescriptionMore_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = VM.Title,
+            CloseButtonText = Loc.Get("Dialog.Close"),
+            Content = new ScrollViewer
+            {
+                MaxHeight = 420,
+                Content = new TextBlock { Text = VM.Description, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true },
+            },
         };
+        await PlaylistDialogs.ShowAsync(dialog);
+    }
+
+    /// <summary>
+    /// ⋮ next to play: share, the artist, edit and delete for own playlists, sorting. These were separate buttons
+    /// before 6D.4; none of them may get lost.
+    /// </summary>
+    private void HeadMore_Click(object sender, RoutedEventArgs e)
+    {
+        if (_args is not { } args) return;
+        var menu = new MenuFlyout();
+        void Add(string text, string glyph, Action action)
+        {
+            var item = new MenuFlyoutItem { Text = text, Icon = new FontIcon { Glyph = glyph } };
+            item.Click += (_, _) => action();
+            menu.Items.Add(item);
+        }
+
+        if (args.BrowseId is not (YouTubeMusicApi.HistoryBrowseId or YouTubeMusicApi.LibraryTitlesBrowseId))
+            menu.Items.Add(ContextMenus.Share(MusicLinks.ForPage(args.BrowseId)));
+        // Library artist (MPLA…): from the saved songs to the artist page; albums: to their artist
+        if (args.BrowseId.StartsWith("MPLA"))
+            Add(Loc.Get("ArtistPage.AutomationProperties.Name"), "\uE77B", () => ShellPage.Current?.OpenArtist(args.BrowseId[4..], VM.Title));
+        else if (args.BrowseId.StartsWith("MPRE") && VM.AuthorArtists.FirstOrDefault(a => a.BrowseId is not null) is { } artist)
+            Add(Loc.Get("Menu.ShowArtist"), "\uE77B", () => ShellPage.Current?.OpenName(artist.BrowseId!, artist.Name));
+        if (VM.IsOwn)
+        {
+            if (menu.Items.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
+            Add(Loc.Get("EditPlaylistTip.AutomationProperties.Name"), "\uE70F", () => Edit_Click(sender, e));
+            Add(Loc.Get("DeletePlaylist.AutomationProperties.Name"), "\uE74D", () => Delete_Click(sender, e));
+        }
+        if (SortMenu.SubItem(VM.Sorts, sort => _ = VM.LoadAsync(args, sort)) is { } sorts)
+        {
+            if (menu.Items.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
+            menu.Items.Add(sorts);
+        }
+        if (menu.Items.Count > 0) menu.ShowAt((FrameworkElement)sender);
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -36,7 +139,6 @@ public sealed partial class TrackListPage : Page
             // Zum Verlauf und zu allen gespeicherten Titeln gibt es keinen Mix
             MixButton.Visibility = args.BrowseId is YouTubeMusicApi.HistoryBrowseId or YouTubeMusicApi.LibraryTitlesBrowseId
                 ? Visibility.Collapsed : Visibility.Visible;
-            ArtistButton.Visibility = args.BrowseId.StartsWith("MPLA") ? Visibility.Visible : Visibility.Collapsed;
             _ = VM.LoadAsync(args);
         }
     }
@@ -145,11 +247,6 @@ public sealed partial class TrackListPage : Page
     private async void Delete_Click(object sender, RoutedEventArgs e)
     {
         if (VM.Edit is { } edit && ShellPage.Current is { } shell) await shell.DeletePlaylistAsync(edit);
-    }
-
-    private void Artist_Click(object sender, RoutedEventArgs e)
-    {
-        if (_args is not null) ShellPage.Current?.OpenArtist(_args.BrowseId[4..], VM.Title);
     }
 
     private void Retry_Click(object sender, RoutedEventArgs e)

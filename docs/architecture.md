@@ -93,6 +93,14 @@ Building blocks:
   only animates while `IsActive` is set, so long lists run no animations.
 - Tabs are `RadioButton`s with `TabRadioButtonStyle` in a grid with one star column each; `Ui.UpperCaseTabs`
   writes their labels in capitals and keeps the normal text as the automation name.
+- Colour wash: `Controls/CoverBackdrop` takes a cover URL (http or file), decodes it at 16×16 and lets
+  `Core/CoverTint` pick a dark tone of its main colour; the gradient fades in over 300 ms and is cached per URL.
+  Used on the home page (first cover of the feed) and on album and playlist pages.
+- Album and playlist pages switch at a content width of 1000 between one column (head above the list) and two
+  (head standing on the left, list on the right, together at most 1310 wide like the web). The head is one panel
+  that `TrackListPage.Place` moves between the two hosts. Actions that used to be separate buttons (artist page,
+  edit, delete, sort, share) are in the ⋮ menu next to play.
+- The player page slides up from the player bar; `PlaybackService.SourceTitle` names the list it plays from.
 
 ## WinUI pitfalls
 
@@ -100,6 +108,7 @@ Building blocks:
 - `x:Bind` does not call a function again when its argument becomes null. Bind to a bool property instead.
 - Two visual state groups that set the same property (for example the foreground on hover and when checked) fight
   each other when one state ends. Give each property to one group only.
+- `Parent` of a `ScrollViewer`'s content is not reliable. To move an element between hosts, clear every host first.
 - `AutoSuggestBox` consumes Esc, so clearing it uses `PreviewKeyDown`.
 - A `DispatcherQueueTimer` that only its own `Tick` handler refers to is garbage collected and stops. Keep it in a
   field.

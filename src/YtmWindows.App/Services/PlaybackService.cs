@@ -315,10 +315,14 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _ = FillAsync();
     }
 
+    /// <summary>Name of the album or playlist the queue was started from ("Playing from …"); null when unknown.</summary>
+    [ObservableProperty] public partial string? SourceTitle { get; private set; }
+
     /// <summary>Spielt eine Liste ab. startIndex &lt; 0 mit shuffle: zufälliger Start.</summary>
-    public void PlayList(IReadOnlyList<Track> tracks, int startIndex = 0, bool shuffle = false)
+    public void PlayList(IReadOnlyList<Track> tracks, int startIndex = 0, bool shuffle = false, string? source = null)
     {
         if (!_queue.Start(tracks, startIndex, shuffle)) return;
+        SourceTitle = source;
         _feeder.Reset();
         _suppressShuffleReorder = true;
         IsShuffle = shuffle;
@@ -333,6 +337,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     public void PlayWithMix(Track track)
     {
         if (!_queue.Start(new[] { track }, 0, IsShuffle)) return;
+        SourceTitle = null;
         _feeder.Begin(MixSource.ForSong(track.VideoId));
         _likeFromMix = track.VideoId;
         StartPlayback();
@@ -359,6 +364,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             if (_feeder.Source == source) Error?.Invoke(this, Loc.Get("Error.MixFailed", Ui.ErrorText(ex)));
             return;
         }
+        SourceTitle = null;
         _suppressShuffleReorder = true;
         IsShuffle = false;
         _suppressShuffleReorder = false;

@@ -20,6 +20,25 @@ public sealed partial class HomePage : Page
         InitializeComponent();
         // Eine Instanz je Shell: Zurück und erneuter Klick in der Seitenleiste laden nicht neu
         NavigationCacheMode = NavigationCacheMode.Required;
+        Backdrop.Fallback = Windows.UI.Color.FromArgb(255, 70, 36, 30);
+        VM.Shelves.CollectionChanged += (_, _) => Backdrop.Url = FirstCover();
+    }
+
+    /// <summary>Small cover of the first item in the feed (normally the quick picks), for the colour wash.</summary>
+    private string? FirstCover()
+    {
+        foreach (var shelf in VM.Shelves)
+            foreach (var item in shelf.Items)
+            {
+                var thumbs = item switch
+                {
+                    SongItem song => song.Track.Thumbnails,
+                    TileItem tile => tile.Item.Thumbnails,
+                    _ => null,
+                };
+                if (Thumbnails.Best(thumbs, 60) is { } url) return url;
+            }
+        return null;
     }
 
     /// <summary>So nah am Ende (in Pixeln) werden die nächsten Regale geladen.</summary>

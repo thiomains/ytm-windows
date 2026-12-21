@@ -20,12 +20,12 @@
                   PointerEntered="Row_PointerEntered" PointerExited="Row_PointerExited"
                   PointerCanceled="Row_PointerExited">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="48" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="48" />
                 </Grid.ColumnDefinitions>
-                <Grid Width="40" Height="40" CornerRadius="4">
+                <Grid Width="48" Height="48" CornerRadius="4">
                     <Grid Background="{StaticResource YtmFill10Brush}" Visibility="{x:Bind h:Ui.Visible(ShowCover)}">
                         <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
                         <Border Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}" />

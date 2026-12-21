@@ -36,11 +36,7 @@
         </Grid.RowDefinitions>
 
         <!-- Tabs as on the web player page: upper case, white line under the selected one, thin line under all -->
-        <Grid Margin="16,4,8,8" ColumnSpacing="4">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <Grid Margin="16,4,16,8">
             <Grid x:Name="Tabs" BorderThickness="0,0,0,1" BorderBrush="{StaticResource YtmFill10Brush}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -54,15 +50,32 @@
                 <RadioButton x:Uid="Related" Grid.Column="2" Tag="related" GroupName="QueueTabs"
                              Style="{StaticResource TabRadioButtonStyle}" Checked="Tab_Checked" />
             </Grid>
+        </Grid>
+
+        <StackPanel x:Name="QueueHead" Grid.Row="1">
+        <!-- "Playing from …" and a white "Save" pill, as on the web player page (6D.6) -->
+        <Grid Margin="20,4,16,12" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Visibility="{x:Bind h:Ui.VisibleIf(Playback.SourceTitle), Mode=OneWay}">
+                <TextBlock x:Uid="PlayingFrom" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
+                <TextBlock Text="{x:Bind Playback.SourceTitle, Mode=OneWay}" FontSize="15" FontWeight="Medium"
+                           TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
             <!-- Warteschlange als Playlist speichern (3A.5): eigene Titel, ohne Autoplay -->
             <Button x:Uid="SaveAsPlaylist" x:Name="SaveQueueButton" Grid.Column="1" VerticalAlignment="Center"
-                    Style="{StaticResource IconButtonStyle}" Click="SaveQueue_Click">
-                <FontIcon Glyph="&#xE74E;" FontSize="16" />
+                    Style="{StaticResource PillPrimaryButtonStyle}" Click="SaveQueue_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE710;" FontSize="14" />
+                    <TextBlock x:Name="SaveQueueText" FontWeight="Medium" />
+                </StackPanel>
             </Button>
         </Grid>
 
         <!-- Chips eines Mixes („Alle“, „Beliebt“, …), waagerecht scrollbar -->
-        <ScrollViewer x:Name="ChipBar" Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,6"
+        <ScrollViewer x:Name="ChipBar" Visibility="Collapsed" Margin="0,0,0,6"
                       HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto"
                       VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
             <ItemsControl x:Name="Chips" Margin="20,0,20,10">
@@ -80,6 +93,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
+        </StackPanel>
 
         <!-- ListView (virtualisiert): Lieblingssongs haben tausende Titel -->
         <ListView x:Name="List" Grid.Row="2" Padding="8,0,8,16" SelectionMode="Single" IsItemClickEnabled="True"
@@ -88,22 +102,26 @@
                   ItemClick="List_ItemClick" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
-                    <Setter Property="Padding" Value="8,0,8,0" />
+                    <Setter Property="Padding" Value="0" />
                     <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="MinHeight" Value="56" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
                 </Style>
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplateSelector>
                 <c:QueueTemplateSelector Autoplay="{StaticResource AutoplayTemplate}">
                     <c:QueueTemplateSelector.Row>
                 <DataTemplate x:DataType="vm:QueueRowViewModel">
-                    <Grid ColumnSpacing="10" Background="Transparent" PointerEntered="Row_PointerEntered"
+                    <!-- The playing row has the light fill (6D.6) -->
+                    <Grid ColumnSpacing="10" Padding="8,0" CornerRadius="4" Background="{x:Bind h:Ui.HoverFill(IsCurrent), Mode=OneWay}"
+                          PointerEntered="Row_PointerEntered"
                           PointerExited="Row_PointerExited" PointerCanceled="Row_PointerExited">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="40" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="40" Height="40" CornerRadius="4" Background="{StaticResource YtmFill10Brush}">
+                        <Grid Width="40" Height="40" CornerRadius="4" VerticalAlignment="Center" Background="{StaticResource YtmFill10Brush}">
                             <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
                             <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsCurrent), Mode=OneWay}">
                                 <c:PlayingBars IsActive="{x:Bind IsCurrent, Mode=OneWay}" />
@@ -143,7 +161,7 @@
         <Grid x:Name="LyricsView" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
             <ScrollViewer x:Name="LyricsScroll" Padding="20,6,20,24">
                 <StackPanel Spacing="20">
-                    <TextBlock x:Name="LyricsText" FontSize="16" LineHeight="27" TextWrapping="Wrap"
+                    <TextBlock x:Name="LyricsText" FontSize="18" LineHeight="30" FontWeight="Medium" Foreground="{StaticResource YtmTextBrush}" TextWrapping="Wrap"
                                IsTextSelectionEnabled="True" />
                     <TextBlock x:Name="LyricsSource" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
                 </StackPanel>

@@ -490,8 +490,17 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
 
     /// <summary>Eine Änderung an der Playlist ist fehlgeschlagen (Meldung für die Seite).</summary>
     public event EventHandler<string>? EditFailed;
-    [ObservableProperty] public partial string? Meta { get; set; }
+    // Two grey lines under the title as on the web: "Album • 2023" and "10 songs • 29 minutes"
+    [ObservableProperty] public partial string? Subtitle { get; set; }
+    [ObservableProperty] public partial string? SecondSubtitle { get; set; }
+    [ObservableProperty] public partial string? Description { get; set; }
     [ObservableProperty] public partial ImageSource? Cover { get; set; }
+
+    /// <summary>Small cover for the colour wash behind the page (6D.1).</summary>
+    [ObservableProperty] public partial string? CoverUrl { get; set; }
+
+    /// <summary>Round picture next to the artist or owner, when the page has one.</summary>
+    [ObservableProperty] public partial ImageSource? AuthorCover { get; set; }
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanReorder))] public partial bool IsLoading { get; set; }
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanReorder))] public partial bool IsLoadingMore { get; set; }
     [ObservableProperty] public partial string? Error { get; set; }
@@ -509,11 +518,13 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         _isAlbum = args.BrowseId.StartsWith("MPRE");
         Title = args.Title ?? "";
         Sorts = [];
-        Cover = Ui.Image(Thumbnails.Best(args.Thumbnails, 480), 240);
+        Cover = Ui.Image(Thumbnails.Best(args.Thumbnails, 480), 264);
+        CoverUrl = Thumbnails.Best(args.Thumbnails, 60);
         Tracks.Clear();
         Author = "";
         AuthorArtists = [];
-        Meta = "";
+        AuthorCover = null;
+        Subtitle = SecondSubtitle = Description = null;
         Error = null;
         Save = null;
         CanSave = false;
@@ -543,8 +554,14 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
                 // Ohne verlinkte Namen bleibt der Autor reiner Text
                 AuthorArtists = h.AuthorArtists.Count > 0 ? h.AuthorArtists
                     : h.Author is { } a ? new[] { new ArtistRef(a, null) } : Array.Empty<ArtistRef>();
-                Meta = MetaText(h);
-                if (h.Thumbnails.Count > 0) Cover = Ui.Image(Thumbnails.Best(h.Thumbnails, 480), 240);
+                SetMeta(h);
+                Description = h.Description;
+                AuthorCover = Ui.Image(Thumbnails.Best(h.AuthorThumbnails, 48), 24);
+                if (h.Thumbnails.Count > 0)
+                {
+                    Cover = Ui.Image(Thumbnails.Best(h.Thumbnails, 480), 264);
+                    CoverUrl = Thumbnails.Best(h.Thumbnails, 60);
+                }
                 Edit = h.Edit;
             }
             Add(page.Tracks.Items);
@@ -570,8 +587,11 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         }
     }
 
-    private static string MetaText(TrackListHeader h) =>
-        string.Join(" • ", new[] { h.Subtitle, h.SecondSubtitle }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    private void SetMeta(TrackListHeader h)
+    {
+        Subtitle = h.Subtitle;
+        SecondSubtitle = h.SecondSubtitle;
+    }
 
     private void Add(IEnumerable<Track> tracks)
     {
@@ -596,7 +616,8 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
     {
         Edit = changed.Edit;
         Title = changed.Edit.Title;
-        if (changed.Header is { } h) Meta = MetaText(h);
+        Description = string.IsNullOrWhiteSpace(changed.Edit.Description) ? null : changed.Edit.Description;
+        if (changed.Header is { } h) SetMeta(h);
     }
 
     /// <summary>
@@ -647,7 +668,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         try
         {
             var result = await api.RemoveFromPlaylistAsync(edit.PlaylistId, row.Track.VideoId, setId);
-            if (result.Header is { } h) Meta = MetaText(h);
+            if (result.Header is { } h) SetMeta(h);
             error = result.Succeeded ? null : result.Message ?? Loc.Get("Error.RemoveRejected");
         }
         catch (Exception ex) { error = Ui.ErrorText(ex); }
@@ -666,15 +687,15 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
     }
 
     [RelayCommand]
-    private void Play() => playback.PlayList(Snapshot(), 0);
+    private void Play() => playback.PlayList(Snapshot(), 0, source: Title);
 
     [RelayCommand]
-    private void Shuffle() => playback.PlayList(Snapshot(), -1, shuffle: true);
+    private void Shuffle() => playback.PlayList(Snapshot(), -1, shuffle: true, source: Title);
 
     public void PlayFrom(TrackItemViewModel item)
     {
         if (!item.Track.IsAvailable) return;
-        playback.PlayList(Snapshot(), item.Number - 1, playback.IsShuffle);
+        playback.PlayList(Snapshot(), item.Number - 1, playback.IsShuffle, Title);
     }
 
     private List<Track> Snapshot() => Tracks.Select(t => t.Track).ToList();

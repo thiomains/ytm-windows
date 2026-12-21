@@ -21,6 +21,20 @@ public static class SortMenu
             flyout.Items.Add(item);
         }
         button.Flyout = flyout;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, "Sortieren");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Loc.Get("Menu.Sort"));
+    }
+
+    /// <summary>The same choices as a submenu (the ⋮ menu of a list page); null when there is nothing to sort.</summary>
+    public static MenuFlyoutSubItem? SubItem(IReadOnlyList<SortOption> sorts, Action<SortOption> choose)
+    {
+        if (sorts.Count == 0) return null;
+        var sub = new MenuFlyoutSubItem { Text = Loc.Get("Menu.Sort"), Icon = new FontIcon { Glyph = "\uE8CB" } };
+        foreach (var sort in sorts)
+        {
+            var item = new RadioMenuFlyoutItem { Text = sort.Title, GroupName = "sort", IsChecked = sort.IsSelected };
+            item.Click += (_, _) => { if (!sort.IsSelected) choose(sort); };
+            sub.Items.Add(item);
+        }
+        return sub;
     }
 }

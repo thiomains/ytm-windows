@@ -26,6 +26,7 @@ namespace YtmWindows.App.Controls;
 public sealed partial class QueuePanel : UserControl
 {
     private readonly PlaybackService _playback = App.Services.GetRequiredService<PlaybackService>();
+    public PlaybackService Playback => _playback;
     private readonly TrackPages _pages = App.Services.GetRequiredService<TrackPages>();
     private readonly ObservableCollection<object> _rows = []; // Titelzeilen und die Autoplay-Trennzeile
     private static readonly object AutoplayKey = new();
@@ -42,6 +43,7 @@ public sealed partial class QueuePanel : UserControl
     public QueuePanel()
     {
         InitializeComponent();
+        SaveQueueText.Text = Loc.Get("Save");
         Ui.UpperCaseTabs(Tabs);
         _autoplay = new AutoplayHeaderViewModel(_playback);
         List.ItemsSource = _rows;
@@ -84,8 +86,7 @@ public sealed partial class QueuePanel : UserControl
         if ((sender as FrameworkElement)?.Tag is not string tab || tab == _tab) return;
         _tab = tab;
         var queue = tab == "queue";
-        ChipBar.Visibility = Ui.Visible(queue && _shownChips.Count > 0);
-        SaveQueueButton.Visibility = Ui.Visible(queue);
+        QueueHead.Visibility = Ui.Visible(queue);
         List.Visibility = Ui.Visible(queue);
         EmptyText.Visibility = Ui.Visible(queue && _rows.Count == 0);
         LyricsView.Visibility = Ui.Visible(tab == "lyrics");

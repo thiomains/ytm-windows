@@ -360,7 +360,37 @@ public sealed partial class ShellPage : Page
 
     // ---------- Jetzt läuft ----------
 
-    public bool IsNowPlayingOpen => NowPlaying.Visibility == Visibility.Visible;
+    private bool _nowOpen;
+    private Storyboard? _nowSlide;
+
+    public bool IsNowPlayingOpen => _nowOpen;
+
+    /// <summary>Slides the view up from the player bar (open) or back down (close), 250 ms as on the web.</summary>
+    private void SlideNowPlaying(bool open)
+    {
+        _nowSlide?.Stop();
+        var height = NowPlaying.ActualHeight > 0 ? NowPlaying.ActualHeight : ContentFrame.ActualHeight;
+        var from = open ? height : NowSlide.Y;
+        var animation = new DoubleAnimation
+        {
+            From = from,
+            To = open ? 0 : height,
+            Duration = TimeSpan.FromMilliseconds(250),
+            EasingFunction = new CubicEase { EasingMode = open ? EasingMode.EaseOut : EasingMode.EaseIn },
+        };
+        Storyboard.SetTarget(animation, NowSlide);
+        Storyboard.SetTargetProperty(animation, nameof(TranslateTransform.Y));
+        var board = _nowSlide = new Storyboard();
+        board.Children.Add(animation);
+        board.Completed += (_, _) =>
+        {
+            if (board != _nowSlide) return;
+            NowSlide.Y = open ? 0 : height;
+            if (!_nowOpen) NowPlaying.Visibility = Visibility.Collapsed;
+        };
+        NowSlide.Y = from;
+        board.Begin();
+    }
 
     /// <summary>Klick aufs Cover im LCD: „Jetzt läuft“ öffnen bzw. wieder schließen.</summary>
     public void ToggleNowPlaying()
@@ -376,7 +406,9 @@ public sealed partial class ShellPage : Page
         _queueBeforeNowPlaying = Queue.IsOpen;
         if (Queue.IsOpen) SetQueueOpen(false);
         UpdateNowCover();
+        _nowOpen = true;
         NowPlaying.Visibility = Visibility.Visible;
+        SlideNowPlaying(open: true);
         NowQueue.IsOpen = true;
         Player.ShowNowPlayingOpen(true);
     }
@@ -384,13 +416,12 @@ public sealed partial class ShellPage : Page
     public void CloseNowPlaying()
     {
         if (!IsNowPlayingOpen) return;
+        _nowOpen = false;
         NowQueue.IsOpen = false;
-        NowPlaying.Visibility = Visibility.Collapsed;
+        SlideNowPlaying(open: false);
         Player.ShowNowPlayingOpen(false);
         if (_queueBeforeNowPlaying) SetQueueOpen(true);
     }
-
-    private void CloseNowPlaying_Click(object sender, RoutedEventArgs e) => CloseNowPlaying();
 
     private void OnPlaybackChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

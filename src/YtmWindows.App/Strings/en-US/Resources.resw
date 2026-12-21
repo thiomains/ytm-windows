@@ -12,7 +12,6 @@
   <data name="Apply.Content" xml:space="preserve"><value>Apply</value></data>
   <data name="Artist.Less" xml:space="preserve"><value>Less</value></data>
   <data name="ArtistPage.AutomationProperties.Name" xml:space="preserve"><value>Artist page</value></data>
-  <data name="ArtistPageTextBlock.Text" xml:space="preserve"><value>Artist page</value></data>
   <data name="Artists.Content" xml:space="preserve"><value>Artists</value></data>
   <data name="ArtistsTextBlock.Text" xml:space="preserve"><value>Artists</value></data>
   <data name="AudioQuality.Text" xml:space="preserve"><value>Audio quality</value></data>
@@ -31,8 +30,6 @@
   <data name="ChooseCountry" xml:space="preserve"><value>Choose country</value></data>
   <data name="Clear.Content" xml:space="preserve"><value>Clear</value></data>
   <data name="ClearCache.Text" xml:space="preserve"><value>Clear cache</value></data>
-  <data name="CloseTip.AutomationProperties.Name" xml:space="preserve"><value>Close Now playing</value></data>
-  <data name="CloseTip.ToolTipService.ToolTip" xml:space="preserve"><value>Close (Esc)</value></data>
   <data name="ColumnTitle.Text" xml:space="preserve"><value>Title</value></data>
   <data name="Content.Text" xml:space="preserve"><value>Content</value></data>
   <data name="CookieHelp.Text" xml:space="preserve"><value>Open music.youtube.com signed in, in your browser. In the developer tools (Network → a request to /youtubei/ → request headers) copy the value of “cookie” and paste it here.</value></data>
@@ -49,7 +46,6 @@
   <data name="Dialog.DeletePlaylistTitle" xml:space="preserve"><value>Delete playlist?</value></data>
   <data name="Dialog.TitleField" xml:space="preserve"><value>Title</value></data>
   <data name="Dislike.ToolTipService.ToolTip" xml:space="preserve"><value>Dislike</value></data>
-  <data name="Edit.Text" xml:space="preserve"><value>Edit</value></data>
   <data name="EditPlaylistTip.AutomationProperties.Name" xml:space="preserve"><value>Edit playlist</value></data>
   <data name="EditPlaylistTip.ToolTipService.ToolTip" xml:space="preserve"><value>Change title, description and visibility</value></data>
   <data name="Error.ActionFailed" xml:space="preserve"><value>That did not work. {0}</value></data>
@@ -92,7 +88,6 @@
   <data name="HistoryEmpty.Text" xml:space="preserve"><value>Your history is empty.</value></data>
   <data name="HistoryTip.AutomationProperties.Name" xml:space="preserve"><value>History</value></data>
   <data name="HistoryTip.ToolTipService.ToolTip" xml:space="preserve"><value>History</value></data>
-  <data name="Home.Text" xml:space="preserve"><value>Home</value></data>
   <data name="Info.AddedSongsTo" xml:space="preserve"><value>{0} songs added to “{1}”.</value></data>
   <data name="Info.AddedTo" xml:space="preserve"><value>Added to “{0}”.</value></data>
   <data name="Info.PlaylistCreated" xml:space="preserve"><value>Playlist “{0}” created.</value></data>
@@ -264,9 +259,7 @@
   <data name="Shortcut9.Keys" xml:space="preserve"><value>Esc</value></data>
   <data name="Shortcuts.Title" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="ShowAll.Text" xml:space="preserve"><value>Show all</value></data>
-  <data name="Shuffle.AutomationProperties.Name" xml:space="preserve"><value>Shuffle</value></data>
   <data name="ShuffleMix.Text" xml:space="preserve"><value>Shuffled mix</value></data>
-  <data name="ShuffleTextBlock.Text" xml:space="preserve"><value>Shuffle</value></data>
   <data name="ShuffleTip.ToolTipService.ToolTip" xml:space="preserve"><value>Shuffle (S)</value></data>
   <data name="SideBarToggle.AutomationProperties.Name" xml:space="preserve"><value>Expand or collapse side bar</value></data>
   <data name="SideBarToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Expand or collapse side bar</value></data>
@@ -318,4 +311,13 @@ Choose No to keep them for a later installation.</value></data>
   <data name="Login_WebStatus" xml:space="preserve"><value>Sign in to Google</value></data>
   <data name="Info_LinkCopied" xml:space="preserve"><value>Link copied.</value></data>
   <data name="VolumeSlider.AutomationProperties.Name" xml:space="preserve"><value>Volume</value></data>
+  <data name="HeadPlay.AutomationProperties.Name" xml:space="preserve"><value>Play</value></data>
+  <data name="HeadPlay.ToolTipService.ToolTip" xml:space="preserve"><value>Play</value></data>
+  <data name="HeadShuffle.AutomationProperties.Name" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="HeadShuffle.ToolTipService.ToolTip" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="HeadMore.AutomationProperties.Name" xml:space="preserve"><value>More actions</value></data>
+  <data name="HeadMore.ToolTipService.ToolTip" xml:space="preserve"><value>More actions</value></data>
+  <data name="Menu.Share" xml:space="preserve"><value>Share (copy link)</value></data>
+  <data name="Menu.Sort" xml:space="preserve"><value>Sort</value></data>
+  <data name="PlayingFrom.Text" xml:space="preserve"><value>Playing from</value></data>
 </root>

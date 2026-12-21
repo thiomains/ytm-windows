@@ -203,21 +203,20 @@
 
         <!-- „Jetzt läuft“ (3A.8): über Seitenleiste und Seite, großes Cover links, Tabs rechts. Die Seite darunter
              bleibt, wie sie war. -->
+        <!-- 6D.6: black, slides up from the player bar; closed with ▼ in the bar or Esc -->
         <Grid x:Name="NowPlaying" Grid.Row="1" Grid.ColumnSpan="3" Visibility="Collapsed"
-              Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+              Background="{StaticResource YtmBackgroundBrush}">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="NowSlide" />
+            </Grid.RenderTransform>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="420" />
             </Grid.ColumnDefinitions>
-            <Button x:Uid="CloseTip" Style="{StaticResource TransportButtonStyle}" Margin="16" VerticalAlignment="Top"
-                    HorizontalAlignment="Left" Click="CloseNowPlaying_Click"
-                    >
-                <FontIcon Glyph="&#xE70D;" FontSize="16" />
-            </Button>
             <Viewbox Margin="48,40,48,40" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">
                 <StackPanel Width="520" Spacing="6">
-                    <Border Width="520" Height="520" CornerRadius="10" Margin="0,0,0,18"
-                            Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                    <Border Width="520" Height="520" CornerRadius="8" Margin="0,0,0,18"
+                            Background="{StaticResource YtmFill10Brush}">
                         <Grid>
                             <FontIcon Glyph="&#xEC4F;" FontSize="64" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                             <Image x:Name="NowCover" Stretch="UniformToFill" />

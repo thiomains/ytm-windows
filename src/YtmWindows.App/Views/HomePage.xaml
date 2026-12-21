@@ -9,32 +9,38 @@
     Background="Transparent">
 
     <Grid>
+        <!-- Colour wash from the first cover, dark red-brown until the feed is there (6D.2) -->
+        <c:CoverBackdrop x:Name="Backdrop" Height="520" />
+
         <ScrollViewer x:Name="Scroller" ViewChanged="Scroller_ViewChanged">
             <StackPanel Padding="0,0,0,32" h:PageLayout.Centered="True" SizeChanged="Content_SizeChanged">
-                <Grid Margin="6,28,0,14">
-                    <TextBlock x:Uid="Home" Style="{StaticResource PageTitleStyle}" />
-                    <Button x:Uid="Refresh" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource TransportButtonStyle}"
+                <!-- No page title as on the web: mood chips at the very top, refresh on their right -->
+                <Grid Margin="6,24,0,24" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <!-- Stimmungs-Chips: Auswahl lädt den Feed neu, erneuter Klick wählt ab -->
+                    <ItemsControl ItemsSource="{x:Bind VM.Chips}" IsTabStop="False" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <c:WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:Chip">
+                                <Button Content="{x:Bind Title}" Click="Chip_Click" Style="{StaticResource ChipButtonStyle}"
+                                        Background="{x:Bind h:Ui.ChipBackground(IsSelected)}"
+                                        Foreground="{x:Bind h:Ui.ChipForeground(IsSelected)}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button x:Uid="Refresh" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource CircleIconButtonStyle}"
                             Click="Refresh_Click"
                             IsEnabled="{x:Bind h:Ui.Not(VM.IsLoading), Mode=OneWay}">
-                        <FontIcon Glyph="&#xE72C;" FontSize="15" />
+                        <FontIcon Glyph="&#xE72C;" FontSize="14" />
                     </Button>
                 </Grid>
-
-                <!-- Stimmungs-Chips: Auswahl lädt den Feed neu, erneuter Klick wählt ab -->
-                <ItemsControl ItemsSource="{x:Bind VM.Chips}" IsTabStop="False" Margin="6,0,0,24">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <c:WrapPanel />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="m:Chip">
-                            <Button Content="{x:Bind Title}" Click="Chip_Click" Style="{StaticResource ChipButtonStyle}"
-                                    Background="{x:Bind h:Ui.ChipBackground(IsSelected)}"
-                                    Foreground="{x:Bind h:Ui.ChipForeground(IsSelected)}" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
 
                 <!-- Regale, wie music.youtube.com sie liefert (kein ItemsRepeater: verschieden hohe Regale ließen ihn endlos neu messen) -->
                 <ItemsControl ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">

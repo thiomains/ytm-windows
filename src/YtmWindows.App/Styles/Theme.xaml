@@ -430,7 +430,7 @@
     <Style x:Key="TrackRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="6,0,12,0" />
-        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="MinHeight" Value="64" />
         <Setter Property="CornerRadius" Value="4" />
     </Style>
 

@@ -8,13 +8,16 @@
     xmlns:c="using:YtmWindows.App.Controls"
     Background="Transparent">
 
-    <Grid>
+    <Grid x:Name="Root" SizeChanged="Root_SizeChanged">
+        <!-- Colour wash from the cover behind both columns (6D.5) -->
+        <c:CoverBackdrop Url="{x:Bind VM.CoverUrl, Mode=OneWay}" Height="560" />
+
+        <!-- The list spans the page so its scroll bar sits at the window edge; padding keeps it in the right column -->
         <ListView
             x:Name="List"
             ItemsSource="{x:Bind VM.Tracks}"
             SelectionMode="Single"
             Padding="0,0,0,24"
-            h:PageLayout.Centered="True"
             ItemContainerStyle="{StaticResource TrackRowStyle}"
             DoubleTapped="List_DoubleTapped"
             CanReorderItems="{x:Bind VM.CanReorder, Mode=OneWay}"
@@ -25,83 +28,9 @@
             ContextRequested="List_ContextRequested"
             KeyDown="List_KeyDown">
 
+            <!-- Narrow window: the head sits above the list (moved here from SideHost in code) -->
             <ListView.Header>
-                <StackPanel>
-                    <!-- Kopf: großes Cover + Titel -->
-                    <Grid Margin="6,30,6,22" ColumnSpacing="28">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid Width="220" Height="220" CornerRadius="10"
-                              Background="{ThemeResource ControlFillColorSecondaryBrush}">
-                            <FontIcon Glyph="&#xE8D6;" FontSize="56" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                            <Image Source="{x:Bind VM.Cover, Mode=OneWay}" Stretch="UniformToFill" />
-                        </Grid>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Spacing="4">
-                            <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource PageTitleStyle}"
-                                       TextWrapping="Wrap" MaxLines="2" />
-                            <TextBlock h:NameLinks.Artists="{x:Bind VM.AuthorArtists, Mode=OneWay}" FontSize="20" FontWeight="SemiBold"
-                                       Foreground="{StaticResource YtmTextBrush}" TextTrimming="CharacterEllipsis"
-                                       Visibility="{x:Bind h:Ui.VisibleIf(VM.Author), Mode=OneWay}" />
-                            <TextBlock Text="{x:Bind VM.Meta, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}"
-                                       Visibility="{x:Bind h:Ui.VisibleIf(VM.Meta), Mode=OneWay}" />
-                            <!-- Bricht um, wenn das Warteschlangen-Panel die Seite schmal macht -->
-                            <c:WrapPanel HorizontalSpacing="10" Margin="0,16,0,0">
-                                <Button x:Uid="Play" Style="{StaticResource AccentButtonStyle}" Padding="22,8" Command="{x:Bind VM.PlayCommand}"
-                                        IsEnabled="{x:Bind VM.CanPlay, Mode=OneWay}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xF5B0;" FontSize="13" />
-                                        <TextBlock x:Uid="PlayTextBlock" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Uid="Shuffle" Padding="22,8" Command="{x:Bind VM.ShuffleCommand}" IsEnabled="{x:Bind VM.CanPlay, Mode=OneWay}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE8B1;" FontSize="13" />
-                                        <TextBlock x:Uid="ShuffleTextBlock" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Uid="StartMix" x:Name="MixButton" Padding="22,8" Click="Mix_Click" >
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE93E;" FontSize="13" />
-                                        <TextBlock x:Uid="Mix" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Uid="ToggleLibrary" Padding="22,8" Click="Save_Click" AutomationProperties.Name="{x:Bind VM.SaveText, Mode=OneWay}"
-                                        Visibility="{x:Bind h:Ui.Visible(VM.CanSave), Mode=OneWay}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="{x:Bind VM.SaveGlyph, Mode=OneWay}" FontSize="13" />
-                                        <TextBlock Text="{x:Bind VM.SaveText, Mode=OneWay}" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                </Button>
-                                <!-- Eigene Playlists (3B.4) -->
-                                <Button x:Uid="EditPlaylistTip" Padding="22,8" Click="Edit_Click" Visibility="{x:Bind h:Ui.Visible(VM.IsOwn), Mode=OneWay}"
-                                        >
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE70F;" FontSize="13" />
-                                        <TextBlock x:Uid="Edit" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Uid="DeletePlaylist" Padding="12,8" Click="Delete_Click" Visibility="{x:Bind h:Ui.Visible(VM.IsOwn), Mode=OneWay}"
-                                        >
-                                    <FontIcon Glyph="&#xE74D;" FontSize="13" />
-                                </Button>
-                                <!-- Mediathek-Künstler (MPLA…): von den gespeicherten Titeln zur Künstlerseite -->
-                                <Button x:Uid="ArtistPage" x:Name="ArtistButton" Padding="22,8" Click="Artist_Click" Visibility="Collapsed">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE77B;" FontSize="13" />
-                                        <TextBlock x:Uid="ArtistPageTextBlock" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                </Button>
-                                <!-- „Titel“ der Mediathek (3C.3) -->
-                                <DropDownButton x:Name="SortButton" Padding="16,8" Visibility="Collapsed" />
-                                <ProgressRing x:Uid="LoadingMore" Width="18" Height="18" IsActive="{x:Bind VM.IsLoadingMore, Mode=OneWay}"
-                                              />
-                            </c:WrapPanel>
-                        </StackPanel>
-                    </Grid>
-
-                </StackPanel>
+                <Border x:Name="ListHeaderHost" />
             </ListView.Header>
 
             <ListView.ItemTemplate>
@@ -111,12 +40,12 @@
                           PointerEntered="Row_PointerEntered" PointerExited="Row_PointerExited"
                           PointerCanceled="Row_PointerExited">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="48" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="48" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="40" Height="40" CornerRadius="4">
+                        <Grid Width="48" Height="48" CornerRadius="4">
                             <Grid Background="{StaticResource YtmFill10Brush}" Visibility="{x:Bind h:Ui.Visible(ShowCover)}">
                                 <Image Source="{x:Bind Cover}" Stretch="UniformToFill" />
                                 <Border Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}" />
@@ -165,6 +94,69 @@
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
+
+        <!-- Wide window: the head stands still on the left while the list scrolls (6D.3) -->
+        <ScrollViewer x:Name="SideHost" HorizontalAlignment="Left" VerticalScrollBarVisibility="Hidden" Visibility="Collapsed">
+            <StackPanel x:Name="HeadPanel" Spacing="4" Padding="0,28,0,24">
+                <Grid x:Name="CoverBox" Width="264" Height="264" CornerRadius="8" HorizontalAlignment="Center" Margin="0,0,0,20"
+                      Background="{StaticResource YtmFill10Brush}">
+                    <FontIcon Glyph="&#xE8D6;" FontSize="56" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    <Image Source="{x:Bind VM.Cover, Mode=OneWay}" Stretch="UniformToFill" />
+                </Grid>
+                <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource AlbumTitleStyle}"
+                           TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" MaxLines="3" />
+                <!-- Artist or owner with a small round picture, as a link -->
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,6,0,4"
+                            Visibility="{x:Bind h:Ui.VisibleIf(VM.Author), Mode=OneWay}">
+                    <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource YtmFill10Brush}"
+                            Visibility="{x:Bind h:Ui.VisibleIfSet(VM.AuthorCover), Mode=OneWay}">
+                        <Image Source="{x:Bind VM.AuthorCover, Mode=OneWay}" Stretch="UniformToFill" />
+                    </Border>
+                    <TextBlock h:NameLinks.Artists="{x:Bind VM.AuthorArtists, Mode=OneWay}" FontSize="14" FontWeight="Medium"
+                               VerticalAlignment="Center" Foreground="{StaticResource YtmTextBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock Text="{x:Bind VM.Subtitle, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" FontSize="14"
+                           TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap"
+                           Visibility="{x:Bind h:Ui.VisibleIf(VM.Subtitle), Mode=OneWay}" />
+                <TextBlock Text="{x:Bind VM.SecondSubtitle, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" FontSize="14"
+                           TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap"
+                           Visibility="{x:Bind h:Ui.VisibleIf(VM.SecondSubtitle), Mode=OneWay}" />
+                <!-- Description: two lines, "More" opens the whole text -->
+                <StackPanel Margin="0,8,0,0" Visibility="{x:Bind h:Ui.VisibleIf(VM.Description), Mode=OneWay}">
+                    <TextBlock x:Name="DescriptionText" Text="{x:Bind VM.Description, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}"
+                               FontSize="14" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                               IsTextTrimmedChanged="Description_TrimmedChanged" />
+                    <HyperlinkButton x:Name="DescriptionMore" HorizontalAlignment="Center" Padding="4,2" Visibility="Collapsed"
+                                     Foreground="{StaticResource YtmTextBrush}" Click="DescriptionMore_Click" />
+                </StackPanel>
+
+                <!-- Buttons as on the web (6D.4): shuffle and save left of a big play circle, mix and ⋮ right of it -->
+                <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Margin="0,20,0,0">
+                    <Button x:Uid="HeadShuffle" Style="{StaticResource CircleFillButtonStyle}" VerticalAlignment="Center"
+                            Command="{x:Bind VM.ShuffleCommand}" IsEnabled="{x:Bind VM.CanPlay, Mode=OneWay}">
+                        <FontIcon Glyph="&#xE8B1;" />
+                    </Button>
+                    <Button x:Uid="ToggleLibrary" Style="{StaticResource CircleFillButtonStyle}" VerticalAlignment="Center" Click="Save_Click"
+                            AutomationProperties.Name="{x:Bind VM.SaveText, Mode=OneWay}"
+                            Visibility="{x:Bind h:Ui.Visible(VM.CanSave), Mode=OneWay}">
+                        <FontIcon Glyph="{x:Bind VM.SaveGlyph, Mode=OneWay}" />
+                    </Button>
+                    <Button x:Uid="HeadPlay" Style="{StaticResource BigPlayButtonStyle}" VerticalAlignment="Center"
+                            Command="{x:Bind VM.PlayCommand}" IsEnabled="{x:Bind VM.CanPlay, Mode=OneWay}">
+                        <FontIcon Glyph="&#xF5B0;" />
+                    </Button>
+                    <Button x:Uid="StartMix" x:Name="MixButton" Style="{StaticResource CircleFillButtonStyle}" VerticalAlignment="Center"
+                            Click="Mix_Click">
+                        <FontIcon Glyph="&#xE93E;" />
+                    </Button>
+                    <Button x:Uid="HeadMore" Style="{StaticResource CircleFillButtonStyle}" VerticalAlignment="Center" Click="HeadMore_Click">
+                        <FontIcon Glyph="&#xE712;" />
+                    </Button>
+                </StackPanel>
+                <ProgressRing x:Uid="LoadingMore" Width="18" Height="18" Margin="0,12,0,0" HorizontalAlignment="Center"
+                              IsActive="{x:Bind VM.IsLoadingMore, Mode=OneWay}" />
+            </StackPanel>
+        </ScrollViewer>
 
         <ProgressRing IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Width="36" Height="36" VerticalAlignment="Center" />
 

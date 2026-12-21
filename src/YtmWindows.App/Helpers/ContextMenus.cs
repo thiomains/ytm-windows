@@ -307,7 +307,7 @@ public static class ContextMenus
         if (!wasDisliked && Playback.Current?.VideoId == videoId) Playback.Next();
     }
 
-    private static MenuFlyoutItem Share(string url) => Item("Teilen (Link kopieren)", "\uE72D", () =>
+    public static MenuFlyoutItem Share(string url) => Item(Loc.Get("Menu.Share"), "\uE72D", () =>
     {
         var data = new DataPackage();
         data.SetText(url);
