@@ -9,11 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The volume slider opens in a small panel above the speaker, so the buttons next to it no longer jump aside.
+- The volume slider opens in a small box around the speaker button, so the buttons next to it no longer jump aside.
 - Thumbs up and down are filled when they are on (Windows 11; on Windows 10 they stay a white outline).
 - On the player page the menu button shows the side bar on top of the page. Before, it folded the hidden side
   bar underneath and only the search box moved.
 - Clearer icons for opening the mini player (picture in picture) and going back to the app (arrows outwards).
+
+### Fixed
+
+- Ctrl+Up/Down (volume), Ctrl+Left/Right (previous, next), Shift+Left/Right (seek) and Ctrl+Space also work after
+  clicking a tile, a song row or a slider. Before, the focused list moved its selection instead.
 
 ## [0.2.1] - 2026-12-21
 

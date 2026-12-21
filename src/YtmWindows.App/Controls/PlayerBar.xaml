@@ -74,27 +74,24 @@
             </StackPanel>
         </Grid>
 
-        <!-- Volume, repeat, shuffle, mini player, queue, player page. ZIndex: the open volume panel lies over the progress line -->
+        <!-- Volume, repeat, shuffle, mini player, queue, player page. ZIndex: the open volume box may lie over the song -->
         <StackPanel x:Name="Options" Grid.Column="2" Canvas.ZIndex="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
-            <Grid Width="40" Height="40" Background="Transparent"
+            <!-- ZIndex: the open box reaches a little over the next button -->
+            <Grid Width="40" Height="40" Canvas.ZIndex="1" Background="Transparent"
                   PointerEntered="Volume_PointerEntered" PointerExited="Volume_PointerExited">
-                <!-- Floats above the bar while the pointer is over the speaker or the slider has keyboard focus. In a
-                     canvas, so nothing in the bar moves. Closed it is only transparent: the slider stays reachable
-                     with Tab and for screen readers. -->
+                <!-- Box with the slider, left of and around the speaker button, which keeps its place and is drawn on
+                     top. Shown while the pointer is over it or the slider has keyboard focus. In a canvas, so nothing
+                     in the bar moves. Closed it is only transparent: the slider stays reachable with Tab and for
+                     screen readers. -->
                 <Canvas>
-                    <Grid x:Name="VolumePanel" Canvas.Left="-64" Canvas.Top="-72" Width="168" Height="72"
-                          Opacity="0" IsHitTestVisible="False">
-                        <!-- Closes the gap to the speaker for the pointer -->
-                        <Border Width="40" Height="24" VerticalAlignment="Bottom" Background="Transparent" />
-                        <Border Height="48" VerticalAlignment="Top" CornerRadius="8" Padding="16,0"
-                                Background="{StaticResource YtmSurfaceBrush}" BorderThickness="1"
-                                BorderBrush="{StaticResource YtmFill10Brush}">
-                            <Slider x:Name="VolumeSlider" x:Uid="VolumeSlider" Minimum="0" Maximum="100"
-                                    VerticalAlignment="Center"
-                                    GotFocus="Volume_FocusChanged" LostFocus="Volume_FocusChanged"
-                                    Value="{x:Bind Player.Volume, Mode=TwoWay}" />
-                        </Border>
-                    </Grid>
+                    <Border x:Name="VolumePanel" Canvas.Left="-118" Canvas.Top="-4" Width="162" Height="48"
+                            CornerRadius="8" Background="#FF303030" BorderThickness="1"
+                            BorderBrush="{StaticResource YtmFill10Brush}" Opacity="0" IsHitTestVisible="False">
+                        <Slider x:Name="VolumeSlider" x:Uid="VolumeSlider" Width="96" Margin="13,0,0,0" Minimum="0" Maximum="100"
+                                HorizontalAlignment="Left" VerticalAlignment="Center"
+                                GotFocus="Volume_FocusChanged" LostFocus="Volume_FocusChanged"
+                                Value="{x:Bind Player.Volume, Mode=TwoWay}" />
+                    </Border>
                 </Canvas>
                 <Button x:Uid="MuteTip" Style="{StaticResource IconButtonStyle}" Click="Mute_Click">
                     <FontIcon Glyph="{x:Bind h:Ui.VolumeGlyph(Player.Volume), Mode=OneWay}" FontSize="18" />

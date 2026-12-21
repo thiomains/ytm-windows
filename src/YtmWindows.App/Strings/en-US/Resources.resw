@@ -138,7 +138,7 @@
   <data name="PlayTile.AutomationProperties.Name" xml:space="preserve"><value>Play</value></data>
   <data name="PlayTile.ToolTipService.ToolTip" xml:space="preserve"><value>Play</value></data>
   <data name="MoreActions.ToolTipService.ToolTip" xml:space="preserve"><value>More actions</value></data>
-  <data name="MuteTip.AutomationProperties.Name" xml:space="preserve"><value>Mute</value></data>
+  <data name="MuteTip.ToolTipService.ToolTip" xml:space="preserve"><value>Mute (M)</value></data>
   <data name="NavExplore.Text" xml:space="preserve"><value>Explore</value></data>
   <data name="NavHome.Text" xml:space="preserve"><value>Home</value></data>
   <data name="NavLibrary.Text" xml:space="preserve"><value>Library</value></data>

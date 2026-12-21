@@ -105,7 +105,7 @@ Building blocks:
 - The player page slides up from the player bar; `PlaybackService.SourceTitle` names the list it plays from.
   It covers the side bar, so there the menu button takes the side bar out of its column and slides it in over the
   page (`ShellPage.OpenDrawer`); `ResetDrawer` puts it back. The saved folded state does not change.
-- The volume panel sits in a `Canvas` above the speaker, so opening it moves nothing. Closed it is only
+- The volume box sits in a `Canvas` around the speaker button, so opening it moves nothing. Closed it is only
   transparent, which keeps the slider reachable with Tab and for screen readers.
 - `Ui.LikeGlyph` / `Ui.DislikeGlyph` pick the filled thumbs, which only Segoe Fluent Icons (Windows 11) has.
 - Motion (`Helpers/Fade`): `h:Fade.Toggle="True"` on an element whose Visibility changes on hover fades it in
@@ -130,6 +130,8 @@ Building blocks:
 - Two visual state groups that set the same property (for example the foreground on hover and when checked) fight
   each other when one state ends. Give each property to one group only.
 - `Parent` of a `ScrollViewer`'s content is not reliable. To move an element between hosts, clear every host first.
+- A focused list or slider handles arrow keys (also with Ctrl or Shift) and Space before any `KeyboardAccelerator`
+  of the page runs. `ShellPage.Key` therefore also routes these shortcuts through `OnPreviewKeyDown`.
 - `AutoSuggestBox` consumes Esc, so clearing it uses `PreviewKeyDown`.
 - A `DispatcherQueueTimer` that only its own `Tick` handler refers to is garbage collected and stops. Keep it in a
   field.

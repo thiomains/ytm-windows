@@ -123,23 +123,47 @@ public sealed partial class ShellPage : Page
 
     /// <summary>
     /// Ein Kürzel der ganzen Seite. Beim Tippen (Suchfeld) gehören Buchstaben, Leertaste und Pfeile (Wort springen,
-    /// markieren) dem Textfeld, ein fokussierter Regler behält seine Pfeiltasten.
+    /// markieren) dem Textfeld. Pfeile und Leertaste mit Strg oder Umschalt laufen zusätzlich über
+    /// <see cref="OnPreviewKeyDown"/>: Listen und Regler mit Fokus verbrauchen sie sonst vor dem Kürzel.
     /// </summary>
     private void Key(Windows.System.VirtualKey key, Windows.System.VirtualKeyModifiers modifiers, Action action,
         bool withTrack = false, bool whileTyping = false)
     {
-        var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
-        accelerator.Invoked += (_, e) =>
+        bool TryRun()
         {
             var focused = XamlRoot is { } root ? FocusManager.GetFocusedElement(root) : null;
-            if (!whileTyping && focused is TextBox or PasswordBox or RichEditBox) return;
-            if (focused is Microsoft.UI.Xaml.Controls.Primitives.RangeBase && key is >= Windows.System.VirtualKey.Left and <= Windows.System.VirtualKey.Down)
-                return;
-            if (withTrack && _playback.Current is null) return;
-            e.Handled = true;
+            if (!whileTyping && focused is TextBox or PasswordBox or RichEditBox) return false;
+            if (withTrack && _playback.Current is null) return false;
             action();
-        };
+            return true;
+        }
+
+        var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
+        accelerator.Invoked += (_, e) => e.Handled = TryRun();
         KeyboardAccelerators.Add(accelerator);
+        if (key is (>= Windows.System.VirtualKey.Left and <= Windows.System.VirtualKey.Down) or Windows.System.VirtualKey.Space
+            && modifiers is Windows.System.VirtualKeyModifiers.Control or Windows.System.VirtualKeyModifiers.Shift)
+            _previewKeys[(key, modifiers)] = TryRun;
+    }
+
+    private readonly Dictionary<(Windows.System.VirtualKey, Windows.System.VirtualKeyModifiers), Func<bool>> _previewKeys = [];
+
+    /// <summary>Comes before the focused element: a list would move its selection with Ctrl+arrow.</summary>
+    protected override void OnPreviewKeyDown(KeyRoutedEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        if (!e.Handled && _previewKeys.TryGetValue((e.Key, PressedModifiers()), out var run)) e.Handled = run();
+    }
+
+    private static Windows.System.VirtualKeyModifiers PressedModifiers()
+    {
+        static bool Down(Windows.System.VirtualKey key) =>
+            Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
+        var pressed = Windows.System.VirtualKeyModifiers.None;
+        if (Down(Windows.System.VirtualKey.Control)) pressed |= Windows.System.VirtualKeyModifiers.Control;
+        if (Down(Windows.System.VirtualKey.Shift)) pressed |= Windows.System.VirtualKeyModifiers.Shift;
+        if (Down(Windows.System.VirtualKey.Menu)) pressed |= Windows.System.VirtualKeyModifiers.Menu;
+        return pressed;
     }
 
     private void SeekBy(double seconds)
