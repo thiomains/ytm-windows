@@ -106,7 +106,7 @@ public sealed partial class MainWindow : Window
                     ShowShell(renewed);
                     return;
                 }
-                ShowLogin("Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.");
+                ShowLogin(Loc.Get("Error.SessionExpired"));
                 return;
             }
             catch (HttpRequestException ex)

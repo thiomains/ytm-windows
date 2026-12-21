@@ -27,10 +27,10 @@
                 <Border Width="88" Height="88" CornerRadius="44" Background="{StaticResource BrandBrush}" HorizontalAlignment="Center">
                     <FontIcon Glyph="&#xF5B0;" FontSize="34" Foreground="White" Margin="5,0,0,0" />
                 </Border>
-                <TextBlock Text="YouTube Music für Windows" FontSize="28" FontWeight="SemiBold"
+                <TextBlock x:Uid="AppTitle" FontSize="28" FontWeight="SemiBold"
                            HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" />
-                <TextBlock Style="{StaticResource SecondaryTextStyle}" MaxLines="0" TextWrapping="Wrap" TextAlignment="Center"
-                           Text="Melde dich mit deinem Google-Konto an, um deine Mediathek zu sehen und Musik abzuspielen. Die Anmeldung läuft direkt bei Google; die App speichert nur die Sitzungs-Cookies, verschlüsselt für deinen Windows-Benutzer." />
+                <TextBlock x:Uid="LoginIntro" Style="{StaticResource SecondaryTextStyle}" MaxLines="0" TextWrapping="Wrap" TextAlignment="Center"
+                           />
 
                 <InfoBar x:Name="MessageBar" IsClosable="True" Severity="Warning" />
 
@@ -38,18 +38,18 @@
                         Padding="28,10" Click="SignIn_Click" Margin="0,8,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <FontIcon Glyph="&#xE77B;" FontSize="16" />
-                        <TextBlock Text="Mit Google anmelden" FontWeight="SemiBold" />
+                        <TextBlock x:Uid="SignInWithGoogle" FontWeight="SemiBold" />
                     </StackPanel>
                 </Button>
 
-                <HyperlinkButton x:Name="AdvancedToggle" Content="Erweitert: Cookies aus dem Browser einfügen"
+                <HyperlinkButton x:Uid="PasteCookies" x:Name="AdvancedToggle"
                                  HorizontalAlignment="Center" Click="AdvancedToggle_Click" />
                 <StackPanel x:Name="AdvancedPanel" Visibility="Collapsed" Spacing="8">
-                    <TextBlock Style="{StaticResource SecondaryTextStyle}" MaxLines="0" TextWrapping="Wrap" FontSize="12"
-                               Text="Öffne music.youtube.com angemeldet im Browser, kopiere aus den Entwicklertools (Netzwerk → eine Anfrage an /youtubei/ → Anfrage-Header) den Wert von „cookie“ und füge ihn hier ein." />
+                    <TextBlock x:Uid="CookieHelp" Style="{StaticResource SecondaryTextStyle}" MaxLines="0" TextWrapping="Wrap" FontSize="12"
+                               />
                     <TextBox x:Name="CookieBox" AcceptsReturn="True" TextWrapping="Wrap" Height="96"
                              PlaceholderText="SID=…; HSID=…; SAPISID=…" FontFamily="Consolas" FontSize="12" />
-                    <Button Content="Übernehmen" HorizontalAlignment="Right" Click="ApplyCookies_Click" />
+                    <Button x:Uid="Apply" HorizontalAlignment="Right" Click="ApplyCookies_Click" />
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
@@ -69,10 +69,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Button Style="{StaticResource FlatButtonStyle}" Click="Cancel_Click" ToolTipService.ToolTip="Abbrechen">
+                <Button x:Uid="CancelSignIn" Style="{StaticResource FlatButtonStyle}" Click="Cancel_Click" >
                     <FontIcon Glyph="&#xE72B;" FontSize="14" />
                 </Button>
-                <TextBlock x:Name="WebStatus" Grid.Column="1" Text="Bei Google anmelden" VerticalAlignment="Center"
+                <TextBlock x:Uid="SignInStatus" x:Name="WebStatus" Grid.Column="1" VerticalAlignment="Center"
                            Style="{StaticResource SecondaryTextStyle}" />
                 <ProgressRing x:Name="WebProgress" Grid.Column="2" Width="18" Height="18" IsActive="False" />
             </Grid>

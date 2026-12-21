@@ -17,7 +17,7 @@
                 <Border Width="16" Height="16" CornerRadius="8" Background="{StaticResource BrandBrush}">
                     <FontIcon Glyph="&#xF5B0;" FontSize="7" Foreground="White" Margin="1,0,0,0" />
                 </Border>
-                <TextBlock Text="Miniplayer" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
+                <TextBlock x:Uid="MiniPlayer" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
             </StackPanel>
         </Grid>
 
@@ -46,32 +46,32 @@
                 <TextBlock Grid.Row="1" Text="{x:Bind Player.Current.ArtistsText, Mode=OneWay}" FontSize="12"
                            Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}" />
-                <TextBlock Text="Nichts wird abgespielt" Style="{StaticResource SecondaryTextStyle}"
+                <TextBlock x:Uid="NothingPlaying" Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.Collapsed(Player.HasTrack), Mode=OneWay}" />
 
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="-6,0,0,0">
-                    <Button Style="{StaticResource TransportButtonStyle}" Click="Previous_Click"
-                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Zurück"
-                            AutomationProperties.Name="Zurück">
+                    <Button x:Uid="Previous" Style="{StaticResource TransportButtonStyle}" Click="Previous_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
+                            >
                         <FontIcon Glyph="&#xF8AC;" />
                     </Button>
-                    <Button Style="{StaticResource PlayButtonStyle}" Click="PlayPause_Click"
-                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Wiedergabe/Pause"
-                            AutomationProperties.Name="Wiedergabe oder Pause">
+                    <Button x:Uid="PlayPause" Style="{StaticResource PlayButtonStyle}" Click="PlayPause_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
+                            >
                         <FontIcon Glyph="{x:Bind h:Ui.PlayGlyph(Player.IsPlaying), Mode=OneWay}" />
                     </Button>
-                    <Button Style="{StaticResource TransportButtonStyle}" Click="Next_Click"
-                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Weiter"
-                            AutomationProperties.Name="Weiter">
+                    <Button x:Uid="Next" Style="{StaticResource TransportButtonStyle}" Click="Next_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
+                            >
                         <FontIcon Glyph="&#xF8AD;" />
                     </Button>
-                    <Button Style="{StaticResource TransportButtonStyle}" Click="Like_Click"
-                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Gefällt mir"
-                            AutomationProperties.Name="Gefällt mir">
+                    <Button x:Uid="Like" Style="{StaticResource TransportButtonStyle}" Click="Like_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
+                            >
                         <FontIcon x:Name="LikeIcon" Glyph="&#xE8E1;" FontSize="14" />
                     </Button>
-                    <Button Style="{StaticResource TransportButtonStyle}" Click="Expand_Click"
-                            ToolTipService.ToolTip="Zurück zur App" AutomationProperties.Name="Zurück zur App">
+                    <Button x:Uid="BackToApp" Style="{StaticResource TransportButtonStyle}" Click="Expand_Click"
+                            >
                         <FontIcon Glyph="&#xE73F;" FontSize="14" />
                     </Button>
                 </StackPanel>
@@ -84,9 +84,9 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" FontSize="10"
                                VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
-                    <Slider x:Name="SeekSlider" Grid.Column="1" Margin="8,-6,8,-8" Minimum="0" StepFrequency="1"
+                    <Slider x:Uid="Position" x:Name="SeekSlider" Grid.Column="1" Margin="8,-6,8,-8" Minimum="0" StepFrequency="1"
                             IsThumbToolTipEnabled="False" Maximum="{x:Bind Player.DurationSeconds, Mode=OneWay}"
-                            ValueChanged="Seek_ValueChanged" AutomationProperties.Name="Position" />
+                            ValueChanged="Seek_ValueChanged" />
                     <TextBlock Grid.Column="2" Text="{x:Bind h:Ui.Remaining(Player.PositionSeconds, Player.DurationSeconds), Mode=OneWay}"
                                FontSize="10" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
                 </Grid>

@@ -44,7 +44,7 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="6"
                                 Visibility="{x:Bind h:Ui.Visible(VM.IsCorrectionApplied), Mode=OneWay}">
-                        <TextBlock Text="Stattdessen suchen nach" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
+                        <TextBlock x:Uid="SearchInstead" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
                         <HyperlinkButton Padding="0" Click="Correction_Click">
                             <TextBlock Text="{x:Bind VM.OriginalQuery, Mode=OneWay}" />
                         </HyperlinkButton>
@@ -53,7 +53,7 @@
 
                 <!-- Top-Ergebnis: Karte links, Einträge (Top-Songs, „Mehr von YouTube“) rechts -->
                 <StackPanel Spacing="10" Margin="0,0,0,30" Visibility="{x:Bind h:Ui.Visible(VM.HasTop), Mode=OneWay}">
-                    <TextBlock Text="Top-Ergebnis" FontSize="22" FontWeight="Bold" Margin="6,0,0,0" />
+                    <TextBlock x:Uid="TopResult" FontSize="22" FontWeight="Bold" Margin="6,0,0,0" />
                     <Grid ColumnSpacing="24">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="400" />
@@ -129,7 +129,7 @@
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">
             <FontIcon Glyph="&#xE783;" FontSize="32" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock Text="{x:Bind VM.Error, Mode=OneWay}" TextWrapping="Wrap" TextAlignment="Center" />
-            <Button Content="Erneut versuchen" HorizontalAlignment="Center" Click="Retry_Click" />
+            <Button x:Uid="Retry" HorizontalAlignment="Center" Click="Retry_Click" />
         </StackPanel>
 
         <TextBlock Text="{x:Bind VM.EmptyText, Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Center"

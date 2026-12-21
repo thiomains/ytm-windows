@@ -5,14 +5,14 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using VirtualKey = Windows.System.VirtualKey;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
-using YtmWindows.App.Views;
 using YtmWindows.App.ViewModels;
+using YtmWindows.App.Views;
 using YtmWindows.Core;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
+using VirtualKey = Windows.System.VirtualKey;
 
 namespace YtmWindows.App.Controls;
 
@@ -114,7 +114,7 @@ public sealed partial class QueuePanel : UserControl
         LyricsScroll.ChangeView(null, 0, null, true);
         if (videoId is null)
         {
-            ShowLyricsMessage("Es wird nichts abgespielt.");
+            ShowLyricsMessage(Loc.Get("Queue_NothingPlaying"));
             return;
         }
         LyricsMessage.Visibility = Visibility.Collapsed;
@@ -125,7 +125,7 @@ public sealed partial class QueuePanel : UserControl
         catch (Exception ex)
         {
             Log.Error($"Songtext zu {videoId} nicht ladbar", ex);
-            error = "Der Songtext konnte nicht geladen werden. " + Ui.ErrorText(ex);
+            error = Loc.Get("Queue_LyricsFailed", Ui.ErrorText(ex));
         }
         if (_lyricsFor != videoId) return; // inzwischen läuft ein anderer Titel
         LyricsRing.IsActive = false;
@@ -134,7 +134,7 @@ public sealed partial class QueuePanel : UserControl
             _lyricsFor = null; // beim nächsten Zeigen neu versuchen
             ShowLyricsMessage(error);
         }
-        else if (lyrics is null) ShowLyricsMessage("Kein Songtext verfügbar");
+        else if (lyrics is null) ShowLyricsMessage(Loc.Get("Queue_NoLyrics"));
         else
         {
             LyricsText.Text = lyrics.Text;
@@ -152,7 +152,7 @@ public sealed partial class QueuePanel : UserControl
         RelatedMessage.Visibility = Visibility.Collapsed;
         if (videoId is null)
         {
-            ShowMessage(RelatedRing, RelatedMessage, "Es wird nichts abgespielt.");
+            ShowMessage(RelatedRing, RelatedMessage, Loc.Get("Queue_NothingPlaying"));
             return;
         }
         RelatedRing.IsActive = true;
@@ -162,7 +162,7 @@ public sealed partial class QueuePanel : UserControl
         catch (Exception ex)
         {
             Log.Error($"Ähnliche Titel zu {videoId} nicht ladbar", ex);
-            error = "Ähnliche Titel konnten nicht geladen werden. " + Ui.ErrorText(ex);
+            error = Loc.Get("Queue_RelatedFailed", Ui.ErrorText(ex));
         }
         if (_relatedFor != videoId) return;
         RelatedRing.IsActive = false;
@@ -171,7 +171,7 @@ public sealed partial class QueuePanel : UserControl
             _relatedFor = null;
             ShowMessage(RelatedRing, RelatedMessage, error);
         }
-        else if (page is not { Shelves.Count: > 0 }) ShowMessage(RelatedRing, RelatedMessage, "Keine ähnlichen Titel gefunden.");
+        else if (page is not { Shelves.Count: > 0 }) ShowMessage(RelatedRing, RelatedMessage, Loc.Get("Queue_NoRelated"));
         // Song-Raster brauchen mehrere Spalten; im schmalen Panel stehen die Titel untereinander
         else RelatedShelves.ItemsSource = page.Shelves
             .Select(s => s.Layout == ShelfLayout.SongGrid ? s with { Layout = ShelfLayout.List } : s).ToList();
@@ -212,10 +212,10 @@ public sealed partial class QueuePanel : UserControl
         foreach (var r in _rows.OfType<QueueRowViewModel>())
             if (r.IsCurrent = ReferenceEquals(r.Entry, current)) row = r;
         EmptyText.Visibility = Ui.Visible(_tab == "queue" && _rows.Count == 0);
-        _autoplay.Hint = !_playback.Autoplay ? "Es werden keine ähnlichen Titel angehängt."
-            : firstAutoplay >= 0 ? "Ähnliche Titel, passend zu deiner Liste"
-            : _playback.Repeat != RepeatMode.Off ? "Bei „Wiederholen“ läuft die Liste erneut."
-            : "Ähnliche Titel folgen, wenn die Liste zu Ende geht.";
+        _autoplay.Hint = !_playback.Autoplay ? Loc.Get("Queue_AutoplayOff")
+            : firstAutoplay >= 0 ? Loc.Get("Queue_AutoplayRelated")
+            : _playback.Repeat != RepeatMode.Off ? Loc.Get("Queue_AutoplayRepeat")
+            : Loc.Get("Queue_AutoplayEnd");
 
         var chips = _playback.QueueChips;
         if (!chips.SequenceEqual(_shownChips))
@@ -263,7 +263,7 @@ public sealed partial class QueuePanel : UserControl
     private void SaveQueue_Click(object sender, RoutedEventArgs e)
     {
         var tracks = _playback.QueueEntries.Where(q => !q.IsAutoplay).Select(q => q.Track).ToList();
-        if (tracks.Count == 0) ShellPage.Current?.ShowInfo("Die Warteschlange ist leer.");
+        if (tracks.Count == 0) ShellPage.Current?.ShowInfo(Loc.Get("QueueEmpty.Text"));
         else _ = ShellPage.Current?.AddToPlaylistAsync(tracks);
     }
 

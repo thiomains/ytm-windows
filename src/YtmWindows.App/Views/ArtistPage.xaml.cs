@@ -93,13 +93,13 @@ public sealed partial class ArtistPage : Page
     {
         var expand = DescriptionText.MaxLines != 0;
         DescriptionText.MaxLines = expand ? 0 : 2;
-        DescriptionToggle.Content = expand ? "Weniger" : "Mehr";
+        DescriptionToggle.Content = expand ? Loc.Get("Artist.Less") : Loc.Get("More.Content");
     }
 
     private void CollapseDescription()
     {
         DescriptionText.MaxLines = 2;
-        DescriptionToggle.Content = "Mehr";
+        DescriptionToggle.Content = Loc.Get("More.Content");
     }
 
     private void Shuffle_Click(object sender, RoutedEventArgs e) => Play(VM.Details?.Header?.Shuffle);
@@ -118,7 +118,7 @@ public sealed partial class ArtistPage : Page
             _ = SetSubscribedAsync(true);
             return;
         }
-        var end = new MenuFlyoutItem { Text = "Abo beenden", Icon = new FontIcon { Glyph = "\uE74D" } };
+        var end = new MenuFlyoutItem { Text = Loc.Get("Artist_Unsubscribe"), Icon = new FontIcon { Glyph = "\uE74D" } };
         end.Click += (_, _) => _ = SetSubscribedAsync(false);
         new MenuFlyout { Items = { end } }.ShowAt((FrameworkElement)sender);
     }

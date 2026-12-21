@@ -47,26 +47,26 @@
                                        Visibility="{x:Bind h:Ui.VisibleIf(VM.Meta), Mode=OneWay}" />
                             <!-- Bricht um, wenn das Warteschlangen-Panel die Seite schmal macht -->
                             <c:WrapPanel HorizontalSpacing="10" Margin="0,16,0,0">
-                                <Button Style="{StaticResource AccentButtonStyle}" Padding="22,8" Command="{x:Bind VM.PlayCommand}" AutomationProperties.Name="Abspielen"
+                                <Button x:Uid="Play" Style="{StaticResource AccentButtonStyle}" Padding="22,8" Command="{x:Bind VM.PlayCommand}"
                                         IsEnabled="{x:Bind VM.CanPlay, Mode=OneWay}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="&#xF5B0;" FontSize="13" />
-                                        <TextBlock Text="Abspielen" FontWeight="SemiBold" />
+                                        <TextBlock x:Uid="PlayTextBlock" FontWeight="SemiBold" />
                                     </StackPanel>
                                 </Button>
-                                <Button Padding="22,8" Command="{x:Bind VM.ShuffleCommand}" AutomationProperties.Name="Zufällig" IsEnabled="{x:Bind VM.CanPlay, Mode=OneWay}">
+                                <Button x:Uid="Shuffle" Padding="22,8" Command="{x:Bind VM.ShuffleCommand}" IsEnabled="{x:Bind VM.CanPlay, Mode=OneWay}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="&#xE8B1;" FontSize="13" />
-                                        <TextBlock Text="Zufällig" FontWeight="SemiBold" />
+                                        <TextBlock x:Uid="ShuffleTextBlock" FontWeight="SemiBold" />
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="MixButton" Padding="22,8" Click="Mix_Click" AutomationProperties.Name="Mix" ToolTipService.ToolTip="Mix mit ähnlichen Titeln starten">
+                                <Button x:Uid="StartMix" x:Name="MixButton" Padding="22,8" Click="Mix_Click" >
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="&#xE93E;" FontSize="13" />
-                                        <TextBlock Text="Mix" FontWeight="SemiBold" />
+                                        <TextBlock x:Uid="Mix" FontWeight="SemiBold" />
                                     </StackPanel>
                                 </Button>
-                                <Button Padding="22,8" Click="Save_Click" AutomationProperties.Name="{x:Bind VM.SaveText, Mode=OneWay}" ToolTipService.ToolTip="In der Mediathek speichern bzw. daraus entfernen"
+                                <Button x:Uid="ToggleLibrary" Padding="22,8" Click="Save_Click" AutomationProperties.Name="{x:Bind VM.SaveText, Mode=OneWay}"
                                         Visibility="{x:Bind h:Ui.Visible(VM.CanSave), Mode=OneWay}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="{x:Bind VM.SaveGlyph, Mode=OneWay}" FontSize="13" />
@@ -74,28 +74,28 @@
                                     </StackPanel>
                                 </Button>
                                 <!-- Eigene Playlists (3B.4) -->
-                                <Button Padding="22,8" Click="Edit_Click" AutomationProperties.Name="Playlist bearbeiten" Visibility="{x:Bind h:Ui.Visible(VM.IsOwn), Mode=OneWay}"
-                                        ToolTipService.ToolTip="Titel, Beschreibung und Sichtbarkeit ändern">
+                                <Button x:Uid="EditPlaylistTip" Padding="22,8" Click="Edit_Click" Visibility="{x:Bind h:Ui.Visible(VM.IsOwn), Mode=OneWay}"
+                                        >
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="&#xE70F;" FontSize="13" />
-                                        <TextBlock Text="Bearbeiten" FontWeight="SemiBold" />
+                                        <TextBlock x:Uid="Edit" FontWeight="SemiBold" />
                                     </StackPanel>
                                 </Button>
-                                <Button Padding="12,8" Click="Delete_Click" Visibility="{x:Bind h:Ui.Visible(VM.IsOwn), Mode=OneWay}"
-                                        ToolTipService.ToolTip="Playlist löschen" AutomationProperties.Name="Playlist löschen">
+                                <Button x:Uid="DeletePlaylist" Padding="12,8" Click="Delete_Click" Visibility="{x:Bind h:Ui.Visible(VM.IsOwn), Mode=OneWay}"
+                                        >
                                     <FontIcon Glyph="&#xE74D;" FontSize="13" />
                                 </Button>
                                 <!-- Mediathek-Künstler (MPLA…): von den gespeicherten Titeln zur Künstlerseite -->
-                                <Button x:Name="ArtistButton" Padding="22,8" Click="Artist_Click" AutomationProperties.Name="Künstlerseite" Visibility="Collapsed">
+                                <Button x:Uid="ArtistPage" x:Name="ArtistButton" Padding="22,8" Click="Artist_Click" Visibility="Collapsed">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="&#xE77B;" FontSize="13" />
-                                        <TextBlock Text="Künstlerseite" FontWeight="SemiBold" />
+                                        <TextBlock x:Uid="ArtistPageTextBlock" FontWeight="SemiBold" />
                                     </StackPanel>
                                 </Button>
                                 <!-- „Titel“ der Mediathek (3C.3) -->
                                 <DropDownButton x:Name="SortButton" Padding="16,8" Visibility="Collapsed" />
-                                <ProgressRing Width="18" Height="18" IsActive="{x:Bind VM.IsLoadingMore, Mode=OneWay}"
-                                              ToolTipService.ToolTip="Weitere Titel werden geladen" />
+                                <ProgressRing x:Uid="LoadingMore" Width="18" Height="18" IsActive="{x:Bind VM.IsLoadingMore, Mode=OneWay}"
+                                              />
                             </c:WrapPanel>
                         </StackPanel>
                     </Grid>
@@ -113,9 +113,9 @@
                             <ColumnDefinition Width="52" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="#" FontSize="12" HorizontalAlignment="Right" Style="{StaticResource SecondaryTextStyle}" />
-                        <TextBlock Grid.Column="2" Text="Titel" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
-                        <TextBlock Grid.Column="3" Text="Künstler" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
-                        <TextBlock Grid.Column="4" Text="Album" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
+                        <TextBlock x:Uid="ColumnTitle" Grid.Column="2" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
+                        <TextBlock x:Uid="ArtistsTextBlock" Grid.Column="3" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
+                        <TextBlock x:Uid="Album" Grid.Column="4" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
                         <FontIcon Grid.Column="6" Glyph="&#xE823;" FontSize="12" HorizontalAlignment="Right"
                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </Grid>
@@ -157,9 +157,9 @@
                                    Style="{StaticResource SecondaryTextStyle}" />
                         <TextBlock Grid.Column="4" h:NameLinks.Album="{x:Bind Track.Album}" VerticalAlignment="Center" HorizontalAlignment="Left"
                                    Style="{StaticResource SecondaryTextStyle}" />
-                        <Button Grid.Column="5" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
+                        <Button x:Uid="LikeButton" Grid.Column="5" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
                                 Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
-                                Click="Like_Click" DoubleTapped="Like_DoubleTapped" ToolTipService.ToolTip="Gefällt mir">
+                                Click="Like_Click" DoubleTapped="Like_DoubleTapped" >
                             <FontIcon Glyph="&#xE8E1;" FontSize="14" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
                         </Button>
                         <TextBlock Grid.Column="6" Text="{x:Bind Duration}" FontSize="12" VerticalAlignment="Center"
@@ -175,10 +175,10 @@
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">
             <FontIcon Glyph="&#xE783;" FontSize="32" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock Text="{x:Bind VM.Error, Mode=OneWay}" TextWrapping="Wrap" TextAlignment="Center" />
-            <Button Content="Erneut versuchen" HorizontalAlignment="Center" Click="Retry_Click" />
+            <Button x:Uid="Retry" HorizontalAlignment="Center" Click="Retry_Click" />
         </StackPanel>
 
-        <TextBlock Text="Diese Liste ist leer." HorizontalAlignment="Center" VerticalAlignment="Center"
+        <TextBlock x:Uid="ListEmpty" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Style="{StaticResource SecondaryTextStyle}"
                    Visibility="{x:Bind h:Ui.Visible(VM.IsEmpty), Mode=OneWay}" />
     </Grid>

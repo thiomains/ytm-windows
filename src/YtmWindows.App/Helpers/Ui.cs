@@ -1,9 +1,9 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
-using YtmWindows.Core.Playback;
 using YtmWindows.Core;
 using YtmWindows.Core.InnerTube;
+using YtmWindows.Core.Playback;
 using YtmWindows.Core.Streams;
 
 namespace YtmWindows.App.Helpers;
@@ -87,15 +87,15 @@ public static class Ui
         {
             case AuthExpiredException:
                 App.MainWindow.DispatcherQueue.TryEnqueue(() =>
-                    App.MainWindow.ShowLogin("Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an."));
+                    App.MainWindow.ShowLogin(Loc.Get("Error.SessionExpired")));
                 return ex.Message;
             case HttpRequestException:
-                return "Keine Verbindung zu YouTube Music.";
+                return Loc.Get("Error.NoConnection");
             case InnerTubeException or StreamResolveException:
                 return ex.Message;
             default:
                 Log.Error("Unerwarteter Fehler", ex);
-                return "Unerwarteter Fehler: " + ex.Message;
+                return Loc.Get("Error.Unexpected", ex.Message);
         }
     }
 }

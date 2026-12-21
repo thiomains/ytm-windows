@@ -39,6 +39,11 @@ public sealed partial class ShellPage : Page
         _errorTimer.Interval = TimeSpan.FromSeconds(6);
         _errorTimer.Tick += (_, _) => { ErrorBar.IsOpen = false; _errorTimer.Stop(); };
 
+        AddHandler(PointerPressedEvent, new PointerEventHandler((_, e) =>
+        {
+            var props = e.GetCurrentPoint(this).Properties;
+            if (props.IsXButton1Pressed && ContentFrame.CanGoBack) { ContentFrame.GoBack(); e.Handled = true; }
+        }), true);
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         VM.Playlists.CollectionChanged += OnPlaylistsChanged;
@@ -73,18 +78,18 @@ public sealed partial class ShellPage : Page
     /// <summary>Alle Kürzel mit Beschreibung, für die Übersicht hinter F1.</summary>
     public static readonly (string Keys, string Action)[] Shortcuts =
     [
-        ("Leertaste", "Wiedergabe / Pause"),
-        ("Strg+→ / Strg+←", "Nächster / vorheriger Titel"),
-        ("Umschalt+→ / Umschalt+←", "10 Sekunden vor / zurück"),
-        ("Strg+↑ / Strg+↓", "Lauter / leiser"),
-        ("M", "Stumm an/aus"),
-        ("S", "Zufallswiedergabe an/aus"),
-        ("R", "Wiederholen: aus, alle, einen"),
-        ("Strg+F", "Suchen"),
-        ("Esc", "„Jetzt läuft“ schließen, Suchfeld leeren"),
-        ("Strg+Umschalt+M", "Miniplayer an/aus"),
-        ("Strg+,", "Einstellungen"),
-        ("F1", "Diese Übersicht"),
+        (Loc.Get("Shortcut1.Keys"), Loc.Get("Shortcut1.Action")),
+        (Loc.Get("Shortcut2.Keys"), Loc.Get("Shortcut2.Action")),
+        (Loc.Get("Shortcut3.Keys"), Loc.Get("Shortcut3.Action")),
+        (Loc.Get("Shortcut4.Keys"), Loc.Get("Shortcut4.Action")),
+        (Loc.Get("Shortcut5.Keys"), Loc.Get("Shortcut5.Action")),
+        (Loc.Get("Shortcut6.Keys"), Loc.Get("Shortcut6.Action")),
+        (Loc.Get("Shortcut7.Keys"), Loc.Get("Shortcut7.Action")),
+        (Loc.Get("Shortcut8.Keys"), Loc.Get("Shortcut8.Action")),
+        (Loc.Get("Shortcut9.Keys"), Loc.Get("Shortcut9.Action")),
+        (Loc.Get("Shortcut10.Keys"), Loc.Get("Shortcut10.Action")),
+        (Loc.Get("Shortcut11.Keys"), Loc.Get("Shortcut11.Action")),
+        (Loc.Get("Shortcut12.Keys"), Loc.Get("Shortcut12.Action")),
     ];
 
     private void AddShortcuts()
@@ -92,6 +97,7 @@ public sealed partial class ShellPage : Page
         const Windows.System.VirtualKeyModifiers ctrl = Windows.System.VirtualKeyModifiers.Control;
         const Windows.System.VirtualKeyModifiers shift = Windows.System.VirtualKeyModifiers.Shift;
         Key(Windows.System.VirtualKey.Space, default, () => _playback.TogglePlayPause());
+        Key(Windows.System.VirtualKey.Space, ctrl, () => _playback.TogglePlayPause(), whileTyping: true); // überall, auch im Suchfeld und bei fokussiertem Knopf
         Key(Windows.System.VirtualKey.Right, ctrl, () => _playback.Next(), withTrack: true);
         Key(Windows.System.VirtualKey.Left, ctrl, () => _playback.Previous(), withTrack: true);
         Key(Windows.System.VirtualKey.Right, shift, () => SeekBy(10), withTrack: true);
@@ -156,9 +162,9 @@ public sealed partial class ShellPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "Tastenkürzel",
+            Title = Loc.Get("Shortcuts.Title"),
             Content = grid,
-            CloseButtonText = "Schließen",
+            CloseButtonText = Loc.Get("Dialog.Close"),
             DefaultButton = ContentDialogButton.Close,
         };
         _shortcutsOpen = true;
@@ -303,7 +309,7 @@ public sealed partial class ShellPage : Page
     private void OnPlaybackError(object? sender, string message) => ShowError(message);
 
     private void OnLikeFailed(object? sender, LikeFailedEventArgs e) =>
-        ShowError("Die Bewertung konnte nicht gespeichert werden. " + Ui.ErrorText(e.Error));
+        ShowError(Loc.Get("Error.RatingFailed", Ui.ErrorText(e.Error)));
 
     // ---------- Suche ----------
 
@@ -522,10 +528,10 @@ public sealed partial class ShellPage : Page
         catch (Exception ex)
         {
             Log.Error($"Speichern von {playlistId} fehlgeschlagen", ex);
-            ShowError("Die Mediathek konnte nicht geändert werden. " + Ui.ErrorText(ex));
+            ShowError(Loc.Get("Error.LibraryFailed", Ui.ErrorText(ex)));
             return false;
         }
-        ShowInfo(save ? "In der Mediathek gespeichert." : "Aus der Mediathek entfernt.");
+        ShowInfo(Loc.Get(save ? "Info.SavedToLibrary" : "Info.RemovedFromLibrary"));
         if (!playlistId.StartsWith("OLAK")) _ = VM.LoadPlaylistsAsync(); // Alben stehen nicht in der Seitenleiste
         return true;
     }
@@ -538,7 +544,7 @@ public sealed partial class ShellPage : Page
     /// </summary>
     public async Task<CreatedPlaylist?> CreatePlaylistAsync(IReadOnlyList<string>? videoIds = null, string? title = null)
     {
-        var details = await PlaylistDialogs.AskDetailsAsync(XamlRoot, "Neue Playlist", "Erstellen",
+        var details = await PlaylistDialogs.AskDetailsAsync(XamlRoot, Loc.Get("NewPlaylist.Text"), Loc.Get("Dialog.Create"),
             title is null ? null : new PlaylistDetails(title, "", PlaylistPrivacy.Private));
         if (details is null) return null;
         try
@@ -549,16 +555,16 @@ public sealed partial class ShellPage : Page
                 "VL" + created.PlaylistId, []);
             VM.Playlists.Insert(0, item);
             if (created.IncompleteMessage is { } incomplete)
-                ShowError($"Playlist „{details.Title}“ erstellt, aber nicht mit allen Titeln. {incomplete}");
+                ShowError(Loc.Get("Error.PlaylistIncomplete", details.Title, incomplete));
             else
-                ShowInfo(videoIds is { Count: > 1 } ? $"Playlist „{details.Title}“ mit {videoIds.Count} Titeln erstellt."
-                    : $"Playlist „{details.Title}“ erstellt.");
+                ShowInfo(videoIds is { Count: > 1 } ? Loc.Get("Info.PlaylistCreatedWithSongs", details.Title, videoIds.Count)
+                    : Loc.Get("Info.PlaylistCreated", details.Title));
             return created;
         }
         catch (Exception ex)
         {
             Log.Error("Playlist anlegen fehlgeschlagen", ex);
-            ShowError("Die Playlist konnte nicht erstellt werden. " + Ui.ErrorText(ex));
+            ShowError(Loc.Get("Error.PlaylistCreateFailed", Ui.ErrorText(ex)));
             return null;
         }
     }
@@ -576,7 +582,7 @@ public sealed partial class ShellPage : Page
         catch (Exception ex)
         {
             Log.Error("Playlists für den Dialog nicht ladbar", ex);
-            ShowError("Die Playlists konnten nicht geladen werden. " + Ui.ErrorText(ex));
+            ShowError(Loc.Get("Error.PlaylistsFailed", Ui.ErrorText(ex)));
             return;
         }
         // Mehrere Titel auf einmal „mögen“ gibt es im Web nicht
@@ -588,7 +594,7 @@ public sealed partial class ShellPage : Page
                 await CreatePlaylistAsync(ids);
                 break;
             case { Target: { IsLikedMusic: true } liked }:
-                if (await _likes.SetAsync(ids[0], LikeStatus.Like)) ShowInfo($"Zu „{liked.Title}“ hinzugefügt.");
+                if (await _likes.SetAsync(ids[0], LikeStatus.Like)) ShowInfo(Loc.Get("Info.AddedTo", liked.Title));
                 break;
             case { Target: { } target }:
                 await AddToPlaylistAsync(target, ids);
@@ -611,16 +617,16 @@ public sealed partial class ShellPage : Page
             }
             if (!result.Succeeded)
             {
-                ShowError(result.Message ?? "Der Titel konnte nicht hinzugefügt werden.");
+                ShowError(result.Message ?? Loc.Get("Error.AddFailedShort"));
                 return;
             }
-            ShowInfo(ids.Count == 1 ? $"Zu „{target.Title}“ hinzugefügt." : $"{ids.Count} Titel zu „{target.Title}“ hinzugefügt.");
+            ShowInfo(ids.Count == 1 ? Loc.Get("Info.AddedTo", target.Title) : Loc.Get("Info.AddedSongsTo", ids.Count, target.Title));
             PlaylistChanged?.Invoke(this, target.PlaylistId);
         }
         catch (Exception ex)
         {
             Log.Error($"Hinzufügen zu {target.PlaylistId} fehlgeschlagen", ex);
-            ShowError("Der Titel konnte nicht hinzugefügt werden. " + Ui.ErrorText(ex));
+            ShowError(Loc.Get("Error.AddFailed", Ui.ErrorText(ex)));
         }
     }
 
@@ -631,7 +637,7 @@ public sealed partial class ShellPage : Page
     public async Task<EditedPlaylist?> EditPlaylistAsync(PlaylistEditInfo edit)
     {
         var before = new PlaylistDetails(edit.Title, edit.Description ?? "", edit.Privacy);
-        if (await PlaylistDialogs.AskDetailsAsync(XamlRoot, "Playlist bearbeiten", "Speichern", before) is not { } after
+        if (await PlaylistDialogs.AskDetailsAsync(XamlRoot, Loc.Get("EditPlaylistTip.AutomationProperties.Name"), Loc.Get("Save"), before) is not { } after
             || after == before) return null;
         try
         {
@@ -641,19 +647,19 @@ public sealed partial class ShellPage : Page
                 after.Privacy != before.Privacy ? after.Privacy : null);
             if (!result.Succeeded)
             {
-                ShowError(result.Message ?? "Die Playlist konnte nicht geändert werden.");
+                ShowError(result.Message ?? Loc.Get("Error.PlaylistEditFailedShort"));
                 return null;
             }
             // Der neue Kopf kommt mit der Antwort; ein Neuladen zeigt kurz noch die alten Angaben
             var changed = edit with { Title = after.Title, Description = after.Description, Privacy = after.Privacy };
             RenameInSidebar("VL" + edit.PlaylistId, after.Title);
-            ShowInfo("Playlist gespeichert.");
+            ShowInfo(Loc.Get("Info.PlaylistSaved"));
             return new EditedPlaylist(changed, result.Header);
         }
         catch (Exception ex)
         {
             Log.Error($"Bearbeiten von {edit.PlaylistId} fehlgeschlagen", ex);
-            ShowError("Die Playlist konnte nicht geändert werden. " + Ui.ErrorText(ex));
+            ShowError(Loc.Get("Error.PlaylistEditFailed", Ui.ErrorText(ex)));
             return null;
         }
     }
@@ -664,14 +670,14 @@ public sealed partial class ShellPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "Playlist löschen?",
+            Title = Loc.Get("Dialog.DeletePlaylistTitle"),
             Content = new TextBlock
             {
-                Text = $"„{edit.Title}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+                Text = Loc.Get("Dialog.DeletePlaylistBody", edit.Title),
                 TextWrapping = TextWrapping.Wrap,
             },
-            PrimaryButtonText = "Löschen",
-            CloseButtonText = "Abbrechen",
+            PrimaryButtonText = Loc.Get("Dialog.Delete"),
+            CloseButtonText = Loc.Get("Dialog.Cancel"),
             DefaultButton = ContentDialogButton.Close,
         };
         if (await PlaylistDialogs.ShowAsync(dialog) != ContentDialogResult.Primary) return false;
@@ -682,7 +688,7 @@ public sealed partial class ShellPage : Page
         catch (Exception ex)
         {
             Log.Error($"Löschen von {edit.PlaylistId} fehlgeschlagen", ex);
-            ShowError("Die Playlist konnte nicht gelöscht werden. " + Ui.ErrorText(ex));
+            ShowError(Loc.Get("Error.PlaylistDeleteFailed", Ui.ErrorText(ex)));
             return false;
         }
         var browseId = "VL" + edit.PlaylistId;
@@ -692,7 +698,7 @@ public sealed partial class ShellPage : Page
             if (ContentFrame.CanGoBack) ContentFrame.GoBack();
             else Navigate(typeof(HomePage), null);
         }
-        ShowInfo($"Playlist „{edit.Title}“ gelöscht.");
+        ShowInfo(Loc.Get("Info.PlaylistDeleted", edit.Title));
         return true;
     }
 
@@ -739,12 +745,12 @@ public sealed partial class ShellPage : Page
         try
         {
             if (await _api.GetMixAsync(browseId, playPlaylistId) is { } mix) await _playback.PlayMixAsync(mix);
-            else ShowError("Für diese Seite gibt es keinen Mix.");
+            else ShowError(Loc.Get("Error.NoMix"));
         }
         catch (Exception ex)
         {
             Log.Error($"Mix zu {browseId} nicht ermittelbar", ex);
-            ShowError("Der Mix konnte nicht gestartet werden. " + Ui.ErrorText(ex));
+            ShowError(Loc.Get("Error.MixStartFailed", Ui.ErrorText(ex)));
         }
     }
 
@@ -766,10 +772,10 @@ public sealed partial class ShellPage : Page
             case "albums": Navigate(typeof(LibraryPage), LibrarySection.Albums); break;
             case "artists": Navigate(typeof(LibraryPage), LibrarySection.Artists); break;
             case "subscriptions": Navigate(typeof(LibraryPage), LibrarySection.Subscriptions); break;
-            case "explore": Navigate(typeof(ShelfGridPage), new ShelfGridArgs(ExploreBrowseId, null, "Entdecken")); break;
+            case "explore": Navigate(typeof(ShelfGridPage), new ShelfGridArgs(ExploreBrowseId, null, Loc.Get("Explore.Content"))); break;
             case "history": Navigate(typeof(HistoryPage), null); break;
-            case "songs": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LibraryTitlesBrowseId, "Titel")); break;
-            case "liked": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LikedMusicBrowseId, "Lieblingssongs")); break;
+            case "songs": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LibraryTitlesBrowseId, Loc.Get("SongsNav.Content"))); break;
+            case "liked": Navigate(typeof(TrackListPage), new TrackListArgs(YouTubeMusicApi.LikedMusicBrowseId, Loc.Get("LikedSongs.Content"))); break;
             case LibraryItem p: Navigate(typeof(TrackListPage), new TrackListArgs(p.BrowseId, p.Title, p.Thumbnails)); break;
         }
     }
@@ -792,17 +798,17 @@ public sealed partial class ShellPage : Page
         // Seitenleiste passend markieren (auch nach "Zurück")
         object? match = e.SourcePageType == typeof(HomePage) ? Item("home")
             : e.SourcePageType == typeof(HistoryPage) ? Item("history") : e.Parameter switch
-        {
-            LibrarySection.Playlists => Item("playlists"),
-            LibrarySection.Albums => Item("albums"),
-            LibrarySection.Artists => Item("artists"),
-            LibrarySection.Subscriptions => Item("subscriptions"),
-            ShelfGridArgs { BrowseId: ExploreBrowseId } => Item("explore"),
-            TrackListArgs { BrowseId: YouTubeMusicApi.LikedMusicBrowseId } => Item("liked"),
-            TrackListArgs { BrowseId: YouTubeMusicApi.LibraryTitlesBrowseId } => Item("songs"),
-            TrackListArgs a => Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag is LibraryItem p && p.BrowseId == a.BrowseId),
-            _ => null,
-        };
+            {
+                LibrarySection.Playlists => Item("playlists"),
+                LibrarySection.Albums => Item("albums"),
+                LibrarySection.Artists => Item("artists"),
+                LibrarySection.Subscriptions => Item("subscriptions"),
+                ShelfGridArgs { BrowseId: ExploreBrowseId } => Item("explore"),
+                TrackListArgs { BrowseId: YouTubeMusicApi.LikedMusicBrowseId } => Item("liked"),
+                TrackListArgs { BrowseId: YouTubeMusicApi.LibraryTitlesBrowseId } => Item("songs"),
+                TrackListArgs a => Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag is LibraryItem p && p.BrowseId == a.BrowseId),
+                _ => null,
+            };
         _syncingSelection = true;
         Nav.SelectedItem = match;
         _syncingSelection = false;

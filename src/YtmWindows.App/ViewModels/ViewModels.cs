@@ -185,11 +185,11 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
         string? error;
         try
         {
-            error = await api.RemoveSearchHistoryAsync(token) ? null : "YouTube hat den Eintrag nicht entfernt.";
+            error = await api.RemoveSearchHistoryAsync(token) ? null : Loc.Get("Error.EntryNotRemoved");
         }
         catch (Exception ex) { error = Ui.ErrorText(ex); }
         if (error is not null) Suggestions.Insert(Math.Min(index, Suggestions.Count), entry);
-        return error is null ? null : "Der Eintrag konnte nicht aus dem Suchverlauf entfernt werden. " + error;
+        return error is null ? null : Loc.Get("Error.SearchHistoryRemoveFailed", error);
     }
 
     /// <summary>Nach dem Abschicken: ausstehende Vorschläge verwerfen, damit die Liste nicht wieder aufgeht.</summary>
@@ -250,10 +250,10 @@ public sealed partial class LibraryViewModel(YouTubeMusicApi api) : ObservableOb
         var cts = _cts = new CancellationTokenSource();
         Title = section switch
         {
-            LibrarySection.Albums => "Alben",
-            LibrarySection.Artists => "Künstler",
-            LibrarySection.Subscriptions => "Abos",
-            _ => "Playlists",
+            LibrarySection.Albums => Loc.Get("Albums.Content"),
+            LibrarySection.Artists => Loc.Get("Artists.Content"),
+            LibrarySection.Subscriptions => Loc.Get("Subscriptions.Content"),
+            _ => Loc.Get("Playlists.Content"),
         };
         Items.Clear();
         Sorts = [];
@@ -379,7 +379,7 @@ public sealed partial class HomeViewModel(YouTubeMusicApi api, StreamUrlCache st
         catch (Exception ex)
         {
             _retryMoreAfter = DateTime.UtcNow.AddSeconds(5);
-            LoadMoreFailed?.Invoke(this, "Weitere Regale konnten nicht geladen werden. " + Ui.ErrorText(ex));
+            LoadMoreFailed?.Invoke(this, Loc.Get("Error.MoreShelvesFailed", Ui.ErrorText(ex)));
         }
         finally { if (_cts == cts) IsLoadingMore = false; }
     }
@@ -404,7 +404,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
     [ObservableProperty, NotifyPropertyChangedFor(nameof(SaveText), nameof(SaveGlyph))]
     public partial bool IsSaved { get; set; }
 
-    public string SaveText => IsSaved ? "Gespeichert" : "Speichern";
+    public string SaveText => IsSaved ? Loc.Get("Saved") : Loc.Get("Save");
     public string SaveGlyph => IsSaved ? "\uE73E" : "\uE710";
 
     /// <summary>Speichern-Knopf des geladenen Albums bzw. der Playlist; null, wenn es keinen gibt.</summary>
@@ -548,7 +548,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         try
         {
             var result = await api.MoveInPlaylistAsync(edit.PlaylistId, setId, before);
-            error = result.Succeeded ? null : result.Message ?? "YouTube Music hat das Verschieben abgelehnt.";
+            error = result.Succeeded ? null : result.Message ?? Loc.Get("Error.MoveRejected");
         }
         catch (Exception ex) { error = Ui.ErrorText(ex); }
         if (error is null) return;
@@ -556,7 +556,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         var now = Tracks.IndexOf(row);
         if (now >= 0 && from < Tracks.Count) Tracks.Move(now, from);
         Renumber();
-        EditFailed?.Invoke(this, "Die Reihenfolge konnte nicht gespeichert werden. " + error);
+        EditFailed?.Invoke(this, Loc.Get("Error.OrderFailed", error));
     }
 
     // Nummern folgen dem Platz in der Liste; „Abspielen ab“ nutzt sie als Index
@@ -583,7 +583,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         {
             var result = await api.RemoveFromPlaylistAsync(edit.PlaylistId, row.Track.VideoId, setId);
             if (result.Header is { } h) Meta = MetaText(h);
-            error = result.Succeeded ? null : result.Message ?? "YouTube Music hat das Entfernen abgelehnt.";
+            error = result.Succeeded ? null : result.Message ?? Loc.Get("Error.RemoveRejected");
         }
         catch (Exception ex) { error = Ui.ErrorText(ex); }
         if (error is null) return;
@@ -592,7 +592,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         Renumber();
         OnPropertyChanged(nameof(CanPlay));
         IsEmpty = false;
-        EditFailed?.Invoke(this, "Der Titel konnte nicht entfernt werden. " + error);
+        EditFailed?.Invoke(this, Loc.Get("Error.RemoveFailed", error));
     }
 
     public void ToggleLike(TrackItemViewModel item)
@@ -706,7 +706,7 @@ public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObj
     public bool HasCorrection => Correction is not null;
     public bool IsCorrectionApplied => Correction is { IsApplied: true };
     public bool IsCorrectionSuggested => Correction is { IsApplied: false };
-    public string CorrectionLead => IsCorrectionApplied ? "Ergebnisse für" : "Meintest du:";
+    public string CorrectionLead => IsCorrectionApplied ? Loc.Get("Search_ResultsFor") : Loc.Get("Search_DidYouMean");
     public string CorrectionQuery => Correction?.Query ?? "";
     public string OriginalQuery => Correction?.OriginalQuery ?? "";
 
@@ -771,7 +771,7 @@ public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObj
                 }
                 else Shelves.Add(shelf);
             }
-            if (!HasContent) EmptyText = $"Keine Ergebnisse für „{args.Query}“.";
+            if (!HasContent) EmptyText = Loc.Get("Search_NoResults", args.Query);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { Error = Ui.ErrorText(ex); }
@@ -797,7 +797,7 @@ public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObj
         catch (Exception ex)
         {
             _retryMoreAfter = DateTime.UtcNow.AddSeconds(5);
-            LoadMoreFailed?.Invoke(this, "Weitere Treffer konnten nicht geladen werden. " + Ui.ErrorText(ex));
+            LoadMoreFailed?.Invoke(this, Loc.Get("Error.MoreResultsFailed", Ui.ErrorText(ex)));
         }
         finally { if (_cts == cts) IsLoadingMore = false; }
     }
@@ -828,8 +828,8 @@ public sealed class SearchSuggestionViewModel
     public string Subtitle => Hit switch
     {
         null => "",
-        { IsSong: true } h => Join("Titel", h.Subtitle),
-        { IsArtist: true } h => Join("Künstler", h.Subtitle),
+        { IsSong: true } h => Join(Loc.Get("Search_Song"), h.Subtitle),
+        { IsArtist: true } h => Join(Loc.Get("Search_Artist"), h.Subtitle),
         var h => h.Subtitle,
     };
 

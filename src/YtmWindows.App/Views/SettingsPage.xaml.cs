@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -12,33 +13,38 @@ namespace YtmWindows.App.Views;
 
 public sealed partial class SettingsPage : Page
 {
-    // Sprachen und Regionen, die music.youtube.com anbietet (Auswahl; „System“ nimmt die von Windows)
-    private static readonly (string? Code, string Name)[] Languages =
+    // Languages and regions music.youtube.com offers (a selection; null follows Windows). Language names are shown in their own language.
+    private readonly (string? Code, string Name)[] Languages =
     [
-        (null, "Wie Windows"), ("de", "Deutsch"), ("en", "English"), ("fr", "Français"), ("es", "Español"),
+        (null, Loc.Get("Settings_FollowWindows")), ("de", "Deutsch"), ("en", "English"), ("fr", "Français"), ("es", "Español"),
         ("it", "Italiano"), ("pt", "Português"), ("nl", "Nederlands"), ("pl", "Polski"), ("tr", "Türkçe"),
         ("ru", "Русский"), ("ja", "日本語"), ("ko", "한국어"),
     ];
 
-    private static readonly (string? Code, string Name)[] Regions =
+    private static readonly string?[] RegionCodes =
+        [null, "DE", "AT", "CH", "US", "GB", "FR", "ES", "IT", "NL", "PL", "TR", "BR", "JP"];
+
+    // Region names come from Windows in the language of the UI
+    private readonly (string? Code, string Name)[] Regions =
+        [.. RegionCodes.Select(c => (c, c is null ? Loc.Get("Settings_FollowWindows") : new RegionInfo(c).DisplayName))];
+
+    private readonly (AudioQuality Value, string Name, string Hint)[] Qualities =
     [
-        (null, "Wie Windows"), ("DE", "Deutschland"), ("AT", "Österreich"), ("CH", "Schweiz"), ("US", "USA"),
-        ("GB", "Vereinigtes Königreich"), ("FR", "Frankreich"), ("ES", "Spanien"), ("IT", "Italien"),
-        ("NL", "Niederlande"), ("PL", "Polen"), ("TR", "Türkei"), ("BR", "Brasilien"), ("JP", "Japan"),
+        (AudioQuality.High, Loc.Get("Quality.High"), Loc.Get("Quality.HighHint")),
+        (AudioQuality.Normal, Loc.Get("Quality.Normal"), Loc.Get("Quality.NormalHint")),
+        (AudioQuality.Low, Loc.Get("Quality.Low"), Loc.Get("Quality.LowHint")),
     ];
 
-    private static readonly (AudioQuality Value, string Name, string Hint)[] Qualities =
+    private readonly (StartView Value, string Name)[] Starts =
     [
-        (AudioQuality.High, "Hoch", "Beste verfügbare Qualität (mit Premium bis ca. 290 kbit/s)."),
-        (AudioQuality.Normal, "Normal", "Etwa 128–160 kbit/s: klingt gut und lädt schneller."),
-        (AudioQuality.Low, "Niedrig", "Etwa 50 kbit/s: spart Datenvolumen, hörbar dumpfer."),
+        (StartView.Home, Loc.Get("Home.Text")), (StartView.Explore, Loc.Get("Explore.Content")),
+        (StartView.Playlists, Loc.Get("Playlists.Content")), (StartView.Liked, Loc.Get("LikedSongs.Content")),
+        (StartView.History, Loc.Get("History.Text")),
     ];
 
-    private static readonly (StartView Value, string Name)[] Starts =
-    [
-        (StartView.Home, "Startseite"), (StartView.Explore, "Entdecken"), (StartView.Playlists, "Playlists"),
-        (StartView.Liked, "Lieblingssongs"), (StartView.History, "Verlauf"),
-    ];
+    // null = follow Windows
+    private readonly (string? Tag, string Name)[] UiLanguages =
+        [(null, Loc.Get("Settings_FollowWindows")), .. Loc.Supported.Select(s => ((string?)s.Tag, s.Name))];
 
     private readonly SettingsStore _settings = App.Services.GetRequiredService<SettingsStore>();
     private bool _loading;
@@ -51,10 +57,11 @@ public sealed partial class SettingsPage : Page
         foreach (var l in Languages) LanguageBox.Items.Add(l.Name);
         foreach (var r in Regions) RegionBox.Items.Add(r.Name);
         foreach (var s in Starts) StartBox.Items.Add(s.Name);
+        foreach (var u in UiLanguages) UiLanguageBox.Items.Add(u.Name);
         Show(_settings.Current);
         DataPath.Text = App.DataDirectory;
         AccountText.Text = App.Services.GetRequiredService<ShellViewModel>().Account?.Name is { Length: > 0 } name
-            ? $"Angemeldet als {name}" : "Konto";
+            ? Loc.Get("Settings_SignedInAs", name) : Loc.Get("Settings_Account");
         _loading = false;
     }
 
@@ -65,6 +72,7 @@ public sealed partial class SettingsPage : Page
         LanguageBox.SelectedIndex = Math.Max(0, Array.FindIndex(Languages, l => l.Code == s.Language));
         RegionBox.SelectedIndex = Math.Max(0, Array.FindIndex(Regions, r => r.Code == s.Region));
         StartBox.SelectedIndex = Array.FindIndex(Starts, x => x.Value == s.Start);
+        UiLanguageBox.SelectedIndex = Math.Max(0, Array.FindIndex(UiLanguages, u => u.Tag == s.UiLanguage));
         NormalizeSwitch.IsOn = s.NormalizeVolume;
         AutoplaySwitch.IsOn = s.Autoplay;
         ReportSwitch.IsOn = s.ReportPlayback;
@@ -95,6 +103,19 @@ public sealed partial class SettingsPage : Page
         if (RegionBox.SelectedIndex >= 0) { var r = Regions[RegionBox.SelectedIndex]; Change(s => s with { Region = r.Code }); }
     }
 
+    private void UiLanguage_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (UiLanguageBox.SelectedIndex >= 0) { var u = UiLanguages[UiLanguageBox.SelectedIndex]; Change(s => s with { UiLanguage = u.Tag }); if (!_loading) ReloadUi(u.Tag); }
+    }
+
+    private void ReloadUi(string? tag)
+    {
+        Loc.Apply(tag);
+        // Shell neu aufbauen, damit alle Texte (Navigation, Player, Seiten) in der neuen Sprache erscheinen.
+        var account = ShellPage.Current?.VM.Account;
+        DispatcherQueue.TryEnqueue(() => { App.MainWindow.ShowShell(account); ShellPage.Current?.OpenSettings(); });
+    }
+
     private void Start_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (StartBox.SelectedIndex >= 0) { var x = Starts[StartBox.SelectedIndex]; Change(s => s with { Start = x.Value }); }
@@ -113,8 +134,8 @@ public sealed partial class SettingsPage : Page
         foreach (var folder in new[] { "tmp", "dumps" })
             freed += DeleteFolder(Path.Combine(App.DataDirectory, folder));
         CacheHint.Text = freed > 0
-            ? $"Geleert: {freed / 1024.0 / 1024.0:0.#} MB freigegeben. Stream-Adressen werden beim Abspielen neu geholt."
-            : "Geleert. Stream-Adressen werden beim Abspielen neu geholt.";
+            ? Loc.Get("Settings_CacheClearedFreed", freed / 1024.0 / 1024.0)
+            : Loc.Get("Settings_CacheCleared");
     }
 
     private static long DeleteFolder(string path)
@@ -132,7 +153,7 @@ public sealed partial class SettingsPage : Page
     private void OpenData_Click(object sender, RoutedEventArgs e)
     {
         try { Process.Start(new ProcessStartInfo(App.DataDirectory) { UseShellExecute = true }); }
-        catch (Exception ex) { Log.Error("Datenordner nicht zu öffnen", ex); }
+        catch (Exception ex) { Log.Error("Data folder could not be opened", ex); }
     }
 
     private void SignOut_Click(object sender, RoutedEventArgs e) =>

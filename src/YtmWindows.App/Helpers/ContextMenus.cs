@@ -60,13 +60,13 @@ public static class ContextMenus
         var menu = new MenuFlyout();
 
         menu.Items.Add(Item("Mix starten", "\uE93E", () => Playback.PlayWithMix(track), playable));
-        menu.Items.Add(Item("Als Nächstes abspielen", "\uE893", () => Playback.PlayNext([track]), playable));
-        menu.Items.Add(Item("In die Wiedergabeliste", "\uE710", () => Playback.AddToQueue([track]), playable));
-        menu.Items.Add(Item("Zu Playlist hinzufügen", "\uECC8", () => _ = ShellPage.Current?.AddToPlaylistAsync([track]), playable));
+        menu.Items.Add(Item(Loc.Get("Menu.PlayNext"), "\uE893", () => Playback.PlayNext([track]), playable));
+        menu.Items.Add(Item(Loc.Get("Menu.AddToQueue"), "\uE710", () => Playback.AddToQueue([track]), playable));
+        menu.Items.Add(Item(Loc.Get("Menu.AddToPlaylist"), "\uECC8", () => _ = ShellPage.Current?.AddToPlaylistAsync([track]), playable));
         menu.Items.Add(new MenuFlyoutSeparator());
-        menu.Items.Add(Item(like == LikeStatus.Like ? "„Gefällt mir“ entfernen" : "Gefällt mir", "\uE8E1",
+        menu.Items.Add(Item(like == LikeStatus.Like ? Loc.Get("Menu.RemoveLike") : Loc.Get("Menu.Like"), "\uE8E1",
             () => _ = Likes.ToggleLikeAsync(id), playable));
-        menu.Items.Add(Item(like == LikeStatus.Dislike ? "„Gefällt mir nicht“ entfernen" : "Gefällt mir nicht", "\uE8E0",
+        menu.Items.Add(Item(like == LikeStatus.Dislike ? Loc.Get("Menu.RemoveDislike") : Loc.Get("Menu.Dislike"), "\uE8E0",
             () => Dislike(id), playable));
 
         var pages = new List<MenuFlyoutItemBase>();
@@ -74,10 +74,10 @@ public static class ContextMenus
             pages.Add(Item("Album anzeigen", "\uE93C", () => ShellPage.Current?.OpenName(albumId, album.Name)));
         var artists = track.Artists.Where(a => a.BrowseId is { } b && ShellPage.CanOpenPage(b)).ToList();
         if (artists is [var only])
-            pages.Add(Item("Künstlerseite anzeigen", "\uE77B", () => ShellPage.Current?.OpenName(only.BrowseId!, only.Name)));
+            pages.Add(Item(Loc.Get("Menu.ShowArtist"), "\uE77B", () => ShellPage.Current?.OpenName(only.BrowseId!, only.Name)));
         else if (artists.Count > 1)
         {
-            var sub = new MenuFlyoutSubItem { Text = "Künstlerseite anzeigen", Icon = new FontIcon { Glyph = "\uE77B" } };
+            var sub = new MenuFlyoutSubItem { Text = Loc.Get("Menu.ShowArtist"), Icon = new FontIcon { Glyph = "\uE77B" } };
             foreach (var artist in artists)
                 sub.Items.Add(Item(artist.Name, null, () => ShellPage.Current?.OpenName(artist.BrowseId!, artist.Name)));
             pages.Add(sub);
@@ -93,7 +93,7 @@ public static class ContextMenus
         var menu = ForTrack(row.Track);
         // Hinter „Zu Playlist hinzufügen“, vor dem ersten Trennstrich
         var at = menu.Items.IndexOf(menu.Items.OfType<MenuFlyoutSeparator>().First());
-        if (row.RemoveFromPlaylist is { } remove) menu.Items.Insert(at, Item("Aus Playlist entfernen", "\uE74D", remove));
+        if (row.RemoveFromPlaylist is { } remove) menu.Items.Insert(at, Item(Loc.Get("Menu.RemoveFromPlaylist"), "\uE74D", remove));
         if (row.RemoveFromHistory is { } forget) menu.Items.Insert(at, Item("Aus Verlauf entfernen", "\uE74D", forget));
         return menu;
     }
@@ -103,7 +103,7 @@ public static class ContextMenus
     {
         var menu = ForTrack(entry.Track);
         if (ReferenceEquals(entry, Playback.CurrentEntry)) return menu; // der laufende Titel bleibt
-        menu.Items.Insert(0, Item("Aus der Warteschlange entfernen", "\uE74D", () => Playback.Remove(entry)));
+        menu.Items.Insert(0, Item(Loc.Get("Menu.RemoveFromQueue"), "\uE74D", () => Playback.Remove(entry)));
         menu.Items.Insert(1, new MenuFlyoutSeparator());
         return menu;
     }
@@ -122,23 +122,23 @@ public static class ContextMenus
                 menu.Items.Add(Item("Zufallsmix", "\uE8B1", () => Run(() => ShuffleArtistAsync(channel))));
                 menu.Items.Add(Item("Mix starten", "\uE93E", () => _ = ShellPage.Current?.StartMixAsync(browseId)));
             }
-            Group(menu, [Item("Künstlerseite anzeigen", "\uE77B", () => ShellPage.Current?.OpenArtist(channel, title))]);
+            Group(menu, [Item(Loc.Get("Menu.ShowArtist"), "\uE77B", () => ShellPage.Current?.OpenArtist(channel, title))]);
             Group(menu, [Share(MusicLinks.ForPage(channel))]);
             return menu;
         }
 
         var playlistId = tile.PlayPlaylistId ?? (browseId.StartsWith("VL") ? browseId[2..] : null);
         menu.Items.Add(Item("Abspielen", "\uF5B0", () => Run(() => PlayPageAsync(browseId, playlistId, shuffle: false))));
-        menu.Items.Add(Item("Zufällig", "\uE8B1", () => Run(() => PlayPageAsync(browseId, playlistId, shuffle: true))));
+        menu.Items.Add(Item(Loc.Get("Menu.Shuffle"), "\uE8B1", () => Run(() => PlayPageAsync(browseId, playlistId, shuffle: true))));
         menu.Items.Add(Item("Mix starten", "\uE93E", () => _ = ShellPage.Current?.StartMixAsync(browseId, tile.PlayPlaylistId)));
         Group(menu,
         [
-            Item("Als Nächstes abspielen", "\uE893", () => Run(async () => Playback.PlayNext(await PlayableAsync(browseId)))),
-            Item("In die Wiedergabeliste", "\uE710", () => Run(async () => Playback.AddToQueue(await PlayableAsync(browseId)))),
+            Item(Loc.Get("Menu.PlayNext"), "\uE893", () => Run(async () => Playback.PlayNext(await PlayableAsync(browseId)))),
+            Item(Loc.Get("Menu.AddToQueue"), "\uE710", () => Run(async () => Playback.AddToQueue(await PlayableAsync(browseId)))),
             SaveItem(menu, browseId), // in derselben Gruppe: fällt er weg, bleibt kein doppelter Trennstrich
         ]);
         if (tile.MixPlaylistId is not null)
-            Group(menu, [Item("Als Liste öffnen", "\uEA37", () => ShellPage.Current?.OpenPage(tile))]);
+            Group(menu, [Item(Loc.Get("Menu.OpenAsList"), "\uEA37", () => ShellPage.Current?.OpenPage(tile))]);
         Group(menu, [Share(MusicLinks.ForPage(browseId, playlistId))]);
         return menu;
     }
@@ -164,7 +164,7 @@ public static class ContextMenus
         var pin = !entry.IsPinned;
         if (!await Api.SendFeedbackAsync(pin ? feedback.PinToken! : feedback.UnpinToken!))
         {
-            ShellPage.Current?.ShowError("YouTube Music hat die Kurzwahl nicht geändert.");
+            ShellPage.Current?.ShowError(Loc.Get("Error.SpeedDialRejected"));
             return;
         }
         entry.IsPinned = pin;
@@ -185,19 +185,19 @@ public static class ContextMenus
         if (!done)
         {
             restore?.Invoke();
-            ShellPage.Current?.ShowError("YouTube Music hat die Rückmeldung nicht angenommen.");
+            ShellPage.Current?.ShowError(Loc.Get("Error.FeedbackRejected"));
             return;
         }
-        var message = feedback.NotInterestedMessage ?? "Von der Startseite entfernt.";
+        var message = feedback.NotInterestedMessage ?? Loc.Get("Info.RemovedFromHome");
         if (feedback.UndoToken is not { } undo)
         {
             ShellPage.Current?.ShowInfo(message);
             return;
         }
-        ShellPage.Current?.ShowInfo(message, "Rückgängig machen", () => Run(async () =>
+        ShellPage.Current?.ShowInfo(message, Loc.Get("Action.Undo"), () => Run(async () =>
         {
             if (await Api.SendFeedbackAsync(undo)) restore?.Invoke();
-            else ShellPage.Current?.ShowError("Das ließ sich nicht rückgängig machen.");
+            else ShellPage.Current?.ShowError(Loc.Get("Error.UndoFailed"));
         }));
     }
 
@@ -205,7 +205,7 @@ public static class ContextMenus
     private static MenuFlyoutItem SaveItem(MenuFlyout menu, string browseId)
     {
         LibrarySave? state = null;
-        var item = Item("In Mediathek speichern", "\uE710", () =>
+        var item = Item(Loc.Get("Menu.SaveToLibrary"), "\uE710", () =>
         {
             if (state is { } s) _ = ShellPage.Current?.SetSavedAsync(s.PlaylistId, !s.IsSaved);
         }, enabled: false);
@@ -225,7 +225,7 @@ public static class ContextMenus
                 }
                 if (state.IsSaved)
                 {
-                    item.Text = "Aus Mediathek entfernen";
+                    item.Text = Loc.Get("Menu.RemoveFromLibrary");
                     item.Icon = new FontIcon { Glyph = "\uE74D" };
                 }
                 item.IsEnabled = true;
@@ -247,7 +247,7 @@ public static class ContextMenus
     {
         var artist = await App.Services.GetRequiredService<YouTubeMusicApi>().GetArtistAsync(channelId);
         if (artist.Header?.Shuffle is { } shuffle) await Playback.PlayMixAsync(shuffle);
-        else ShellPage.Current?.ShowError("Für diese Seite gibt es keinen Mix.");
+        else ShellPage.Current?.ShowError(Loc.Get("Error.NoMix"));
     }
 
     private static async Task<IReadOnlyList<Track>> PlayableAsync(string browseId)
@@ -265,7 +265,7 @@ public static class ContextMenus
         catch (Exception ex)
         {
             Log.Error("Menüaktion fehlgeschlagen", ex);
-            ShellPage.Current?.ShowError("Das hat nicht geklappt. " + Ui.ErrorText(ex));
+            ShellPage.Current?.ShowError(Loc.Get("Error.ActionFailed", Ui.ErrorText(ex)));
         }
     }
 
@@ -282,7 +282,7 @@ public static class ContextMenus
         var data = new DataPackage();
         data.SetText(url);
         Clipboard.SetContent(data);
-        ShellPage.Current?.ShowInfo("Link kopiert.");
+        ShellPage.Current?.ShowInfo(Loc.Get("Info_LinkCopied"));
     });
 
     private static void Group(MenuFlyout menu, IReadOnlyList<MenuFlyoutItemBase> items)

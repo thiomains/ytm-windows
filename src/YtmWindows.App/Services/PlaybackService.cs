@@ -159,7 +159,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error($"Chip „{chip.Title}“ nicht ladbar", ex);
-            Error?.Invoke(this, "Die Titel konnten nicht geladen werden. " + Ui.ErrorText(ex));
+            Error?.Invoke(this, Loc.Get("Error.SongsFailed", Ui.ErrorText(ex)));
         }
     }
 
@@ -346,14 +346,14 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         {
             if (!await _feeder.StartAsync(source))
             {
-                if (_feeder.Source == source) Error?.Invoke(this, "Für diesen Eintrag gibt es keinen Mix.");
+                if (_feeder.Source == source) Error?.Invoke(this, Loc.Get("Error.NoMixForEntry"));
                 return;
             }
         }
         catch (Exception ex)
         {
             Log.Error($"Mix {mix.PlaylistId ?? mix.VideoId} nicht ladbar", ex);
-            if (_feeder.Source == source) Error?.Invoke(this, "Der Mix konnte nicht geladen werden. " + Ui.ErrorText(ex));
+            if (_feeder.Source == source) Error?.Invoke(this, Loc.Get("Error.MixFailed", Ui.ErrorText(ex)));
             return;
         }
         _suppressShuffleReorder = true;
@@ -519,7 +519,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             if (cts.IsCancellationRequested) return;
             IsResolving = false;
             Log.Error($"Auflösen von {track.VideoId} fehlgeschlagen", ex);
-            Error?.Invoke(this, $"„{track.Title}“ kann nicht abgespielt werden: {Ui.ErrorText(ex)}");
+            Error?.Invoke(this, Loc.Get("Error.CannotPlayWithReason", track.Title, Ui.ErrorText(ex)));
             SkipAfterError();
         }
     }
@@ -565,7 +565,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             return;
         }
         IsResolving = false;
-        Error?.Invoke(this, $"„{track.Title}“ kann nicht abgespielt werden.");
+        Error?.Invoke(this, Loc.Get("Error.CannotPlay", track.Title));
         SkipAfterError();
     }
 

@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Action.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Album.Text" xml:space="preserve"><value>Album</value></data>
+  <data name="Albums.Content" xml:space="preserve"><value>Albums</value></data>
+  <data name="AppTitle.Text" xml:space="preserve"><value>YouTube Music for Windows</value></data>
+  <data name="Apply.Content" xml:space="preserve"><value>Apply</value></data>
+  <data name="Artist.Less" xml:space="preserve"><value>Less</value></data>
+  <data name="ArtistPage.AutomationProperties.Name" xml:space="preserve"><value>Artist page</value></data>
+  <data name="ArtistPageTextBlock.Text" xml:space="preserve"><value>Artist page</value></data>
+  <data name="Artists.Content" xml:space="preserve"><value>Artists</value></data>
+  <data name="ArtistsTextBlock.Text" xml:space="preserve"><value>Artists</value></data>
+  <data name="AudioQuality.Text" xml:space="preserve"><value>Audio quality</value></data>
+  <data name="AudioQualityComboBox.AutomationProperties.Name" xml:space="preserve"><value>Audio quality</value></data>
+  <data name="Autoplay.Text" xml:space="preserve"><value>Autoplay</value></data>
+  <data name="AutoplaySetting.Header" xml:space="preserve"><value>Autoplay: keep playing similar songs afterwards</value></data>
+  <data name="AutoplaySetting.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="AutoplaySetting.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="AutoplayToggleSwitch.AutomationProperties.Name" xml:space="preserve"><value>Autoplay</value></data>
+  <data name="BackToApp.AutomationProperties.Name" xml:space="preserve"><value>Back to app</value></data>
+  <data name="BackToApp.ToolTipService.ToolTip" xml:space="preserve"><value>Back to app</value></data>
+  <data name="CacheHint.Text" xml:space="preserve"><value>Remembered stream addresses, temporary files and debugging dumps. Your sign-in and settings are kept.</value></data>
+  <data name="CancelSignIn.ToolTipService.ToolTip" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ChooseCountry" xml:space="preserve"><value>Choose country</value></data>
+  <data name="Clear.Content" xml:space="preserve"><value>Clear</value></data>
+  <data name="ClearCache.Text" xml:space="preserve"><value>Clear cache</value></data>
+  <data name="CloseTip.AutomationProperties.Name" xml:space="preserve"><value>Close Now playing</value></data>
+  <data name="CloseTip.ToolTipService.ToolTip" xml:space="preserve"><value>Close (Esc)</value></data>
+  <data name="ColumnTitle.Text" xml:space="preserve"><value>Title</value></data>
+  <data name="Content.Text" xml:space="preserve"><value>Content</value></data>
+  <data name="CookieHelp.Text" xml:space="preserve"><value>Open music.youtube.com signed in, in your browser. In the developer tools (Network → a request to /youtubei/ → request headers) copy the value of “cookie” and paste it here.</value></data>
+  <data name="DataFolder.Text" xml:space="preserve"><value>Data folder</value></data>
+  <data name="DeletePlaylist.AutomationProperties.Name" xml:space="preserve"><value>Delete playlist</value></data>
+  <data name="DeletePlaylist.ToolTipService.ToolTip" xml:space="preserve"><value>Delete playlist</value></data>
+  <data name="Dialog.AddAnyway" xml:space="preserve"><value>Add anyway</value></data>
+  <data name="Dialog.AlreadyInPlaylist" xml:space="preserve"><value>This song is already in the playlist.</value></data>
+  <data name="Dialog.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Dialog.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Dialog.Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Dialog.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Dialog.DeletePlaylistBody" xml:space="preserve"><value>“{0}” will be deleted permanently. This cannot be undone.</value></data>
+  <data name="Dialog.DeletePlaylistTitle" xml:space="preserve"><value>Delete playlist?</value></data>
+  <data name="Dialog.TitleField" xml:space="preserve"><value>Title</value></data>
+  <data name="Dislike.ToolTipService.ToolTip" xml:space="preserve"><value>Dislike</value></data>
+  <data name="Edit.Text" xml:space="preserve"><value>Edit</value></data>
+  <data name="EditPlaylistTip.AutomationProperties.Name" xml:space="preserve"><value>Edit playlist</value></data>
+  <data name="EditPlaylistTip.ToolTipService.ToolTip" xml:space="preserve"><value>Change title, description and visibility</value></data>
+  <data name="Error.ActionFailed" xml:space="preserve"><value>That did not work. {0}</value></data>
+  <data name="Error.AddFailed" xml:space="preserve"><value>The song could not be added. {0}</value></data>
+  <data name="Error.AddFailedShort" xml:space="preserve"><value>The song could not be added.</value></data>
+  <data name="Error.CannotPlay" xml:space="preserve"><value>“{0}” cannot be played.</value></data>
+  <data name="Error.CannotPlayWithReason" xml:space="preserve"><value>“{0}” cannot be played: {1}</value></data>
+  <data name="Error.EntryNotRemoved" xml:space="preserve"><value>YouTube did not remove the entry.</value></data>
+  <data name="Error.FeedbackRejected" xml:space="preserve"><value>YouTube Music did not accept the feedback.</value></data>
+  <data name="Error.HistoryRemoveFailed" xml:space="preserve"><value>The song could not be removed from your history. {0}</value></data>
+  <data name="Error.LibraryFailed" xml:space="preserve"><value>The library could not be changed. {0}</value></data>
+  <data name="Error.MixFailed" xml:space="preserve"><value>The mix could not be loaded. {0}</value></data>
+  <data name="Error.MixStartFailed" xml:space="preserve"><value>The mix could not be started. {0}</value></data>
+  <data name="Error.MoreResultsFailed" xml:space="preserve"><value>More results could not be loaded. {0}</value></data>
+  <data name="Error.MoreShelvesFailed" xml:space="preserve"><value>More shelves could not be loaded. {0}</value></data>
+  <data name="Error.MoveRejected" xml:space="preserve"><value>YouTube Music rejected the move.</value></data>
+  <data name="Error.NoConnection" xml:space="preserve"><value>No connection to YouTube Music.</value></data>
+  <data name="Error.NoMix" xml:space="preserve"><value>There is no mix for this page.</value></data>
+  <data name="Error.NoMixForEntry" xml:space="preserve"><value>There is no mix for this entry.</value></data>
+  <data name="Error.OrderFailed" xml:space="preserve"><value>The order could not be saved. {0}</value></data>
+  <data name="Error.PlaylistCreateFailed" xml:space="preserve"><value>The playlist could not be created. {0}</value></data>
+  <data name="Error.PlaylistDeleteFailed" xml:space="preserve"><value>The playlist could not be deleted. {0}</value></data>
+  <data name="Error.PlaylistEditFailed" xml:space="preserve"><value>The playlist could not be changed. {0}</value></data>
+  <data name="Error.PlaylistEditFailedShort" xml:space="preserve"><value>The playlist could not be changed.</value></data>
+  <data name="Error.PlaylistIncomplete" xml:space="preserve"><value>Playlist “{0}” was created, but not with all songs. {1}</value></data>
+  <data name="Error.PlaylistsFailed" xml:space="preserve"><value>The playlists could not be loaded. {0}</value></data>
+  <data name="Error.RatingFailed" xml:space="preserve"><value>The rating could not be saved. {0}</value></data>
+  <data name="Error.RemoveFailed" xml:space="preserve"><value>The song could not be removed. {0}</value></data>
+  <data name="Error.RemoveRejected" xml:space="preserve"><value>YouTube Music rejected the removal.</value></data>
+  <data name="Error.SearchHistoryRemoveFailed" xml:space="preserve"><value>The entry could not be removed from your search history. {0}</value></data>
+  <data name="Error.SessionExpired" xml:space="preserve"><value>Your sign-in has expired. Please sign in again.</value></data>
+  <data name="Error.SongsFailed" xml:space="preserve"><value>The songs could not be loaded. {0}</value></data>
+  <data name="Error.SpeedDialRejected" xml:space="preserve"><value>YouTube Music did not change the speed dial.</value></data>
+  <data name="Error.SubscribeFailed" xml:space="preserve"><value>The subscription could not be saved. {0}</value></data>
+  <data name="Error.UndoFailed" xml:space="preserve"><value>That could not be undone.</value></data>
+  <data name="Error.Unexpected" xml:space="preserve"><value>Unexpected error: {0}</value></data>
+  <data name="Error.UnsubscribeFailed" xml:space="preserve"><value>The subscription could not be ended. {0}</value></data>
+  <data name="Explore.Content" xml:space="preserve"><value>Explore</value></data>
+  <data name="History.Text" xml:space="preserve"><value>History</value></data>
+  <data name="HistoryEmpty.Text" xml:space="preserve"><value>Your history is empty.</value></data>
+  <data name="HistoryNavigationViewItem.Content" xml:space="preserve"><value>History</value></data>
+  <data name="Home.Text" xml:space="preserve"><value>Home</value></data>
+  <data name="HomeNavigationViewItem.Content" xml:space="preserve"><value>Home</value></data>
+  <data name="Info.AddedSongsTo" xml:space="preserve"><value>{0} songs added to “{1}”.</value></data>
+  <data name="Info.AddedTo" xml:space="preserve"><value>Added to “{0}”.</value></data>
+  <data name="Info.PlaylistCreated" xml:space="preserve"><value>Playlist “{0}” created.</value></data>
+  <data name="Info.PlaylistCreatedWithSongs" xml:space="preserve"><value>Playlist “{0}” created with {1} songs.</value></data>
+  <data name="Info.PlaylistDeleted" xml:space="preserve"><value>Playlist “{0}” deleted.</value></data>
+  <data name="Info.PlaylistSaved" xml:space="preserve"><value>Playlist saved.</value></data>
+  <data name="Info.RemovedFromHome" xml:space="preserve"><value>Removed from the home page.</value></data>
+  <data name="Info.RemovedFromLibrary" xml:space="preserve"><value>Removed from your library.</value></data>
+  <data name="Info.SavedToLibrary" xml:space="preserve"><value>Saved to your library.</value></data>
+  <data name="Language.Text" xml:space="preserve"><value>Content language</value></data>
+  <data name="LanguageComboBox.AutomationProperties.Name" xml:space="preserve"><value>Content language</value></data>
+  <data name="LanguageHint.Text" xml:space="preserve"><value>Language of the titles and headings from YouTube Music. Applies from the next page you open.</value></data>
+  <data name="Library.Content" xml:space="preserve"><value>Library</value></data>
+  <data name="Like.AutomationProperties.Name" xml:space="preserve"><value>Like</value></data>
+  <data name="Like.ToolTipService.ToolTip" xml:space="preserve"><value>Like</value></data>
+  <data name="LikeButton.ToolTipService.ToolTip" xml:space="preserve"><value>Like</value></data>
+  <data name="LikedSongs.Content" xml:space="preserve"><value>Liked songs</value></data>
+  <data name="ListEmpty.Text" xml:space="preserve"><value>This list is empty.</value></data>
+  <data name="LoadingMore.ToolTipService.ToolTip" xml:space="preserve"><value>Loading more songs</value></data>
+  <data name="Login.BrowserFailed" xml:space="preserve"><value>The sign-in browser (WebView2) could not be started. You can also paste the cookies under “Advanced”.</value></data>
+  <data name="Login.Checking" xml:space="preserve"><value>Checking account …</value></data>
+  <data name="Login.NoSapisid" xml:space="preserve"><value>The pasted text does not contain the “SAPISID” cookie.</value></data>
+  <data name="Login.Rejected" xml:space="preserve"><value>YouTube Music did not accept the sign-in. Please try again.</value></data>
+  <data name="LoginIntro.Text" xml:space="preserve"><value>Sign in with your Google account to see your library and play music. Signing in happens directly at Google; the app only stores the session cookies, encrypted for your Windows user.</value></data>
+  <data name="Lyrics.Text" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="Menu.AddToPlaylist" xml:space="preserve"><value>Add to playlist</value></data>
+  <data name="Menu.AddToQueue" xml:space="preserve"><value>Add to queue</value></data>
+  <data name="Menu.Dislike" xml:space="preserve"><value>Dislike</value></data>
+  <data name="Menu.Like" xml:space="preserve"><value>Like</value></data>
+  <data name="Menu.OpenAsList" xml:space="preserve"><value>Open as list</value></data>
+  <data name="Menu.PlayNext" xml:space="preserve"><value>Play next</value></data>
+  <data name="Menu.RemoveDislike" xml:space="preserve"><value>Remove “Dislike”</value></data>
+  <data name="Menu.RemoveFromLibrary" xml:space="preserve"><value>Remove from library</value></data>
+  <data name="Menu.RemoveFromPlaylist" xml:space="preserve"><value>Remove from playlist</value></data>
+  <data name="Menu.RemoveFromQueue" xml:space="preserve"><value>Remove from queue</value></data>
+  <data name="Menu.RemoveLike" xml:space="preserve"><value>Remove “Like”</value></data>
+  <data name="Menu.SaveToLibrary" xml:space="preserve"><value>Save to library</value></data>
+  <data name="Menu.ShowArtist" xml:space="preserve"><value>Go to artist</value></data>
+  <data name="Menu.Shuffle" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="MiniPlayer.Text" xml:space="preserve"><value>Miniplayer</value></data>
+  <data name="MiniPlayerOnTop.Header" xml:space="preserve"><value>Keep miniplayer above other windows</value></data>
+  <data name="MiniPlayerOnTop.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="MiniPlayerOnTop.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="MiniPlayerTip.AutomationProperties.Name" xml:space="preserve"><value>Miniplayer</value></data>
+  <data name="MiniPlayerTip.ToolTipService.ToolTip" xml:space="preserve"><value>Miniplayer (Ctrl+Shift+M)</value></data>
+  <data name="Mix.Text" xml:space="preserve"><value>Mix</value></data>
+  <data name="More.Content" xml:space="preserve"><value>More</value></data>
+  <data name="MoreActions.ToolTipService.ToolTip" xml:space="preserve"><value>More actions</value></data>
+  <data name="MuteTip.ToolTipService.ToolTip" xml:space="preserve"><value>Mute (M)</value></data>
+  <data name="NewPlaylist.Text" xml:space="preserve"><value>New playlist</value></data>
+  <data name="NewPlaylistNavigationViewItem.Content" xml:space="preserve"><value>New playlist</value></data>
+  <data name="Next.AutomationProperties.Name" xml:space="preserve"><value>Next</value></data>
+  <data name="Next.ToolTipService.ToolTip" xml:space="preserve"><value>Next</value></data>
+  <data name="NextPage.ToolTipService.ToolTip" xml:space="preserve"><value>Next</value></data>
+  <data name="NextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Next (Ctrl+→)</value></data>
+  <data name="NormalizeSetting.Header" xml:space="preserve"><value>Normalize volume</value></data>
+  <data name="NormalizeSetting.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="NormalizeSetting.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="NothingHere.Text" xml:space="preserve"><value>There is nothing here yet.</value></data>
+  <data name="NothingPlaying.Text" xml:space="preserve"><value>Nothing is playing</value></data>
+  <data name="NowPlaying.AutomationProperties.Name" xml:space="preserve"><value>Now playing</value></data>
+  <data name="NowPlaying.ToolTipService.ToolTip" xml:space="preserve"><value>Now playing</value></data>
+  <data name="Open.Content" xml:space="preserve"><value>Open</value></data>
+  <data name="PasteCookies.Content" xml:space="preserve"><value>Advanced: paste cookies from the browser</value></data>
+  <data name="Play.AutomationProperties.Name" xml:space="preserve"><value>Play</value></data>
+  <data name="PlayPause.AutomationProperties.Name" xml:space="preserve"><value>Play or pause</value></data>
+  <data name="PlayPause.ToolTipService.ToolTip" xml:space="preserve"><value>Play/Pause</value></data>
+  <data name="PlayPauseTip.ToolTipService.ToolTip" xml:space="preserve"><value>Play/Pause (Space)</value></data>
+  <data name="PlayTextBlock.Text" xml:space="preserve"><value>Play</value></data>
+  <data name="Playback.Text" xml:space="preserve"><value>Playback</value></data>
+  <data name="Playlists.Content" xml:space="preserve"><value>Playlists</value></data>
+  <data name="PlaylistsNavigationViewItemHeader.Content" xml:space="preserve"><value>Playlists</value></data>
+  <data name="Position.AutomationProperties.Name" xml:space="preserve"><value>Position</value></data>
+  <data name="PrefetchHint.Text" xml:space="preserve"><value>The first songs are prepared while the page opens and then start instantly. Costs a little background processing.</value></data>
+  <data name="PrefetchSetting.Header" xml:space="preserve"><value>Preload songs from the home page</value></data>
+  <data name="PrefetchSetting.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="PrefetchSetting.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="Previous.AutomationProperties.Name" xml:space="preserve"><value>Previous</value></data>
+  <data name="Previous.ToolTipService.ToolTip" xml:space="preserve"><value>Previous</value></data>
+  <data name="PreviousPage.ToolTipService.ToolTip" xml:space="preserve"><value>Previous</value></data>
+  <data name="PreviousTip.ToolTipService.ToolTip" xml:space="preserve"><value>Previous (Ctrl+←)</value></data>
+  <data name="Privacy.Private" xml:space="preserve"><value>Private</value></data>
+  <data name="Privacy.PrivateHint" xml:space="preserve"><value>Only you can open it</value></data>
+  <data name="Privacy.Public" xml:space="preserve"><value>Public</value></data>
+  <data name="Privacy.PublicHint" xml:space="preserve"><value>Anyone can find and open it</value></data>
+  <data name="Privacy.Unlisted" xml:space="preserve"><value>Unlisted</value></data>
+  <data name="Privacy.UnlistedHint" xml:space="preserve"><value>Anyone with the link can open it</value></data>
+  <data name="Quality.High" xml:space="preserve"><value>High</value></data>
+  <data name="Quality.HighHint" xml:space="preserve"><value>Best available quality (up to about 290 kbit/s with Premium).</value></data>
+  <data name="Quality.Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Quality.LowHint" xml:space="preserve"><value>About 50 kbit/s: saves data, sounds noticeably duller.</value></data>
+  <data name="Quality.Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Quality.NormalHint" xml:space="preserve"><value>About 128–160 kbit/s: sounds good and loads faster.</value></data>
+  <data name="Queue_AutoplayEnd" xml:space="preserve"><value>Related songs follow when the list ends.</value></data>
+  <data name="Queue_AutoplayOff" xml:space="preserve"><value>No related songs are added.</value></data>
+  <data name="Queue_AutoplayRelated" xml:space="preserve"><value>Related songs that match your list</value></data>
+  <data name="Queue_AutoplayRepeat" xml:space="preserve"><value>With “Repeat” the list plays again.</value></data>
+  <data name="Queue_LyricsFailed" xml:space="preserve"><value>The lyrics could not be loaded. {0}</value></data>
+  <data name="Queue_NoLyrics" xml:space="preserve"><value>No lyrics available</value></data>
+  <data name="Queue_NoRelated" xml:space="preserve"><value>No related songs found.</value></data>
+  <data name="Queue_NothingPlaying" xml:space="preserve"><value>Nothing is playing.</value></data>
+  <data name="Queue_RelatedFailed" xml:space="preserve"><value>Related songs could not be loaded. {0}</value></data>
+  <data name="Queue.ToolTipService.ToolTip" xml:space="preserve"><value>Queue</value></data>
+  <data name="QueueEmpty.Text" xml:space="preserve"><value>The queue is empty.</value></data>
+  <data name="Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Region.Text" xml:space="preserve"><value>Region</value></data>
+  <data name="RegionComboBox.AutomationProperties.Name" xml:space="preserve"><value>Region</value></data>
+  <data name="RegionHint.Text" xml:space="preserve"><value>Decides which charts and recommendations you see.</value></data>
+  <data name="Related.Text" xml:space="preserve"><value>Related</value></data>
+  <data name="RemoveFromQueue.ToolTipService.ToolTip" xml:space="preserve"><value>Remove from queue</value></data>
+  <data name="RemoveFromSearchHistory.ToolTipService.ToolTip" xml:space="preserve"><value>Remove from search history</value></data>
+  <data name="RepeatTip.ToolTipService.ToolTip" xml:space="preserve"><value>Repeat (R)</value></data>
+  <data name="ReportHint.Text" xml:space="preserve"><value>They then show up in your history and shape your recommendations. Off: the app plays them, YouTube does not hear about it.</value></data>
+  <data name="ReportSetting.Header" xml:space="preserve"><value>Report played songs to YouTube</value></data>
+  <data name="ReportSetting.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="ReportSetting.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="Retry.Content" xml:space="preserve"><value>Try again</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="SaveAsPlaylist.AutomationProperties.Name" xml:space="preserve"><value>Save as playlist</value></data>
+  <data name="SaveAsPlaylist.ToolTipService.ToolTip" xml:space="preserve"><value>Save as playlist</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Search_Artist" xml:space="preserve"><value>Artist</value></data>
+  <data name="Search_DidYouMean" xml:space="preserve"><value>Did you mean:</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>No results for “{0}”.</value></data>
+  <data name="Search.PlaceholderText" xml:space="preserve"><value>Search</value></data>
+  <data name="Search_ResultsFor" xml:space="preserve"><value>Results for</value></data>
+  <data name="Search_Song" xml:space="preserve"><value>Song</value></data>
+  <data name="Search.ToolTipService.ToolTip" xml:space="preserve"><value>Search (Ctrl+F)</value></data>
+  <data name="SearchInstead.Text" xml:space="preserve"><value>Search instead for</value></data>
+  <data name="Settings_Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Settings_CacheCleared" xml:space="preserve"><value>Cleared. Stream addresses are fetched again when you play.</value></data>
+  <data name="Settings_CacheClearedFreed" xml:space="preserve"><value>Cleared: {0:0.#} MB freed. Stream addresses are fetched again when you play.</value></data>
+  <data name="Settings_FollowWindows" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="Settings_SignedInAs" xml:space="preserve"><value>Signed in as {0}</value></data>
+  <data name="Settings.Text" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsMenuFlyoutItem.Text" xml:space="preserve"><value>Settings</value></data>
+  <data name="Shortcut1.Action" xml:space="preserve"><value>Play / Pause</value></data>
+  <data name="Shortcut1.Keys" xml:space="preserve"><value>Space, Ctrl+Space (anywhere)</value></data>
+  <data name="Shortcut10.Action" xml:space="preserve"><value>Miniplayer on/off</value></data>
+  <data name="Shortcut10.Keys" xml:space="preserve"><value>Ctrl+Shift+M</value></data>
+  <data name="Shortcut11.Action" xml:space="preserve"><value>Settings</value></data>
+  <data name="Shortcut11.Keys" xml:space="preserve"><value>Ctrl+,</value></data>
+  <data name="Shortcut12.Action" xml:space="preserve"><value>This overview</value></data>
+  <data name="Shortcut12.Keys" xml:space="preserve"><value>F1</value></data>
+  <data name="Shortcut2.Action" xml:space="preserve"><value>Next / previous song</value></data>
+  <data name="Shortcut2.Keys" xml:space="preserve"><value>Ctrl+→ / Ctrl+←</value></data>
+  <data name="Shortcut3.Action" xml:space="preserve"><value>Forward / back 10 seconds</value></data>
+  <data name="Shortcut3.Keys" xml:space="preserve"><value>Shift+→ / Shift+←</value></data>
+  <data name="Shortcut4.Action" xml:space="preserve"><value>Louder / quieter</value></data>
+  <data name="Shortcut4.Keys" xml:space="preserve"><value>Ctrl+↑ / Ctrl+↓</value></data>
+  <data name="Shortcut5.Action" xml:space="preserve"><value>Mute on/off</value></data>
+  <data name="Shortcut5.Keys" xml:space="preserve"><value>M</value></data>
+  <data name="Shortcut6.Action" xml:space="preserve"><value>Shuffle on/off</value></data>
+  <data name="Shortcut6.Keys" xml:space="preserve"><value>S</value></data>
+  <data name="Shortcut7.Action" xml:space="preserve"><value>Repeat: off, all, one</value></data>
+  <data name="Shortcut7.Keys" xml:space="preserve"><value>R</value></data>
+  <data name="Shortcut8.Action" xml:space="preserve"><value>Search</value></data>
+  <data name="Shortcut8.Keys" xml:space="preserve"><value>Ctrl+F</value></data>
+  <data name="Shortcut9.Action" xml:space="preserve"><value>Close “Now playing”, clear the search box</value></data>
+  <data name="Shortcut9.Keys" xml:space="preserve"><value>Esc</value></data>
+  <data name="Shortcuts.Title" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="ShowAll.Text" xml:space="preserve"><value>Show all</value></data>
+  <data name="Shuffle.AutomationProperties.Name" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="ShuffleMix.Text" xml:space="preserve"><value>Shuffled mix</value></data>
+  <data name="ShuffleTextBlock.Text" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="ShuffleTip.ToolTipService.ToolTip" xml:space="preserve"><value>Shuffle (S)</value></data>
+  <data name="SignInStatus.Text" xml:space="preserve"><value>Sign in to Google</value></data>
+  <data name="SignInWithGoogle.Text" xml:space="preserve"><value>Sign in with Google</value></data>
+  <data name="SignOut.Content" xml:space="preserve"><value>Sign out</value></data>
+  <data name="SignOutHint.Text" xml:space="preserve"><value>You will have to sign in again afterwards.</value></data>
+  <data name="SignOutMenuFlyoutItem.Text" xml:space="preserve"><value>Sign out</value></data>
+  <data name="SongsNav.Content" xml:space="preserve"><value>Songs</value></data>
+  <data name="StartMix.AutomationProperties.Name" xml:space="preserve"><value>Mix</value></data>
+  <data name="StartMix.ToolTipService.ToolTip" xml:space="preserve"><value>Start a mix of similar songs</value></data>
+  <data name="StartView.Text" xml:space="preserve"><value>Start page</value></data>
+  <data name="StartViewComboBox.AutomationProperties.Name" xml:space="preserve"><value>Start page</value></data>
+  <data name="Startup.Text" xml:space="preserve"><value>Startup</value></data>
+  <data name="StorageAndAccount.Text" xml:space="preserve"><value>Storage and account</value></data>
+  <data name="Subscriptions.Content" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="Taskbar.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Taskbar.Play" xml:space="preserve"><value>Play</value></data>
+  <data name="ToggleLibrary.ToolTipService.ToolTip" xml:space="preserve"><value>Save to or remove from your library</value></data>
+  <data name="TopResult.Text" xml:space="preserve"><value>Top result</value></data>
+  <data name="UiLanguage.Text" xml:space="preserve"><value>App language</value></data>
+  <data name="UiLanguageComboBox.AutomationProperties.Name" xml:space="preserve"><value>App language</value></data>
+  <data name="UiLanguageHint.Text" xml:space="preserve"><value>Language of menus and buttons. Applies right away.</value></data>
+  <data name="UpNext.Text" xml:space="preserve"><value>Up next</value></data>
+  <data name="Dialog_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Dialog_Visibility" xml:space="preserve"><value>Visibility</value></data>
+  <data name="Artist_Unsubscribe" xml:space="preserve"><value>Unsubscribe</value></data>
+  <data name="Login_WebStatus" xml:space="preserve"><value>Sign in to Google</value></data>
+  <data name="Info_LinkCopied" xml:space="preserve"><value>Link copied.</value></data>
+</root>

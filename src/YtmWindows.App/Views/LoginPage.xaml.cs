@@ -1,3 +1,4 @@
+using YtmWindows.App.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -70,7 +71,7 @@ public sealed partial class LoginPage : Page
         catch (Exception ex)
         {
             Log.Error("WebView2 konnte nicht gestartet werden", ex);
-            BackToWelcome("Der Anmeldebrowser (WebView2) konnte nicht gestartet werden. Du kannst die Cookies auch unter „Erweitert“ einfügen.");
+            BackToWelcome(Loc.Get("Login.BrowserFailed"));
         }
     }
 
@@ -97,7 +98,7 @@ public sealed partial class LoginPage : Page
         var session = CookieSession.FromCookieHeader(CookieBox.Text);
         if (!session.HasAuthCookies)
         {
-            ShowMessage("Im eingefügten Text fehlt das Cookie „SAPISID“.");
+            ShowMessage(Loc.Get("Login.NoSapisid"));
             return;
         }
         await CompleteAsync(session);
@@ -106,7 +107,7 @@ public sealed partial class LoginPage : Page
     private async Task CompleteAsync(CookieSession session)
     {
         _completing = true;
-        WebStatus.Text = "Konto wird geprüft …";
+        WebStatus.Text = Loc.Get("Login.Checking");
         WebProgress.IsActive = true;
         try
         {
@@ -115,7 +116,7 @@ public sealed partial class LoginPage : Page
             if (account is null)
             {
                 _session.SignOut(notify: false);
-                BackToWelcome("Die Anmeldung wurde von YouTube Music nicht akzeptiert. Bitte versuche es erneut.");
+                BackToWelcome(Loc.Get("Login.Rejected"));
                 return;
             }
             Log.Info("Angemeldet");
@@ -124,7 +125,7 @@ public sealed partial class LoginPage : Page
         catch (Exception ex)
         {
             Log.Error("Anmeldung fehlgeschlagen", ex);
-            BackToWelcome(ex is HttpRequestException ? "Keine Verbindung zu YouTube Music." : ex.Message);
+            BackToWelcome(ex is HttpRequestException ? Loc.Get("Error.NoConnection") : ex.Message);
         }
         finally { _completing = false; }
     }
@@ -136,7 +137,7 @@ public sealed partial class LoginPage : Page
         WebHost.Visibility = Visibility.Collapsed;
         Welcome.Visibility = Visibility.Visible;
         WebProgress.IsActive = false;
-        WebStatus.Text = "Bei Google anmelden";
+        WebStatus.Text = Loc.Get("Login_WebStatus");
         ShowMessage(message, InfoBarSeverity.Error);
     }
 

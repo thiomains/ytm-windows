@@ -43,9 +43,9 @@
                            Style="{StaticResource SecondaryTextStyle}" />
                 <TextBlock Grid.Column="3" h:NameLinks.Album="{x:Bind Track.Album}" VerticalAlignment="Center" HorizontalAlignment="Left"
                            Style="{StaticResource SecondaryTextStyle}" />
-                <Button Grid.Column="4" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
+                <Button x:Uid="LikeButton" Grid.Column="4" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
                         Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
-                        Click="Like_Click" DoubleTapped="Like_DoubleTapped" ToolTipService.ToolTip="Gefällt mir">
+                        Click="Like_Click" DoubleTapped="Like_DoubleTapped" >
                     <FontIcon Glyph="&#xE8E1;" FontSize="14" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
                 </Button>
                 <TextBlock Grid.Column="5" Text="{x:Bind Duration}" FontSize="12" VerticalAlignment="Center"
@@ -63,13 +63,13 @@
                   DoubleTapped="List_DoubleTapped" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
             <ListView.Header>
                 <Grid Margin="8,28,8,6">
-                    <TextBlock Text="Verlauf" Style="{StaticResource PageTitleStyle}" />
-                    <Button HorizontalAlignment="Right" VerticalAlignment="Center" Padding="22,8"
+                    <TextBlock x:Uid="History" Style="{StaticResource PageTitleStyle}" />
+                    <Button x:Uid="Play" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="22,8"
                             Style="{StaticResource AccentButtonStyle}" Click="Play_Click"
-                            IsEnabled="{x:Bind VM.HasContent, Mode=OneWay}" AutomationProperties.Name="Abspielen">
+                            IsEnabled="{x:Bind VM.HasContent, Mode=OneWay}" >
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Glyph="&#xF5B0;" FontSize="13" />
-                            <TextBlock Text="Abspielen" FontWeight="SemiBold" />
+                            <TextBlock x:Uid="PlayTextBlock" FontWeight="SemiBold" />
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -82,10 +82,10 @@
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">
             <FontIcon Glyph="&#xE783;" FontSize="32" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock Text="{x:Bind VM.Error, Mode=OneWay}" TextWrapping="Wrap" TextAlignment="Center" />
-            <Button Content="Erneut versuchen" HorizontalAlignment="Center" Click="Retry_Click" />
+            <Button x:Uid="Retry" HorizontalAlignment="Center" Click="Retry_Click" />
         </StackPanel>
 
-        <TextBlock Text="Dein Verlauf ist leer." HorizontalAlignment="Center" VerticalAlignment="Center"
+        <TextBlock x:Uid="HistoryEmpty" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Style="{StaticResource SecondaryTextStyle}" Visibility="{x:Bind h:Ui.Visible(VM.IsEmpty), Mode=OneWay}" />
     </Grid>
 </Page>

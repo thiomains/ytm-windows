@@ -12,9 +12,9 @@
         <ScrollViewer x:Name="Scroller" ViewChanged="Scroller_ViewChanged">
             <StackPanel Padding="30,0,30,32" SizeChanged="Content_SizeChanged">
                 <Grid Margin="6,28,0,14">
-                    <TextBlock Text="Startseite" Style="{StaticResource PageTitleStyle}" />
-                    <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource TransportButtonStyle}"
-                            Click="Refresh_Click" ToolTipService.ToolTip="Aktualisieren"
+                    <TextBlock x:Uid="Home" Style="{StaticResource PageTitleStyle}" />
+                    <Button x:Uid="Refresh" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource TransportButtonStyle}"
+                            Click="Refresh_Click"
                             IsEnabled="{x:Bind h:Ui.Not(VM.IsLoading), Mode=OneWay}">
                         <FontIcon Glyph="&#xE72C;" FontSize="15" />
                     </Button>
@@ -62,10 +62,10 @@
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">
             <FontIcon Glyph="&#xE783;" FontSize="32" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock Text="{x:Bind VM.Error, Mode=OneWay}" TextWrapping="Wrap" TextAlignment="Center" />
-            <Button Content="Erneut versuchen" HorizontalAlignment="Center" Click="Retry_Click" />
+            <Button x:Uid="Retry" HorizontalAlignment="Center" Click="Retry_Click" />
         </StackPanel>
 
-        <TextBlock Text="Hier ist noch nichts." HorizontalAlignment="Center" VerticalAlignment="Center"
+        <TextBlock x:Uid="NothingHere" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Style="{StaticResource SecondaryTextStyle}"
                    Visibility="{x:Bind h:Ui.Visible(VM.IsEmpty), Mode=OneWay}" />
     </Grid>

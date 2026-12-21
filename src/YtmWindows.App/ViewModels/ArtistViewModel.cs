@@ -143,8 +143,7 @@ public sealed partial class ArtistViewModel(YouTubeMusicApi api, PlaybackService
         catch (Exception ex)
         {
             if (Details == details) IsSubscribed = !subscribe;
-            return (subscribe ? "Das Abo konnte nicht gespeichert werden. " : "Das Abo konnte nicht beendet werden. ")
-                + Ui.ErrorText(ex);
+            return Loc.Get(subscribe ? "Error.SubscribeFailed" : "Error.UnsubscribeFailed", Ui.ErrorText(ex));
         }
         finally { _changingSubscription = false; }
     }

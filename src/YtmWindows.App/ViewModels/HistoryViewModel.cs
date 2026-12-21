@@ -90,7 +90,7 @@ public sealed partial class HistoryViewModel(YouTubeMusicApi api, PlaybackServic
         OnPropertyChanged(nameof(HasContent));
 
         string? error;
-        try { error = await api.RemoveFromHistoryAsync(token) ? null : "YouTube hat den Eintrag nicht entfernt."; }
+        try { error = await api.RemoveFromHistoryAsync(token) ? null : Loc.Get("Error.EntryNotRemoved"); }
         catch (Exception ex) { error = Ui.ErrorText(ex); }
         if (error is null) return;
 
@@ -98,7 +98,7 @@ public sealed partial class HistoryViewModel(YouTubeMusicApi api, PlaybackServic
         Rows.Insert(Math.Min(index, Rows.Count), row);
         IsEmpty = false;
         OnPropertyChanged(nameof(HasContent));
-        RemoveFailed?.Invoke(this, "Der Titel konnte nicht aus dem Verlauf entfernt werden. " + error);
+        RemoveFailed?.Invoke(this, Loc.Get("Error.HistoryRemoveFailed", error));
     }
 
     private List<Track> Snapshot() => Rows.OfType<TrackItemViewModel>().Select(t => t.Track).ToList();

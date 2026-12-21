@@ -47,12 +47,12 @@
                 <TextBlock x:Name="MoreText" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrandTextBrush}" />
             </Button>
             <StackPanel x:Name="Arrows" Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
-                <Button x:Name="PrevButton" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
-                        Click="Prev_Click" ToolTipService.ToolTip="Zurück">
+                <Button x:Uid="PreviousPage" x:Name="PrevButton" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
+                        Click="Prev_Click" >
                     <FontIcon Glyph="&#xE76B;" FontSize="12" />
                 </Button>
-                <Button x:Name="NextButton" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
-                        Click="Next_Click" ToolTipService.ToolTip="Weiter">
+                <Button x:Uid="NextPage" x:Name="NextButton" Style="{StaticResource TransportButtonStyle}" Width="32" Height="32"
+                        Click="Next_Click" >
                     <FontIcon Glyph="&#xE76C;" FontSize="12" />
                 </Button>
             </StackPanel>

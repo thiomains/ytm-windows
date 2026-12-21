@@ -15,24 +15,24 @@
         <!-- Wiedergabesteuerung -->
         <StackPanel x:Name="Transport" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2"
                     IsHitTestVisible="True">
-            <Button Style="{StaticResource TransportButtonStyle}" Click="Shuffle_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Zufallswiedergabe (S)">
+            <Button x:Uid="ShuffleTip" Style="{StaticResource TransportButtonStyle}" Click="Shuffle_Click"
+                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" >
                 <FontIcon Glyph="&#xE8B1;" FontSize="14" Foreground="{x:Bind h:Ui.ActiveBrush(Player.IsShuffle), Mode=OneWay}" />
             </Button>
-            <Button Style="{StaticResource TransportButtonStyle}" Click="Previous_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Zurück (Strg+←)">
+            <Button x:Uid="PreviousTip" Style="{StaticResource TransportButtonStyle}" Click="Previous_Click"
+                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" >
                 <FontIcon Glyph="&#xF8AC;" />
             </Button>
-            <Button Style="{StaticResource PlayButtonStyle}" Click="PlayPause_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Wiedergabe/Pause (Leertaste)">
+            <Button x:Uid="PlayPauseTip" Style="{StaticResource PlayButtonStyle}" Click="PlayPause_Click"
+                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" >
                 <FontIcon Glyph="{x:Bind h:Ui.PlayGlyph(Player.IsPlaying), Mode=OneWay}" />
             </Button>
-            <Button Style="{StaticResource TransportButtonStyle}" Click="Next_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Weiter (Strg+→)">
+            <Button x:Uid="NextTip" Style="{StaticResource TransportButtonStyle}" Click="Next_Click"
+                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" >
                 <FontIcon Glyph="&#xF8AD;" />
             </Button>
-            <Button Style="{StaticResource TransportButtonStyle}" Click="Repeat_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Wiederholen (R)">
+            <Button x:Uid="RepeatTip" Style="{StaticResource TransportButtonStyle}" Click="Repeat_Click"
+                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" >
                 <FontIcon Glyph="{x:Bind h:Ui.RepeatGlyph(Player.Repeat), Mode=OneWay}" FontSize="14"
                           Foreground="{x:Bind h:Ui.RepeatBrush(Player.Repeat), Mode=OneWay}" />
             </Button>
@@ -50,9 +50,9 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <!-- Cover öffnet „Jetzt läuft“ (großes Cover, Warteschlange, Songtext) -->
-                <Button Style="{StaticResource FlatButtonStyle}" Padding="0" CornerRadius="5" Click="Cover_Click"
-                        IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}" ToolTipService.ToolTip="Jetzt läuft"
-                        AutomationProperties.Name="Jetzt läuft">
+                <Button x:Uid="NowPlaying" Style="{StaticResource FlatButtonStyle}" Padding="0" CornerRadius="5" Click="Cover_Click"
+                        IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
+                        >
                     <Grid Width="42" Height="42" CornerRadius="5" Background="{ThemeResource ControlFillColorSecondaryBrush}">
                         <FontIcon Glyph="&#xEC4F;" FontSize="16" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                         <Image Source="{x:Bind Player.Cover, Mode=OneWay}" Stretch="UniformToFill" />
@@ -60,7 +60,7 @@
                 </Button>
 
                 <!-- Leerlauf -->
-                <TextBlock Grid.Column="1" Text="Nichts wird abgespielt" VerticalAlignment="Center" HorizontalAlignment="Center"
+                <TextBlock x:Uid="NothingPlaying" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center"
                            Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.Collapsed(Player.HasTrack), Mode=OneWay}" />
 
@@ -90,16 +90,16 @@
                 <!-- Bewertung rechts neben dem Titel: Daumen hoch links, Daumen runter rechts -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="-6,0,-6,0"
                             Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}">
-                    <Button Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="Like_Click"
-                            ToolTipService.ToolTip="Gefällt mir">
+                    <Button x:Uid="LikeButton" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="Like_Click"
+                            >
                         <FontIcon x:Name="LikeIcon" Glyph="&#xE8E1;" FontSize="14" />
                     </Button>
-                    <Button Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="Dislike_Click"
-                            ToolTipService.ToolTip="Gefällt mir nicht">
+                    <Button x:Uid="Dislike" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="Dislike_Click"
+                            >
                         <FontIcon x:Name="DislikeIcon" Glyph="&#xE8E0;" FontSize="14" />
                     </Button>
-                    <Button Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="More_Click"
-                            ToolTipService.ToolTip="Weitere Aktionen">
+                    <Button x:Uid="MoreActions" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="More_Click"
+                            >
                         <FontIcon Glyph="&#xE712;" FontSize="14" />
                     </Button>
                 </StackPanel>
@@ -108,17 +108,17 @@
 
         <!-- Lautstärke -->
         <StackPanel x:Name="VolumePanel" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
-            <Button Style="{StaticResource TransportButtonStyle}" Click="Mute_Click" ToolTipService.ToolTip="Stumm (M)">
+            <Button x:Uid="MuteTip" Style="{StaticResource TransportButtonStyle}" Click="Mute_Click" >
                 <FontIcon Glyph="{x:Bind h:Ui.VolumeGlyph(Player.Volume), Mode=OneWay}" FontSize="14" />
             </Button>
             <Slider Width="110" Minimum="0" Maximum="100" VerticalAlignment="Center"
                     Value="{x:Bind Player.Volume, Mode=TwoWay}" />
-            <Button Style="{StaticResource TransportButtonStyle}" Margin="8,0,0,0" Click="Mini_Click"
-                    ToolTipService.ToolTip="Miniplayer (Strg+Umschalt+M)" AutomationProperties.Name="Miniplayer">
+            <Button x:Uid="MiniPlayerTip" Style="{StaticResource TransportButtonStyle}" Margin="8,0,0,0" Click="Mini_Click"
+                    >
                 <FontIcon Glyph="&#xE8A7;" FontSize="15" />
             </Button>
-            <Button Style="{StaticResource TransportButtonStyle}" Click="Queue_Click"
-                    ToolTipService.ToolTip="Warteschlange">
+            <Button x:Uid="Queue" Style="{StaticResource TransportButtonStyle}" Click="Queue_Click"
+                    >
                 <FontIcon x:Name="QueueIcon" Glyph="&#xE8FD;" FontSize="16" />
             </Button>
         </StackPanel>

@@ -26,6 +26,8 @@ public sealed record AppSettings
     public AudioQuality Quality { get; init; } = AudioQuality.High;
     public string? Language { get; init; }
     public string? Region { get; init; }
+    /// <summary>Sprache der Oberfläche als BCP-47-Tag ("en-US", "de-DE"). Null heißt: die von Windows, sonst Englisch.</summary>
+    public string? UiLanguage { get; init; }
     public StartView Start { get; init; } = StartView.Home;
     /// <summary>Lautstärke der Titel angleichen: laute Titel leiser stellen (wie im Web, nie lauter).</summary>
     public bool NormalizeVolume { get; init; } = true;
@@ -45,6 +47,7 @@ public sealed record AppSettings
         Start = Enum.IsDefined(Start) ? Start : StartView.Home,
         Language = Clean(Language),
         Region = Clean(Region),
+        UiLanguage = UiLanguage is { Length: >= 2 and <= 12 } u && u.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ? u : null,
         Volume = double.IsFinite(Volume) ? Math.Clamp(Volume, 0, 100) : 80,
     };
 

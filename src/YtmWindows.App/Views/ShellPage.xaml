@@ -57,11 +57,11 @@
 
             <NavigationView.AutoSuggestBox>
                 <!-- Vorschläge beim Tippen: Texte (Verlauf zuerst) und direkte Treffer mit Cover; leeres Feld zeigt den Verlauf -->
-                <AutoSuggestBox x:Name="SearchBox" PlaceholderText="Suchen" QueryIcon="Find"
+                <AutoSuggestBox x:Uid="Search" x:Name="SearchBox" QueryIcon="Find"
                                 ItemsSource="{x:Bind VM.Suggestions}" UpdateTextOnSelect="False"
                                 TextChanged="SearchBox_TextChanged" GotFocus="SearchBox_GotFocus"
                                 QuerySubmitted="SearchBox_QuerySubmitted" PreviewKeyDown="SearchBox_PreviewKeyDown"
-                                ToolTipService.ToolTip="Suchen (Strg+F)">
+                                >
                     <AutoSuggestBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:SearchSuggestionViewModel">
                             <Grid ColumnSpacing="12" Padding="0,4" Background="Transparent" ContextRequested="Suggestion_ContextRequested">
@@ -85,10 +85,10 @@
                                                Style="{StaticResource SecondaryTextStyle}" Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />
                                 </StackPanel>
                                 <!-- Verlaufseintrag entfernen; nimmt den Fokus nicht, damit die Liste offen bleibt -->
-                                <Button Grid.Column="2" Style="{StaticResource FlatButtonStyle}" Padding="6"
+                                <Button x:Uid="RemoveFromSearchHistory" Grid.Column="2" Style="{StaticResource FlatButtonStyle}" Padding="6"
                                         AllowFocusOnInteraction="False" Click="RemoveSuggestion_Click"
                                         Visibility="{x:Bind h:Ui.Visible(CanRemove)}"
-                                        ToolTipService.ToolTip="Aus dem Suchverlauf entfernen">
+                                        >
                                     <FontIcon Glyph="&#xE711;" FontSize="12" />
                                 </Button>
                             </Grid>
@@ -98,37 +98,37 @@
             </NavigationView.AutoSuggestBox>
 
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Startseite" Tag="home">
+                <NavigationViewItem x:Uid="HomeNavigationViewItem" Tag="home">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Entdecken" Tag="explore">
+                <NavigationViewItem x:Uid="Explore" Tag="explore">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE774;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItemHeader Content="Mediathek" />
-                <NavigationViewItem Content="Playlists" Tag="playlists">
+                <NavigationViewItemHeader x:Uid="Library" />
+                <NavigationViewItem x:Uid="Playlists" Tag="playlists">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE90B;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Lieblingssongs" Tag="liked">
+                <NavigationViewItem x:Uid="LikedSongs" Tag="liked">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xEB52;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Titel" Tag="songs">
+                <NavigationViewItem x:Uid="SongsNav" Tag="songs">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE8D6;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Alben" Tag="albums">
+                <NavigationViewItem x:Uid="Albums" Tag="albums">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE93C;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Künstler" Tag="artists">
+                <NavigationViewItem x:Uid="Artists" Tag="artists">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE77B;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Abos" Tag="subscriptions">
+                <NavigationViewItem x:Uid="Subscriptions" Tag="subscriptions">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE716;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Verlauf" Tag="history">
+                <NavigationViewItem x:Uid="HistoryNavigationViewItem" Tag="history">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE81C;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItemHeader x:Name="PlaylistsHeader" Content="Playlists" />
+                <NavigationViewItemHeader x:Uid="PlaylistsNavigationViewItemHeader" x:Name="PlaylistsHeader" />
                 <!-- „Neue Playlist“ wie im Web direkt über der Liste; wird nicht markiert -->
-                <NavigationViewItem x:Name="NewPlaylistItem" Content="Neue Playlist" SelectsOnInvoked="False">
+                <NavigationViewItem x:Uid="NewPlaylistNavigationViewItem" x:Name="NewPlaylistItem" SelectsOnInvoked="False">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE710;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
@@ -146,10 +146,10 @@
                     </StackPanel>
                     <Button.Flyout>
                         <MenuFlyout Placement="TopEdgeAlignedLeft">
-                            <MenuFlyoutItem Text="Einstellungen" Click="Settings_Click">
+                            <MenuFlyoutItem x:Uid="SettingsMenuFlyoutItem" Click="Settings_Click">
                                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE713;" /></MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
-                            <MenuFlyoutItem Text="Abmelden" Command="{x:Bind VM.SignOutCommand}">
+                            <MenuFlyoutItem x:Uid="SignOutMenuFlyoutItem" Command="{x:Bind VM.SignOutCommand}">
                                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xF3B1;" /></MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
                         </MenuFlyout>
@@ -168,9 +168,9 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="420" />
             </Grid.ColumnDefinitions>
-            <Button Style="{StaticResource TransportButtonStyle}" Margin="16" VerticalAlignment="Top"
-                    HorizontalAlignment="Left" Click="CloseNowPlaying_Click" ToolTipService.ToolTip="Schließen (Esc)"
-                    AutomationProperties.Name="Jetzt läuft schließen">
+            <Button x:Uid="CloseTip" Style="{StaticResource TransportButtonStyle}" Margin="16" VerticalAlignment="Top"
+                    HorizontalAlignment="Left" Click="CloseNowPlaying_Click"
+                    >
                 <FontIcon Glyph="&#xE70D;" FontSize="16" />
             </Button>
             <Viewbox Margin="48,40,48,40" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">

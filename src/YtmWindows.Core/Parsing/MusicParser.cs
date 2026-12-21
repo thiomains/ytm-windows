@@ -58,8 +58,8 @@ public static partial class MusicParser
     {
         var items = new List<LibraryItem>();
         foreach (var key in TileKeys)
-        foreach (var r in scope.FindAll(key))
-            if (ParseTile(r) is { } item) items.Add(item); // ohne Ziel (z. B. "Neue Playlist") übersprungen
+            foreach (var r in scope.FindAll(key))
+                if (ParseTile(r) is { } item) items.Add(item); // ohne Ziel (z. B. "Neue Playlist") übersprungen
         return items;
     }
 
@@ -243,8 +243,8 @@ public static partial class MusicParser
         // (z. B. Vorschläge) darf nicht als Titelliste gelesen werden.
         var secondary = root.FindFirst("secondaryContents");
         foreach (var scope in new[] { secondary, root })
-        foreach (var key in ShelfKeys)
-            if (scope.FindFirst(key) is { } shelf) return shelf;
+            foreach (var key in ShelfKeys)
+                if (scope.FindFirst(key) is { } shelf) return shelf;
         return null;
     }
 

@@ -1,3 +1,4 @@
+using YtmWindows.App.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -38,7 +39,7 @@ public sealed partial class ShelfGridPage : Page
             flyout.Items.Add(item);
         }
         CountryButton.Flyout = flyout;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CountryButton, "Land wählen");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CountryButton, Loc.Get("ChooseCountry"));
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)

@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using YtmWindows.Core.Models;
 
@@ -38,17 +38,17 @@ public static class PlaylistDialogs
     public static async Task<PlaylistDetails?> AskDetailsAsync(XamlRoot root, string heading, string primaryText,
         PlaylistDetails? initial = null)
     {
-        var title = new TextBox { Header = "Titel", Text = initial?.Title ?? "", MaxLength = 150 };
+        var title = new TextBox { Header = Loc.Get("Dialog.TitleField"), Text = initial?.Title ?? "", MaxLength = 150 };
         var description = new TextBox
         {
-            Header = "Beschreibung",
+            Header = Loc.Get("Dialog_Description"),
             Text = initial?.Description ?? "",
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
             Height = 96,
             MaxLength = 5000,
         };
-        var privacy = new ComboBox { Header = "Sichtbarkeit", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var privacy = new ComboBox { Header = Loc.Get("Dialog_Visibility"), HorizontalAlignment = HorizontalAlignment.Stretch };
         foreach (var p in Enum.GetValues<PlaylistPrivacy>())
             privacy.Items.Add(new ComboBoxItem { Content = PrivacyText(p), Tag = p });
         privacy.SelectedIndex = (int)(initial?.Privacy ?? PlaylistPrivacy.Private);
@@ -63,7 +63,7 @@ public static class PlaylistDialogs
             Title = heading,
             Content = new StackPanel { Spacing = 12, Width = 380, Children = { title, description, privacy, hint } },
             PrimaryButtonText = primaryText,
-            CloseButtonText = "Abbrechen",
+            CloseButtonText = Loc.Get("Dialog.Cancel"),
             DefaultButton = ContentDialogButton.Primary,
             IsPrimaryButtonEnabled = title.Text.Trim().Length > 0,
         };
@@ -77,16 +77,16 @@ public static class PlaylistDialogs
 
     public static string PrivacyText(PlaylistPrivacy privacy) => privacy switch
     {
-        PlaylistPrivacy.Public => "Öffentlich",
-        PlaylistPrivacy.Unlisted => "Nicht gelistet",
-        _ => "Privat",
+        PlaylistPrivacy.Public => Loc.Get("Privacy.Public"),
+        PlaylistPrivacy.Unlisted => Loc.Get("Privacy.Unlisted"),
+        _ => Loc.Get("Privacy.Private"),
     };
 
     private static string PrivacyHint(PlaylistPrivacy privacy) => privacy switch
     {
-        PlaylistPrivacy.Public => "Uneingeschränkt find- und aufrufbar",
-        PlaylistPrivacy.Unlisted => "Für jeden aufrufbar, der den Link hat",
-        _ => "Nur für dich aufrufbar",
+        PlaylistPrivacy.Public => Loc.Get("Privacy.PublicHint"),
+        PlaylistPrivacy.Unlisted => Loc.Get("Privacy.UnlistedHint"),
+        _ => Loc.Get("Privacy.PrivateHint"),
     };
 
     /// <summary>Was im Dialog „Zu Playlist hinzufügen“ gewählt wurde: eine Playlist oder „Neue Playlist“.</summary>
@@ -99,7 +99,7 @@ public static class PlaylistDialogs
     public static async Task<AddChoice?> PickPlaylistAsync(XamlRoot root, IReadOnlyList<PlaylistTarget> targets)
     {
         AddChoice? choice = null;
-        var dialog = new ContentDialog { XamlRoot = root, Title = "Zu Playlist hinzufügen", CloseButtonText = "Abbrechen" };
+        var dialog = new ContentDialog { XamlRoot = root, Title = Loc.Get("Menu.AddToPlaylist"), CloseButtonText = Loc.Get("Dialog.Cancel") };
 
         var list = new ListView
         {
@@ -119,12 +119,12 @@ public static class PlaylistDialogs
         };
 
         var create = new Button { HorizontalAlignment = HorizontalAlignment.Left };
-        AutomationProperties.SetName(create, "Neue Playlist");
+        AutomationProperties.SetName(create, Loc.Get("NewPlaylist.Text"));
         create.Content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
-            Children = { new FontIcon { Glyph = "\uE710", FontSize = 14 }, new TextBlock { Text = "Neue Playlist" } },
+            Children = { new FontIcon { Glyph = "\uE710", FontSize = 14 }, new TextBlock { Text = Loc.Get("NewPlaylist.Text") } },
         };
         create.Click += (_, _) =>
         {
@@ -173,9 +173,9 @@ public static class PlaylistDialogs
         {
             XamlRoot = root,
             Title = playlistTitle,
-            Content = new TextBlock { Text = message ?? "Dieser Titel ist schon in der Playlist enthalten.", TextWrapping = TextWrapping.Wrap },
-            PrimaryButtonText = "Trotzdem hinzufügen",
-            CloseButtonText = "Abbrechen",
+            Content = new TextBlock { Text = message ?? Loc.Get("Dialog.AlreadyInPlaylist"), TextWrapping = TextWrapping.Wrap },
+            PrimaryButtonText = Loc.Get("Dialog.AddAnyway"),
+            CloseButtonText = Loc.Get("Dialog.Cancel"),
             DefaultButton = ContentDialogButton.Close,
         };
         return await ShowAsync(dialog) == ContentDialogResult.Primary;

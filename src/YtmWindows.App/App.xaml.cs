@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
+using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
@@ -45,7 +46,7 @@ public partial class App : Application
         Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", Path.Combine(DataDirectory, "WebView2"));
 
         Services = ConfigureServices();
-        Services.GetRequiredService<SettingsStore>().Load();
+        Loc.Apply(Services.GetRequiredService<SettingsStore>().Load().UiLanguage);
         MainWindow = new MainWindow();
         MainWindow.Activate();
         _ = MainWindow.StartAsync();

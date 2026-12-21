@@ -37,19 +37,19 @@ public static partial class MusicParser
         var texts = new List<SearchSuggestion>();
         var items = new List<ShelfItem>();
         foreach (var shelf in root.P("contents").FindAll("musicShelfRenderer"))
-        foreach (var x in shelf.P("contents").Arr())
-        {
-            if ((x.P("historySuggestionRenderer") ?? x.P("searchSuggestionRenderer")) is { } r)
+            foreach (var x in shelf.P("contents").Arr())
             {
-                var text = r.P("suggestion").Text();
-                var query = r.P("navigationEndpoint").P("searchEndpoint").P("query").Str() ?? text;
-                if (text is null || query is null) continue;
-                var history = x.P("historySuggestionRenderer") is not null;
-                var token = r.P("serviceEndpoint").P("feedbackEndpoint").P("feedbackToken").Str();
-                texts.Add(new SearchSuggestion(text, query, history, token));
+                if ((x.P("historySuggestionRenderer") ?? x.P("searchSuggestionRenderer")) is { } r)
+                {
+                    var text = r.P("suggestion").Text();
+                    var query = r.P("navigationEndpoint").P("searchEndpoint").P("query").Str() ?? text;
+                    if (text is null || query is null) continue;
+                    var history = x.P("historySuggestionRenderer") is not null;
+                    var token = r.P("serviceEndpoint").P("feedbackEndpoint").P("feedbackToken").Str();
+                    texts.Add(new SearchSuggestion(text, query, history, token));
+                }
+                else if (ParseShelfItem(x) is { } item) items.Add(item);
             }
-            else if (ParseShelfItem(x) is { } item) items.Add(item);
-        }
         return new SearchSuggestions(texts, items);
     }
 

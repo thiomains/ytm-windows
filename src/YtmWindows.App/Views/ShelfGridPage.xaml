@@ -42,10 +42,10 @@
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">
             <FontIcon Glyph="&#xE783;" FontSize="32" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock Text="{x:Bind VM.Error, Mode=OneWay}" TextWrapping="Wrap" TextAlignment="Center" />
-            <Button Content="Erneut versuchen" HorizontalAlignment="Center" Click="Retry_Click" />
+            <Button x:Uid="Retry" HorizontalAlignment="Center" Click="Retry_Click" />
         </StackPanel>
 
-        <TextBlock Text="Hier ist noch nichts." HorizontalAlignment="Center" VerticalAlignment="Center"
+        <TextBlock x:Uid="NothingHere" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Style="{StaticResource SecondaryTextStyle}"
                    Visibility="{x:Bind h:Ui.Visible(VM.IsEmpty), Mode=OneWay}" />
     </Grid>

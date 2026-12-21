@@ -23,9 +23,9 @@
 
     <ScrollViewer>
         <StackPanel MaxWidth="760" HorizontalAlignment="Left" Padding="36,28,36,36">
-            <TextBlock Text="Einstellungen" Style="{StaticResource PageTitleStyle}" AutomationProperties.HeadingLevel="Level1" />
+            <TextBlock x:Uid="Settings" Style="{StaticResource PageTitleStyle}" AutomationProperties.HeadingLevel="Level1" />
 
-            <TextBlock Text="Wiedergabe" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="Playback" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
             <Border Style="{StaticResource CardStyle}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
@@ -33,40 +33,40 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Audioqualität" />
+                        <TextBlock x:Uid="AudioQuality" />
                         <TextBlock x:Name="QualityHint" FontSize="12" TextWrapping="Wrap"
                                    Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
                     </StackPanel>
-                    <ComboBox x:Name="QualityBox" Grid.Column="1" Width="200" SelectionChanged="Quality_Changed"
-                              AutomationProperties.Name="Audioqualität" />
+                    <ComboBox x:Uid="AudioQualityComboBox" x:Name="QualityBox" Grid.Column="1" Width="200" SelectionChanged="Quality_Changed"
+                              />
                 </Grid>
             </Border>
             <Border Style="{StaticResource CardStyle}">
-                <ToggleSwitch x:Name="NormalizeSwitch" Header="Lautstärke angleichen" OnContent="An" OffContent="Aus"
+                <ToggleSwitch x:Uid="NormalizeSetting" x:Name="NormalizeSwitch"
                               Toggled="Normalize_Toggled" />
             </Border>
             <Border Style="{StaticResource CardStyle}">
-                <ToggleSwitch x:Name="AutoplaySwitch" Header="Autoplay: danach ähnliche Titel spielen" OnContent="An" OffContent="Aus"
+                <ToggleSwitch x:Uid="AutoplaySetting" x:Name="AutoplaySwitch"
                               Toggled="Autoplay_Toggled" />
             </Border>
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
-                    <ToggleSwitch x:Name="PrefetchSwitch" Header="Titel der Startseite vorab laden" OnContent="An" OffContent="Aus"
+                    <ToggleSwitch x:Uid="PrefetchSetting" x:Name="PrefetchSwitch"
                                   Toggled="Prefetch_Toggled" />
-                    <TextBlock Text="Die ersten Titel werden schon beim Öffnen vorbereitet und starten dann sofort. Kostet etwas Rechenzeit im Hintergrund."
+                    <TextBlock x:Uid="PrefetchHint"
                                FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
-                    <ToggleSwitch x:Name="ReportSwitch" Header="Gehörte Titel an YouTube melden" OnContent="An" OffContent="Aus"
+                    <ToggleSwitch x:Uid="ReportSetting" x:Name="ReportSwitch"
                                   Toggled="Report_Toggled" />
-                    <TextBlock Text="Damit erscheinen sie im Verlauf und prägen deine Empfehlungen. Aus: die App hört mit, YouTube erfährt nichts davon."
+                    <TextBlock x:Uid="ReportHint"
                                FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Inhalte" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="Content" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
             <Border Style="{StaticResource CardStyle}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
@@ -74,12 +74,11 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Sprache" />
-                        <TextBlock Text="Sprache der Titel und Überschriften von YouTube Music. Gilt ab der nächsten geöffneten Seite."
+                        <TextBlock x:Uid="UiLanguage" />
+                        <TextBlock x:Uid="UiLanguageHint"
                                    FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="2" />
                     </StackPanel>
-                    <ComboBox x:Name="LanguageBox" Grid.Column="1" Width="200" SelectionChanged="Language_Changed"
-                              AutomationProperties.Name="Sprache" />
+                    <ComboBox x:Uid="UiLanguageComboBox" x:Name="UiLanguageBox" Grid.Column="1" Width="200" SelectionChanged="UiLanguage_Changed" />
                 </Grid>
             </Border>
             <Border Style="{StaticResource CardStyle}">
@@ -89,33 +88,48 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Region" />
-                        <TextBlock Text="Bestimmt, welche Charts und Empfehlungen du siehst."
+                        <TextBlock x:Uid="Language" />
+                        <TextBlock x:Uid="LanguageHint"
                                    FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="2" />
                     </StackPanel>
-                    <ComboBox x:Name="RegionBox" Grid.Column="1" Width="200" SelectionChanged="Region_Changed"
-                              AutomationProperties.Name="Region" />
+                    <ComboBox x:Uid="LanguageComboBox" x:Name="LanguageBox" Grid.Column="1" Width="200" SelectionChanged="Language_Changed"
+                              />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Uid="Region" />
+                        <TextBlock x:Uid="RegionHint"
+                                   FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="2" />
+                    </StackPanel>
+                    <ComboBox x:Uid="RegionComboBox" x:Name="RegionBox" Grid.Column="1" Width="200" SelectionChanged="Region_Changed"
+                              />
                 </Grid>
             </Border>
 
-            <TextBlock Text="Start" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="Startup" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
             <Border Style="{StaticResource CardStyle}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Startansicht" VerticalAlignment="Center" />
-                    <ComboBox x:Name="StartBox" Grid.Column="1" Width="200" SelectionChanged="Start_Changed"
-                              AutomationProperties.Name="Startansicht" />
+                    <TextBlock x:Uid="StartView" VerticalAlignment="Center" />
+                    <ComboBox x:Uid="StartViewComboBox" x:Name="StartBox" Grid.Column="1" Width="200" SelectionChanged="Start_Changed"
+                              />
                 </Grid>
             </Border>
             <Border Style="{StaticResource CardStyle}">
-                <ToggleSwitch x:Name="OnTopSwitch" Header="Miniplayer über anderen Fenstern" OnContent="An" OffContent="Aus"
+                <ToggleSwitch x:Uid="MiniPlayerOnTop" x:Name="OnTopSwitch"
                               Toggled="OnTop_Toggled" />
             </Border>
 
-            <TextBlock Text="Speicher und Konto" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <TextBlock x:Uid="StorageAndAccount" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
             <Border Style="{StaticResource CardStyle}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
@@ -123,12 +137,11 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Zwischenspeicher leeren" />
-                        <TextBlock x:Name="CacheHint" FontSize="12" TextWrapping="Wrap" MaxLines="3"
-                                   Text="Gemerkte Stream-Adressen, temporäre Dateien und Mitschnitte zur Fehlersuche. Anmeldung und Einstellungen bleiben."
+                        <TextBlock x:Uid="ClearCache" />
+                        <TextBlock x:Uid="CacheHint" x:Name="CacheHint" FontSize="12" TextWrapping="Wrap" MaxLines="3"
                                    Style="{StaticResource SecondaryTextStyle}" />
                     </StackPanel>
-                    <Button x:Name="CacheButton" Grid.Column="1" Content="Leeren" Click="Cache_Click" />
+                    <Button x:Uid="Clear" x:Name="CacheButton" Grid.Column="1" Click="Cache_Click" />
                 </Grid>
             </Border>
             <Border Style="{StaticResource CardStyle}">
@@ -138,11 +151,11 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Datenordner" />
+                        <TextBlock x:Uid="DataFolder" />
                         <TextBlock x:Name="DataPath" FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True"
                                    Style="{StaticResource SecondaryTextStyle}" MaxLines="2" />
                     </StackPanel>
-                    <Button Grid.Column="1" Content="Öffnen" Click="OpenData_Click" />
+                    <Button x:Uid="Open" Grid.Column="1" Click="OpenData_Click" />
                 </Grid>
             </Border>
             <Border Style="{StaticResource CardStyle}">
@@ -153,9 +166,9 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock x:Name="AccountText" />
-                        <TextBlock Text="Danach musst du dich wieder anmelden." FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
+                        <TextBlock x:Uid="SignOutHint" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
                     </StackPanel>
-                    <Button Grid.Column="1" Content="Abmelden" Click="SignOut_Click" />
+                    <Button x:Uid="SignOut" Grid.Column="1" Click="SignOut_Click" />
                 </Grid>
             </Border>
         </StackPanel>

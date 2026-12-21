@@ -86,9 +86,9 @@ public sealed class TaskbarButtons : IDisposable
         var enabled = _playback.HasTrack ? THBF_ENABLED : THBF_DISABLED;
         return
         [
-            Button(Previous, _iconPrevious, "Zurück", enabled),
-            Button(PlayPause, _playback.IsPlaying ? _iconPause : _iconPlay, _playback.IsPlaying ? "Pause" : "Wiedergabe", enabled),
-            Button(Next, _iconNext, "Weiter", enabled),
+            Button(Previous, _iconPrevious, Loc.Get("Previous.ToolTipService.ToolTip"), enabled),
+            Button(PlayPause, _playback.IsPlaying ? _iconPause : _iconPlay, _playback.IsPlaying ? Loc.Get("Taskbar.Pause") : Loc.Get("Taskbar.Play"), enabled),
+            Button(Next, _iconNext, Loc.Get("Next.ToolTipService.ToolTip"), enabled),
         ];
     }
 
@@ -133,21 +133,21 @@ public sealed class TaskbarButtons : IDisposable
         var pixels = new byte[size * size * 4];
         byte color = dark ? (byte)0x20 : (byte)0xFF;
         for (var y = 0; y < size; y++)
-        for (var x = 0; x < size; x++)
-        {
-            var hit = 0;
-            for (var sy = 0; sy < sub; sy++)
-            for (var sx = 0; sx < sub; sx++)
+            for (var x = 0; x < size; x++)
             {
-                var u = (x + (sx + 0.5) / sub) / size;
-                var v = (y + (sy + 0.5) / sub) / size;
-                if (Inside(rect, u, v) || Inside(rect2, u, v) || (triangle is not null && InTriangle(triangle, u, v))) hit++;
+                var hit = 0;
+                for (var sy = 0; sy < sub; sy++)
+                    for (var sx = 0; sx < sub; sx++)
+                    {
+                        var u = (x + (sx + 0.5) / sub) / size;
+                        var v = (y + (sy + 0.5) / sub) / size;
+                        if (Inside(rect, u, v) || Inside(rect2, u, v) || (triangle is not null && InTriangle(triangle, u, v))) hit++;
+                    }
+                var alpha = (byte)(hit * 255 / (sub * sub));
+                var i = (y * size + x) * 4;
+                pixels[i] = pixels[i + 1] = pixels[i + 2] = color; // BGRA, nicht vormultipliziert
+                pixels[i + 3] = alpha;
             }
-            var alpha = (byte)(hit * 255 / (sub * sub));
-            var i = (y * size + x) * 4;
-            pixels[i] = pixels[i + 1] = pixels[i + 2] = color; // BGRA, nicht vormultipliziert
-            pixels[i + 3] = alpha;
-        }
         var color32 = CreateBitmap(size, size, 1, 32, pixels);
         var mask = CreateBitmap(size, size, 1, 1, null);
         var info = new ICONINFO { fIcon = true, hbmColor = color32, hbmMask = mask };
