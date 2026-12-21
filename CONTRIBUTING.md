@@ -92,7 +92,15 @@ Add a package only when it is needed, and open an issue first. The license must 
 
 ## Releases
 
-Versions follow [Semantic Versioning 2.0](https://semver.org/). User-visible changes are recorded in `CHANGELOG.md` in the [Keep a Changelog](https://keepachangelog.com/) format.
+Versions follow [Semantic Versioning 2.0](https://semver.org/). User-visible changes are recorded in `CHANGELOG.md` in the [Keep a Changelog](https://keepachangelog.com/) format: add an entry under `[Unreleased]` with your change.
+
+Maintainers release like this:
+
+1. Set `<Version>` in `Directory.Build.props`, and move the `[Unreleased]` entries in `CHANGELOG.md` to a new version section with the date.
+2. Commit (`chore: release x.y.z`) and push to `main`.
+3. Tag and push: `git tag -a vx.y.z -m "vx.y.z"` and `git push origin vx.y.z`.
+
+The release workflow checks that the tag matches the version, runs the tests, builds self-contained x64 and ARM64 packages and publishes a GitHub release with the changelog section as notes.
 
 ## Pull request checklist
 
