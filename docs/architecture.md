@@ -50,11 +50,4 @@
 
 ## Roadmap
 
-Everything planned for the first release is in 0.1.0. Ideas for later:
-
-- Start playback faster: the first track waits about 4 to 5 seconds for yt-dlp to resolve the stream
-- More UI languages (a new `Strings/<language>/Resources.resw`)
-- Sign the installer and the app (for example through the SignPath Foundation), so SmartScreen does not warn
-- Translate the remaining German code comments into English
-
-Not planned: podcasts, comments, uploads, casting, account switching, video view.
+The roadmap is in the [README](../README.md#roadmap).

@@ -20,11 +20,11 @@ the language and region of Windows, or the ones you choose in the settings.
 - Lyrics, related tracks and a now-playing view
 - Create, edit and reorder playlists; likes, subscriptions, saving albums and playlists
 - Context menus, keyboard shortcuts (F1), and pasting `music.youtube.com` links into the search box
-- Mini player, taskbar buttons, volume normalisation and audio quality settings
+- Mini player, taskbar buttons, media keys, volume normalisation and audio quality settings
 - Reports playback to your YouTube history, so recommendations keep learning
+- Installer with automatic updates
 
-See [CHANGELOG.md](CHANGELOG.md) for what changed in each release, and
-[docs/architecture.md](docs/architecture.md#roadmap) for ideas that come next.
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 ## Install
 
@@ -41,8 +41,13 @@ installs it when you restart or close the app. You can turn this off or check by
 Prefer no installer? `ytm-windows-win-x64-Portable.zip` runs from any folder, but does not update
 itself.
 
-The app is not signed, so Windows SmartScreen may warn you on first start
-("More info" → "Run anyway").
+### Windows SmartScreen warning
+
+The installer is not code-signed yet, so Windows will most likely stop it the first time with
+**"Windows protected your PC"**. Click **More info**, check that the app is `ytm-windows-win-x64-Setup.exe`
+and click **Run anyway**. This happens only once: updates install without a warning. With the portable
+zip the warning appears when you first start `YtmWindows.exe`. Signed builds are on the
+[roadmap](#roadmap).
 
 To uninstall, use **Settings → Apps → Installed apps** in Windows. You are asked whether to delete
 your data in `%LOCALAPPDATA%\YtmWindows` (sign-in, settings, yt-dlp) as well; by default it is kept.
@@ -91,6 +96,30 @@ Everything stays on your computer in `%LOCALAPPDATA%\YtmWindows`:
 | `dumps\` | Raw API responses, only if `YTM_DUMP=1` is set |
 
 Never attach a cookie header or raw dumps to an issue: they give access to, or describe, your account.
+
+## Roadmap
+
+Done in 0.1.0:
+
+- [x] Sign-in, library, search, home feed, artist, album and playlist pages
+- [x] Playback with queue, autoplay, mixes, lyrics and related tracks
+- [x] Create and edit playlists, likes, subscriptions, history
+- [x] Explore: new releases, charts, moods and genres
+- [x] Settings, mini player, taskbar buttons, volume normalisation
+- [x] English and German user interface
+- [x] Installer and automatic updates
+
+Next:
+
+- [ ] Start playback faster (the first song waits about 4 to 5 seconds for yt-dlp)
+- [ ] Signed installer and app, so SmartScreen no longer warns
+- [ ] Publish on winget
+- [ ] More languages (translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md))
+- [ ] Translate the remaining German code comments into English
+
+Not planned: podcasts, comments, uploads, casting, account switching and a video view.
+
+Have an idea? [Open an issue](https://github.com/thiomains/ytm-windows/issues) and describe it.
 
 ## Contributing
 

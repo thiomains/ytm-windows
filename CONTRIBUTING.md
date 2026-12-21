@@ -13,7 +13,7 @@ All project text is in English: code, comments, UI strings, documentation, commi
 - Look through the existing issues first.
 - For anything bigger than a small fix, open an issue and describe the idea before you write code. This saves you work if the change does not fit the project.
 - Read [docs/architecture.md](docs/architecture.md). It explains the layout of the code and the pitfalls we already know.
-- Out of scope: podcasts, comments, uploads, casting, account switching and a video view (see the roadmap in the architecture document).
+- Out of scope: podcasts, comments, uploads, casting, account switching and a video view (see the [roadmap](README.md#roadmap)).
 
 ## Set up
 
@@ -85,6 +85,10 @@ The sign-off is not a cryptographic signature. Signing commits with your own key
 - Everything must work with the keyboard alone, with visible focus.
 - Use theme resources, not fixed colours, so high contrast and dark mode work.
 - Aim for [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA and follow the [Windows accessibility guidance](https://learn.microsoft.com/windows/apps/design/accessibility/accessibility-overview).
+
+## Translations
+
+UI strings live in `src/YtmWindows.App/Strings/<language>/Resources.resw`; English (`en-US`) is the reference. To add a language, copy the English file to a new folder named after the language tag (for example `fr-FR`), translate the values (keep the `{0}` placeholders), and add the language to `Loc.Supported` in `src/YtmWindows.App/Helpers/Loc.cs`. Check every page for cut-off text.
 
 ## Dependencies
 
