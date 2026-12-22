@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="YtmWindows.App.Controls.LyricsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <!-- A line without any hover visuals or transitions of its own: LyricsView animates it with composition visuals,
+             which must not meet WinUI's own implicit animations (see "WinUI pitfalls" in architecture.md) -->
+        <Style x:Key="LyricsLineStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="32,9,24,9" />
+            <Setter Property="UseSystemFocusVisuals" Value="True" />
+            <Setter Property="FocusVisualMargin" Value="24,0,16,0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          HorizontalContentAlignment="Left" Content="{TemplateBinding Content}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <ScrollView x:Name="Scroller" x:Uid="LyricsScroller" ContentOrientation="Vertical"
+                    HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden" ZoomMode="Disabled">
+            <Grid>
+                <!-- Marker beside the line that is sung; it scrolls with the text -->
+                <Canvas x:Name="MarkerHost" IsHitTestVisible="False" />
+                <StackPanel>
+                    <!-- One tab stop, arrow keys move between the lines -->
+                    <StackPanel x:Name="Lines" TabFocusNavigation="Once" XYFocusKeyboardNavigation="Enabled" />
+                    <TextBlock x:Name="PlainText" Margin="20,6,20,0" FontSize="18" LineHeight="30" FontWeight="Medium"
+                               Foreground="{StaticResource YtmTextBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    <TextBlock x:Name="Source" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
+                </StackPanel>
+            </Grid>
+        </ScrollView>
+
+        <ProgressRing x:Name="Ring" Width="32" Height="32" IsActive="False" />
+        <TextBlock x:Name="Message" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"
+                   TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" />
+    </Grid>
+</UserControl>

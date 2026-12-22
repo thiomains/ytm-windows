@@ -41,6 +41,8 @@ public sealed partial class ShellPage : Page
     {
         InitializeComponent();
         Current = this;
+        // A third of large windows, so that lyrics get room; the queue in it stays readable
+        NowPlaying.SizeChanged += (_, e) => NowPanelColumn.Width = new GridLength(Math.Clamp(Math.Round(e.NewSize.Width * 0.34), 420, 680));
         _errorTimer = DispatcherQueue.CreateTimer();
         _errorTimer.Interval = TimeSpan.FromSeconds(6);
         _errorTimer.Tick += (_, _) => { ErrorBar.IsOpen = false; _errorTimer.Stop(); };

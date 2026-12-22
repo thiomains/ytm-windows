@@ -115,6 +115,8 @@
   <data name="LikedSongs.Content" xml:space="preserve"><value>Liked songs</value></data>
   <data name="ListEmpty.Text" xml:space="preserve"><value>This list is empty.</value></data>
   <data name="LoadingMore.ToolTipService.ToolTip" xml:space="preserve"><value>Loading more songs</value></data>
+  <data name="Lyrics_Instrumental" xml:space="preserve"><value>Instrumental</value></data>
+  <data name="LyricsScroller.AutomationProperties.Name" xml:space="preserve"><value>Lyrics</value></data>
   <data name="PageLoading" xml:space="preserve"><value>Loading</value></data>
   <data name="Login.BrowserFailed" xml:space="preserve"><value>The sign-in browser (WebView2) could not be started. You can also paste the cookies under “Advanced”.</value></data>
   <data name="Login.Checking" xml:space="preserve"><value>Checking account …</value></data>
@@ -174,6 +176,11 @@
   <data name="PlayTextBlock.Text" xml:space="preserve"><value>Play</value></data>
   <data name="Playback.Text" xml:space="preserve"><value>Playback</value></data>
   <data name="LibraryTab.Content" xml:space="preserve"><value>Library</value></data>
+  <data name="Queue_LyricsFromLrcLib" xml:space="preserve"><value>Source: LRCLIB</value></data>
+  <data name="SyncedLyricsHint.Text" xml:space="preserve"><value>Looks for lyrics with time stamps on LRCLIB, a free database. It receives the artist, title and length of the song once you open the “Lyrics” tab. Off: only the text from YouTube Music.</value></data>
+  <data name="SyncedLyricsSetting.Header" xml:space="preserve"><value>Synced lyrics</value></data>
+  <data name="SyncedLyricsSetting.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="SyncedLyricsSetting.OnContent" xml:space="preserve"><value>On</value></data>
   <data name="Trend_Up" xml:space="preserve"><value>Up since last week</value></data>
   <data name="Trend_Down" xml:space="preserve"><value>Down since last week</value></data>
   <data name="Trend_Same" xml:space="preserve"><value>Unchanged</value></data>

@@ -37,19 +37,22 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <!-- Lyrics of the current song -->
+        <c:LyricsView x:Name="Lyrics" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed" />
+
         <!-- Tabs as on the web player page: upper case, white line under the selected one, thin line under all -->
         <Grid Margin="16,4,16,8">
             <Grid x:Name="Tabs" BorderThickness="0,0,0,1" BorderBrush="{StaticResource YtmFill10Brush}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="1.35*" /> <!-- the longest label, cut off in German otherwise -->
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <RadioButton x:Uid="UpNext" Tag="queue" GroupName="QueueTabs" IsChecked="True"
+                <RadioButton x:Uid="UpNext" Tag="queue" IsChecked="True"
                              Style="{StaticResource TabRadioButtonStyle}" Checked="Tab_Checked" />
-                <RadioButton x:Uid="Lyrics" Grid.Column="1" Tag="lyrics" GroupName="QueueTabs"
+                <RadioButton x:Uid="Lyrics" Grid.Column="1" Tag="lyrics"
                              Style="{StaticResource TabRadioButtonStyle}" Checked="Tab_Checked" />
-                <RadioButton x:Uid="Related" Grid.Column="2" Tag="related" GroupName="QueueTabs"
+                <RadioButton x:Uid="Related" Grid.Column="2" Tag="related"
                              Style="{StaticResource TabRadioButtonStyle}" Checked="Tab_Checked" />
             </Grid>
         </Grid>
@@ -161,20 +164,6 @@
 
         <TextBlock x:Uid="QueueEmpty" x:Name="EmptyText" Grid.Row="2" HorizontalAlignment="Center"
                    VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
-
-        <!-- Songtext des laufenden Titels, erst geladen, wenn der Tab sichtbar ist -->
-        <Grid x:Name="LyricsView" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
-            <ScrollViewer x:Name="LyricsScroll" Padding="20,6,20,24">
-                <StackPanel Spacing="20">
-                    <TextBlock x:Name="LyricsText" FontSize="18" LineHeight="30" FontWeight="Medium" Foreground="{StaticResource YtmTextBrush}" TextWrapping="Wrap"
-                               IsTextSelectionEnabled="True" />
-                    <TextBlock x:Name="LyricsSource" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
-                </StackPanel>
-            </ScrollViewer>
-            <ProgressRing x:Name="LyricsRing" Width="32" Height="32" IsActive="False" />
-            <TextBlock x:Name="LyricsMessage" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center"
-                       TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" />
-        </Grid>
 
         <!-- „Ähnliche Titel“: Regale wie auf der Startseite, Titel als Liste (das Panel ist schmal) -->
         <Grid x:Name="RelatedView" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">

@@ -50,11 +50,22 @@ public class TrackPagesTests
     {
         public string Next { get; set; } = "next.json";
         public bool Fail { get; set; }
+        /// <summary>Answer of LRCLIB; null = 404, "" = server error.</summary>
+        public string? LrcLib { get; set; }
         public List<string> Requests { get; } = [];
+        public string? LrcLibUserAgent { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             await Task.Yield();
+            if (request.RequestUri!.Host == "lrclib.net")
+            {
+                Requests.Add(request.RequestUri.PathAndQuery);
+                LrcLibUserAgent = request.Headers.UserAgent.ToString();
+                return new HttpResponseMessage(LrcLib is null ? System.Net.HttpStatusCode.NotFound
+                    : LrcLib == "" ? System.Net.HttpStatusCode.InternalServerError : System.Net.HttpStatusCode.OK)
+                { Content = new StringContent(LrcLib ?? "{}") };
+            }
             var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct)).RootElement;
             var name = request.RequestUri!.AbsolutePath.EndsWith("/next") ? Next
                 : body.GetProperty("browseId").GetString()!.StartsWith("MPLY") ? "lyrics.json" : "related.json";
@@ -67,21 +78,29 @@ public class TrackPagesTests
         }
     }
 
+    private const string UserAgent = "app/1.2.3 (https://example.org/app)";
+
     private static (TrackPages Pages, Handler Handler) Create()
     {
         var handler = new Handler();
-        var api = new YouTubeMusicApi(new InnerTube.InnerTubeClient(new HttpClient(handler),
+        var http = new HttpClient(handler);
+        var api = new YouTubeMusicApi(new InnerTube.InnerTubeClient(http,
             new Auth.SessionService(new InnerTubeClientTests.NullStore())));
-        return (new TrackPages(api), handler);
+        return (new TrackPages(api, new LrcLibClient(http, UserAgent)), handler);
     }
+
+    private static Track Song(string videoId, TimeSpan? duration = null) =>
+        new(videoId, "Song A", [new ArtistRef("Artist A", null)], null, duration, []);
+
+    private const string Synced = """{"trackName":"Song A","artistName":"Artist A","duration":200.4,"syncedLyrics":"[00:01.00] One\n[00:05.50] Two"}""";
 
     [Fact]
     public async Task Lyrics_load_once_per_track()
     {
         var (pages, handler) = Create();
 
-        var first = await pages.GetLyricsAsync("vid00000016");
-        var again = await pages.GetLyricsAsync("vid00000016");
+        var first = await pages.GetLyricsAsync(Song("vid00000016"), synced: false);
+        var again = await pages.GetLyricsAsync(Song("vid00000016"), synced: false);
 
         Assert.NotNull(first);
         Assert.Same(first, again);
@@ -94,7 +113,7 @@ public class TrackPagesTests
         var (pages, handler) = Create();
         handler.Next = "next_no_lyrics.json";
 
-        Assert.Null(await pages.GetLyricsAsync("vid1"));
+        Assert.Null(await pages.GetLyricsAsync(Song("vid1"), synced: false));
         Assert.Equal(["next_no_lyrics.json"], handler.Requests);
     }
 
@@ -102,7 +121,7 @@ public class TrackPagesTests
     public async Task Related_shelves_after_lyrics_reuse_the_tab_ids()
     {
         var (pages, handler) = Create();
-        await pages.GetLyricsAsync("vid00000016");
+        await pages.GetLyricsAsync(Song("vid00000016"), synced: false);
 
         var related = await pages.GetRelatedAsync("vid00000016");
 
@@ -116,10 +135,72 @@ public class TrackPagesTests
     {
         var (pages, handler) = Create();
         handler.Fail = true;
-        await Assert.ThrowsAnyAsync<Exception>(() => pages.GetLyricsAsync("vid1"));
+        await Assert.ThrowsAnyAsync<Exception>(() => pages.GetLyricsAsync(Song("vid1"), synced: false));
 
         handler.Fail = false;
-        Assert.NotNull(await pages.GetLyricsAsync("vid1"));
+        Assert.NotNull(await pages.GetLyricsAsync(Song("vid1"), synced: false));
+    }
+
+    [Fact]
+    public async Task Synced_lyrics_come_from_lrclib_once_and_without_asking_youtube()
+    {
+        var (pages, handler) = Create();
+        handler.LrcLib = Synced;
+        var song = Song("vid1", TimeSpan.FromSeconds(200));
+
+        var lyrics = await pages.GetLyricsAsync(song, synced: true);
+
+        Assert.Equal([new LyricsLine(TimeSpan.FromSeconds(1), "One"), new LyricsLine(TimeSpan.FromSeconds(5.5), "Two")], lyrics!.Lines!);
+        Assert.Same(lyrics, await pages.GetLyricsAsync(song, synced: true));
+        Assert.Equal(["/api/get?track_name=Song%20A&artist_name=Artist%20A&duration=200"], handler.Requests);
+        Assert.Equal(UserAgent, handler.LrcLibUserAgent);
+    }
+
+    [Theory]
+    [InlineData(null)] // not in the database
+    [InlineData("")] // server error
+    public async Task Without_synced_lyrics_the_plain_text_shows(string? answer)
+    {
+        var (pages, handler) = Create();
+        handler.LrcLib = answer;
+
+        var lyrics = await pages.GetLyricsAsync(Song("vid1", TimeSpan.FromSeconds(200)), synced: true);
+
+        Assert.Null(lyrics!.Lines);
+        Assert.StartsWith("Zeile 1.1", lyrics.Text);
+    }
+
+    [Fact]
+    public async Task Turned_off_lrclib_is_never_asked()
+    {
+        var (pages, handler) = Create();
+        handler.LrcLib = Synced;
+
+        Assert.Null((await pages.GetLyricsAsync(Song("vid1", TimeSpan.FromSeconds(200)), synced: false))!.Lines);
+        Assert.DoesNotContain(handler.Requests, r => r.StartsWith("/api/"));
+    }
+
+    [Fact]
+    public async Task Unknown_length_is_not_remembered_as_no_lyrics()
+    {
+        var (pages, handler) = Create();
+        handler.LrcLib = Synced;
+        Assert.Null((await pages.GetLyricsAsync(Song("not in next"), synced: true))!.Lines);
+
+        Assert.NotNull((await pages.GetLyricsAsync(Song("not in next", TimeSpan.FromSeconds(200)), synced: true))!.Lines);
+    }
+
+    [Fact]
+    public async Task Missing_length_is_taken_from_the_player_tabs()
+    {
+        var (pages, handler) = Create();
+        using var next = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "next.json")));
+        var track = MusicParser.ParseUpNext(next.RootElement).Tracks.First(t => t.Duration is not null);
+
+        await pages.GetLyricsAsync(track with { Duration = null }, synced: true);
+
+        Assert.Equal("next.json", handler.Requests[0]);
+        Assert.EndsWith($"&duration={track.Duration!.Value.TotalSeconds}", handler.Requests[1]);
     }
 }
 

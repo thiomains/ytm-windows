@@ -21,7 +21,7 @@ the language and region of Windows, or the ones you choose in the settings.
 - Artist pages, albums, playlists, and a library with songs, subscriptions and history
 - Explore: new releases, charts and moods and genres
 - Queue with reordering, shuffle, repeat, autoplay and "start mix", saved as a playlist if you like
-- Lyrics, related tracks and a now-playing view
+- Synced lyrics that follow the song (plain text where there are none), related tracks and a now-playing view
 - Create, edit and reorder playlists; likes, subscriptions, saving albums and playlists
 - Context menus, keyboard shortcuts (F1), and pasting `music.youtube.com` links into the search box
 - Mini player, taskbar buttons, media keys, volume normalisation and audio quality settings
@@ -54,6 +54,7 @@ The app follows the dark look of the YouTube Music website, built with native Wi
 - Tiles that show play and menu buttons on hover, song rows with thumbs and a menu, and moving bars
   on the song that is playing
 - A now-playing page that slides up from the player bar, with up next, lyrics and related songs
+- Lyrics that glide from line to line, with a red marker that fills up like the progress line
 - Grey placeholders while a page loads, soft fades instead of sliding pages
 - Roboto for text and Outfit for headings, both under the SIL Open Font License and shipped with
   the app (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md))
@@ -134,6 +135,11 @@ If you turn on **Settings → Playback → Show the playing song on Discord** (o
 title, artist, album, cover address and song link of what is playing to the Discord app on your computer.
 Discord then shows them to the people who can see your activity. Nothing else is sent, and you do not sign in
 to Discord.
+
+Synced lyrics come from [LRCLIB](https://lrclib.net), a free community database. While the lyrics tab is
+open, the app sends it the artist, title and length of the current song, and nothing about you or your
+account. As LRCLIB asks, it also names itself with its version and a link to this project. You can turn
+synced lyrics off under **Settings → Playback → Synced lyrics**.
 
 Never attach a cookie header or raw dumps to an issue: they give access to, or describe, your account.
 

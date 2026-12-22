@@ -44,12 +44,25 @@ public class DemoModeTests : IDisposable
             new StringContent("""{"browseId":"FEmusic_home"}"""));
         var missing = await http.PostAsync("https://music.youtube.com/youtubei/v1/search", new StringContent("{}"));
         var other = await http.GetAsync("https://github.com/yt-dlp/yt-dlp/releases");
+        var lyrics = await http.GetAsync("https://lrclib.net/api/get?track_name=x");
         var stats = await http.GetAsync("https://s.youtube.com/api/stats/playback?docid=x");
 
         Assert.Equal("""{"demo":true}""", await home.Content.ReadAsStringAsync());
         Assert.Equal("{}", await missing.Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.NotFound, other.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, lyrics.StatusCode); // no lrclib.json in the folder
         Assert.Equal(HttpStatusCode.NoContent, stats.StatusCode);
+    }
+
+    [Fact]
+    public async Task Synced_lyrics_from_the_folder_fit_every_song()
+    {
+        await File.WriteAllTextAsync(Path.Combine(_dir, "lrclib.json"), """{"syncedLyrics":"[00:01.00]a"}""");
+        using var http = new HttpClient(new DemoHandler(_dir));
+
+        var lines = await new LrcLibClient(http, "test").FindAsync("Song", "Artist", TimeSpan.FromSeconds(123));
+
+        Assert.Equal("a", Assert.Single(lines!).Text);
     }
 
     [Fact]

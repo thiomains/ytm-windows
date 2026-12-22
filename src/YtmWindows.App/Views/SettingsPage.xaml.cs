@@ -100,6 +100,7 @@ public sealed partial class SettingsPage : Page
         ReportSwitch.IsOn = s.ReportPlayback;
         PreloadBox.SelectedIndex = Array.FindIndex(Preloads, p => p.Value == s.Preload);
         PreloadHint.Text = Preloads[Math.Max(0, PreloadBox.SelectedIndex)].Hint;
+        SyncedLyricsSwitch.IsOn = s.SyncedLyrics;
         OnTopSwitch.IsOn = s.MiniPlayerOnTop;
         AutoUpdateSwitch.IsOn = s.AutoUpdate;
         DiscordSwitch.IsOn = s.DiscordPresence;
@@ -211,6 +212,7 @@ public sealed partial class SettingsPage : Page
     private void QueueBeforeList_Toggled(object sender, RoutedEventArgs e) =>
         Change(s => s with { QueueBeforeList = QueueBeforeListSwitch.IsOn });
     private void Report_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { ReportPlayback = ReportSwitch.IsOn });
+    private void SyncedLyrics_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { SyncedLyrics = SyncedLyricsSwitch.IsOn });
     private void Discord_Toggled(object sender, RoutedEventArgs e)
     {
         Change(s => s with { DiscordPresence = DiscordSwitch.IsOn });

@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Ctrl+Up/Down.
 - Show the playing song on your Discord profile, with artist, album, cover, a time bar and a link to YouTube Music.
   Off by default; turn it on under Settings → Playback.
+- Synced lyrics: the current line lights up and stays in view, a click on a line jumps there. The text glides from
+  line to line, and a small red bar beside the line shows how long it lasts. The lyrics come from
+  [LRCLIB](https://lrclib.net), a free community database, which receives the artist, title and length of the song
+  when the lyrics tab is open. Without a match the plain text from YouTube Music shows as before. You can turn this
+  off under **Settings → Playback → Synced lyrics**.
 
 ### Changed
 
@@ -27,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for what it needs, and a waiting yt-dlp process has loaded everything else before the click. If the short way
   fails, the previous one takes over. The waiting process uses about 60 MB of memory.
 - The first piece of a song is smaller, so playback starts sooner on slow connections.
+- The panel on the player page (up next, lyrics, related) grows with the window, so lyrics are larger on big screens.
 
 ### Fixed
 
@@ -35,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The start view setting shows *Home* instead of the internal name *Home.Text*.
 - The app no longer crashes now and then while it is being closed during playback.
 - A volume change made right before closing the app is saved.
+- Choosing a tab on the player page no longer clears the chosen tab of the queue panel, and the other way round.
+- The label of the first tab is no longer cut off in the narrow queue panel in German.
 
 ## [0.2.3] - 2026-12-22
 

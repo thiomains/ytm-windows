@@ -19,8 +19,8 @@ namespace YtmWindows.App.Controls;
 /// <summary>
 /// Rechts neben der Seite (3A), mit Tabs wie die Player-Seite im Web. „Nächster Titel“: die ganze Warteschlange,
 /// der laufende Titel markiert; die Liste folgt jeder Änderung, baut sich dabei aber nicht neu auf
-/// (<see cref="ListSync"/>). „Songtext“ und „Ähnliche“ gehören zum laufenden Titel und laden erst, wenn ihr Tab
-/// sichtbar ist (<see cref="TrackPages"/>).
+/// (<see cref="ListSync"/>). „Songtext“ (<see cref="LyricsView"/>) und „Ähnliche“ gehören zum laufenden Titel
+/// und laden erst, wenn ihr Tab sichtbar ist (<see cref="TrackPages"/>).
 /// Unsichtbar tut das Panel nichts.
 /// </summary>
 public sealed partial class QueuePanel : UserControl
@@ -37,8 +37,7 @@ public sealed partial class QueuePanel : UserControl
     private bool _dragging;
     private IReadOnlyList<QueueChip> _shownChips = [];
     private string _tab = "queue";
-    private string? _lyricsFor; // videoId, dessen Songtext gezeigt wird bzw. gerade lädt
-    private string? _relatedFor; // dasselbe für „Ähnliche“
+    private string? _relatedFor; // videoId, zu der „Ähnliche“ gezeigt wird bzw. gerade lädt
 
     public QueuePanel()
     {
@@ -74,6 +73,7 @@ public sealed partial class QueuePanel : UserControl
         {
             _open = value;
             Visibility = Ui.Visible(value);
+            Lyrics.IsActive = value && _tab == "lyrics";
             if (!value) return;
             _shownCurrent = null; // beim Öffnen zum laufenden Titel scrollen
             QueueSync();
@@ -89,7 +89,7 @@ public sealed partial class QueuePanel : UserControl
         QueueHead.Visibility = Ui.Visible(queue);
         List.Visibility = Ui.Visible(queue);
         EmptyText.Visibility = Ui.Visible(queue && _rows.Count == 0);
-        LyricsView.Visibility = Ui.Visible(tab == "lyrics");
+        Lyrics.IsActive = _open && tab == "lyrics";
         RelatedView.Visibility = Ui.Visible(tab == "related");
         if (queue)
         {
@@ -102,46 +102,7 @@ public sealed partial class QueuePanel : UserControl
     /// <summary>Lädt, was der sichtbare Tab zum laufenden Titel braucht (Warteschlange folgt über QueueSync).</summary>
     private void ShowTabContent()
     {
-        if (!_open) return;
-        if (_tab == "lyrics") _ = ShowLyricsAsync();
-        else if (_tab == "related") _ = ShowRelatedAsync();
-    }
-
-    private async Task ShowLyricsAsync()
-    {
-        var videoId = _playback.Current?.VideoId;
-        if (videoId == _lyricsFor && videoId is not null) return;
-        _lyricsFor = videoId;
-        LyricsText.Text = LyricsSource.Text = "";
-        LyricsScroll.ChangeView(null, 0, null, true);
-        if (videoId is null)
-        {
-            ShowLyricsMessage(Loc.Get("Queue_NothingPlaying"));
-            return;
-        }
-        LyricsMessage.Visibility = Visibility.Collapsed;
-        LyricsRing.IsActive = true;
-        Lyrics? lyrics = null;
-        string? error = null;
-        try { lyrics = await _pages.GetLyricsAsync(videoId); }
-        catch (Exception ex)
-        {
-            Log.Error($"Could not load lyrics for {videoId}", ex);
-            error = Loc.Get("Queue_LyricsFailed", Ui.ErrorText(ex));
-        }
-        if (_lyricsFor != videoId) return; // inzwischen läuft ein anderer Titel
-        LyricsRing.IsActive = false;
-        if (error is not null)
-        {
-            _lyricsFor = null; // beim nächsten Zeigen neu versuchen
-            ShowLyricsMessage(error);
-        }
-        else if (lyrics is null) ShowLyricsMessage(Loc.Get("Queue_NoLyrics"));
-        else
-        {
-            LyricsText.Text = lyrics.Text;
-            LyricsSource.Text = lyrics.Source ?? "";
-        }
+        if (_open && _tab == "related") _ = ShowRelatedAsync();
     }
 
     private async Task ShowRelatedAsync()
@@ -178,8 +139,6 @@ public sealed partial class QueuePanel : UserControl
         else RelatedShelves.ItemsSource = page.Shelves
             .Select(s => s.Layout == ShelfLayout.SongGrid ? s with { Layout = ShelfLayout.List } : s).ToList();
     }
-
-    private void ShowLyricsMessage(string text) => ShowMessage(LyricsRing, LyricsMessage, text);
 
     private static void ShowMessage(ProgressRing ring, TextBlock message, string text)
     {

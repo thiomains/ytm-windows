@@ -23,13 +23,23 @@ public static class DemoMode
         int.TryParse(Environment.GetEnvironmentVariable("YTM_DEMO_DELAY"), out var ms) && ms > 0 ? TimeSpan.FromMilliseconds(ms) : TimeSpan.Zero;
 }
 
-/// <summary>Serves InnerTube requests from the demo folder and refuses every other request.</summary>
+/// <summary>Serves InnerTube requests and synced lyrics from the demo folder and refuses every other request.</summary>
 public sealed class DemoHandler(string folder) : HttpMessageHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var uri = request.RequestUri!;
         const string prefix = "/youtubei/v1/";
+        if (uri.Host == "lrclib.net")
+        {
+            var synced = Path.Combine(folder, "lrclib.json");
+            if (uri.AbsolutePath != "/api/get" || !File.Exists(synced)) return new HttpResponseMessage(HttpStatusCode.NotFound);
+            var answer = JsonNode.Parse(await File.ReadAllTextAsync(synced, ct).ConfigureAwait(false))!;
+            // One file for all songs: the length is always the one asked for
+            var length = uri.Query.Split('&').FirstOrDefault(p => p.StartsWith("duration=", StringComparison.Ordinal))?["duration=".Length..];
+            answer["duration"] = int.TryParse(length, out var seconds) ? seconds : 0;
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(answer.ToJsonString()) };
+        }
         if (uri.Host != "music.youtube.com" || !uri.AbsolutePath.StartsWith(prefix, StringComparison.Ordinal))
             return new HttpResponseMessage(uri.AbsolutePath.Contains("stats", StringComparison.Ordinal)
                 ? HttpStatusCode.NoContent : HttpStatusCode.NotFound);

@@ -192,6 +192,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     [ObservableProperty] public partial bool IsBuffering { get; private set; }
     [ObservableProperty] public partial bool IsResolving { get; private set; }
     [ObservableProperty] public partial double PositionSeconds { get; private set; }
+    /// <summary>Position right now; <see cref="PositionSeconds"/> only follows four times a second.</summary>
+    public double LivePosition => _player.PlaybackSession.Position.TotalSeconds;
     [ObservableProperty] public partial double DurationSeconds { get; private set; }
     [ObservableProperty] public partial double Volume { get; set; }
     [ObservableProperty] public partial bool IsShuffle { get; set; }
@@ -448,8 +450,12 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _ = LoadCurrentAsync(autoplay: true);
     }
 
+    /// <summary>Raised before the position jumps.</summary>
+    public event Action? Seeking;
+
     public void Seek(double seconds)
     {
+        Seeking?.Invoke();
         _player.PlaybackSession.Position = TimeSpan.FromSeconds(Math.Max(0, seconds));
         PositionSeconds = seconds;
     }

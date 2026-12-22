@@ -115,6 +115,8 @@
   <data name="LikedSongs.Content" xml:space="preserve"><value>Lieblingssongs</value></data>
   <data name="ListEmpty.Text" xml:space="preserve"><value>Diese Liste ist leer.</value></data>
   <data name="LoadingMore.ToolTipService.ToolTip" xml:space="preserve"><value>Weitere Titel werden geladen</value></data>
+  <data name="Lyrics_Instrumental" xml:space="preserve"><value>Instrumental</value></data>
+  <data name="LyricsScroller.AutomationProperties.Name" xml:space="preserve"><value>Songtext</value></data>
   <data name="PageLoading" xml:space="preserve"><value>Wird geladen</value></data>
   <data name="Login.BrowserFailed" xml:space="preserve"><value>Der Anmeldebrowser (WebView2) konnte nicht gestartet werden. Du kannst die Cookies auch unter „Erweitert“ einfügen.</value></data>
   <data name="Login.Checking" xml:space="preserve"><value>Konto wird geprüft …</value></data>
@@ -174,6 +176,11 @@
   <data name="PlayTextBlock.Text" xml:space="preserve"><value>Abspielen</value></data>
   <data name="Playback.Text" xml:space="preserve"><value>Wiedergabe</value></data>
   <data name="LibraryTab.Content" xml:space="preserve"><value>Mediathek</value></data>
+  <data name="Queue_LyricsFromLrcLib" xml:space="preserve"><value>Quelle: LRCLIB</value></data>
+  <data name="SyncedLyricsHint.Text" xml:space="preserve"><value>Sucht Songtexte mit Zeitstempeln bei LRCLIB, einer freien Datenbank. Dorthin gehen Künstler, Titel und Länge des Songs, sobald du den Tab „Songtext“ öffnest. Aus: nur der Text von YouTube Music.</value></data>
+  <data name="SyncedLyricsSetting.Header" xml:space="preserve"><value>Mitlaufende Songtexte</value></data>
+  <data name="SyncedLyricsSetting.OffContent" xml:space="preserve"><value>Aus</value></data>
+  <data name="SyncedLyricsSetting.OnContent" xml:space="preserve"><value>An</value></data>
   <data name="Trend_Up" xml:space="preserve"><value>Gestiegen seit letzter Woche</value></data>
   <data name="Trend_Down" xml:space="preserve"><value>Gefallen seit letzter Woche</value></data>
   <data name="Trend_Same" xml:space="preserve"><value>Unverändert</value></data>
