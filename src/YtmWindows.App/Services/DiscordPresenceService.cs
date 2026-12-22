@@ -63,7 +63,7 @@ public sealed class DiscordPresenceService
                 if (IsWanted)
                 {
                     _policy = new PresencePolicy();
-                    _client = new DiscordIpcClient(ApplicationId, TestPipe is null ? null : [TestPipe]);
+                    _client = new DiscordIpcClient(ApplicationId, TestPipe is null ? null : (string[])[TestPipe]);
                     _client.StatusChanged += _ => _dispatcher.TryEnqueue(() => { if (!_stopped) StatusChanged?.Invoke(); });
                     _timer.Start();
                     Look();
