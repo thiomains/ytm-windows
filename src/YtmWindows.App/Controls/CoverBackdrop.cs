@@ -96,22 +96,6 @@ public sealed partial class CoverBackdrop : Grid
     public static async Task<Color?> ColorAsync(string url)
     {
         if (Cache.TryGetValue(url, out var cached)) return cached;
-        if (await PixelsAsync(url) is not { } pixels) return null;
-        var (r, g, b) = CoverTint.FromPixels(pixels);
-        return Cache[url] = Color.FromArgb(255, r, g, b);
-    }
-
-    /// <summary>The two strongest colours of a cover (<see cref="CoverTint.Lights"/>).</summary>
-    public static async Task<(Color Main, Color Second)?> LightsAsync(string url)
-    {
-        if (await PixelsAsync(url) is not { } pixels) return null;
-        var (a, b) = CoverTint.Lights(pixels);
-        return (Color.FromArgb(255, a.R, a.G, a.B), Color.FromArgb(255, b.R, b.G, b.B));
-    }
-
-    /// <summary>The cover as 16×16 BGRA pixels.</summary>
-    private static async Task<byte[]?> PixelsAsync(string url)
-    {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return null;
         var bytes = uri.IsFile ? await File.ReadAllBytesAsync(uri.LocalPath) : await Http.GetByteArrayAsync(uri);
         using var stream = new MemoryStream(bytes).AsRandomAccessStream();
@@ -119,6 +103,9 @@ public sealed partial class CoverBackdrop : Grid
         var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
             new BitmapTransform { ScaledWidth = 16, ScaledHeight = 16, InterpolationMode = BitmapInterpolationMode.Fant },
             ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);
-        return pixels.DetachPixelData();
+        var (r, g, b) = CoverTint.FromPixels(pixels.DetachPixelData());
+        var color = Color.FromArgb(255, r, g, b);
+        Cache[url] = color;
+        return color;
     }
 }

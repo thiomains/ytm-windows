@@ -10,10 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Synced lyrics: the current line lights up and stays in view, a click on a line jumps there. The text glides from
-  line to line in front of a soft light in the colours of the cover, and a small bar beside the line shows how long
-  it lasts. The lyrics come from [LRCLIB](https://lrclib.net), a free community database, which receives the artist,
-  title and length of the song when the lyrics tab is open. Without a match the plain text from YouTube Music shows
-  as before. You can turn this off under **Settings → Playback → Synced lyrics**.
+  line to line, and a small red bar beside the line shows how long it lasts. The lyrics come from
+  [LRCLIB](https://lrclib.net), a free community database, which receives the artist, title and length of the song
+  when the lyrics tab is open. Without a match the plain text from YouTube Music shows as before. You can turn this
+  off under **Settings → Playback → Synced lyrics**.
 
 ### Changed
 

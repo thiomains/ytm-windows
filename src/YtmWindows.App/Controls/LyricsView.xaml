@@ -10,9 +10,9 @@
         <Style x:Key="LyricsLineStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="Padding" Value="38,9,28,9" />
+            <Setter Property="Padding" Value="32,9,24,9" />
             <Setter Property="UseSystemFocusVisuals" Value="True" />
-            <Setter Property="FocusVisualMargin" Value="28,0,16,0" />
+            <Setter Property="FocusVisualMargin" Value="24,0,16,0" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -27,18 +27,15 @@
     </UserControl.Resources>
 
     <Grid>
-        <!-- Second colour of the cover as a soft light from the right edge, also behind the tabs -->
-        <Canvas x:Name="WashHost" IsHitTestVisible="False" />
-
-        <ScrollView x:Name="Scroller" x:Uid="LyricsScroller" Margin="0,50,0,0" ContentOrientation="Vertical"
+        <ScrollView x:Name="Scroller" x:Uid="LyricsScroller" ContentOrientation="Vertical"
                     HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden" ZoomMode="Disabled">
             <Grid>
-                <!-- Glow and marker behind the line that is sung; they scroll with the text -->
-                <Canvas x:Name="LightHost" IsHitTestVisible="False" />
+                <!-- Marker beside the line that is sung; it scrolls with the text -->
+                <Canvas x:Name="MarkerHost" IsHitTestVisible="False" />
                 <StackPanel>
                     <!-- One tab stop, arrow keys move between the lines -->
                     <StackPanel x:Name="Lines" TabFocusNavigation="Once" XYFocusKeyboardNavigation="Enabled" />
-                    <TextBlock x:Name="PlainText" Margin="24,18,24,0" FontFamily="{StaticResource YtmHeadingFont}" FontWeight="Medium"
+                    <TextBlock x:Name="PlainText" Margin="20,6,20,0" FontSize="18" LineHeight="30" FontWeight="Medium"
                                Foreground="{StaticResource YtmTextBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                     <TextBlock x:Name="Source" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
                 </StackPanel>

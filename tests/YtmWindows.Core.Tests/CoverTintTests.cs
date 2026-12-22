@@ -25,45 +25,6 @@ public class CoverTintTests
     [Fact]
     public void Dominant_of_nothing_is_black() => Assert.Equal((0, 0, 0), CoverTint.Dominant([]));
 
-    private static byte[] Picture(params (int Count, byte R, byte G, byte B)[] parts) =>
-        parts.SelectMany(p => Enumerable.Repeat(new[] { p.B, p.G, p.R, (byte)255 }, p.Count)).SelectMany(x => x).ToArray();
-
-    [Fact]
-    public void Lights_are_the_two_strongest_colours_not_their_average()
-    {
-        var (main, second) = CoverTint.Lights(Picture((150, 170, 20, 190), (100, 140, 200, 60), (6, 0, 90, 255)));
-
-        Assert.True(main.R > main.G && main.B > main.G); // purple
-        Assert.True(second.G > second.R && second.G > second.B); // green, not the blue speck
-    }
-
-    [Fact]
-    public void Lights_of_one_colour_are_equal_also_around_red()
-    {
-        var (main, second) = CoverTint.Lights(Picture((100, 200, 20, 30), (100, 200, 30, 20)));
-
-        Assert.Equal(main, second);
-        Assert.True(main.R > 2 * main.G && Math.Abs(main.G - main.B) < 6);
-    }
-
-    [Fact]
-    public void Lights_of_a_grey_cover_are_grey()
-    {
-        var (main, second) = CoverTint.Lights(Picture((200, 90, 90, 90), (56, 250, 250, 250)));
-
-        Assert.Equal(main, second);
-        Assert.True(main.R == main.G && main.G == main.B);
-    }
-
-    [Fact]
-    public void Accent_is_light_in_the_same_hue_and_keeps_grey()
-    {
-        var (r, g, b) = CoverTint.Accent(110, 30, 30);
-        Assert.True(r > 220 && g > 130 && g == b);
-        var grey = CoverTint.Accent(60, 60, 60);
-        Assert.True(grey.R == grey.G && grey.G == grey.B && grey.R > 180);
-    }
-
     [Theory]
     [InlineData(255, 0, 0)]
     [InlineData(250, 240, 120)]

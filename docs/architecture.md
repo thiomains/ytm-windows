@@ -37,11 +37,14 @@
 - LRCLIB answers are kept in memory for the last 20 songs only, never on disk.
 - A pause of at least four seconds, also before the first line, is a line with an empty text (`LrcParser`).
 - `Controls/LyricsView` shows both kinds. Everything that moves there is a composition animation, so it stays smooth
-  while the UI thread is busy: line opacity and scale, the glow and the marker beside the current line, the fade
-  towards the edges (an expression on the scroll position) and the scrolling itself (`ScrollAnimationStarting`).
+  while the UI thread is busy: line opacity, the marker beside the current line, the fade towards the edges (an
+  expression on the scroll position) and the scrolling itself (`ScrollAnimationStarting`).
   Lines have a template without visual states or transitions (see the first pitfall below).
 - It follows `PlaybackService.PositionSeconds` (four times a second) plus a one-shot timer that fires exactly when the
   next line starts. Lines light up 0.2 seconds early. Quick lines shorten all animations (`_glide`).
+- The marker glides to a new line; its filling exists twice, so the old one can fade out while the new one starts.
+- `PlaybackService.Seeking` hides the marker until 450 ms after the last jump, so it does not dart around while the user
+  seeks several times in a row. A click on a line lets it glide there instead.
 - After the user scrolls, the view is left alone for four seconds. With Windows animations off nothing moves.
 
 ## Installer and updates
@@ -115,8 +118,7 @@ Building blocks:
   writes their labels in capitals and keeps the normal text as the automation name.
 - Colour wash: `Controls/CoverBackdrop` takes a cover URL (http or file), decodes it at 16×16 and lets
   `Core/CoverTint` pick a dark tone of its main colour; the gradient fades in over 300 ms and is cached per URL.
-  Used on the home page (first cover of the feed) and on album and playlist pages. The lyrics use the two strongest
-  colours instead (`CoverTint.Lights`), because the average of a purple and green cover is brown.
+  Used on the home page (first cover of the feed) and on album and playlist pages.
 - Album and playlist pages switch at a content width of 1000 between one column (head above the list) and two
   (head standing on the left, list on the right, together at most 1310 wide like the web). The head is one panel
   that `TrackListPage.Place` moves between the two hosts. Actions that used to be separate buttons (artist page,

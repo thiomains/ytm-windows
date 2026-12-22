@@ -37,8 +37,8 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Lyrics of the current song; behind the tabs, because its light covers the whole panel -->
-        <c:LyricsView x:Name="Lyrics" Grid.RowSpan="3" Visibility="Collapsed" />
+        <!-- Lyrics of the current song -->
+        <c:LyricsView x:Name="Lyrics" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed" />
 
         <!-- Tabs as on the web player page: upper case, white line under the selected one, thin line under all -->
         <Grid Margin="16,4,16,8">
