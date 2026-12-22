@@ -4,8 +4,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using YtmWindows.App.Helpers;
+using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
+using YtmWindows.Core.Discord;
 using YtmWindows.Core.Settings;
 using YtmWindows.Core.Streams;
 using YtmWindows.Core.Updates;
@@ -48,6 +50,7 @@ public sealed partial class SettingsPage : Page
         [(null, Loc.Get("Settings_FollowWindows")), .. Loc.Supported.Select(s => ((string?)s.Tag, s.Name))];
 
     private readonly SettingsStore _settings = App.Services.GetRequiredService<SettingsStore>();
+    private readonly DiscordPresenceService _discord = App.Services.GetRequiredService<DiscordPresenceService>();
     private bool _loading;
 
     public SettingsPage()
@@ -63,6 +66,8 @@ public sealed partial class SettingsPage : Page
         DataPath.Text = App.DataDirectory;
         VersionText.Text = Loc.Get("Settings_Version", App.Version);
         ShowUpdateState();
+        Loaded += (_, _) => { _discord.StatusChanged += ShowDiscordState; ShowDiscordState(); };
+        Unloaded += (_, _) => _discord.StatusChanged -= ShowDiscordState;
         AccountText.Text = App.Services.GetRequiredService<ShellViewModel>().Account?.Name is { Length: > 0 } name
             ? Loc.Get("Settings_SignedInAs", name) : Loc.Get("Settings_Account");
         _loading = false;
@@ -83,6 +88,18 @@ public sealed partial class SettingsPage : Page
         PrefetchSwitch.IsOn = s.PrefetchHome;
         OnTopSwitch.IsOn = s.MiniPlayerOnTop;
         AutoUpdateSwitch.IsOn = s.AutoUpdate;
+        DiscordSwitch.IsOn = s.DiscordPresence;
+    }
+
+    private void ShowDiscordState()
+    {
+        DiscordState.Visibility = _settings.Current.DiscordPresence ? Visibility.Visible : Visibility.Collapsed;
+        DiscordState.Text = Loc.Get(_discord.Status switch
+        {
+            DiscordStatus.Connected => "Discord_Connected",
+            DiscordStatus.NotFound => "Discord_NotFound",
+            _ => "Discord_Waiting",
+        });
     }
 
     private void ShowUpdateState()
@@ -165,6 +182,12 @@ public sealed partial class SettingsPage : Page
         Change(s => s with { QueueBeforeList = QueueBeforeListSwitch.IsOn });
     private void Prefetch_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { PrefetchHome = PrefetchSwitch.IsOn });
     private void Report_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { ReportPlayback = ReportSwitch.IsOn });
+    private void Discord_Toggled(object sender, RoutedEventArgs e)
+    {
+        Change(s => s with { DiscordPresence = DiscordSwitch.IsOn });
+        if (!_loading) ShowDiscordState();
+    }
+
     private void OnTop_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { MiniPlayerOnTop = OnTopSwitch.IsOn });
 
     private void Cache_Click(object sender, RoutedEventArgs e)

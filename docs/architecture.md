@@ -34,6 +34,14 @@
 - `UpdateService` (Core) checks 30 seconds after start and then every six hours; `VelopackUpdateClient` reads the GitHub releases of the channel the app was installed from (`win-x64` or `win-arm64`). Developer builds and the portable zip do not update.
 - `YTM_UPDATE_SOURCE=<folder>` makes the updater read packages made by `vpk pack` from a local folder (see CONTRIBUTING.md).
 
+## Discord presence
+
+- `Core/Discord` speaks Discord's local pipe (`discord-ipc-0` to `-9`) itself: a handshake with the public application ID, then `SET_ACTIVITY`. Sign-in or approval is not needed for that, although Discord's RPC page reads as if it were.
+- `DiscordPresenceService` (App) looks at the player twice a second. `PresencePolicy` compares the moment the song would have started with what was last sent, which covers seeking, repeating and buffering without extra events. Updates are at least 4 seconds apart; Discord documents no limit.
+- Limits checked against Discord in December 2026: texts 2 to 128 UTF-16 units, image addresses 300, links 256, button labels 32. One value out of range makes Discord reject the whole activity, so `PresenceActivity` trims them.
+- `DiscordIpcClient` connects only while there is something to show and retries after 0.5 seconds, doubling up to a minute.
+- Demo mode never talks to Discord. `YTM_DISCORD_PIPE=<name>` uses another pipe name, to test against a server of your own (also in demo mode).
+
 ## Demo mode
 
 `YTM_DEMO=<folder>` runs the app without a Google account and without network access to YouTube: `DemoHandler`

@@ -68,7 +68,11 @@ public sealed class DiscordIpcClient : IAsyncDisposable
             while (true)
             {
                 // No connection while there is nothing to show
-                while (_activity is null) await _changed.WaitAsync(ct).ConfigureAwait(false);
+                while (_activity is null)
+                {
+                    SetStatus(DiscordStatus.Waiting);
+                    await _changed.WaitAsync(ct).ConfigureAwait(false);
+                }
 
                 try
                 {

@@ -133,6 +133,16 @@ public class DiscordIpcTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Paused_without_discord_stops_looking()
+    {
+        var client = Client();
+        client.Set(Song("One"));
+        while (client.Status != DiscordStatus.NotFound) await Task.Delay(5, _timeout.Token);
+        client.Set(null);
+        while (client.Status != DiscordStatus.Waiting) await Task.Delay(5, _timeout.Token);
+    }
+
+    [Fact]
     public async Task Restarted_discord_gets_the_song_again()
     {
         var client = Client();

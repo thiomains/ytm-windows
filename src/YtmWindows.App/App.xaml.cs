@@ -64,6 +64,7 @@ public partial class App : Application
         MainWindow = new MainWindow();
         MainWindow.Activate();
         _ = MainWindow.StartAsync();
+        Services.GetRequiredService<DiscordPresenceService>().Start();
         _ = Services.GetRequiredService<UpdateService>().RunAsync(CancellationToken.None);
     }
 
@@ -112,6 +113,7 @@ public partial class App : Application
             file: new StreamCacheFile(Path.Combine(DataDirectory, "streams.json")),
             key: () => sp.GetRequiredService<SettingsStore>().Current.Quality.YtDlpFormat()));
         s.AddSingleton<PlaybackService>();
+        s.AddSingleton<DiscordPresenceService>();
 
         s.AddSingleton<ShellViewModel>();
         s.AddTransient<HomeViewModel>();

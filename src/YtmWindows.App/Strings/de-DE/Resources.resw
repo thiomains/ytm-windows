@@ -45,6 +45,14 @@
   <data name="Dialog.DeletePlaylistBody" xml:space="preserve"><value>„{0}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.</value></data>
   <data name="Dialog.DeletePlaylistTitle" xml:space="preserve"><value>Playlist löschen?</value></data>
   <data name="Dialog.TitleField" xml:space="preserve"><value>Titel</value></data>
+  <data name="DiscordHint.Text" xml:space="preserve"><value>Andere sehen Titel, Künstler, Album und Cover in deinem Profil, mit einem Link zu YouTube Music. Discord muss auf diesem Computer laufen, und in seinen Einstellungen muss das Teilen deiner Aktivität an sein.</value></data>
+  <data name="DiscordSetting.Header" xml:space="preserve"><value>Laufenden Titel in Discord anzeigen</value></data>
+  <data name="DiscordSetting.OffContent" xml:space="preserve"><value>Aus</value></data>
+  <data name="DiscordSetting.OnContent" xml:space="preserve"><value>An</value></data>
+  <data name="Discord_Connected" xml:space="preserve"><value>Mit Discord verbunden</value></data>
+  <data name="Discord_Listen" xml:space="preserve"><value>Auf YouTube Music anhören</value></data>
+  <data name="Discord_NotFound" xml:space="preserve"><value>Discord wurde nicht gefunden. Die App sucht weiter, solange ein Titel läuft.</value></data>
+  <data name="Discord_Waiting" xml:space="preserve"><value>Verbindet sich, sobald ein Titel läuft</value></data>
   <data name="Dislike.ToolTipService.ToolTip" xml:space="preserve"><value>Gefällt mir nicht</value></data>
   <data name="EditPlaylistTip.AutomationProperties.Name" xml:space="preserve"><value>Playlist bearbeiten</value></data>
   <data name="EditPlaylistTip.ToolTipService.ToolTip" xml:space="preserve"><value>Titel, Beschreibung und Sichtbarkeit ändern</value></data>
