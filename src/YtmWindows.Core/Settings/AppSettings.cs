@@ -72,6 +72,8 @@ public sealed record AppSettings
     public bool MiniPlayerOnTop { get; init; } = true;
     /// <summary>Look for new releases in the background and download them (installed app only).</summary>
     public bool AutoUpdate { get; init; } = true;
+    /// <summary>Show the playing song on the Discord profile. Off by default: other people see it.</summary>
+    public bool DiscordPresence { get; init; }
     /// <summary>Side bar shown as the narrow strip (icons over text) in wide windows; narrow windows always use it.</summary>
     public bool SidebarCollapsed { get; init; }
 

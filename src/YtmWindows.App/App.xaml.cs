@@ -64,6 +64,7 @@ public partial class App : Application
         MainWindow = new MainWindow();
         MainWindow.Activate();
         _ = MainWindow.StartAsync();
+        Services.GetRequiredService<DiscordPresenceService>().Start();
         _ = Services.GetRequiredService<UpdateService>().RunAsync(CancellationToken.None);
     }
 
@@ -128,6 +129,7 @@ public partial class App : Application
             return preloader;
         });
         s.AddSingleton<PlaybackService>();
+        s.AddSingleton<DiscordPresenceService>();
 
         s.AddSingleton<ShellViewModel>();
         s.AddTransient<HomeViewModel>();

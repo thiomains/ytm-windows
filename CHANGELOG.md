@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   later, while its new stream address is still being fetched. They use up to 1 GB, adjustable from 256 MB to 5 GB.
 - Scrolling the mouse wheel over the volume slider or the speaker button changes the volume, in the same steps as
   Ctrl+Up/Down.
+- Show the playing song on your Discord profile, with artist, album, cover, a time bar and a link to YouTube Music.
+  Off by default; turn it on under Settings → Playback.
 
 ### Changed
 

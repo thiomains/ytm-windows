@@ -45,6 +45,14 @@
   <data name="Dialog.DeletePlaylistBody" xml:space="preserve"><value>“{0}” will be deleted permanently. This cannot be undone.</value></data>
   <data name="Dialog.DeletePlaylistTitle" xml:space="preserve"><value>Delete playlist?</value></data>
   <data name="Dialog.TitleField" xml:space="preserve"><value>Title</value></data>
+  <data name="DiscordHint.Text" xml:space="preserve"><value>Other people see the song, artist, album and cover on your profile, with a link to YouTube Music. Discord has to run on this computer, and sharing your activity has to be on in its settings.</value></data>
+  <data name="DiscordSetting.Header" xml:space="preserve"><value>Show the playing song on Discord</value></data>
+  <data name="DiscordSetting.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="DiscordSetting.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="Discord_Connected" xml:space="preserve"><value>Connected to Discord</value></data>
+  <data name="Discord_Listen" xml:space="preserve"><value>Listen on YouTube Music</value></data>
+  <data name="Discord_NotFound" xml:space="preserve"><value>Discord was not found. The app keeps looking while a song plays.</value></data>
+  <data name="Discord_Waiting" xml:space="preserve"><value>Connects as soon as a song plays</value></data>
   <data name="Dislike.ToolTipService.ToolTip" xml:space="preserve"><value>Dislike</value></data>
   <data name="EditPlaylistTip.AutomationProperties.Name" xml:space="preserve"><value>Edit playlist</value></data>
   <data name="EditPlaylistTip.ToolTipService.ToolTip" xml:space="preserve"><value>Change title, description and visibility</value></data>
@@ -88,6 +96,7 @@
   <data name="HistoryEmpty.Text" xml:space="preserve"><value>Your history is empty.</value></data>
   <data name="HistoryTip.AutomationProperties.Name" xml:space="preserve"><value>History</value></data>
   <data name="HistoryTip.ToolTipService.ToolTip" xml:space="preserve"><value>History</value></data>
+  <data name="Home.Text" xml:space="preserve"><value>Home</value></data>
   <data name="Info.AddedSongsTo" xml:space="preserve"><value>{0} songs added to “{1}”.</value></data>
   <data name="Info.AddedTo" xml:space="preserve"><value>Added to “{0}”.</value></data>
   <data name="Info.PlaylistCreated" xml:space="preserve"><value>Playlist “{0}” created.</value></data>

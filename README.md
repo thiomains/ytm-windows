@@ -7,7 +7,7 @@ An unofficial, native Windows client for YouTube Music, built with WinUI 3 and .
 </p>
 
 > This project is not affiliated with, endorsed by, or sponsored by Google or YouTube.
-> "YouTube" and "YouTube Music" are trademarks of Google LLC. The app talks to
+> "YouTube" and "YouTube Music" are trademarks of Google LLC, "Discord" is a trademark of Discord Inc. The app talks to
 > undocumented internal APIs, which can change or break at any time, and using it may
 > violate the YouTube Terms of Service. Use it at your own risk.
 
@@ -26,6 +26,7 @@ the language and region of Windows, or the ones you choose in the settings.
 - Context menus, keyboard shortcuts (F1), and pasting `music.youtube.com` links into the search box
 - Mini player, taskbar buttons, media keys, volume normalisation and audio quality settings
 - Reports playback to your YouTube history, so recommendations keep learning
+- Shows the playing song on your Discord profile, if you turn it on
 - Installer with automatic updates
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
@@ -128,6 +129,11 @@ Everything stays on your computer in `%LOCALAPPDATA%\YtmWindows`:
 | `songs\` | The first seconds of songs, so that they start at once (up to 1 GB, adjustable) |
 | `log.txt` | Log file |
 | `dumps\` | Raw API responses, only if `YTM_DUMP=1` is set |
+
+If you turn on **Settings → Playback → Show the playing song on Discord** (off by default), the app passes the
+title, artist, album, cover address and song link of what is playing to the Discord app on your computer.
+Discord then shows them to the people who can see your activity. Nothing else is sent, and you do not sign in
+to Discord.
 
 Never attach a cookie header or raw dumps to an issue: they give access to, or describe, your account.
 

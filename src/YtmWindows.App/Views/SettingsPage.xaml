@@ -102,6 +102,16 @@
                                FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
                 </StackPanel>
             </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <ToggleSwitch x:Uid="DiscordSetting" x:Name="DiscordSwitch"
+                                  Toggled="Discord_Toggled" />
+                    <TextBlock x:Uid="DiscordHint"
+                               FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
+                    <TextBlock x:Name="DiscordState" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Border>
 
             <TextBlock x:Uid="Content" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
             <Border Style="{StaticResource CardStyle}">

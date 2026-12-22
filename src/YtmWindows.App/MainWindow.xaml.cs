@@ -43,6 +43,7 @@ public sealed partial class MainWindow : Window
             ShellPage.Current?.StopTimers();
             MiniPlayerWindow.CloseSilently();
             _taskbarButtons?.Dispose();
+            App.Services.GetRequiredService<Services.DiscordPresenceService>().Stop();
             App.Services.GetRequiredService<PlaybackService>().Dispose();
             App.Services.GetRequiredService<UpdateService>().ApplyOnExit();
         };
