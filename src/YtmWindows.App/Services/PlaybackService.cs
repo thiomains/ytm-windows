@@ -446,6 +446,9 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         PositionSeconds = seconds;
     }
 
+    /// <summary>One step louder (+1) or quieter (-1), the same for the shortcuts and the mouse wheel.</summary>
+    public void StepVolume(int steps) => Volume = Math.Clamp(Volume + steps * 10, 0, 100);
+
     private double _volumeBeforeMute = 80;
 
     /// <summary>Stumm an/aus (Knopf und Taste M): merkt sich die Lautstärke davor.</summary>

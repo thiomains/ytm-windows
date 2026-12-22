@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Scrolling the mouse wheel over the volume slider or the speaker button changes the volume, in the same steps as
+  Ctrl+Up/Down.
+
 ## [0.2.3] - 2026-12-22
 
 ### Fixed

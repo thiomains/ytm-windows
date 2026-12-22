@@ -78,7 +78,8 @@
         <StackPanel x:Name="Options" Grid.Column="2" Canvas.ZIndex="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
             <!-- ZIndex: the open box reaches a little over the next button -->
             <Grid Width="40" Height="40" Canvas.ZIndex="1" Background="Transparent"
-                  PointerEntered="Volume_PointerEntered" PointerExited="Volume_PointerExited">
+                  PointerEntered="Volume_PointerEntered" PointerExited="Volume_PointerExited"
+                  PointerWheelChanged="Volume_PointerWheelChanged">
                 <!-- Box with the slider, left of and around the speaker button, which keeps its place and is drawn on
                      top. Shown while the pointer is over it or the slider has keyboard focus. In a canvas, so nothing
                      in the bar moves. Closed it is only transparent: the slider stays reachable with Tab and for
