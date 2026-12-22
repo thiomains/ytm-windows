@@ -110,8 +110,8 @@ public sealed partial class ShellPage : Page
         Key(Windows.System.VirtualKey.Left, ctrl, () => _playback.Previous(), withTrack: true);
         Key(Windows.System.VirtualKey.Right, shift, () => SeekBy(10), withTrack: true);
         Key(Windows.System.VirtualKey.Left, shift, () => SeekBy(-10), withTrack: true);
-        Key(Windows.System.VirtualKey.Up, ctrl, () => _playback.Volume = Math.Min(100, _playback.Volume + 10));
-        Key(Windows.System.VirtualKey.Down, ctrl, () => _playback.Volume = Math.Max(0, _playback.Volume - 10));
+        Key(Windows.System.VirtualKey.Up, ctrl, () => _playback.StepVolume(1));
+        Key(Windows.System.VirtualKey.Down, ctrl, () => _playback.StepVolume(-1));
         Key(Windows.System.VirtualKey.M, default, _playback.ToggleMute);
         Key(Windows.System.VirtualKey.S, default, () => _playback.IsShuffle = !_playback.IsShuffle, withTrack: true);
         Key(Windows.System.VirtualKey.R, default, _playback.CycleRepeat, withTrack: true);

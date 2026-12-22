@@ -110,9 +110,26 @@ public sealed partial class PlayerBar : UserControl
         || VolumeSlider.FocusState is FocusState.Keyboard or FocusState.Programmatic;
 
     private void Volume_PointerEntered(object sender, PointerRoutedEventArgs e) { _overVolume = true; UpdateVolume(); }
-    private void Volume_PointerExited(object sender, PointerRoutedEventArgs e) { _overVolume = false; UpdateVolume(); }
+    private void Volume_PointerExited(object sender, PointerRoutedEventArgs e) { _overVolume = false; _wheelDelta = 0; UpdateVolume(); }
     private void Volume_FocusChanged(object sender, RoutedEventArgs e) => UpdateVolume();
     private void EndVolumeDrag() { _volumeDragging = false; UpdateVolume(); }
+
+    private int _wheelDelta;
+
+    // One notch of the wheel is one step. Touchpads send many small deltas, which add up to a notch first.
+    private void Volume_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        const int notch = 120;
+        var wheel = e.GetCurrentPoint(null).Properties;
+        if (wheel.IsHorizontalMouseWheel) return;
+        e.Handled = true;
+        if (Math.Sign(wheel.MouseWheelDelta) != Math.Sign(_wheelDelta)) _wheelDelta = 0;
+        _wheelDelta += wheel.MouseWheelDelta;
+        var steps = _wheelDelta / notch;
+        if (steps == 0) return;
+        _wheelDelta -= steps * notch;
+        Player.StepVolume(steps);
+    }
 
     // Opens at once and closes a little later, so a short slip off the panel does not close it
     private void UpdateVolume()

@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   When YouTube asks for fewer requests, preloading pauses for an hour.
 - The first 512 KB of loaded and played songs (about 14 seconds) stay on disk. Such a song starts at once even days
   later, while its new stream address is still being fetched. They use up to 1 GB, adjustable from 256 MB to 5 GB.
+- Scrolling the mouse wheel over the volume slider or the speaker button changes the volume, in the same steps as
+  Ctrl+Up/Down.
 
 ### Changed
 
