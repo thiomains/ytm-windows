@@ -96,6 +96,7 @@
   <data name="HistoryEmpty.Text" xml:space="preserve"><value>Dein Verlauf ist leer.</value></data>
   <data name="HistoryTip.AutomationProperties.Name" xml:space="preserve"><value>Verlauf</value></data>
   <data name="HistoryTip.ToolTipService.ToolTip" xml:space="preserve"><value>Verlauf</value></data>
+  <data name="Home.Text" xml:space="preserve"><value>Startseite</value></data>
   <data name="Info.AddedSongsTo" xml:space="preserve"><value>{0} Titel zu „{1}“ hinzugefügt.</value></data>
   <data name="Info.AddedTo" xml:space="preserve"><value>Zu „{0}“ hinzugefügt.</value></data>
   <data name="Info.PlaylistCreated" xml:space="preserve"><value>Playlist „{0}“ erstellt.</value></data>

@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show the playing song on your Discord profile, with artist, album, cover, a time bar and a link to YouTube Music.
   Off by default; turn it on under Settings → Playback.
 
+### Fixed
+
+- The start view setting shows "Home" again instead of "Home.Text".
+
 ## [0.2.3] - 2026-12-22
 
 ### Fixed
