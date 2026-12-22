@@ -147,9 +147,12 @@ Done in 0.2.0:
 - [x] A look modelled on the YouTube Music website (player bar at the bottom, colour washes,
       hover buttons, loading placeholders)
 
-Next:
+Done in 0.2.4:
 
 - [x] Start playback faster (a song waits less than a second for yt-dlp)
+
+Next:
+
 - [ ] Signed installer and app, so SmartScreen no longer warns
 - [ ] Publish on winget
 - [ ] More languages (translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md))
