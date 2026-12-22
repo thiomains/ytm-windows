@@ -152,6 +152,9 @@ Building blocks:
 - `AutoSuggestBox` consumes Esc, so clearing it uses `PreviewKeyDown`.
 - A `DispatcherQueueTimer` that only its own `Tick` handler refers to is garbage collected and stops. Keep it in a
   field.
+- After the main window has closed, the dispatcher queue still runs timers and queued callbacks while XAML is already
+  gone. One that then touches a control ends the process with 0xC000027B in `CoreMessagingXP.dll`. The `Closed` handler
+  of `MainWindow` therefore stops every timer; add new ones there.
 - A collapsed element in an `Auto` column still gets the grid's `ColumnSpacing`. For optional columns (the chart
   place in song rows) set the gaps with margins instead.
 

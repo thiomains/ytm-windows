@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Temporary cookie files that stayed behind when the app was closed while a song was loading are deleted at the next
   start.
 - The start view setting shows *Home* instead of the internal name *Home.Text*.
+- The app no longer crashes now and then while it is being closed during playback.
+- A volume change made right before closing the app is saved.
 
 ## [0.2.3] - 2026-12-22
 

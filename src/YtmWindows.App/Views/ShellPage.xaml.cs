@@ -255,6 +255,13 @@ public sealed partial class ShellPage : Page
         if (Current == this) Current = null;
     }
 
+    /// <summary>The main window closes: no timer may touch the page once XAML is gone.</summary>
+    public void StopTimers()
+    {
+        _errorTimer.Stop();
+        Player.StopTimers();
+    }
+
     private void History_Click(object sender, RoutedEventArgs e) => Show("history");
 
     private void UpdateTitleBar()
