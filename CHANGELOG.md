@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- With *Normalize volume* on, the end of a loud song jumped to the full volume for a moment when another song was started.
+
 ## [0.3.2] - 2026-12-22
 
 ### Added

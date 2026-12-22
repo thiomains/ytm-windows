@@ -518,8 +518,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         Current = track;
         Log.Info($"Track {track.VideoId} \"{track.Title}\" ({_queue.Index + 1}/{_queue.Entries.Count}, autoplay left: {_queue.AutoplayCount})");
         _listen.Begin(track.VideoId, track.Duration?.TotalSeconds);
-        _gain = 1;
-        ApplyVolume();
+        // _gain stays until the new song starts: the old one is still heard for a moment and would jump to the full volume
         Cover = Ui.Image(Thumbnails.Best(track.Thumbnails, 120), 60);
         PositionSeconds = 0;
         DurationSeconds = track.Duration?.TotalSeconds ?? 0;
