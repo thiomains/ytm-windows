@@ -26,6 +26,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
     private readonly MediaPlayer _player = new() { AudioCategory = MediaPlayerAudioCategory.Media };
     private readonly StreamUrlCache _streams;
+    private readonly StreamHeads _heads;
     private readonly YtDlpManager _ytDlp;
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _timer;
@@ -49,12 +50,15 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private double _gain = 1;
     private DispatcherQueueTimer? _saveVolumeTimer;
     private RangedHttpStream? _currentStream;
+    /// <summary>The song plays from its saved beginning, the URL for the rest is still being fetched.</summary>
+    private bool _waitingForUrl;
 
-    public PlaybackService(StreamUrlCache streams, YtDlpManager ytDlp, HttpClient http, LikeService likes,
+    public PlaybackService(StreamUrlCache streams, StreamHeads heads, YtDlpManager ytDlp, HttpClient http, LikeService likes,
         YouTubeMusicApi api, SettingsStore settings)
     {
         _settings = settings;
         _streams = streams;
+        _heads = heads;
         _ytDlp = ytDlp;
         _http = http;
         _likes = likes;
@@ -89,7 +93,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             Log.Info($"MediaOpened, duration {d}");
             _dispatcher.TryEnqueue(() =>
             {
-                _consecutiveErrors = 0;
+                if (!_waitingForUrl) _consecutiveErrors = 0; // otherwise only the saved beginning is known to work
                 IsResolving = false;
                 if (d > TimeSpan.Zero) DurationSeconds = d.TotalSeconds;
             });
@@ -250,14 +254,17 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private bool _normalizing = true;
     private AudioQuality _quality;
 
-    /// <summary>Faktor für den Titel: aus dem player-Aufruf, höchstens kurz abgewartet, sonst unverändert.</summary>
-    private async Task<double> GainForAsync(string videoId)
+    /// <summary>
+    /// Faktor für den Titel. Die Lautheit bringt meist schon die Stream-Adresse mit; sonst ein eigener player-Aufruf,
+    /// höchstens kurz abgewartet, danach unverändert.
+    /// </summary>
+    private async Task<double> GainForAsync(string videoId, double? loudnessDb)
     {
         _normalizing = _settings.Current.NormalizeVolume;
         if (!_normalizing) return 1;
         try
         {
-            var db = await LoudnessOf(videoId).WaitAsync(TimeSpan.FromSeconds(2));
+            var db = loudnessDb ?? await LoudnessOf(videoId).WaitAsync(TimeSpan.FromSeconds(2));
             var gain = Loudness.Gain(db);
             Log.Info($"Volume normalisation {videoId}: {db?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) ?? "unknown"} dB → gain {gain:0.00}");
             return gain;
@@ -287,7 +294,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private async Task RefreshGainAsync()
     {
         if (Current is not { } track) { _normalizing = _settings.Current.NormalizeVolume; return; }
-        var gain = await GainForAsync(track.VideoId);
+        var gain = await GainForAsync(track.VideoId, _streams.TryGet(track.VideoId)?.LoudnessDb);
         if (Current?.VideoId != track.VideoId) return;
         _gain = gain;
         ApplyVolume();
@@ -500,56 +507,108 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _listen.Begin(track.VideoId, track.Duration?.TotalSeconds);
         _gain = 1;
         ApplyVolume();
-        var gainTask = GainForAsync(track.VideoId); // läuft parallel zu yt-dlp
         Cover = Ui.Image(Thumbnails.Best(track.Thumbnails, 120), 60);
         PositionSeconds = 0;
         DurationSeconds = track.Duration?.TotalSeconds ?? 0;
         IsResolving = true;
+        _waitingForUrl = false;
         _player.Pause();
         _ = FillAsync();
         if (track.Artists.All(a => a.BrowseId is null)) _ = CompleteDetailsAsync(track, cts.Token);
 
         try
         {
-            var info = await _streams.ResolveAsync(track.VideoId, cts.Token);
-            var gain = await gainTask;
-            if (cts.IsCancellationRequested) return;
-            _gain = gain;
-            ApplyVolume();
+            var resolving = _streams.ResolveAsync(track.VideoId, cts.Token);
+            var head = await _heads.GetAsync(track.VideoId, cts.Token);
+            if (head is not null && !resolving.IsCompletedSuccessfully)
+            {
+                // The beginning is on disk: play it now, the rest follows as soon as the URL is there
+                var url = SourceFor(head, resolving);
+                var early = new RangedHttpStream(_http, url, head.ContentLength, head.Bytes);
+                _waitingForUrl = true;
+                if (!await StartAsync(early, () => CreateSource(early, head.Extension), head.LoudnessDb)) return;
+                await url;
+                if (cts.IsCancellationRequested) return;
+                _waitingForUrl = false;
+                _consecutiveErrors = 0;
+                PrefetchNext();
+                return;
+            }
 
-            var oldStream = _currentStream;
-            var item = new MediaPlaybackItem(CreateSource(info));
-            ApplyDisplayProperties(item, track);
-            _player.Source = item;
-            oldStream?.Dispose(); // erst nach dem Umschalten, damit der alte Titel nicht mitten im Lesen abbricht
-            if (autoplay) _player.Play();
+            var info = await resolving;
+            if (head is not null && head.FileId != info.FileId)
+            {
+                _heads.Remove(track.VideoId);
+                head = null;
+            }
+            // googlevideo lehnt Range-Header ab, die der MediaPlayer bei CreateFromUri sendet.
+            // Deshalb liest ein eigener Stream die Daten blockweise über den "range"-Parameter.
+            var stream = info.ContentLength is { } length
+                ? new RangedHttpStream(_http, info.Url, length, info.PlayerHeaders, head?.Bytes) : null;
+            if (!await StartAsync(stream, () => stream is null ? MediaSource.CreateFromUri(info.Url) : CreateSource(stream, info.Extension),
+                info.LoudnessDb)) return;
             PrefetchNext();
+            if (stream is not null && head is null) await SaveHeadAsync(info, stream);
+        }
+        catch (FileChangedException) when (!cts.IsCancellationRequested)
+        {
+            Log.Info($"The file of {track.VideoId} has changed, starting again without the saved beginning");
+            _heads.Remove(track.VideoId);
+            _ = LoadCurrentAsync(autoplay: autoplay && _player.PlaybackSession.PlaybackState != MediaPlaybackState.Paused);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
             if (cts.IsCancellationRequested) return;
             IsResolving = false;
+            if (_waitingForUrl)
+            {
+                // The rest will not come: do not let the saved beginning play on and then hang
+                _waitingForUrl = false;
+                _player.Source = null;
+            }
             Log.Error($"Could not resolve {track.VideoId}", ex);
             Error?.Invoke(this, Loc.Get("Error.CannotPlayWithReason", track.Title, Ui.ErrorText(ex)));
             SkipAfterError();
         }
+
+        async Task<bool> StartAsync(RangedHttpStream? stream, Func<MediaSource> create, double? loudnessDb)
+        {
+            var gain = await GainForAsync(track.VideoId, loudnessDb);
+            if (cts.IsCancellationRequested) { stream?.Dispose(); return false; }
+            _gain = gain;
+            ApplyVolume();
+            var oldStream = _currentStream;
+            _currentStream = stream;
+            var item = new MediaPlaybackItem(create());
+            ApplyDisplayProperties(item, track);
+            _player.Source = item;
+            oldStream?.Dispose(); // erst nach dem Umschalten, damit der alte Titel nicht mitten im Lesen abbricht
+            if (autoplay) _player.Play();
+            return true;
+        }
     }
 
-    /// <summary>
-    /// googlevideo lehnt Range-Header ab, die der MediaPlayer bei CreateFromUri sendet.
-    /// Deshalb liest ein eigener Stream die Daten blockweise über den "range"-Parameter.
-    /// </summary>
-    private MediaSource CreateSource(StreamInfo info)
-    {
-        _currentStream = null;
-        if (info.ContentLength is not { } length) return MediaSource.CreateFromUri(info.Url);
+    private static MediaSource CreateSource(RangedHttpStream stream, string? extension) =>
+        MediaSource.CreateFromStream(stream.AsRandomAccessStream(), StreamInfo.MimeTypeOf(extension));
 
-        var headers = info.HttpHeaders.TryGetValue("User-Agent", out var ua)
-            ? new Dictionary<string, string> { ["User-Agent"] = ua }
-            : null;
-        _currentStream = new RangedHttpStream(_http, info.Url, length, headers);
-        return MediaSource.CreateFromStream(_currentStream.AsRandomAccessStream(), info.MimeType);
+    private sealed class FileChangedException() : Exception("The saved beginning belongs to another file.");
+
+    /// <summary>The URL for the rest of a song whose beginning is already playing.</summary>
+    private static async Task<RangedHttpStream.Source> SourceFor(StreamHead head, Task<StreamInfo> resolving)
+    {
+        var info = await resolving.ConfigureAwait(false);
+        return info.FileId == head.FileId ? new(info.Url, info.PlayerHeaders) : throw new FileChangedException();
+    }
+
+    /// <summary>Keeps the beginning of the playing song for the next time.</summary>
+    private async Task SaveHeadAsync(StreamInfo info, RangedHttpStream stream)
+    {
+        try { await _heads.SaveAsync(info, stream); }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or OperationCanceledException)
+        {
+            Log.Info($"Could not save the beginning of {info.VideoId}: {ex.Message}");
+        }
     }
 
     private void OnEnded()
@@ -573,6 +632,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             // Häufigste Ursache: abgelaufene oder gesperrte URL -> einmal neu auflösen
             _retriedCurrent = true;
             _streams.Invalidate(track.VideoId);
+            _heads.Remove(track.VideoId); // or the saved beginning is the reason
             _ = LoadCurrentAsync(autoplay: true);
             return;
         }
@@ -601,8 +661,15 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private void PrefetchNext()
     {
         if (_queue.PeekNext() is not { } next || next.VideoId == Current?.VideoId) return;
-        _streams.Prefetch(next.VideoId);
-        if (_settings.Current.NormalizeVolume) _ = LoudnessOf(next.VideoId);
+        _ = PrefetchAsync(next.VideoId);
+    }
+
+    private async Task PrefetchAsync(string videoId)
+    {
+        if (await _streams.PrefetchAsync(videoId) is not { } info) return;
+        if (info.LoudnessDb is null && _settings.Current.NormalizeVolume) _ = LoudnessOf(videoId);
+        try { await _heads.LoadAsync(info); }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException) { } // the player tries again
     }
 
     private static void ApplyDisplayProperties(MediaPlaybackItem item, Track track)

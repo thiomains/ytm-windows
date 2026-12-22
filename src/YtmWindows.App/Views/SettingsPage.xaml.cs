@@ -36,9 +36,17 @@ public sealed partial class SettingsPage : Page
         (AudioQuality.Low, Loc.Get("Quality.Low"), Loc.Get("Quality.LowHint")),
     ];
 
+    private readonly (PreloadLevel Value, string Name, string Hint)[] Preloads =
+    [
+        (PreloadLevel.Off, Loc.Get("Preload.Off"), Loc.Get("Preload.OffHint")),
+        (PreloadLevel.Low, Loc.Get("Preload.Low"), Loc.Get("Preload.LowHint")),
+        (PreloadLevel.Medium, Loc.Get("Preload.Medium"), Loc.Get("Preload.MediumHint")),
+        (PreloadLevel.High, Loc.Get("Preload.High"), Loc.Get("Preload.HighHint")),
+    ];
+
     private readonly (StartView Value, string Name)[] Starts =
     [
-        (StartView.Home, Loc.Get("Home.Text")), (StartView.Explore, Loc.Get("Explore.Content")),
+        (StartView.Home, Loc.Get("NavHome.Text")), (StartView.Explore, Loc.Get("Explore.Content")),
         (StartView.Playlists, Loc.Get("Playlists.Content")), (StartView.Liked, Loc.Get("LikedSongs.Content")),
         (StartView.History, Loc.Get("History.Text")),
     ];
@@ -55,6 +63,8 @@ public sealed partial class SettingsPage : Page
         InitializeComponent();
         _loading = true;
         foreach (var q in Qualities) QualityBox.Items.Add(q.Name);
+        foreach (var p in Preloads) PreloadBox.Items.Add(p.Name);
+        foreach (var mb in AppSettings.CacheSizes) SongCacheBox.Items.Add(mb < 1024 ? $"{mb} MB" : $"{mb / 1024} GB");
         foreach (var l in Languages) LanguageBox.Items.Add(l.Name);
         foreach (var r in Regions) RegionBox.Items.Add(r.Name);
         foreach (var s in Starts) StartBox.Items.Add(s.Name);
@@ -72,6 +82,9 @@ public sealed partial class SettingsPage : Page
     {
         QualityBox.SelectedIndex = Array.FindIndex(Qualities, q => q.Value == s.Quality);
         QualityHint.Text = Qualities[Math.Max(0, QualityBox.SelectedIndex)].Hint;
+        // A size from an edited file shows as the next larger one
+        SongCacheBox.SelectedIndex = Array.FindIndex(AppSettings.CacheSizes, mb => mb >= s.SongCacheMegabytes);
+        ShowSongCache();
         LanguageBox.SelectedIndex = Math.Max(0, Array.FindIndex(Languages, l => l.Code == s.Language));
         RegionBox.SelectedIndex = Math.Max(0, Array.FindIndex(Regions, r => r.Code == s.Region));
         StartBox.SelectedIndex = Array.FindIndex(Starts, x => x.Value == s.Start);
@@ -80,7 +93,8 @@ public sealed partial class SettingsPage : Page
         AutoplaySwitch.IsOn = s.Autoplay;
         QueueBeforeListSwitch.IsOn = s.QueueBeforeList;
         ReportSwitch.IsOn = s.ReportPlayback;
-        PrefetchSwitch.IsOn = s.PrefetchHome;
+        PreloadBox.SelectedIndex = Array.FindIndex(Preloads, p => p.Value == s.Preload);
+        PreloadHint.Text = Preloads[Math.Max(0, PreloadBox.SelectedIndex)].Hint;
         OnTopSwitch.IsOn = s.MiniPlayerOnTop;
         AutoUpdateSwitch.IsOn = s.AutoUpdate;
     }
@@ -131,6 +145,22 @@ public sealed partial class SettingsPage : Page
         Change(s => s with { Quality = q.Value });
     }
 
+    private void Preload_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (PreloadBox.SelectedIndex < 0) return;
+        var p = Preloads[PreloadBox.SelectedIndex];
+        PreloadHint.Text = p.Hint;
+        Change(s => s with { Preload = p.Value });
+    }
+
+    private void SongCache_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (SongCacheBox.SelectedIndex >= 0) { var mb = AppSettings.CacheSizes[SongCacheBox.SelectedIndex]; Change(s => s with { SongCacheMegabytes = mb }); }
+    }
+
+    private void ShowSongCache() =>
+        SongCacheHint.Text = Loc.Get("Settings_SongCache", App.Services.GetRequiredService<StreamHeads>().TotalBytes / 1024.0 / 1024.0);
+
     private void Language_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (LanguageBox.SelectedIndex >= 0) { var l = Languages[LanguageBox.SelectedIndex]; Change(s => s with { Language = l.Code }); }
@@ -163,14 +193,14 @@ public sealed partial class SettingsPage : Page
     private void Autoplay_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { Autoplay = AutoplaySwitch.IsOn });
     private void QueueBeforeList_Toggled(object sender, RoutedEventArgs e) =>
         Change(s => s with { QueueBeforeList = QueueBeforeListSwitch.IsOn });
-    private void Prefetch_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { PrefetchHome = PrefetchSwitch.IsOn });
     private void Report_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { ReportPlayback = ReportSwitch.IsOn });
     private void OnTop_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { MiniPlayerOnTop = OnTopSwitch.IsOn });
 
     private void Cache_Click(object sender, RoutedEventArgs e)
     {
         App.Services.GetRequiredService<StreamUrlCache>().Clear();
-        long freed = 0;
+        var freed = App.Services.GetRequiredService<StreamHeads>().Clear();
+        ShowSongCache();
         foreach (var folder in new[] { "tmp", "dumps" })
             freed += DeleteFolder(Path.Combine(App.DataDirectory, folder));
         CacheHint.Text = freed > 0

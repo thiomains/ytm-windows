@@ -125,6 +125,7 @@ Everything stays on your computer in `%LOCALAPPDATA%\YtmWindows`:
 | `bin\` | yt-dlp and the app's small plugin for it |
 | `settings.json` | Your settings |
 | `streams.json` | Cached stream URLs (no cookies) |
+| `songs\` | The first seconds of songs, so that they start at once (up to 1 GB, adjustable) |
 | `log.txt` | Log file |
 | `dumps\` | Raw API responses, only if `YTM_DUMP=1` is set |
 

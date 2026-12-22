@@ -24,6 +24,7 @@ public sealed partial class QueueRowViewModel(QueueEntry entry) : ObservableObje
     public QueueEntry Entry { get; } = entry;
     public Track Track => Entry.Track;
     public string Title => Track.Title;
+    public string? PreloadId => Track.PreloadId();
     public string Duration => Ui.Duration(Track.Duration);
     public ImageSource? Cover => _cover ??= Ui.Image(Thumbnails.Best(Track.Thumbnails, 80), 40);
 

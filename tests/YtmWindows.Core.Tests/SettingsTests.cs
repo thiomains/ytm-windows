@@ -154,12 +154,13 @@ public class SettingsTests : IDisposable
         var now = DateTimeOffset.UtcNow;
         file.Save("k", [new StreamInfo("old", new Uri("https://example.test/old"), "webm", "opus", null, now.AddMinutes(5),
             new Dictionary<string, string>()), new StreamInfo("fresh", new Uri("https://example.test/f"), "webm", "opus",
-            TimeSpan.FromSeconds(200), now.AddHours(4), new Dictionary<string, string> { ["User-Agent"] = "x", ["Cookie"] = "geheim" }, 1234)]);
+            TimeSpan.FromSeconds(200), now.AddHours(4), new Dictionary<string, string> { ["User-Agent"] = "x", ["Cookie"] = "geheim" }, 1234) { LoudnessDb = 1.5 }]);
 
         var loaded = file.Load("k", now + TimeSpan.FromMinutes(10));
         var fresh = Assert.Single(loaded);
         Assert.Equal("fresh", fresh.VideoId);
         Assert.Equal(1234, fresh.ContentLength);
+        Assert.Equal(1.5, fresh.LoudnessDb);
         Assert.Equal("x", fresh.HttpHeaders["User-Agent"]);
         Assert.False(fresh.HttpHeaders.ContainsKey("Cookie")); // nichts Zugangsähnliches auf die Platte
         Assert.DoesNotContain("geheim", File.ReadAllText(path));
@@ -172,23 +173,31 @@ public class SettingsTests : IDisposable
         Assert.Empty(file.Load("k", now));
     }
 
-    [Fact]
-    public async Task Prefetch_runs_one_at_a_time_and_ignores_errors()
+    [Theory]
+    [InlineData("{}", 1024)]
+    [InlineData("""{"SongCacheMegabytes":-5}""", 256)]
+    [InlineData("""{"SongCacheMegabytes":999999}""", 5120)]
+    public void Disk_space_for_songs_stays_within_limits(string json, int expected)
     {
-        var running = 0; var peak = 0; var seen = new List<string>();
-        var cache = new StreamUrlCache(new FuncResolver(async id =>
-        {
-            peak = Math.Max(peak, ++running);
-            await Task.Delay(10);
-            running--;
-            seen.Add(id);
-            if (id == "bad") throw new StreamResolveException("nein");
-            return new StreamInfo(id, new Uri("https://example.test/" + id), "webm", "opus", null,
-                DateTimeOffset.UtcNow.AddHours(5), new Dictionary<string, string>());
-        }));
-        await cache.PrefetchSequentialAsync(["a", "bad", "c"]);
-        Assert.Equal(["a", "bad", "c"], seen);
-        Assert.Equal(1, peak);
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath, json);
+        Assert.Equal(expected, new SettingsStore(FilePath).Load().SongCacheMegabytes);
+    }
+
+    [Theory]
+    [InlineData("""{"PrefetchHome":false}""", PreloadLevel.Off)]
+    [InlineData("""{"PrefetchHome":true}""", PreloadLevel.Medium)]
+    [InlineData("""{"Preload":"High"}""", PreloadLevel.High)]
+    public void The_old_preload_switch_becomes_a_level(string json, PreloadLevel expected)
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath, json);
+        var store = new SettingsStore(FilePath);
+        Assert.Equal(expected, store.Load().Preload);
+
+        store.Update(s => s with { Preload = PreloadLevel.Low });
+        Assert.Equal(PreloadLevel.Low, new SettingsStore(FilePath).Load().Preload);
+        Assert.DoesNotContain("PrefetchHome", File.ReadAllText(FilePath));
     }
 
     private static async Task WaitFor(Func<bool> condition)

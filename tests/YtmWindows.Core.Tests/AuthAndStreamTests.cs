@@ -85,6 +85,23 @@ public class StreamTests
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1800000000), info.ExpiresAt);
         Assert.Equal(TimeSpan.FromSeconds(225), info.Duration);
         Assert.Equal("Mozilla/5.0", info.HttpHeaders["User-Agent"]);
+        Assert.Null(info.LoudnessDb); // plain yt-dlp does not tell it
+    }
+
+    [Theory]
+    [InlineData("itag=774&clen=5&lmt=17&expire=1&sig=a", "774-5-17")]
+    [InlineData("expire=2&lmt=17&clen=5&itag=774&sig=b", "774-5-17")] // a new URL of the same file
+    [InlineData("itag=774&clen=5", null)]
+    public void File_id_stays_the_same_when_the_url_expires(string query, string? expected) =>
+        Assert.Equal(expected, new StreamInfo("a", new Uri("https://x.googlevideo.com/videoplayback?" + query), null, null, null,
+            DateTimeOffset.UtcNow, new Dictionary<string, string>()).FileId);
+
+    [Fact]
+    public void Loudness_from_the_plugin_is_relative_to_the_target_of_youtube_music()
+    {
+        var info = YtDlpResolver.Parse("a", """{"url":"https://x.googlevideo.com/videoplayback?clen=5","ytm_windows_lkfs":-8.08}""",
+            DateTimeOffset.UtcNow);
+        Assert.Equal(-1.08, info.LoudnessDb!.Value, 2); // the same as loudnessDb in the answer to music.youtube.com
     }
 
     [Fact]

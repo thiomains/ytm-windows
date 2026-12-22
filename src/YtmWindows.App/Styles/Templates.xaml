@@ -8,7 +8,7 @@
 
     <!-- Albums and playlists: square covers with radius 8. Hover darkens the cover and shows play and menu. -->
     <DataTemplate x:Key="TileSquareTemplate" x:DataType="vm:TileViewModel">
-        <StackPanel Width="200" Margin="6,6,6,14">
+        <StackPanel h:Preload.Song="{x:Bind PreloadId}" Width="200" Margin="6,6,6,14">
             <Grid Width="200" Height="200" CornerRadius="8" Background="{StaticResource YtmFill10Brush}"
                   PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
                 <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
@@ -56,7 +56,7 @@
 
     <!-- Quick picks: the title sits inside the cover, bottom left, on a shadow; "›" marks albums and playlists -->
     <DataTemplate x:Key="TileCompactTemplate" x:DataType="vm:ShelfItemViewModel">
-        <Grid Width="168" Height="168" Margin="6" CornerRadius="8"
+        <Grid h:Preload.Song="{x:Bind PreloadId}" Width="168" Height="168" Margin="6" CornerRadius="8"
               Background="{StaticResource YtmFill10Brush}"
               PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
             <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
@@ -82,7 +82,7 @@
     -->
     <DataTemplate x:Key="ShelfRowTemplate" x:DataType="vm:ShelfItemViewModel">
         <!-- No column spacing: the chart place is collapsed outside charts and must not leave a gap -->
-        <Grid Height="64" Padding="0,0,4,0" CornerRadius="4"
+        <Grid h:Preload.Song="{x:Bind PreloadId}" Height="64" Padding="0,0,4,0" CornerRadius="4"
               Background="{x:Bind h:Ui.HoverFill(IsHovered), Mode=OneWay}"
               PointerEntered="Row_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
             <Grid.BackgroundTransition>

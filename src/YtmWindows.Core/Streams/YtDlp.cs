@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using YtmWindows.Core.Auth;
+using YtmWindows.Core.Settings;
 
 namespace YtmWindows.Core.Streams;
 
@@ -103,7 +104,7 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
 /// </summary>
 public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, string tempDirectory,
     Func<string>? formatProvider = null)
-    : IStreamResolver
+    : IStreamResolver, IBackgroundStreamResolver
 {
     // WebM/Opus zuerst: klingt bei gleicher Größe besser. Das fragmentierte DASH-m4a (z. B. bei Uploads in
     // YouTube Music, die es nur als m4a gibt) spielt Media Foundation erst nach FragmentedMp4.FixEditLists.
@@ -119,10 +120,14 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
 
     /// <summary>The address our plugin answers to; the real one follows over standard input.</summary>
     internal const string PluginAddress = "ytmwindows:";
+    /// <summary>The same for a process that resolves many songs, one after the other.</summary>
+    internal const string PluginAddressForMany = "ytmwindows:many";
     /// <summary>YouTube changes its player script every few days, each parsed one takes 5 MB.</summary>
     internal const int PlayersToKeep = 3;
     /// <summary>What a process has loaded gets old, e.g. when the PC was asleep.</summary>
     private static readonly TimeSpan MaxSpareAge = TimeSpan.FromHours(12);
+    /// <summary>The background process ends when there was nothing to do for this long.</summary>
+    internal TimeSpan MaxWorkerIdle { get; init; } = TimeSpan.FromMinutes(1);
 
     private readonly Lock _gate = new();
     private Prepared? _spare;
@@ -130,8 +135,13 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
     private int _fastFailures;
     private int _skipFast;
 
+    private readonly SemaphoreSlim _workerGate = new(1, 1);
+    private Prepared? _worker;
+    private long _workerRuns;
+
     /// <summary>Starts yt-dlp; tests put in their own.</summary>
     internal Func<string, IReadOnlyList<string>, IYtDlpProcess> Launcher { get; init; } = YtDlpProcess.Start;
+    internal Func<string, IReadOnlyList<string>, IYtDlpProcess> WorkerLauncher { get; init; } = YtDlpWorker.Start;
 
     private sealed record Attempt(string Name, string Host, bool Cookies, bool Fast, TimeSpan Timeout);
 
@@ -179,6 +189,55 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         }
     }
 
+    /// <summary>Only the short run is cheap enough to prepare songs nobody has clicked yet.</summary>
+    public bool CanResolveInBackground => Attempts()[0].Fast;
+
+    /// <summary>
+    /// Resolves with the short run only, in a process of its own that stays for the next songs. A click meanwhile
+    /// has the waiting process for itself.
+    /// </summary>
+    public async Task<StreamInfo> ResolveInBackgroundAsync(string videoId, CancellationToken ct = default)
+    {
+        var exe = await manager.EnsureAsync(ct).ConfigureAwait(false);
+        await _workerGate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            if (!CanResolveInBackground) throw new StreamResolveException("The short yt-dlp run is not available.");
+            var sw = Stopwatch.StartNew();
+            if (_worker is { } old && !old.IsUsable(Key(Fast)))
+            {
+                _worker = null;
+                _ = FinishAsync(old);
+            }
+            var worker = _worker ??= Launch(exe, Fast, many: true);
+            try
+            {
+                var info = await RunAsync(worker, videoId, Fast, ct).ConfigureAwait(false);
+                Log.Info($"Preloaded {videoId} in {sw.ElapsedMilliseconds} ms ({info.Extension}/{info.Codec})");
+                return info;
+            }
+            finally
+            {
+                if (worker.CookieFile is { } file) DeleteFile(file); // yt-dlp has read it, the next song gets a new one
+                _ = EndIdleWorkerAsync(++_workerRuns);
+            }
+        }
+        finally { _workerGate.Release(); }
+    }
+
+    private async Task EndIdleWorkerAsync(long run)
+    {
+        await Task.Delay(MaxWorkerIdle).ConfigureAwait(false);
+        await _workerGate.WaitAsync().ConfigureAwait(false);
+        Prepared? worker = null;
+        try
+        {
+            if (run == _workerRuns) (worker, _worker) = (_worker, null);
+        }
+        finally { _workerGate.Release(); }
+        if (worker is not null) await FinishAsync(worker).ConfigureAwait(false);
+    }
+
     private List<Attempt> Attempts(bool countSong = false)
     {
         if (session.Current is null) return [Anonymous];
@@ -216,17 +275,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         var run = spare ?? Launch(exe, attempt);
         try
         {
-            // Written only now: the session may have been renewed since the process was started
-            if (run.CookieFile is { } file && session.Current is { } s)
-            {
-                Directory.CreateDirectory(tempDirectory);
-                await File.WriteAllTextAsync(file, s.ToNetscapeFormat(), ct).ConfigureAwait(false);
-            }
-            var url = $"https://{attempt.Host}.youtube.com/watch?v={videoId}";
-            var r = await run.Process.RunAsync(url, attempt.Timeout, ct).ConfigureAwait(false);
-            if (r.ExitCode != 0 || string.IsNullOrWhiteSpace(r.StdOut))
-                throw new StreamResolveException(ErrorLine(r.StdErr) ?? $"yt-dlp exited with code {r.ExitCode}");
-            var info = Parse(videoId, r.StdOut, DateTimeOffset.UtcNow);
+            var info = await RunAsync(run, videoId, attempt, ct).ConfigureAwait(false);
             Log.Info($"Resolved {videoId} in {sw.ElapsedMilliseconds} ms ({info.Extension}/{info.Codec}, {attempt.Name}, {(spare is null ? "cold" : "warm")})");
             return info;
         }
@@ -235,6 +284,21 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
             _ = FinishAsync(run);
             _ = Task.Run(() => Prepare(exe), CancellationToken.None); // for the next song; earlier it would slow down this one
         }
+    }
+
+    private async Task<StreamInfo> RunAsync(Prepared run, string videoId, Attempt attempt, CancellationToken ct)
+    {
+        // Written only now: the session may have been renewed since the process was started
+        if (run.CookieFile is { } file && session.Current is { } s)
+        {
+            Directory.CreateDirectory(tempDirectory);
+            await File.WriteAllTextAsync(file, s.ToNetscapeFormat(), ct).ConfigureAwait(false);
+        }
+        var url = $"https://{attempt.Host}.youtube.com/watch?v={videoId}";
+        var r = await run.Process.RunAsync(url, attempt.Timeout, ct).ConfigureAwait(false);
+        if (r.ExitCode != 0 || string.IsNullOrWhiteSpace(r.StdOut))
+            throw new StreamResolveException(ErrorLine(r.StdErr) ?? $"yt-dlp exited with code {r.ExitCode}");
+        return Parse(videoId, r.StdOut, DateTimeOffset.UtcNow);
     }
 
     /// <summary>Starts a process for the next song, unless a suitable one is already waiting.</summary>
@@ -270,18 +334,21 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         }
     }
 
-    private Prepared Launch(string exe, Attempt attempt)
+    private Prepared Launch(string exe, Attempt attempt, bool many = false)
     {
         var args = Arguments(attempt);
+        // One line of JSON for every song as soon as it is there; go on after a song that cannot be played
+        if (many) args = ["-j", "--lazy-playlist", "--ignore-errors", .. args.Skip(1)];
         var cookieFile = attempt.Cookies ? Path.Combine(tempDirectory, $"cookies-{Guid.NewGuid():N}.txt") : null;
         if (cookieFile is not null) args.AddRange(["--cookies", cookieFile]);
         if (attempt.Fast)
         {
             manager.InstallPlugin();
-            args.AddRange(["--plugin-dirs", manager.PluginDirectory, "--cache-dir", CacheDirectory(exe), PluginAddress]);
+            args.AddRange(["--plugin-dirs", manager.PluginDirectory, "--cache-dir", CacheDirectory(exe),
+                many ? PluginAddressForMany : PluginAddress]);
         }
         else args.AddRange(["--no-cache-dir", "-a", "-"]); // reads the address from standard input before it starts
-        return new Prepared(Key(attempt), Launcher(exe, args), cookieFile);
+        return new Prepared(Key(attempt), (many ? WorkerLauncher : Launcher)(exe, args), cookieFile);
     }
 
     private string Key(Attempt attempt) => $"{attempt.Name}\n{string.Join('\n', Arguments(attempt))}";
@@ -369,7 +436,12 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         return new StreamInfo(videoId, url,
             root.TryGetProperty("ext", out var ext) ? ext.GetString() : null,
             root.TryGetProperty("acodec", out var ac) ? ac.GetString() : null,
-            duration, StreamInfo.ExpiryFromUrl(url, now), headers, length);
+            duration, StreamInfo.ExpiryFromUrl(url, now), headers, length)
+        {
+            // Added by our plugin
+            LoudnessDb = root.TryGetProperty("ytm_windows_lkfs", out var lkfs) && lkfs.ValueKind == JsonValueKind.Number
+                ? lkfs.GetDouble() - Loudness.TargetLkfs : null,
+        };
     }
 
     private static string? ErrorLine(string stderr) =>

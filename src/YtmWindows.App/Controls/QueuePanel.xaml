@@ -115,7 +115,7 @@
                     <c:QueueTemplateSelector.Row>
                 <DataTemplate x:DataType="vm:QueueRowViewModel">
                     <!-- The playing row has the light fill (6D.6) -->
-                    <Grid ColumnSpacing="10" Padding="8,0" CornerRadius="4" Background="{x:Bind h:Ui.HoverFill(IsCurrent), Mode=OneWay}"
+                    <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="10" Padding="8,0" CornerRadius="4" Background="{x:Bind h:Ui.HoverFill(IsCurrent), Mode=OneWay}"
                           PointerEntered="Row_PointerEntered"
                           PointerExited="Row_PointerExited" PointerCanceled="Row_PointerExited">
                         <Grid.BackgroundTransition>

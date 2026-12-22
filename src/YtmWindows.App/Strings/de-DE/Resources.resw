@@ -25,7 +25,7 @@
   <data name="BackTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zurück (Alt+Pfeil links)</value></data>
   <data name="BackToApp.AutomationProperties.Name" xml:space="preserve"><value>Zurück zur App</value></data>
   <data name="BackToApp.ToolTipService.ToolTip" xml:space="preserve"><value>Zurück zur App</value></data>
-  <data name="CacheHint.Text" xml:space="preserve"><value>Gemerkte Stream-Adressen, temporäre Dateien und Mitschnitte zur Fehlersuche. Anmeldung und Einstellungen bleiben.</value></data>
+  <data name="CacheHint.Text" xml:space="preserve"><value>Gemerkte Stream-Adressen, gespeicherte Songanfänge, temporäre Dateien und Mitschnitte zur Fehlersuche. Anmeldung und Einstellungen bleiben.</value></data>
   <data name="CancelSignIn.ToolTipService.ToolTip" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="ChooseCountry" xml:space="preserve"><value>Land wählen</value></data>
   <data name="Clear.Content" xml:space="preserve"><value>Leeren</value></data>
@@ -170,10 +170,16 @@
   <data name="Trend_Same" xml:space="preserve"><value>Unverändert</value></data>
   <data name="Playlists.Content" xml:space="preserve"><value>Playlists</value></data>
   <data name="Position.AutomationProperties.Name" xml:space="preserve"><value>Position</value></data>
-  <data name="PrefetchHint.Text" xml:space="preserve"><value>Die ersten Titel werden schon beim Öffnen vorbereitet und starten dann sofort. Kostet etwas Rechenzeit im Hintergrund.</value></data>
-  <data name="PrefetchSetting.Header" xml:space="preserve"><value>Titel der Startseite vorab laden</value></data>
-  <data name="PrefetchSetting.OffContent" xml:space="preserve"><value>Aus</value></data>
-  <data name="PrefetchSetting.OnContent" xml:space="preserve"><value>An</value></data>
+  <data name="Preload.High" xml:space="preserve"><value>Hoch</value></data>
+  <data name="Preload.HighHint" xml:space="preserve"><value>Alles, was zu sehen ist, höchstens 600 Titel pro Stunde. Mehr Last für den PC und mehr Anfragen über dein Konto.</value></data>
+  <data name="Preload.Low" xml:space="preserve"><value>Niedrig</value></data>
+  <data name="Preload.LowHint" xml:space="preserve"><value>Die ersten 5 sichtbaren Titel und der unter der Maus, höchstens 60 pro Stunde.</value></data>
+  <data name="Preload.Medium" xml:space="preserve"><value>Mittel</value></data>
+  <data name="Preload.MediumHint" xml:space="preserve"><value>Die ersten 20 sichtbaren Titel und der unter der Maus, höchstens 200 pro Stunde.</value></data>
+  <data name="Preload.Off" xml:space="preserve"><value>Aus</value></data>
+  <data name="Preload.OffHint" xml:space="preserve"><value>Titel laden erst beim Klick, das dauert knapp eine Sekunde.</value></data>
+  <data name="PreloadSetting.Text" xml:space="preserve"><value>Sichtbare Titel vorab laden</value></data>
+  <data name="PreloadComboBox.AutomationProperties.Name" xml:space="preserve"><value>Sichtbare Titel vorab laden</value></data>
   <data name="Previous.AutomationProperties.Name" xml:space="preserve"><value>Zurück</value></data>
   <data name="Previous.ToolTipService.ToolTip" xml:space="preserve"><value>Zurück</value></data>
   <data name="PreviousPage.ToolTipService.ToolTip" xml:space="preserve"><value>Zurück</value></data>
@@ -265,12 +271,15 @@
   <data name="Shortcuts.Title" xml:space="preserve"><value>Tastenkürzel</value></data>
   <data name="ShowAll.Text" xml:space="preserve"><value>Alle anzeigen</value></data>
   <data name="ShuffleMix.Text" xml:space="preserve"><value>Zufallsmix</value></data>
+  <data name="SongCacheComboBox.AutomationProperties.Name" xml:space="preserve"><value>Speicherplatz für Songanfänge</value></data>
+  <data name="SongCacheSetting.Text" xml:space="preserve"><value>Speicherplatz für Songanfänge</value></data>
   <data name="ShuffleTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zufallswiedergabe (S)</value></data>
   <data name="SideBarToggle.AutomationProperties.Name" xml:space="preserve"><value>Seitenleiste ein- oder ausklappen</value></data>
   <data name="SideBarToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Seitenleiste ein- oder ausklappen</value></data>
   <data name="SignInStatus.Text" xml:space="preserve"><value>Bei Google anmelden</value></data>
   <data name="SignInWithGoogle.Text" xml:space="preserve"><value>Mit Google anmelden</value></data>
   <data name="SignOut.Content" xml:space="preserve"><value>Abmelden</value></data>
+  <data name="Settings_SongCache" xml:space="preserve"><value>Die ersten Sekunden der Titel bleiben gespeichert, damit sie auch Tage später sofort starten. Belegt: {0:0} MB.</value></data>
   <data name="Settings_Version" xml:space="preserve"><value>YTM for Windows {0}</value></data>
   <data name="SourceLink.Content" xml:space="preserve"><value>Quellcode und Fehlermeldungen auf GitHub</value></data>
   <data name="Uninstall_Title" xml:space="preserve"><value>YTM for Windows deinstallieren</value></data>

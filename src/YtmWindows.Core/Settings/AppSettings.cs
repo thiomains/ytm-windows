@@ -9,6 +9,25 @@ public enum AudioQuality { High, Normal, Low }
 /// <summary>Seite, die nach der Anmeldung zuerst erscheint.</summary>
 public enum StartView { Home, Explore, Playlists, Liked, History }
 
+/// <summary>How many of the songs on screen are prepared before anyone clicks them.</summary>
+public enum PreloadLevel { Off, Low, Medium, High }
+
+/// <param name="VisibleSongs">Only the first songs on screen, counted from the top.</param>
+/// <param name="SongsPerHour">Requests to YouTube at most; songs that are still known do not count.</param>
+public readonly record struct PreloadLimits(int VisibleSongs, int SongsPerHour);
+
+public static class PreloadLevels
+{
+    // yt-dlp's wiki puts YouTube's limit at about 2000 songs an hour for an account; clicks need some of that too
+    public static PreloadLimits Limits(this PreloadLevel level) => level switch
+    {
+        PreloadLevel.Low => new(5, 60),
+        PreloadLevel.Medium => new(20, 200),
+        PreloadLevel.High => new(int.MaxValue, 600),
+        _ => new(0, 0),
+    };
+}
+
 public static class AudioQualityFormats
 {
     // WebM/Opus bleibt überall vor m4a bevorzugt (klingt bei gleicher Größe besser).
@@ -39,8 +58,15 @@ public sealed record AppSettings
     /// vor Autoplay (aus, Standard).
     /// </summary>
     public bool QueueBeforeList { get; init; }
-    /// <summary>Die ersten Titel der Startseite schon beim Laden auflösen, damit sie sofort starten.</summary>
-    public bool PrefetchHome { get; init; } = true;
+    /// <summary>Prepare the songs on screen, so that they start at once.</summary>
+    public PreloadLevel Preload { get; init; } = PreloadLevel.Medium;
+    /// <summary>Disk space for the beginnings of songs in MB, see <see cref="CacheSizes"/>.</summary>
+    public int SongCacheMegabytes { get; init; } = 1024;
+    /// <summary>What the settings page offers.</summary>
+    public static readonly int[] CacheSizes = [256, 512, 1024, 2048, 5120];
+    /// <summary>The switch this was until 0.2.3 (home page only); read so that "off" stays off, no longer written.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? PrefetchHome { get; init; }
     public double Volume { get; init; } = 80;
     /// <summary>Miniplayer liegt über anderen Fenstern.</summary>
     public bool MiniPlayerOnTop { get; init; } = true;
@@ -54,6 +80,9 @@ public sealed record AppSettings
     {
         Quality = Enum.IsDefined(Quality) ? Quality : AudioQuality.High,
         Start = Enum.IsDefined(Start) ? Start : StartView.Home,
+        Preload = PrefetchHome == false ? PreloadLevel.Off : Enum.IsDefined(Preload) ? Preload : PreloadLevel.Medium,
+        PrefetchHome = null,
+        SongCacheMegabytes = Math.Clamp(SongCacheMegabytes, CacheSizes[0], CacheSizes[^1]),
         Language = Clean(Language),
         Region = Clean(Region),
         UiLanguage = UiLanguage is { Length: >= 2 and <= 12 } u && u.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ? u : null,
@@ -127,6 +156,9 @@ public sealed class SettingsStore(string path)
 /// <summary>Lautstärke angleichen: laute Titel leiser, nie lauter (der Player kann über 100 % nicht hinaus).</summary>
 public static class Loudness
 {
+    /// <summary>What YouTube Music compares songs with (loudnessTargetLkfs in its player answer).</summary>
+    public const double TargetLkfs = -7;
+
     /// <summary>Faktor 0…1 für die Lautstärke; <paramref name="loudnessDb"/> positiv = lauter als der Referenzpegel.</summary>
     public static double Gain(double? loudnessDb) =>
         loudnessDb is { } db && double.IsFinite(db) ? Math.Clamp(Math.Pow(10, -db / 20), 0.05, 1) : 1;

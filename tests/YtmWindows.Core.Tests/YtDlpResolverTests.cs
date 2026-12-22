@@ -8,6 +8,8 @@ public sealed class YtDlpResolverTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), $"ytm-test-{Guid.NewGuid():N}");
     private readonly ConcurrentQueue<FakeProcess> _started = new();
+    private readonly ConcurrentQueue<FakeProcess> _workers = new();
+    private TimeSpan _workerIdle = TimeSpan.FromMinutes(1);
     private string _format = "best";
 
     public YtDlpResolverTests()
@@ -28,6 +30,13 @@ public sealed class YtDlpResolverTests : IDisposable
         var manager = new YtDlpManager(new HttpClient(), Path.Combine(_dir, "bin")) { JsRuntime = js };
         return new YtDlpResolver(manager, session, Temp, () => _format)
         {
+            MaxWorkerIdle = _workerIdle,
+            WorkerLauncher = (_, args) =>
+            {
+                var p = new FakeProcess(args, answer);
+                _workers.Enqueue(p);
+                return p;
+            },
             Launcher = (_, args) =>
             {
                 var p = new FakeProcess(args, answer);
@@ -180,6 +189,87 @@ public sealed class YtDlpResolverTests : IDisposable
         await resolver.ResolveAsync("a");
         for (var i = 0; i < 200 && Directory.GetFiles(Temp).Length > 1; i++) await Task.Delay(10);
         Assert.Equal([recent], Directory.GetFiles(Temp));
+    }
+
+    [Fact]
+    public async Task Background_songs_share_one_process()
+    {
+        var resolver = Create((_, url) => Ok(url));
+        await resolver.ResolveInBackgroundAsync("a");
+        await resolver.ResolveInBackgroundAsync("b");
+        var worker = Assert.Single(_workers);
+        Assert.Equal("https://www.youtube.com/watch?v=b", worker.Url);
+        Assert.Equal(YtDlpResolver.PluginAddressForMany, worker.Args[^1]);
+        Assert.DoesNotContain("-J", worker.Args); // prints only when all songs are done
+        Assert.Contains("secret", worker.Cookies);
+        Assert.Empty(Directory.GetFiles(Temp)); // no cookie file between the songs
+        Assert.Empty(Used); // the process waiting for a click is not touched
+    }
+
+    [Fact]
+    public async Task Background_process_is_replaced_after_a_change_and_ends_when_idle()
+    {
+        _workerIdle = TimeSpan.FromMilliseconds(200);
+        var resolver = Create((_, url) => Ok(url));
+        await resolver.ResolveInBackgroundAsync("a");
+        _format = "worst";
+        await resolver.ResolveInBackgroundAsync("b");
+        Assert.Equal(2, _workers.Count);
+        for (var i = 0; i < 200 && !_workers.All(w => w.Finished); i++) await Task.Delay(10);
+        Assert.All(_workers, w => Assert.True(w.Finished));
+        await resolver.ResolveInBackgroundAsync("c");
+        Assert.Equal(3, _workers.Count);
+    }
+
+    [Theory]
+    [InlineData(false, "node")]
+    [InlineData(true, null)]
+    public async Task No_background_without_the_short_run(bool signedIn, string? js)
+    {
+        var resolver = Create((_, url) => Ok(url), signedIn, js);
+        Assert.False(resolver.CanResolveInBackground);
+        await Assert.ThrowsAsync<StreamResolveException>(() => resolver.ResolveInBackgroundAsync("a"));
+        Assert.Empty(_workers);
+    }
+
+    [Fact]
+    public async Task Background_failure_has_no_second_attempt()
+    {
+        var resolver = Create((_, _) => Failed);
+        var ex = await Assert.ThrowsAsync<StreamResolveException>(() => resolver.ResolveInBackgroundAsync("a"));
+        Assert.Equal("blocked", ex.Message);
+        Assert.Empty(Used);
+    }
+
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public async Task Worker_answers_one_address_after_the_other()
+    {
+        // Stands in for yt-dlp with our plugin: "bad" fails, "slow" never answers, everything else is a song
+        const string script = """
+            while ($true) {
+              [Console]::Out.WriteLine('ytm-windows: ready')
+              $a = [Console]::In.ReadLine()
+              if (-not $a) { exit }
+              if ($a -eq 'slow') { Start-Sleep 60 }
+              if ($a -eq 'bad') { [Console]::Out.WriteLine('ERROR: [youtube] gone') }
+              else { [Console]::Out.WriteLine('{"id":"' + $a + '"}') }
+            }
+            """;
+        var powershell = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
+        var w = YtDlpWorker.Start(powershell, ["-NoProfile", "-Command", script]);
+        var timeout = TimeSpan.FromSeconds(30);
+        Assert.Equal("""{"id":"a"}""", (await w.RunAsync("a", timeout, default)).StdOut);
+        var failed = await w.RunAsync("bad", timeout, default);
+        Assert.Equal((1, "ERROR: [youtube] gone"), (failed.ExitCode, failed.StdErr));
+        Assert.Equal("""{"id":"b"}""", (await w.RunAsync("b", timeout, default)).StdOut);
+        Assert.False(w.HasExited);
+        await Assert.ThrowsAsync<StreamResolveException>(() => w.RunAsync("slow", TimeSpan.FromMilliseconds(300), default));
+        await w.FinishAsync();
+
+        var idle = YtDlpWorker.Start(powershell, ["-NoProfile", "-Command", script]);
+        await idle.RunAsync("a", timeout, default);
+        await idle.FinishAsync().WaitAsync(TimeSpan.FromSeconds(8)); // ends by itself once the input is closed
     }
 
     [Fact]

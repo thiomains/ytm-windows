@@ -3,6 +3,10 @@
 The app starts yt-dlp with the address "ytmwindows:". This extractor downloads the client config and the player
 script, makes sure the parsed player script is on disk (parsing takes Node about a second), and then waits for the
 real address on standard input. If yt-dlp changes and the preparation fails, the song is still resolved, only slower.
+
+With "ytmwindows:many" one process resolves one address after the other, until standard input is closed. It writes
+"ytm-windows: ready" to standard output whenever it waits for an address; errors go to standard output as well, so
+that they arrive before the next "ready".
 """
 import sys
 
@@ -10,30 +14,73 @@ from yt_dlp.extractor.common import InfoExtractor
 
 
 class YtmWindowsIE(InfoExtractor):
-    _VALID_URL = r'ytmwindows:'
+    _VALID_URL = r'ytmwindows:(?P<id>many)?'
     _CLIENT = 'tv_downgraded'
 
     def _real_extract(self, url):
         youtube = self._downloader.get_info_extractor('Youtube')
-        try:
-            self._prepare(youtube)
-        except Exception as e:
-            # The app writes lines with this prefix to its log
-            sys.stderr.write(f'ytm-windows: preparation failed: {type(e).__name__}: {e}\n')
-            sys.stderr.flush()
+        for step in (self._keep_loudness, self._prepare):
+            try:
+                step(youtube)
+            except Exception as e:
+                # The app writes lines with this prefix to its log
+                sys.stderr.write(f'ytm-windows: {step.__name__} failed: {type(e).__name__}: {e}\n')
+                sys.stderr.flush()
 
+        if self._match_id(url):
+            return self.playlist_result(self._many(youtube), 'many')
+        address = self._next_address(youtube)
+        if not address:
+            sys.exit(0)  # the app was closed or no longer needs this process
+        return self.url_result(address, 'Youtube')
+
+    def _many(self, youtube):
+        files = self._downloader._out_files
+        files.error = files.out
+        while True:
+            self._downloader.to_stdout('ytm-windows: ready')
+            address = self._next_address(youtube)
+            if not address:
+                return
+            yield self.url_result(address, 'Youtube')
+
+    def _next_address(self, youtube):
         address = sys.stdin.readline().strip()
         jar = self._downloader.cookiejar
         self._downloader.params['cookiefile'] = None  # already loaded into the jar, do not write it back at the end
-        if not address:
-            sys.exit(0)  # the app was closed or no longer needs this process
+        if address:
+            # The cookie file is written just before the address. Forget the cookies so far and sign in.
+            jar.clear()
+            if jar.filename:
+                jar.load()
+            youtube._ready = False
+        return address
 
-        # The cookie file is written just before the address. Forget the cookies of the preparation and sign in.
-        jar.clear()
-        if jar.filename:
-            jar.load()
-        youtube._ready = False
-        return self.url_result(address, 'Youtube')
+    def _keep_loudness(self, youtube):
+        """YouTube says how loud a song is in the same answer; without this the app has to ask again.
+
+        Take the absolute value (LKFS): loudnessDb compares with -14 for this client and with -7 on YouTube Music.
+        """
+        ask, extract = youtube._extract_player_response, youtube._real_extract
+        found = []
+
+        def ask_and_look(*args, **kwargs):
+            response = ask(*args, **kwargs)
+            try:
+                found.append(response['playerConfig']['audioConfig']['perceptualLoudnessDb'])
+            except (KeyError, TypeError):
+                pass
+            return response
+
+        def extract_and_add(url):
+            found.clear()
+            info = extract(url)
+            if found:
+                info['ytm_windows_lkfs'] = found[-1]
+            return info
+
+        youtube._extract_player_response = ask_and_look
+        youtube._real_extract = extract_and_add
 
     def _prepare(self, youtube):
         from yt_dlp.extractor.youtube.jsc._builtin.ejs import EJSBaseJCP

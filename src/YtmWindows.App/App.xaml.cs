@@ -111,6 +111,22 @@ public partial class App : Application
             DemoMode.Folder is { } demo ? new DemoStreamResolver(demo) : sp.GetRequiredService<YtDlpResolver>(),
             file: new StreamCacheFile(Path.Combine(DataDirectory, "streams.json")),
             key: () => sp.GetRequiredService<SettingsStore>().Current.Quality.YtDlpFormat()));
+        s.AddSingleton(sp =>
+        {
+            var settings = sp.GetRequiredService<SettingsStore>();
+            var heads = new StreamHeads(sp.GetRequiredService<HttpClient>(), Path.Combine(DataDirectory, "songs"),
+                () => settings.Current.Quality.ToString(), () => settings.Current.SongCacheMegabytes * 1024L * 1024);
+            settings.Changed += _ => Task.Run(heads.Trim);
+            return heads;
+        });
+        s.AddSingleton(sp =>
+        {
+            var settings = sp.GetRequiredService<SettingsStore>();
+            var preloader = new VisibleSongPreloader(sp.GetRequiredService<StreamUrlCache>(),
+                sp.GetRequiredService<StreamHeads>(), () => settings.Current.Preload);
+            settings.Changed += _ => preloader.Wake(); // level or quality
+            return preloader;
+        });
         s.AddSingleton<PlaybackService>();
 
         s.AddSingleton<ShellViewModel>();

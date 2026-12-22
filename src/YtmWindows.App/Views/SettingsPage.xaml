@@ -67,12 +67,32 @@
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <ToggleSwitch x:Uid="PrefetchSetting" x:Name="PrefetchSwitch"
-                                  Toggled="Prefetch_Toggled" />
-                    <TextBlock x:Uid="PrefetchHint"
-                               FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="3" />
-                </StackPanel>
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Uid="PreloadSetting" />
+                        <TextBlock x:Name="PreloadHint" FontSize="12" TextWrapping="Wrap"
+                                   Style="{StaticResource SecondaryTextStyle}" MaxLines="4" />
+                    </StackPanel>
+                    <ComboBox x:Uid="PreloadComboBox" x:Name="PreloadBox" Grid.Column="1" Width="200" SelectionChanged="Preload_Changed" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Uid="SongCacheSetting" />
+                        <TextBlock x:Name="SongCacheHint" FontSize="12" TextWrapping="Wrap"
+                                   Style="{StaticResource SecondaryTextStyle}" MaxLines="4" />
+                    </StackPanel>
+                    <ComboBox x:Uid="SongCacheComboBox" x:Name="SongCacheBox" Grid.Column="1" Width="200" SelectionChanged="SongCache_Changed" />
+                </Grid>
             </Border>
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>

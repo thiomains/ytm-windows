@@ -45,6 +45,9 @@ public abstract class TileViewModel : ObservableObject
     /// <summary>The hover play button makes sense (user profiles have no mix to play).</summary>
     public virtual bool CanPlay => !(IsArtist && Subtitle.StartsWith("Profil"));
 
+    /// <summary>Song to prepare while this is on screen; null for everything that is not one playable song.</summary>
+    public virtual string? PreloadId => null;
+
     /// <summary>Name der Kachel für Screenreader (sonst der Typname).</summary>
     public override string ToString() => string.IsNullOrEmpty(Subtitle) ? Title : $"{Title}, {Subtitle}";
 }
@@ -138,6 +141,7 @@ public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
 
     /// <summary>Video id of a song entry, for the thumbs in its row.</summary>
     public string? VideoId => Song?.VideoId;
+    public override string? PreloadId => Song.PreloadId();
 
     private LikeStatus _like;
 
@@ -179,6 +183,7 @@ public sealed partial class TrackItemViewModel(Track track, int number) : Observ
     public Action? RemoveFromHistory { get; set; }
     public string Title => Track.Title;
     public string Artists => Track.ArtistsText;
+    public string? PreloadId => Track.PreloadId();
     public string Album => Track.Album?.Name ?? "";
 
     /// <summary>Name der Zeile für Screenreader (sonst der Typname).</summary>
@@ -385,7 +390,7 @@ public sealed partial class LibraryViewModel(YouTubeMusicApi api) : ObservableOb
 /// Startseite: Stimmungs-Chips und Regale aus FEmusic_home, weitere Regale seitenweise beim Scrollen.
 /// Lebt so lange wie die (zwischengespeicherte) HomePage: Zurück und Seitenleiste laden nicht neu.
 /// </summary>
-public sealed partial class HomeViewModel(YouTubeMusicApi api, StreamUrlCache streams, SettingsStore settings) : ObservableObject
+public sealed partial class HomeViewModel(YouTubeMusicApi api) : ObservableObject
 {
     private CancellationTokenSource? _cts;
     private string? _chipParams;
@@ -438,23 +443,10 @@ public sealed partial class HomeViewModel(YouTubeMusicApi api, StreamUrlCache st
             foreach (var shelf in page.Shelves) Shelves.Add(shelf);
             _continuation = page.Continuation;
             IsEmpty = Shelves.Count == 0;
-            PrefetchFirstSongs(page.Shelves, cts.Token);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { Error = Ui.ErrorText(ex); }
         finally { if (!cts.IsCancellationRequested) IsLoading = false; }
-    }
-
-    /// <summary>
-    /// Die ersten Titel der Startseite im Hintergrund auflösen (yt-dlp braucht gut 0,5 s je Titel): ein Klick darauf
-    /// startet dann sofort. Nacheinander, damit die CPU nicht blockiert; gemerkte Adressen kosten nichts.
-    /// </summary>
-    private void PrefetchFirstSongs(IEnumerable<Shelf> shelves, CancellationToken ct)
-    {
-        if (!settings.Current.PrefetchHome) return;
-        var ids = shelves.SelectMany(s => s.Items).OfType<SongItem>().Select(s => s.Track.VideoId)
-            .Where(id => !string.IsNullOrEmpty(id)).Distinct().Take(3).ToList();
-        if (ids.Count > 0) _ = streams.PrefetchSequentialAsync(ids, ct);
     }
 
     /// <summary>
@@ -797,6 +789,7 @@ public sealed class TopResultViewModel(TopResult top)
         top.Buttons.Select((b, i) => new TopResultButtonViewModel(b, i == 0)).ToList();
     public Shelf? ItemsShelf { get; } = top.Items.Count == 0 ? null : new Shelf(top.ItemsTitle, null, ShelfLayout.List, top.Items);
     public bool HasItems => ItemsShelf is not null;
+    public string? PreloadId { get; } = (top.Target as SongItem)?.Track.PreloadId();
 }
 
 /// <summary>

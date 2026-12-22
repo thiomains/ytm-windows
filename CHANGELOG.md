@@ -7,8 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Songs you can see are loaded ahead on every page, not just the first three on the home page, and start at once
+  (0.1 to 0.2 seconds). The song under the mouse pointer comes first. *Preload visible songs* in the settings sets how
+  much: off, low, medium (default) or high. It replaces the switch for the home page; if that was off, it stays off.
+  When YouTube asks for fewer requests, preloading pauses for an hour.
+- The first 512 KB of loaded and played songs (about 14 seconds) stay on disk. Such a song starts at once even days
+  later, while its new stream address is still being fetched. They use up to 1 GB, adjustable from 256 MB to 5 GB.
+
 ### Changed
 
+- The loudness for volume normalisation comes with the stream address, which saves one request per song.
 - Songs that are not prepared yet start in less than a second instead of 5 to 6 (signed in): the app asks YouTube only
   for what it needs, and a waiting yt-dlp process has loaded everything else before the click. If the short way
   fails, the previous one takes over. The waiting process uses about 60 MB of memory.
@@ -18,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Temporary cookie files that stayed behind when the app was closed while a song was loading are deleted at the next
   start.
+- The start view setting shows *Home* instead of the internal name *Home.Text*.
 
 ## [0.2.3] - 2026-12-22
 

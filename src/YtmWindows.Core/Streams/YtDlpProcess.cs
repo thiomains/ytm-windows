@@ -36,14 +36,23 @@ internal sealed class YtDlpProcess : IYtDlpProcess
         _stderr = process.StandardError.ReadToEndAsync(); // from the start, so a full pipe never blocks yt-dlp
     }
 
-    public static YtDlpProcess Start(string exe, IEnumerable<string> args)
+    public static YtDlpProcess Start(string exe, IEnumerable<string> args) => new(StartWaiting(exe, args));
+
+    /// <summary>Starts yt-dlp with a standard input for addresses.</summary>
+    internal static Process StartWaiting(string exe, IEnumerable<string> args)
     {
         var psi = ProcessRunner.StartInfo(exe, args);
         psi.RedirectStandardInput = true;
         psi.StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
         // A waiting process must not lock the app folder, an update replaces it
         psi.WorkingDirectory = Path.GetDirectoryName(exe) ?? "";
-        return new YtDlpProcess(Process.Start(psi) ?? throw new StreamResolveException("Could not start yt-dlp."));
+        return Process.Start(psi) ?? throw new StreamResolveException("Could not start yt-dlp.");
+    }
+
+    internal static void LogPluginMessages(string stderr)
+    {
+        foreach (var line in stderr.Split('\n').Where(l => l.StartsWith(PluginPrefix, StringComparison.Ordinal)))
+            Log.Info($"yt-dlp plugin: {line[PluginPrefix.Length..].Trim()}");
     }
 
     public bool HasExited => _process.HasExited;
@@ -84,9 +93,7 @@ internal sealed class YtDlpProcess : IYtDlpProcess
             if (!_handedOver) _process.StandardInput.Close();
             using var cts = new CancellationTokenSource(ExitTimeout);
             await _process.WaitForExitAsync(cts.Token).ConfigureAwait(false);
-            var stderr = await _stderr.WaitAsync(cts.Token).ConfigureAwait(false);
-            foreach (var line in stderr.Split('\n').Where(l => l.StartsWith(PluginPrefix, StringComparison.Ordinal)))
-                Log.Info($"yt-dlp plugin: {line[PluginPrefix.Length..].Trim()}");
+            LogPluginMessages(await _stderr.WaitAsync(cts.Token).ConfigureAwait(false));
         }
         catch (OperationCanceledException) { Kill(); }
         catch (IOException) { } // already gone

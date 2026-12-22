@@ -60,7 +60,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <!-- Card: picture, large name, type and the pills of the web (shuffle/mix or play) -->
-                        <Border CornerRadius="8" Padding="20" VerticalAlignment="Top" ContextRequested="TopCard_ContextRequested"
+                        <Border h:Preload.Song="{x:Bind VM.Top.PreloadId, Mode=OneWay}" CornerRadius="8" Padding="20" VerticalAlignment="Top" ContextRequested="TopCard_ContextRequested"
                                 Background="{StaticResource YtmFill10Brush}">
                             <StackPanel Spacing="4">
                                 <Button Style="{StaticResource FlatButtonStyle}" Padding="0" Click="TopTarget_Click"

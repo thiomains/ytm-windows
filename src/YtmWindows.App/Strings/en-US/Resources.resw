@@ -25,7 +25,7 @@
   <data name="BackTip.ToolTipService.ToolTip" xml:space="preserve"><value>Back (Alt+Left)</value></data>
   <data name="BackToApp.AutomationProperties.Name" xml:space="preserve"><value>Back to app</value></data>
   <data name="BackToApp.ToolTipService.ToolTip" xml:space="preserve"><value>Back to app</value></data>
-  <data name="CacheHint.Text" xml:space="preserve"><value>Remembered stream addresses, temporary files and debugging dumps. Your sign-in and settings are kept.</value></data>
+  <data name="CacheHint.Text" xml:space="preserve"><value>Remembered stream addresses, saved beginnings of songs, temporary files and debugging dumps. Your sign-in and settings are kept.</value></data>
   <data name="CancelSignIn.ToolTipService.ToolTip" xml:space="preserve"><value>Cancel</value></data>
   <data name="ChooseCountry" xml:space="preserve"><value>Choose country</value></data>
   <data name="Clear.Content" xml:space="preserve"><value>Clear</value></data>
@@ -170,10 +170,16 @@
   <data name="Trend_Same" xml:space="preserve"><value>Unchanged</value></data>
   <data name="Playlists.Content" xml:space="preserve"><value>Playlists</value></data>
   <data name="Position.AutomationProperties.Name" xml:space="preserve"><value>Position</value></data>
-  <data name="PrefetchHint.Text" xml:space="preserve"><value>The first songs are prepared while the page opens and then start instantly. Costs a little background processing.</value></data>
-  <data name="PrefetchSetting.Header" xml:space="preserve"><value>Preload songs from the home page</value></data>
-  <data name="PrefetchSetting.OffContent" xml:space="preserve"><value>Off</value></data>
-  <data name="PrefetchSetting.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="Preload.High" xml:space="preserve"><value>High</value></data>
+  <data name="Preload.HighHint" xml:space="preserve"><value>Everything on screen, up to 600 songs an hour. More load for your PC and more requests with your account.</value></data>
+  <data name="Preload.Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Preload.LowHint" xml:space="preserve"><value>The first 5 songs on screen and the one under the mouse, up to 60 an hour.</value></data>
+  <data name="Preload.Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Preload.MediumHint" xml:space="preserve"><value>The first 20 songs on screen and the one under the mouse, up to 200 an hour.</value></data>
+  <data name="Preload.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Preload.OffHint" xml:space="preserve"><value>Songs are only loaded when you click them, which takes just under a second.</value></data>
+  <data name="PreloadSetting.Text" xml:space="preserve"><value>Preload visible songs</value></data>
+  <data name="PreloadComboBox.AutomationProperties.Name" xml:space="preserve"><value>Preload visible songs</value></data>
   <data name="Previous.AutomationProperties.Name" xml:space="preserve"><value>Previous</value></data>
   <data name="Previous.ToolTipService.ToolTip" xml:space="preserve"><value>Previous</value></data>
   <data name="PreviousPage.ToolTipService.ToolTip" xml:space="preserve"><value>Previous</value></data>
@@ -265,12 +271,15 @@
   <data name="Shortcuts.Title" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="ShowAll.Text" xml:space="preserve"><value>Show all</value></data>
   <data name="ShuffleMix.Text" xml:space="preserve"><value>Shuffled mix</value></data>
+  <data name="SongCacheComboBox.AutomationProperties.Name" xml:space="preserve"><value>Disk space for song beginnings</value></data>
+  <data name="SongCacheSetting.Text" xml:space="preserve"><value>Disk space for song beginnings</value></data>
   <data name="ShuffleTip.ToolTipService.ToolTip" xml:space="preserve"><value>Shuffle (S)</value></data>
   <data name="SideBarToggle.AutomationProperties.Name" xml:space="preserve"><value>Expand or collapse side bar</value></data>
   <data name="SideBarToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Expand or collapse side bar</value></data>
   <data name="SignInStatus.Text" xml:space="preserve"><value>Sign in to Google</value></data>
   <data name="SignInWithGoogle.Text" xml:space="preserve"><value>Sign in with Google</value></data>
   <data name="SignOut.Content" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Settings_SongCache" xml:space="preserve"><value>The first seconds of songs stay on disk, so that they start at once even days later. In use: {0:0} MB.</value></data>
   <data name="Settings_Version" xml:space="preserve"><value>YTM for Windows {0}</value></data>
   <data name="SourceLink.Content" xml:space="preserve"><value>Source code and issues on GitHub</value></data>
   <data name="Uninstall_Title" xml:space="preserve"><value>Uninstall YTM for Windows</value></data>

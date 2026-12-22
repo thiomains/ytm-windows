@@ -58,7 +58,7 @@
             <ListView.ItemTemplate>
                 <!-- Album rows: number; playlist rows: cover. Hover shows ▶ there and the thumbs and menu on the right. -->
                 <DataTemplate x:DataType="vm:TrackItemViewModel">
-                    <Grid ColumnSpacing="16" Opacity="{x:Bind RowOpacity}" Background="Transparent"
+                    <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="16" Opacity="{x:Bind RowOpacity}" Background="Transparent"
                           PointerEntered="Row_PointerEntered" PointerExited="Row_PointerExited"
                           PointerCanceled="Row_PointerExited">
                         <Grid.ColumnDefinitions>
