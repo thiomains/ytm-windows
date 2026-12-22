@@ -54,7 +54,7 @@ The app follows the dark look of the YouTube Music website, built with native Wi
 - Tiles that show play and menu buttons on hover, song rows with thumbs and a menu, and moving bars
   on the song that is playing
 - A now-playing page that slides up from the player bar, with up next, lyrics and related songs
-- Lyrics that glide from line to line, with a red marker that fills up like the progress line
+- Lyrics that glide from line to line
 - Grey placeholders while a page loads, soft fades instead of sliding pages
 - Roboto for text and Outfit for headings, both under the SIL Open Font License and shipped with
   the app (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md))

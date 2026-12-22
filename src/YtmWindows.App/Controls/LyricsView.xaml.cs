@@ -20,9 +20,8 @@ using VirtualKey = Windows.System.VirtualKey;
 namespace YtmWindows.App.Controls;
 
 /// <summary>
-/// Lyrics of the current song. Synced ones follow it: the line being sung is white and rests at a fixed height, a marker
-/// beside it, in the colours of the player's progress line, fills up until the next one. The other lines are dimmed.
-/// A click on a line jumps there.
+/// Lyrics of the current song. Synced ones follow it: the line being sung is white and rests at a fixed height, the
+/// other lines are dimmed. A click on a line jumps there.
 /// Everything that moves is a composition animation, so it stays smooth while the UI thread is busy.
 /// Loads only while <see cref="IsActive"/> is set.
 /// </summary>
@@ -32,12 +31,10 @@ public sealed partial class LyricsView : UserControl
     private const double Anchor = 0.36;
     /// <summary>Seconds a line lights up early, so that it is fully there when it is sung.</summary>
     private const double Lead = 0.2;
-    private const float MarkerWidth = 3, MarkerLeft = 18;
     /// <summary>Milliseconds the view is left alone after the user has scrolled.</summary>
     private const int BrowseTime = 4000;
     private static readonly TimeSpan Glide = TimeSpan.FromMilliseconds(650);
     private static readonly TimeSpan Hover = TimeSpan.FromMilliseconds(150);
-    private static readonly TimeSpan FillFade = TimeSpan.FromMilliseconds(200);
 
     private sealed class Line(LyricsLine source, Button button, FrameworkElement content, PlayingBars? bars)
     {
@@ -51,11 +48,7 @@ public sealed partial class LyricsView : UserControl
         public float Center;
         public float Opacity = -1; // last target
         public bool Hovered;
-        public float MarkerHeight => Math.Max(20, content.ActualSize.Y - 6);
     }
-
-    /// <summary>One of the bars that make up the marker.</summary>
-    private sealed record Bar(ShapeVisual Visual, CompositionRoundedRectangleGeometry Shape);
 
     private readonly PlaybackService _playback = App.Services.GetRequiredService<PlaybackService>();
     private readonly TrackPages _pages = App.Services.GetRequiredService<TrackPages>();
@@ -73,44 +66,24 @@ public sealed partial class LyricsView : UserControl
     private int _current = -1;
     private bool _measureQueued, _measured;
     private bool _entered; // the lines have appeared; before, everything jumps into place
-    private bool _marked; // the marker is at the current line
-    private bool _refill; // the marker has just come to a line, so its filling starts anew
-    private float _filled; // share of the marker that is filled
-    private bool _jumping, _seeking; // by a click on a line; in any other way, which hides the marker
     private bool _browsing, _pressed;
     private long _followAfter; // TickCount64 until which the user's own scrolling is left alone
     private bool _scrollPending;
     private TimeSpan _glide = Glide;
     private readonly DispatcherQueueTimer _nextLine; // fires exactly when the next line starts
-    private readonly DispatcherQueueTimer _seekRest; // brings the marker back after seeking
     private readonly DispatcherQueueTimer _ringDelay;
 
     private readonly Compositor _compositor = CompositionTarget.GetCompositorForCurrentThread();
-    private readonly CompositionEasingFunction _ease, _linear;
-    private readonly ContainerVisual _marker;
-    private readonly Bar _track;
-    private Bar _fill, _oldFill; // the filling of the line before fades out while the new one starts
+    private readonly CompositionEasingFunction _ease;
 
     public LyricsView()
     {
         InitializeComponent();
         _ease = _compositor.CreateCubicBezierEasingFunction(new Vector2(0.3f, 0), new Vector2(0.1f, 1));
-        _linear = _compositor.CreateLinearEasingFunction();
-
-        _marker = _compositor.CreateContainerVisual();
-        _marker.Opacity = 0;
-        _track = AddBar("YtmFill20Color");
-        _oldFill = AddBar("YtmRedColor");
-        _fill = AddBar("YtmRedColor");
-        ElementCompositionPreview.SetElementChildVisual(MarkerHost, _marker);
 
         _nextLine = DispatcherQueue.CreateTimer();
         _nextLine.IsRepeating = false;
         _nextLine.Tick += (_, _) => Follow();
-        _seekRest = DispatcherQueue.CreateTimer();
-        _seekRest.IsRepeating = false;
-        _seekRest.Interval = TimeSpan.FromMilliseconds(450);
-        _seekRest.Tick += (_, _) => EndSeeking();
         // Most answers are there before anyone could tell that a ring was turning
         _ringDelay = DispatcherQueue.CreateTimer();
         _ringDelay.IsRepeating = false;
@@ -120,13 +93,11 @@ public sealed partial class LyricsView : UserControl
         Loaded += (_, _) =>
         {
             _playback.PropertyChanged += OnPlaybackChanged;
-            _playback.Seeking += OnSeeking;
             _settings.Changed += OnSettingsChanged;
         };
         Unloaded += (_, _) =>
         {
             _playback.PropertyChanged -= OnPlaybackChanged;
-            _playback.Seeking -= OnSeeking;
             _settings.Changed -= OnSettingsChanged;
         };
         Scroller.SizeChanged += (_, _) => FitToView();
@@ -146,12 +117,10 @@ public sealed partial class LyricsView : UserControl
             if (!value)
             {
                 _nextLine.Stop();
-                _seekRest.Stop();
                 return;
             }
             Fade.In(this);
-            _browsing = _pressed = _entered = _seeking = false;
-            HideMarker();
+            _browsing = _pressed = _entered = false;
             Refresh();
             QueueMeasure();
         }
@@ -163,7 +132,6 @@ public sealed partial class LyricsView : UserControl
         _active = false;
         _request++;
         _nextLine.Stop();
-        _seekRest.Stop();
         _ringDelay.Stop();
     }
 
@@ -266,7 +234,6 @@ public sealed partial class LyricsView : UserControl
         // The song scrolls synced lyrics; wheel, touch, keys and clicks on lines work without a bar
         Scroller.VerticalScrollBarVisibility = _synced is not null ? ScrollingScrollBarVisibility.Hidden : ScrollingScrollBarVisibility.Auto;
         Source.Text = _synced is not null ? Loc.Get("Queue_LyricsFromLrcLib") : lyrics?.Source ?? "";
-        HideMarker();
         Scroller.ScrollTo(0, 0, new ScrollingScrollOptions(ScrollingAnimationMode.Disabled));
         FitToView();
         if (_synced is null && lyrics is not null) Fade.In(PlainText);
@@ -323,7 +290,7 @@ public sealed partial class LyricsView : UserControl
         if (_synced is not null)
         {
             Lines.Margin = new Thickness(0, Math.Max(0, height * Anchor - size), 0, 0);
-            Source.Margin = new Thickness(32, 28, 24, Math.Max(28, height * (1 - Anchor) - 80));
+            Source.Margin = new Thickness(20, 28, 24, Math.Max(28, height * (1 - Anchor) - 80));
             QueueMeasure();
             return;
         }
@@ -354,7 +321,6 @@ public sealed partial class LyricsView : UserControl
         }
         _measured = _scrollPending = true;
         _glide = TimeSpan.Zero; // another size: everything moves along at once
-        if (_marked) PlaceMarker(TimeSpan.Zero);
         Follow();
     }
 
@@ -388,10 +354,7 @@ public sealed partial class LyricsView : UserControl
             _scrollPending = true;
             if (entering) Enter();
             else foreach (var line in _lines) Dim(line, _glide);
-            MoveMarker();
         }
-        else if (!_marked) MoveMarker(); // seeking is over
-        ShowProgress(position, end);
 
         if (_scrollPending && !_browsing)
         {
@@ -459,9 +422,7 @@ public sealed partial class LyricsView : UserControl
         _browsing = _pressed = false;
         _scrollPending = true;
         foreach (var other in _lines) Dim(other, Glide);
-        _jumping = true; // the marker glides along
         _playback.Seek(line.Start);
-        _jumping = false;
         Follow();
     }
 
@@ -504,96 +465,6 @@ public sealed partial class LyricsView : UserControl
         foreach (var line in _lines) Dim(line, Hover);
     }
 
-    // ---------- Marker ----------
-
-    private Bar AddBar(string color)
-    {
-        var bar = new Bar(_compositor.CreateShapeVisual(), _compositor.CreateRoundedRectangleGeometry());
-        bar.Shape.CornerRadius = new Vector2(MarkerWidth / 2);
-        var shape = _compositor.CreateSpriteShape(bar.Shape);
-        shape.FillBrush = _compositor.CreateColorBrush((Color)Application.Current.Resources[color]);
-        bar.Visual.Shapes.Add(shape);
-        bar.Visual.Size = new Vector2(MarkerWidth, 600);
-        _marker.Children.InsertAtTop(bar.Visual);
-        return bar;
-    }
-
-    /// <summary>
-    /// The marker glides to the current line, as fast as the text scrolls. What it was filled with fades out on the way
-    /// while it starts to fill up anew.
-    /// </summary>
-    private void MoveMarker()
-    {
-        if (_current < 0 || _seeking)
-        {
-            if (_marked) Set(_marker, "Opacity", 0f, Hover);
-            _marked = false;
-            return;
-        }
-        _refill = true;
-        if (_marked)
-        {
-            (_fill, _oldFill) = (_oldFill, _fill);
-            Set(_fill.Visual, "Opacity", 1f, TimeSpan.Zero);
-            Set(_oldFill.Visual, "Opacity", 0f, _glide / 2 < FillFade ? _glide / 2 : FillFade); // quick lines, quick fade
-            Set(_oldFill.Shape, "Size", new Vector2(MarkerWidth, _lines[_current].MarkerHeight * _filled), _glide); // like the track
-            PlaceMarker(_glide);
-            return;
-        }
-        // Coming from nowhere it appears in place
-        _marked = true;
-        Set(_oldFill.Visual, "Opacity", 0f, TimeSpan.Zero);
-        PlaceMarker(TimeSpan.Zero);
-        Set(_marker, "Opacity", 1f, Hover);
-    }
-
-    private void PlaceMarker(TimeSpan duration)
-    {
-        var line = _lines[_current];
-        Set(_marker, "Offset", new Vector3(MarkerLeft, line.Center - line.MarkerHeight / 2, 0), duration);
-        Set(_track.Shape, "Size", new Vector2(MarkerWidth, line.MarkerHeight), duration);
-    }
-
-    private void HideMarker()
-    {
-        _marked = false;
-        Set(_marker, "Opacity", 0f, TimeSpan.Zero);
-    }
-
-    /// <summary>Seeking several times in a row would make the marker dart around: it hides until that is over.</summary>
-    private void OnSeeking()
-    {
-        if (!_active || _jumping) return;
-        _seeking = true;
-        MoveMarker();
-        _seekRest.Stop();
-        _seekRest.Start();
-    }
-
-    private void EndSeeking()
-    {
-        _seeking = false;
-        Follow();
-    }
-
-    /// <summary>
-    /// The marker fills up from the moment the line lights up until the next one does. Aims a moment ahead, so that it
-    /// runs evenly between two reports.
-    /// </summary>
-    private void ShowProgress(double position, double end)
-    {
-        if (!_marked) return;
-        var line = _lines[_current];
-        float ShareAt(double time) => end > line.Start ? (float)Math.Clamp((time + Lead - line.Start) / (end - line.Start), 0, 1) : 1;
-        var fill = _compositor.CreateVector2KeyFrameAnimation();
-        if (_refill) fill.InsertKeyFrame(0, new Vector2(MarkerWidth, line.MarkerHeight * ShareAt(position)));
-        _refill = false;
-        _filled = ShareAt(_playback.IsPlaying ? position + 0.25 : position);
-        fill.InsertKeyFrame(1, new Vector2(MarkerWidth, line.MarkerHeight * _filled), _linear);
-        fill.Duration = TimeSpan.FromMilliseconds(260);
-        _fill.Shape.StartAnimation("Size", fill);
-    }
-
     // ---------- Composition helpers ----------
 
     // Without a first key frame an animation starts at the present value, also in the middle of another one
@@ -603,20 +474,6 @@ public sealed partial class LyricsView : UserControl
         var animation = _compositor.CreateScalarKeyFrameAnimation();
         animation.InsertKeyFrame(1, value, _ease);
         Start(target, property, animation, duration, delay);
-    }
-
-    private void Set(CompositionObject target, string property, Vector2 value, TimeSpan duration)
-    {
-        var animation = _compositor.CreateVector2KeyFrameAnimation();
-        animation.InsertKeyFrame(1, value, _ease);
-        Start(target, property, animation, duration);
-    }
-
-    private void Set(CompositionObject target, string property, Vector3 value, TimeSpan duration)
-    {
-        var animation = _compositor.CreateVector3KeyFrameAnimation();
-        animation.InsertKeyFrame(1, value, _ease);
-        Start(target, property, animation, duration);
     }
 
     private void Start(CompositionObject target, string property, KeyFrameAnimation animation, TimeSpan duration, TimeSpan delay = default)

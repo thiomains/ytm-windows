@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The red bar beside the current line of synced lyrics. The white line alone shows where the song is.
+
 ## [0.3.0] - 2026-12-22
 
 ### Added

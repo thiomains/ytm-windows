@@ -54,14 +54,11 @@
 - LRCLIB answers are kept in memory for the last 20 songs only, never on disk.
 - A pause of at least four seconds, also before the first line, is a line with an empty text (`LrcParser`).
 - `Controls/LyricsView` shows both kinds. Everything that moves there is a composition animation, so it stays smooth
-  while the UI thread is busy: line opacity, the marker beside the current line, the fade towards the edges (an
-  expression on the scroll position) and the scrolling itself (`ScrollAnimationStarting`).
+  while the UI thread is busy: line opacity, the fade towards the edges (an expression on the scroll
+  position) and the scrolling itself (`ScrollAnimationStarting`).
   Lines have a template without visual states or transitions (see the first pitfall below).
 - It follows `PlaybackService.PositionSeconds` (four times a second) plus a one-shot timer that fires exactly when the
   next line starts. Lines light up 0.2 seconds early. Quick lines shorten all animations (`_glide`).
-- The marker glides to a new line; its filling exists twice, so the old one can fade out while the new one starts.
-- `PlaybackService.Seeking` hides the marker until 450 ms after the last jump, so it does not dart around while the user
-  seeks several times in a row. A click on a line lets it glide there instead.
 - After the user scrolls, the view is left alone for four seconds. With Windows animations off nothing moves.
 
 ## Installer and updates

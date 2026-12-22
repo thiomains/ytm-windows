@@ -450,12 +450,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _ = LoadCurrentAsync(autoplay: true);
     }
 
-    /// <summary>Raised before the position jumps.</summary>
-    public event Action? Seeking;
-
     public void Seek(double seconds)
     {
-        Seeking?.Invoke();
         _player.PlaybackSession.Position = TimeSpan.FromSeconds(Math.Max(0, seconds));
         PositionSeconds = seconds;
     }
