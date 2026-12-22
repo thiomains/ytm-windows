@@ -1,0 +1,213 @@
+using System.Collections.Concurrent;
+using YtmWindows.Core.Auth;
+using YtmWindows.Core.Streams;
+
+namespace YtmWindows.Core.Tests;
+
+public sealed class YtDlpResolverTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), $"ytm-test-{Guid.NewGuid():N}");
+    private readonly ConcurrentQueue<FakeProcess> _started = new();
+    private string _format = "best";
+
+    public YtDlpResolverTests()
+    {
+        Directory.CreateDirectory(Path.Combine(_dir, "bin"));
+        File.WriteAllText(Path.Combine(_dir, "bin", "yt-dlp.exe"), "");
+        File.WriteAllText(Path.Combine(_dir, "bin", "yt-dlp.lastcheck"), ""); // no update check
+    }
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    private string Temp => Path.Combine(_dir, "tmp");
+
+    private YtDlpResolver Create(Func<FakeProcess, string, ProcessRunner.Result> answer, bool signedIn = true, string? js = "node")
+    {
+        var session = new SessionService(new MemoryStore());
+        if (signedIn) session.SignIn(CookieSession.FromCookieHeader("SAPISID=secret"));
+        var manager = new YtDlpManager(new HttpClient(), Path.Combine(_dir, "bin")) { JsRuntime = js };
+        return new YtDlpResolver(manager, session, Temp, () => _format)
+        {
+            Launcher = (_, args) =>
+            {
+                var p = new FakeProcess(args, answer);
+                _started.Enqueue(p);
+                return p;
+            },
+        };
+    }
+
+    private static ProcessRunner.Result Ok(string url) =>
+        new(0, $$"""{"url":"https://x.googlevideo.com/videoplayback?expire=1800000000&clen=5&from={{Uri.EscapeDataString(url)}}","ext":"webm"}""", "");
+
+    private static readonly ProcessRunner.Result Failed = new(1, "", "ERROR: blocked");
+
+    private FakeProcess[] Used => [.. _started.Where(p => p.Url is not null)];
+
+    private async Task WaitForSpareAsync()
+    {
+        for (var i = 0; i < 200 && !_started.Any(p => p.Url is null && !p.Finished); i++) await Task.Delay(10);
+        Assert.Single(_started, p => p.Url is null && !p.Finished);
+        await Task.Delay(20); // the resolver stores it right after the start
+    }
+
+    [Fact]
+    public async Task Signed_in_uses_the_short_run_first()
+    {
+        await Create((_, url) => Ok(url)).ResolveAsync("a");
+        var run = Assert.Single(Used);
+        Assert.Contains(YtDlpResolver.FastArguments, run.Args);
+        Assert.Equal("https://www.youtube.com/watch?v=a", run.Url);
+        Assert.Contains("secret", run.Cookies);
+    }
+
+    [Fact]
+    public async Task Falls_back_to_the_full_run_and_then_without_cookies()
+    {
+        await Create((p, url) => p.HasCookies ? Failed : Ok(url)).ResolveAsync("a");
+        Assert.Equal(["https://www.youtube.com/watch?v=a", "https://music.youtube.com/watch?v=a", "https://music.youtube.com/watch?v=a"],
+            Used.Select(p => p.Url));
+        Assert.Equal([true, false, false], Used.Select(p => p.IsFast));
+        Assert.Equal([true, true, false], Used.Select(p => p.HasCookies));
+    }
+
+    [Theory]
+    [InlineData(false, "node", 1)]
+    [InlineData(true, null, 2)]
+    public async Task No_short_run_without_sign_in_or_js_runtime(bool signedIn, string? js, int runs)
+    {
+        var resolver = Create((_, _) => Failed, signedIn, js);
+        var ex = await Assert.ThrowsAsync<StreamResolveException>(() => resolver.ResolveAsync("a"));
+        Assert.Equal("blocked", ex.Message);
+        Assert.Equal(runs, Used.Length);
+        Assert.DoesNotContain(Used, p => p.IsFast);
+    }
+
+    [Fact]
+    public async Task Next_song_uses_the_waiting_process()
+    {
+        var resolver = Create((_, url) => Ok(url));
+        await resolver.WarmUpAsync();
+        await WaitForSpareAsync();
+        var waiting = _started.Single();
+        await resolver.ResolveAsync("a");
+        Assert.Equal("https://www.youtube.com/watch?v=a", waiting.Url);
+        await WaitForSpareAsync(); // and the next one is ready again
+    }
+
+    [Fact]
+    public async Task A_waiting_process_for_another_quality_is_not_used()
+    {
+        var resolver = Create((_, url) => Ok(url));
+        await resolver.WarmUpAsync();
+        await WaitForSpareAsync();
+        var waiting = _started.Single();
+        _format = "worst";
+        await resolver.ResolveAsync("a");
+        Assert.Null(waiting.Url);
+        Assert.Contains("worst", Assert.Single(Used).Args);
+        await WaitForSpareAsync();
+        Assert.True(waiting.Finished);
+    }
+
+    [Fact]
+    public async Task A_waiting_process_that_ended_is_not_used()
+    {
+        var resolver = Create((_, url) => Ok(url));
+        await resolver.WarmUpAsync();
+        await WaitForSpareAsync();
+        var waiting = _started.Single();
+        waiting.HasExited = true;
+        await resolver.ResolveAsync("a");
+        Assert.Null(waiting.Url);
+    }
+
+    [Fact]
+    public async Task Short_run_pauses_after_repeated_failures_and_comes_back()
+    {
+        var resolver = Create((p, url) => p.IsFast ? Failed : Ok(url));
+        for (var i = 0; i < YtDlpResolver.MaxFastFailures; i++) await resolver.ResolveAsync($"fail{i}");
+        Assert.Equal(YtDlpResolver.MaxFastFailures, Used.Count(p => p.IsFast));
+        for (var i = 0; i < YtDlpResolver.SongsWithoutFast; i++) await resolver.ResolveAsync($"full{i}");
+        Assert.Equal(YtDlpResolver.MaxFastFailures, Used.Count(p => p.IsFast));
+        await resolver.ResolveAsync("again");
+        Assert.Equal(YtDlpResolver.MaxFastFailures + 1, Used.Count(p => p.IsFast));
+    }
+
+    [Fact]
+    public async Task Songs_that_cannot_be_played_do_not_pause_the_short_run()
+    {
+        var resolver = Create((_, _) => Failed);
+        for (var i = 0; i < YtDlpResolver.MaxFastFailures + 1; i++)
+            await Assert.ThrowsAsync<StreamResolveException>(() => resolver.ResolveAsync($"x{i}"));
+        Assert.Equal(YtDlpResolver.MaxFastFailures + 1, Used.Count(p => p.IsFast));
+    }
+
+    [Fact]
+    public async Task Cookie_files_are_deleted_also_old_ones()
+    {
+        Directory.CreateDirectory(Temp);
+        var old = Path.Combine(Temp, "cookies-old.txt");
+        var recent = Path.Combine(Temp, "cookies-recent.txt"); // may belong to a second app window
+        File.WriteAllText(old, "x");
+        File.WriteAllText(recent, "x");
+        File.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddHours(-1));
+        var resolver = Create((_, url) => Ok(url));
+        await resolver.WarmUpAsync();
+        await resolver.ResolveAsync("a");
+        for (var i = 0; i < 200 && Directory.GetFiles(Temp).Length > 1; i++) await Task.Delay(10);
+        Assert.Equal([recent], Directory.GetFiles(Temp));
+    }
+
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public async Task Process_gets_the_address_over_standard_input()
+    {
+        // findstr "^" repeats what it reads, like yt-dlp it ends when the input is closed
+        var findstr = Path.Combine(Environment.SystemDirectory, "findstr.exe");
+        var p = YtDlpProcess.Start(findstr, ["^"]);
+        Assert.False(p.HasExited);
+        var r = await p.RunAsync("https://example.com/a", TimeSpan.FromSeconds(10), CancellationToken.None);
+        Assert.Equal("https://example.com/a", r.StdOut);
+        await p.FinishAsync();
+    }
+
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public async Task Process_without_an_address_ends_by_itself()
+    {
+        var p = YtDlpProcess.Start(Path.Combine(Environment.SystemDirectory, "findstr.exe"), ["^"]);
+        await p.FinishAsync().WaitAsync(TimeSpan.FromSeconds(5));
+    }
+
+    private sealed class FakeProcess(IReadOnlyList<string> args, Func<FakeProcess, string, ProcessRunner.Result> answer) : IYtDlpProcess
+    {
+        public IReadOnlyList<string> Args => args;
+        public string? Url { get; private set; }
+        public string? Cookies { get; private set; }
+        public bool Finished { get; private set; }
+        public bool HasExited { get; set; }
+        public bool IsFast => args.Contains(YtDlpResolver.FastArguments);
+        public bool HasCookies => args.Contains("--cookies");
+
+        public Task<ProcessRunner.Result> RunAsync(string url, TimeSpan timeout, CancellationToken ct)
+        {
+            Url = url;
+            if (HasCookies) Cookies = File.ReadAllText(args[args.ToList().IndexOf("--cookies") + 1]);
+            return Task.FromResult(answer(this, url));
+        }
+
+        public Task FinishAsync()
+        {
+            Finished = true;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class MemoryStore : ISessionStore
+    {
+        public CookieSession? Load() => null;
+        public void Save(CookieSession session) { }
+        public void Delete() { }
+    }
+}

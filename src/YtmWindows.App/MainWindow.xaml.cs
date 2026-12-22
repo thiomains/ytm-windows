@@ -13,7 +13,9 @@ using YtmWindows.App.Services;
 using YtmWindows.App.Views;
 using YtmWindows.Core;
 using YtmWindows.Core.Auth;
+using YtmWindows.Core.Demo;
 using YtmWindows.Core.Models;
+using YtmWindows.Core.Streams;
 using YtmWindows.Core.Updates;
 
 namespace YtmWindows.App;
@@ -136,9 +138,16 @@ public sealed partial class MainWindow : Window
 
     public void ShowShell(Account? account)
     {
+        if (!DemoMode.IsOn) _ = Task.Run(WarmUpAsync);
         Splash.Visibility = Visibility.Collapsed;
         RootFrame.Navigate(typeof(ShellPage), account, new DrillInNavigationTransitionInfo());
         RootFrame.BackStack.Clear();
+    }
+
+    private static async Task WarmUpAsync()
+    {
+        try { await App.Services.GetRequiredService<YtDlpResolver>().WarmUpAsync(); }
+        catch (Exception ex) { Log.Error("Could not start yt-dlp ahead of time", ex); }
     }
 
     /// <summary>Bereiche innerhalb der Titelleiste, die Klicks bekommen sollen (Knöpfe, Regler).</summary>

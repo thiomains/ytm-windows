@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Songs that are not prepared yet start in about 2 seconds instead of 5 to 6 (signed in): the app asks YouTube only
+  for what it needs, keeps one yt-dlp process ready and plays as soon as the address is there. If the short way
+  fails, the previous one takes over. The waiting process uses about 45 MB of memory.
+
+### Fixed
+
+- Temporary cookie files that stayed behind when the app was closed while a song was loading are deleted at the next
+  start.
+
 ## [0.2.3] - 2026-12-22
 
 ### Fixed

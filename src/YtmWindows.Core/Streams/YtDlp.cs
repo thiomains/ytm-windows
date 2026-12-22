@@ -17,7 +17,7 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
     private string StampPath => Path.Combine(binDirectory, "yt-dlp.lastcheck");
 
     /// <summary>"node" oder "deno", falls eine JS-Laufzeit im PATH liegt (yt-dlp braucht sie für YouTube).</summary>
-    public string? JsRuntime { get; } = FindOnPath("deno.exe") is not null ? "deno"
+    public string? JsRuntime { get; init; } = FindOnPath("deno.exe") is not null ? "deno"
         : FindOnPath("node.exe") is not null ? "node" : null;
 
     public event EventHandler<string>? Status;
@@ -81,31 +81,176 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
         .FirstOrDefault(File.Exists);
 }
 
-/// <summary>Löst eine Video-ID per "yt-dlp -J" in eine direkt abspielbare Audio-URL auf.</summary>
+/// <summary>
+/// Turns a video ID into a directly playable audio URL with "yt-dlp -J". Signed in, a short run that asks only the
+/// client with the Premium formats comes first; the full run (web page, all default clients) is the fallback.
+/// One process is always started ahead of time, so a click does not wait for yt-dlp to start.
+/// </summary>
 public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, string tempDirectory,
-    Func<string>? formatProvider = null) : IStreamResolver
+    Func<string>? formatProvider = null)
+    : IStreamResolver
 {
     // WebM/Opus zuerst: klingt bei gleicher Größe besser. Das fragmentierte DASH-m4a (z. B. bei Uploads in
     // YouTube Music, die es nur als m4a gibt) spielt Media Foundation erst nach FragmentedMp4.FixEditLists.
     internal const string Format = "bestaudio[ext=webm]/bestaudio[acodec=opus]/bestaudio";
 
+    // tv_downgraded is the client yt-dlp takes the Premium formats from. The web page only adds metadata here.
+    internal const string FastArguments = "youtube:player_client=tv_downgraded;player_skip=webpage,initial_data";
+
+    /// <summary>After this many short runs in a row that only the full run could make up for …</summary>
+    internal const int MaxFastFailures = 3;
+    /// <summary>… this many songs go straight to the full run.</summary>
+    internal const int SongsWithoutFast = 10;
+
+    private readonly Lock _gate = new();
+    private Prepared? _spare;
+    private bool _preparing;
+    private int _fastFailures;
+    private int _skipFast;
+
+    /// <summary>Starts yt-dlp; tests put in their own.</summary>
+    internal Func<string, IReadOnlyList<string>, IYtDlpProcess> Launcher { get; init; } = YtDlpProcess.Start;
+
+    private sealed record Attempt(string Name, string Host, bool Cookies, bool Fast, TimeSpan Timeout);
+
+    private sealed record Prepared(string Key, IYtDlpProcess Process, string? CookieFile);
+
+    private static readonly Attempt Fast = new("fast", "www", Cookies: true, Fast: true, TimeSpan.FromSeconds(20));
+    // Signed in first: Premium has better quality, and without ads the stream URL is valid at once
+    // (the anonymous client has to wait for the length of the ad).
+    private static readonly Attempt Full = new("full", "music", Cookies: true, Fast: false, TimeSpan.FromSeconds(60));
+    private static readonly Attempt Anonymous = new("anonymous", "music", Cookies: false, Fast: false, TimeSpan.FromSeconds(60));
+
+    /// <summary>
+    /// Starts the first process, so that the first song starts faster. Call it once the session is known: a process
+    /// started without the sign-in does not fit the songs of a signed-in user.
+    /// </summary>
+    public async Task WarmUpAsync(CancellationToken ct = default)
+    {
+        DeleteLeftoverCookies();
+        var exe = await manager.EnsureAsync(ct).ConfigureAwait(false);
+        Prepare(exe);
+    }
+
     public async Task<StreamInfo> ResolveAsync(string videoId, CancellationToken ct = default)
     {
         var exe = await manager.EnsureAsync(ct).ConfigureAwait(false);
-        try
+        var attempts = Attempts(countSong: true);
+        for (var i = 0; ; i++)
         {
-            // Angemeldet zuerst mit Cookies: Premium liefert bessere Qualität, und ohne Werbung
-            // gilt die Stream-URL sofort (beim anonymen TV-Client erst nach der "Werbezeit").
-            return await RunAsync(exe, videoId, useCookies: session.Current is not null, ct).ConfigureAwait(false);
-        }
-        catch (StreamResolveException first) when (session.Current is not null)
-        {
-            Log.Info($"Retrying {videoId} without cookies: {first.Message}");
-            return await RunAsync(exe, videoId, useCookies: false, ct).ConfigureAwait(false);
+            try
+            {
+                var info = await RunAsync(exe, videoId, attempts[i], ct).ConfigureAwait(false);
+                if (attempts[0].Fast) CountFast(succeeded: i == 0);
+                return info;
+            }
+            catch (StreamResolveException ex) when (i + 1 < attempts.Count)
+            {
+                Log.Info($"Retrying {videoId} ({attempts[i + 1].Name}): {ex.Message}");
+            }
         }
     }
 
-    private async Task<StreamInfo> RunAsync(string exe, string videoId, bool useCookies, CancellationToken ct)
+    private List<Attempt> Attempts(bool countSong = false)
+    {
+        if (session.Current is null) return [Anonymous];
+        // Without a JS runtime the short run never finds a format
+        if (manager.JsRuntime is null) return [Full, Anonymous];
+        lock (_gate)
+        {
+            if (_skipFast == 0) return [Fast, Full, Anonymous];
+            if (countSong) _skipFast--;
+            return [Full, Anonymous];
+        }
+    }
+
+    /// <summary>
+    /// Keeps a client that YouTube has blocked from slowing down every song. A song that cannot be played at all
+    /// does not count.
+    /// </summary>
+    private void CountFast(bool succeeded)
+    {
+        lock (_gate)
+        {
+            _fastFailures = succeeded ? 0 : _fastFailures + 1;
+            if (_fastFailures < MaxFastFailures) return;
+            _fastFailures = 0;
+            _skipFast = SongsWithoutFast;
+        }
+        Log.Info($"Short yt-dlp runs keep failing, the next {SongsWithoutFast} songs use the full run");
+    }
+
+    private async Task<StreamInfo> RunAsync(string exe, string videoId, Attempt attempt, CancellationToken ct)
+    {
+        var sw = Stopwatch.StartNew();
+        var spare = TakeSpare(attempt);
+        var run = spare ?? Launch(exe, attempt);
+        try
+        {
+            // Written only now: the session may have been renewed since the process was started
+            if (run.CookieFile is { } file && session.Current is { } s)
+            {
+                Directory.CreateDirectory(tempDirectory);
+                await File.WriteAllTextAsync(file, s.ToNetscapeFormat(), ct).ConfigureAwait(false);
+            }
+            var url = $"https://{attempt.Host}.youtube.com/watch?v={videoId}";
+            var running = run.Process.RunAsync(url, attempt.Timeout, ct);
+            _ = Task.Run(() => Prepare(exe), CancellationToken.None); // the next one for the next song
+            var r = await running.ConfigureAwait(false);
+            if (r.ExitCode != 0 || string.IsNullOrWhiteSpace(r.StdOut))
+                throw new StreamResolveException(ErrorLine(r.StdErr) ?? $"yt-dlp exited with code {r.ExitCode}");
+            var info = Parse(videoId, r.StdOut, DateTimeOffset.UtcNow);
+            Log.Info($"Resolved {videoId} in {sw.ElapsedMilliseconds} ms ({info.Extension}/{info.Codec}, {attempt.Name}, {(spare is null ? "cold" : "warm")})");
+            return info;
+        }
+        finally { _ = FinishAsync(run); }
+    }
+
+    /// <summary>Starts a process for the next song, unless a suitable one is already waiting.</summary>
+    private void Prepare(string exe)
+    {
+        var attempt = Attempts()[0];
+        lock (_gate)
+        {
+            if (_preparing || (_spare is { } s && s.Key == Key(attempt) && !s.Process.HasExited)) return;
+            _preparing = true;
+        }
+        Prepared? old = null, fresh = null;
+        try { fresh = Launch(exe, attempt); }
+        catch (Exception ex) { Log.Error("Could not start yt-dlp ahead of time", ex); }
+        finally
+        {
+            lock (_gate)
+            {
+                _preparing = false;
+                if (fresh is not null) (old, _spare) = (_spare, fresh);
+            }
+        }
+        if (old is not null) _ = FinishAsync(old); // e.g. for the audio quality chosen before
+    }
+
+    private Prepared? TakeSpare(Attempt attempt)
+    {
+        lock (_gate)
+        {
+            if (_spare is not { } spare || spare.Key != Key(attempt) || spare.Process.HasExited) return null;
+            _spare = null;
+            return spare;
+        }
+    }
+
+    private Prepared Launch(string exe, Attempt attempt)
+    {
+        var args = Arguments(attempt);
+        var cookieFile = attempt.Cookies ? Path.Combine(tempDirectory, $"cookies-{Guid.NewGuid():N}.txt") : null;
+        if (cookieFile is not null) args.AddRange(["--cookies", cookieFile]);
+        args.AddRange(["-a", "-"]); // the address comes over standard input
+        return new Prepared(Key(attempt), Launcher(exe, args), cookieFile);
+    }
+
+    private string Key(Attempt attempt) => $"{attempt.Name}\n{string.Join('\n', Arguments(attempt))}";
+
+    private List<string> Arguments(Attempt attempt)
     {
         var args = new List<string>
         {
@@ -113,31 +258,33 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
             "-f", formatProvider?.Invoke() ?? Format,
         };
         if (manager.JsRuntime is { } js && js != "deno") args.AddRange(["--js-runtimes", js]);
+        if (attempt.Fast) args.AddRange(["--extractor-args", FastArguments]);
+        return args;
+    }
 
-        string? cookieFile = null;
-        if (useCookies && session.Current is { } s)
-        {
-            Directory.CreateDirectory(tempDirectory);
-            cookieFile = Path.Combine(tempDirectory, $"cookies-{Guid.NewGuid():N}.txt");
-            await File.WriteAllTextAsync(cookieFile, s.ToNetscapeFormat(), ct).ConfigureAwait(false);
-            args.AddRange(["--cookies", cookieFile]);
-        }
-        args.Add($"https://music.youtube.com/watch?v={videoId}");
+    /// <summary>yt-dlp writes the cookies back when it ends, so the file is deleted only after that.</summary>
+    private static async Task FinishAsync(Prepared run)
+    {
+        try { await run.Process.FinishAsync().ConfigureAwait(false); }
+        catch (Exception ex) { Log.Error("yt-dlp did not end cleanly", ex); }
+        if (run.CookieFile is not null) DeleteFile(run.CookieFile);
+    }
 
-        try
-        {
-            var sw = Stopwatch.StartNew();
-            var r = await ProcessRunner.RunAsync(exe, args, TimeSpan.FromSeconds(60), ct).ConfigureAwait(false);
-            if (r.ExitCode != 0 || string.IsNullOrWhiteSpace(r.StdOut))
-                throw new StreamResolveException(ErrorLine(r.StdErr) ?? $"yt-dlp exited with code {r.ExitCode}");
-            var info = Parse(videoId, r.StdOut, DateTimeOffset.UtcNow);
-            Log.Info($"Resolved {videoId} in {sw.ElapsedMilliseconds} ms ({info.Extension}/{info.Codec}, Cookies: {useCookies})");
-            return info;
-        }
-        finally
-        {
-            if (cookieFile is not null) try { File.Delete(cookieFile); } catch (IOException) { }
-        }
+    /// <summary>
+    /// Cookie files stay behind when the app is closed: one with the sign-in if yt-dlp was just loading a song, an
+    /// empty one from the process that was still waiting.
+    /// </summary>
+    private void DeleteLeftoverCookies()
+    {
+        if (!Directory.Exists(tempDirectory)) return;
+        foreach (var file in Directory.EnumerateFiles(tempDirectory, "cookies-*.txt"))
+            if (DateTime.UtcNow - File.GetLastWriteTimeUtc(file) > TimeSpan.FromMinutes(5)) DeleteFile(file);
+    }
+
+    private static void DeleteFile(string path)
+    {
+        try { File.Delete(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     internal static StreamInfo Parse(string videoId, string json, DateTimeOffset now)
@@ -176,7 +323,7 @@ internal static class ProcessRunner
 {
     public sealed record Result(int ExitCode, string StdOut, string StdErr);
 
-    public static async Task<Result> RunAsync(string exe, IEnumerable<string> args, TimeSpan timeout, CancellationToken ct)
+    public static ProcessStartInfo StartInfo(string exe, IEnumerable<string> args)
     {
         var psi = new ProcessStartInfo(exe)
         {
@@ -189,8 +336,12 @@ internal static class ProcessRunner
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
         psi.Environment["PYTHONIOENCODING"] = "utf-8";
+        return psi;
+    }
 
-        using var p = Process.Start(psi) ?? throw new StreamResolveException("Could not start yt-dlp.");
+    public static async Task<Result> RunAsync(string exe, IEnumerable<string> args, TimeSpan timeout, CancellationToken ct)
+    {
+        using var p = Process.Start(StartInfo(exe, args)) ?? throw new StreamResolveException("Could not start yt-dlp.");
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeoutCts.CancelAfter(timeout);
         var stdout = p.StandardOutput.ReadToEndAsync(timeoutCts.Token);

@@ -446,7 +446,7 @@ public sealed partial class HomeViewModel(YouTubeMusicApi api, StreamUrlCache st
     }
 
     /// <summary>
-    /// Die ersten Titel der Startseite im Hintergrund auflösen (yt-dlp braucht ~4 s je Titel): ein Klick darauf
+    /// Die ersten Titel der Startseite im Hintergrund auflösen (yt-dlp braucht ~2 s je Titel): ein Klick darauf
     /// startet dann sofort. Nacheinander, damit die CPU nicht blockiert; gemerkte Adressen kosten nichts.
     /// </summary>
     private void PrefetchFirstSongs(IEnumerable<Shelf> shelves, CancellationToken ct)
