@@ -59,6 +59,9 @@ public sealed class YtDlpResolverTests : IDisposable
         Assert.Contains(YtDlpResolver.FastArguments, run.Args);
         Assert.Equal("https://www.youtube.com/watch?v=a", run.Url);
         Assert.Contains("secret", run.Cookies);
+        Assert.Equal(YtDlpResolver.PluginAddress, run.Args[^1]);
+        var plugins = run.Args[run.Args.ToList().IndexOf("--plugin-dirs") + 1];
+        Assert.True(File.Exists(Path.Combine(plugins, "ytm-windows", "yt_dlp_plugins", "extractor", "ytm_windows.py")));
     }
 
     [Fact]
@@ -69,6 +72,7 @@ public sealed class YtDlpResolverTests : IDisposable
             Used.Select(p => p.Url));
         Assert.Equal([true, false, false], Used.Select(p => p.IsFast));
         Assert.Equal([true, true, false], Used.Select(p => p.HasCookies));
+        Assert.All(Used.Skip(1), p => Assert.Equal(["--no-cache-dir", "-a", "-"], p.Args.TakeLast(3))); // plain yt-dlp
     }
 
     [Theory]
@@ -141,6 +145,25 @@ public sealed class YtDlpResolverTests : IDisposable
         for (var i = 0; i < YtDlpResolver.MaxFastFailures + 1; i++)
             await Assert.ThrowsAsync<StreamResolveException>(() => resolver.ResolveAsync($"x{i}"));
         Assert.Equal(YtDlpResolver.MaxFastFailures + 1, Used.Count(p => p.IsFast));
+    }
+
+    [Fact]
+    public async Task Only_the_newest_parsed_players_of_this_ytdlp_version_are_kept()
+    {
+        var exe = Path.Combine(_dir, "bin", "yt-dlp.exe");
+        var root = Path.Combine(Temp, "yt-dlp");
+        var players = Path.Combine(root, $"{File.GetLastWriteTimeUtc(exe).Ticks:x}", "challenge-solver");
+        Directory.CreateDirectory(players);
+        Directory.CreateDirectory(Path.Combine(root, "old-version", "challenge-solver"));
+        for (var i = 0; i < YtDlpResolver.PlayersToKeep + 2; i++)
+        {
+            var file = Path.Combine(players, $"{i}.json");
+            File.WriteAllText(file, "");
+            File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddDays(-i));
+        }
+        await Create((_, url) => Ok(url)).WarmUpAsync();
+        Assert.Equal(["0.json", "1.json", "2.json"], Directory.GetFiles(players).Select(Path.GetFileName).Order());
+        Assert.Single(Directory.GetDirectories(root));
     }
 
     [Fact]

@@ -8,6 +8,9 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Streams\ytm_windows.py" LogicalName="ytm_windows.py" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="YtmWindows.Core.Tests" />
   </ItemGroup>
 </Project>

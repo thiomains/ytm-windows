@@ -14,6 +14,8 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     public string ExePath => Path.Combine(binDirectory, "yt-dlp.exe");
+    /// <summary>Folder for <c>--plugin-dirs</c> with the app's own plugin (see ytm_windows.py).</summary>
+    public string PluginDirectory => Path.Combine(binDirectory, "plugins");
     private string StampPath => Path.Combine(binDirectory, "yt-dlp.lastcheck");
 
     /// <summary>"node" oder "deno", falls eine JS-Laufzeit im PATH liegt (yt-dlp braucht sie für YouTube).</summary>
@@ -35,6 +37,18 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
             return ExePath;
         }
         finally { _gate.Release(); }
+    }
+
+    /// <summary>Puts the plugin that comes with this version of the app where yt-dlp finds it.</summary>
+    public void InstallPlugin()
+    {
+        using var resource = typeof(YtDlpManager).Assembly.GetManifestResourceStream("ytm_windows.py")!;
+        using var reader = new StreamReader(resource);
+        var code = reader.ReadToEnd();
+        var path = Path.Combine(PluginDirectory, "ytm-windows", "yt_dlp_plugins", "extractor", "ytm_windows.py");
+        if (File.Exists(path) && File.ReadAllText(path) == code) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, code);
     }
 
     /// <summary>Höchstens einmal am Tag "yt-dlp -U" ausführen.</summary>
@@ -84,7 +98,8 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
 /// <summary>
 /// Turns a video ID into a directly playable audio URL with "yt-dlp -J". Signed in, a short run that asks only the
 /// client with the Premium formats comes first; the full run (web page, all default clients) is the fallback.
-/// One process is always started ahead of time, so a click does not wait for yt-dlp to start.
+/// One process is always started ahead of time and, for the short run, has already loaded everything that does not
+/// depend on the song (see ytm_windows.py). A click then only waits for the request for this song.
 /// </summary>
 public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, string tempDirectory,
     Func<string>? formatProvider = null)
@@ -102,6 +117,13 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
     /// <summary>… this many songs go straight to the full run.</summary>
     internal const int SongsWithoutFast = 10;
 
+    /// <summary>The address our plugin answers to; the real one follows over standard input.</summary>
+    internal const string PluginAddress = "ytmwindows:";
+    /// <summary>YouTube changes its player script every few days, each parsed one takes 5 MB.</summary>
+    internal const int PlayersToKeep = 3;
+    /// <summary>What a process has loaded gets old, e.g. when the PC was asleep.</summary>
+    private static readonly TimeSpan MaxSpareAge = TimeSpan.FromHours(12);
+
     private readonly Lock _gate = new();
     private Prepared? _spare;
     private bool _preparing;
@@ -113,7 +135,12 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
 
     private sealed record Attempt(string Name, string Host, bool Cookies, bool Fast, TimeSpan Timeout);
 
-    private sealed record Prepared(string Key, IYtDlpProcess Process, string? CookieFile);
+    private sealed record Prepared(string Key, IYtDlpProcess Process, string? CookieFile)
+    {
+        private readonly long _started = Environment.TickCount64;
+        public bool IsUsable(string key) =>
+            Key == key && !Process.HasExited && Environment.TickCount64 - _started < MaxSpareAge.TotalMilliseconds;
+    }
 
     private static readonly Attempt Fast = new("fast", "www", Cookies: true, Fast: true, TimeSpan.FromSeconds(20));
     // Signed in first: Premium has better quality, and without ads the stream URL is valid at once
@@ -129,6 +156,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
     {
         DeleteLeftoverCookies();
         var exe = await manager.EnsureAsync(ct).ConfigureAwait(false);
+        DeleteOldPlayers(exe);
         Prepare(exe);
     }
 
@@ -177,6 +205,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
             _fastFailures = 0;
             _skipFast = SongsWithoutFast;
         }
+        DeleteFolder(CacheRoot); // in case a broken file in there is the reason
         Log.Info($"Short yt-dlp runs keep failing, the next {SongsWithoutFast} songs use the full run");
     }
 
@@ -194,16 +223,18 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
                 await File.WriteAllTextAsync(file, s.ToNetscapeFormat(), ct).ConfigureAwait(false);
             }
             var url = $"https://{attempt.Host}.youtube.com/watch?v={videoId}";
-            var running = run.Process.RunAsync(url, attempt.Timeout, ct);
-            _ = Task.Run(() => Prepare(exe), CancellationToken.None); // the next one for the next song
-            var r = await running.ConfigureAwait(false);
+            var r = await run.Process.RunAsync(url, attempt.Timeout, ct).ConfigureAwait(false);
             if (r.ExitCode != 0 || string.IsNullOrWhiteSpace(r.StdOut))
                 throw new StreamResolveException(ErrorLine(r.StdErr) ?? $"yt-dlp exited with code {r.ExitCode}");
             var info = Parse(videoId, r.StdOut, DateTimeOffset.UtcNow);
             Log.Info($"Resolved {videoId} in {sw.ElapsedMilliseconds} ms ({info.Extension}/{info.Codec}, {attempt.Name}, {(spare is null ? "cold" : "warm")})");
             return info;
         }
-        finally { _ = FinishAsync(run); }
+        finally
+        {
+            _ = FinishAsync(run);
+            _ = Task.Run(() => Prepare(exe), CancellationToken.None); // for the next song; earlier it would slow down this one
+        }
     }
 
     /// <summary>Starts a process for the next song, unless a suitable one is already waiting.</summary>
@@ -212,7 +243,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         var attempt = Attempts()[0];
         lock (_gate)
         {
-            if (_preparing || (_spare is { } s && s.Key == Key(attempt) && !s.Process.HasExited)) return;
+            if (_preparing || (_spare is { } s && s.IsUsable(Key(attempt)))) return;
             _preparing = true;
         }
         Prepared? old = null, fresh = null;
@@ -233,7 +264,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
     {
         lock (_gate)
         {
-            if (_spare is not { } spare || spare.Key != Key(attempt) || spare.Process.HasExited) return null;
+            if (_spare is not { } spare || !spare.IsUsable(Key(attempt))) return null;
             _spare = null;
             return spare;
         }
@@ -244,7 +275,12 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         var args = Arguments(attempt);
         var cookieFile = attempt.Cookies ? Path.Combine(tempDirectory, $"cookies-{Guid.NewGuid():N}.txt") : null;
         if (cookieFile is not null) args.AddRange(["--cookies", cookieFile]);
-        args.AddRange(["-a", "-"]); // the address comes over standard input
+        if (attempt.Fast)
+        {
+            manager.InstallPlugin();
+            args.AddRange(["--plugin-dirs", manager.PluginDirectory, "--cache-dir", CacheDirectory(exe), PluginAddress]);
+        }
+        else args.AddRange(["--no-cache-dir", "-a", "-"]); // reads the address from standard input before it starts
         return new Prepared(Key(attempt), Launcher(exe, args), cookieFile);
     }
 
@@ -254,7 +290,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
     {
         var args = new List<string>
         {
-            "-J", "--no-playlist", "--no-warnings", "--no-progress", "--no-cache-dir",
+            "-J", "--no-playlist", "--no-warnings", "--no-progress",
             "-f", formatProvider?.Invoke() ?? Format,
         };
         if (manager.JsRuntime is { } js && js != "deno") args.AddRange(["--js-runtimes", js]);
@@ -262,7 +298,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         return args;
     }
 
-    /// <summary>yt-dlp writes the cookies back when it ends, so the file is deleted only after that.</summary>
+    /// <summary>A full run writes the cookies back when it ends, so the file is deleted only after that.</summary>
     private static async Task FinishAsync(Prepared run)
     {
         try { await run.Process.FinishAsync().ConfigureAwait(false); }
@@ -271,14 +307,36 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
     }
 
     /// <summary>
-    /// Cookie files stay behind when the app is closed: one with the sign-in if yt-dlp was just loading a song, an
-    /// empty one from the process that was still waiting.
+    /// A cookie file with the sign-in stays behind when the app is closed while yt-dlp is loading a song.
     /// </summary>
     private void DeleteLeftoverCookies()
     {
         if (!Directory.Exists(tempDirectory)) return;
         foreach (var file in Directory.EnumerateFiles(tempDirectory, "cookies-*.txt"))
             if (DateTime.UtcNow - File.GetLastWriteTimeUtc(file) > TimeSpan.FromMinutes(5)) DeleteFile(file);
+    }
+
+    private string CacheRoot => Path.Combine(tempDirectory, "yt-dlp");
+
+    /// <summary>One folder per yt-dlp version: another version may not understand the parsed player scripts.</summary>
+    private string CacheDirectory(string exe) => Path.Combine(CacheRoot, $"{File.GetLastWriteTimeUtc(exe).Ticks:x}");
+
+    private void DeleteOldPlayers(string exe)
+    {
+        var current = CacheDirectory(exe);
+        if (!Directory.Exists(CacheRoot)) return;
+        foreach (var folder in Directory.GetDirectories(CacheRoot))
+            if (!folder.Equals(current, StringComparison.OrdinalIgnoreCase)) DeleteFolder(folder);
+        var players = new DirectoryInfo(Path.Combine(current, "challenge-solver"));
+        if (!players.Exists) return;
+        foreach (var file in players.GetFiles().OrderByDescending(f => f.LastWriteTimeUtc).Skip(PlayersToKeep))
+            DeleteFile(file.FullName);
+    }
+
+    private static void DeleteFolder(string path)
+    {
+        try { Directory.Delete(path, recursive: true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     private static void DeleteFile(string path)

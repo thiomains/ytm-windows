@@ -9,9 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Songs that are not prepared yet start in about 2 seconds instead of 5 to 6 (signed in): the app asks YouTube only
-  for what it needs, keeps one yt-dlp process ready and plays as soon as the address is there. If the short way
-  fails, the previous one takes over. The waiting process uses about 45 MB of memory.
+- Songs that are not prepared yet start in less than a second instead of 5 to 6 (signed in): the app asks YouTube only
+  for what it needs, and a waiting yt-dlp process has loaded everything else before the click. If the short way
+  fails, the previous one takes over. The waiting process uses about 60 MB of memory.
+- The first piece of a song is smaller, so playback starts sooner on slow connections.
 
 ### Fixed
 

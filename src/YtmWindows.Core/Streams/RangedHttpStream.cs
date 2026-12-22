@@ -12,6 +12,8 @@ namespace YtmWindows.Core.Streams;
 public sealed class RangedHttpStream : Stream
 {
     public const int BlockSize = 512 * 1024;
+    /// <summary>The first block is smaller, so the first sound does not wait for half a megabyte (2 s of audio).</summary>
+    public const int FirstBlockSize = 64 * 1024;
     private const int ReadAhead = 3;
 
     private readonly HttpClient _http;
@@ -63,11 +65,11 @@ public sealed class RangedHttpStream : Stream
         {
             while (buffer.Length > 0 && _position < Length)
             {
-                var index = _position / BlockSize;
+                var index = _position < FirstBlockSize ? 0 : 1 + (_position - FirstBlockSize) / BlockSize;
                 var block = await GetBlock(index).WaitAsync(ct).ConfigureAwait(false);
                 for (var i = 1; i <= ReadAhead; i++) _ = GetBlock(index + i);
 
-                var inBlock = (int)(_position - index * BlockSize);
+                var inBlock = (int)(_position - StartOf(index));
                 var n = Math.Min(buffer.Length, block.Length - inBlock);
                 if (n <= 0) break;
                 block.AsMemory(inBlock, n).CopyTo(buffer);
@@ -84,9 +86,11 @@ public sealed class RangedHttpStream : Stream
         return total;
     }
 
+    private static long StartOf(long index) => index == 0 ? 0 : FirstBlockSize + (index - 1) * BlockSize;
+
     private Task<byte[]> GetBlock(long index)
     {
-        if (index * BlockSize >= Length) return Task.FromResult(Array.Empty<byte>());
+        if (StartOf(index) >= Length) return Task.FromResult(Array.Empty<byte>());
         var task = _blocks.GetOrAdd(index, Fetch);
         if (task.IsFaulted) // fehlgeschlagene Blöcke beim nächsten Zugriff erneut laden
         {
@@ -98,8 +102,8 @@ public sealed class RangedHttpStream : Stream
 
     private async Task<byte[]> Fetch(long index)
     {
-        var start = index * BlockSize;
-        var end = Math.Min(Length, start + BlockSize) - 1;
+        var start = StartOf(index);
+        var end = Math.Min(Length, StartOf(index + 1)) - 1;
         var url = $"{_baseUrl}&range={start}-{end}";
         for (var attempt = 1; ; attempt++)
         {

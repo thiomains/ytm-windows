@@ -42,8 +42,10 @@ public class RangedHttpStreamTests
         using var ms = new MemoryStream();
         await stream.CopyToAsync(ms);
         Assert.Equal(data, ms.ToArray());
-        Assert.Contains($"0-{RangedHttpStream.BlockSize - 1}", fake.Ranges);
-        Assert.Contains($"{RangedHttpStream.BlockSize * 2}-{data.Length - 1}", fake.Ranges);
+        const int first = RangedHttpStream.FirstBlockSize;
+        Assert.Equal($"0-{first - 1}", fake.Ranges[0]);
+        Assert.Contains($"{first}-{first + RangedHttpStream.BlockSize - 1}", fake.Ranges);
+        Assert.Contains($"{first + RangedHttpStream.BlockSize}-{data.Length - 1}", fake.Ranges);
     }
 
     [Fact]
@@ -53,7 +55,7 @@ public class RangedHttpStreamTests
         using var stream = new RangedHttpStream(new HttpClient(new FakeGoogleVideo(data)),
             new Uri("https://x.googlevideo.com/videoplayback?id=1"), data.Length);
 
-        var pos = RangedHttpStream.BlockSize * 2 - 10; // über eine Blockgrenze lesen
+        var pos = RangedHttpStream.FirstBlockSize + RangedHttpStream.BlockSize - 10; // über eine Blockgrenze lesen
         stream.Seek(pos, SeekOrigin.Begin);
         var buf = new byte[20];
         var read = await stream.ReadAsync(buf);

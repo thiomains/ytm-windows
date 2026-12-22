@@ -16,8 +16,9 @@ internal interface IYtDlpProcess
 }
 
 /// <summary>
-/// yt-dlp started with <c>-a -</c>: it unpacks itself and loads Python (about 1 s), then waits for the address on
-/// standard input. If the app ends or crashes, the pipe closes and the waiting process ends by itself.
+/// yt-dlp that unpacks itself and loads Python (about 1 s), then waits for the address on standard input: with
+/// <c>-a -</c> or in our plugin (ytm_windows.py). If the app ends or crashes, the pipe closes and the waiting
+/// process ends by itself.
 /// </summary>
 internal sealed class YtDlpProcess : IYtDlpProcess
 {
@@ -25,6 +26,9 @@ internal sealed class YtDlpProcess : IYtDlpProcess
     private readonly Process _process;
     private readonly Task<string> _stderr;
     private bool _handedOver;
+
+    /// <summary>The plugin starts its messages with this.</summary>
+    private const string PluginPrefix = "ytm-windows: ";
 
     private YtDlpProcess(Process process)
     {
@@ -80,6 +84,9 @@ internal sealed class YtDlpProcess : IYtDlpProcess
             if (!_handedOver) _process.StandardInput.Close();
             using var cts = new CancellationTokenSource(ExitTimeout);
             await _process.WaitForExitAsync(cts.Token).ConfigureAwait(false);
+            var stderr = await _stderr.WaitAsync(cts.Token).ConfigureAwait(false);
+            foreach (var line in stderr.Split('\n').Where(l => l.StartsWith(PluginPrefix, StringComparison.Ordinal)))
+                Log.Info($"yt-dlp plugin: {line[PluginPrefix.Length..].Trim()}");
         }
         catch (OperationCanceledException) { Kill(); }
         catch (IOException) { } // already gone

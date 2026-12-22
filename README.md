@@ -122,7 +122,7 @@ Everything stays on your computer in `%LOCALAPPDATA%\YtmWindows`:
 |---|---|
 | `session.bin` | Session cookies, encrypted with Windows DPAPI |
 | `WebView2\` | Browser profile used for signing in |
-| `bin\` | yt-dlp |
+| `bin\` | yt-dlp and the app's small plugin for it |
 | `settings.json` | Your settings |
 | `streams.json` | Cached stream URLs (no cookies) |
 | `log.txt` | Log file |
@@ -149,7 +149,7 @@ Done in 0.2.0:
 
 Next:
 
-- [ ] Start playback faster (the first song waits about 4 to 5 seconds for yt-dlp)
+- [x] Start playback faster (a song waits less than a second for yt-dlp)
 - [ ] Signed installer and app, so SmartScreen no longer warns
 - [ ] Publish on winget
 - [ ] More languages (translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md))

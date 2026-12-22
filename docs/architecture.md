@@ -30,9 +30,13 @@
 
 - `YtDlpResolver` gets the stream URL from yt-dlp. Signed in it tries up to three runs: *fast* (only the `tv_downgraded` client, no web page, `www.youtube.com`), *full* (yt-dlp's defaults on `music.youtube.com`) and *anonymous* (no cookies). Signed out there is only the last one.
 - The address must be on `www.youtube.com` for the fast run: for `music.youtube.com` yt-dlp always asks the `web_music` client as well, which costs about 1.5 s and brings no better audio format.
-- One yt-dlp process is started ahead with `-a -` and waits for the address on standard input, which saves its start time (about 1 s). It ends by itself when the pipe closes. Do not kill it: a killed yt-dlp leaves its unpacked files (about 30 MB) in the temp folder.
+- One yt-dlp process is started ahead and waits for the address on standard input. It ends by itself when the pipe closes. Do not kill it: a killed yt-dlp leaves its unpacked files (about 30 MB) in the temp folder.
+- For the fast run it waits inside our yt-dlp plugin `ytm_windows.py` (embedded in Core, copied to `bin\plugins`, passed with `--plugin-dirs`). Before it waits, the plugin downloads the client config and the player script and turns on yt-dlp's cache for the parsed player script, which yt-dlp keeps off; parsing takes Node about 1 s, from the cache 0.2 s. The plugin uses internals of yt-dlp: if they change, it writes `yt-dlp plugin: preparation failed` to the log and the song is resolved without preparation.
+- The parsed player scripts are in `tmp\yt-dlp\<yt-dlp version>`, 5 MB each; the newest three are kept.
+- The other runs use plain yt-dlp without plugin and cache and wait with `-a -`.
+- yt-dlp is not copied into the app on purpose: YouTube changes often, and yt-dlp updates itself daily without an app release.
 - The cookie file is written right before the address is handed over and deleted when the process has ended.
-- The log says how each song was resolved, e.g. `Resolved <id> in 1700 ms (webm/opus, fast, warm)`. Most of the rest is Node solving YouTube's JS challenges.
+- The log says how each song was resolved, e.g. `Resolved <id> in 550 ms (webm/opus, fast, warm)`: about 0.1 s for the request, 0.2 s for Node, the rest is yt-dlp itself.
 
 ## Installer and updates
 
