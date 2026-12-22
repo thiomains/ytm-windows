@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - With *Normalize volume* on, the end of a loud song jumped to the full volume for a moment when another song was started.
+- The volume slider was cut off on some screens, for example after moving the window to a second monitor with another scale.
 
 ## [0.3.2] - 2026-12-22
 
