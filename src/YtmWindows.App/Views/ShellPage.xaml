@@ -225,7 +225,8 @@
             </Grid.RenderTransform>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="420" />
+                <!-- Grows with the window, set in the code-behind -->
+                <ColumnDefinition x:Name="NowPanelColumn" Width="420" />
             </Grid.ColumnDefinitions>
             <Viewbox Margin="48,40,48,40" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">
                 <StackPanel Width="520" Spacing="6">

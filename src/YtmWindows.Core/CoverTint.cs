@@ -51,6 +51,58 @@ public static class CoverTint
         return Tone(r, g, b);
     }
 
+    /// <summary>
+    /// The two strongest colours of a BGRA picture as dark lights for the lyrics view. Unlike <see cref="Dominant"/>
+    /// it does not average over all colours, which turns a purple and green cover brown. With only one clear colour both
+    /// are the same; a grey cover gives its grey <see cref="Tone"/> twice.
+    /// </summary>
+    public static ((byte R, byte G, byte B) Main, (byte R, byte G, byte B) Second) Lights(ReadOnlySpan<byte> bgra)
+    {
+        const int buckets = 12;
+        Span<double> weight = stackalloc double[buckets], sin = stackalloc double[buckets], cos = stackalloc double[buckets], sat = stackalloc double[buckets];
+        var pixels = 0;
+        for (var i = 0; i + 3 < bgra.Length; i += 4)
+        {
+            pixels++;
+            var (h, s, l) = ToHsl(bgra[i + 2], bgra[i + 1], bgra[i]);
+            var colour = s * (1 - Math.Abs(2 * l - 1)); // how colourful it looks: little near black and white
+            if (colour < 0.08) continue;
+            var at = (int)Math.Round(h * buckets) % buckets;
+            weight[at] += colour;
+            sat[at] += s * colour;
+            sin[at] += Math.Sin(h * Math.Tau) * colour; // hues are an angle, red lies at both ends
+            cos[at] += Math.Cos(h * Math.Tau) * colour;
+        }
+        int first = 0, second = -1;
+        for (var i = 1; i < buckets; i++) if (weight[i] > weight[first]) first = i;
+        if (weight[first] < pixels * 0.01)
+        {
+            var grey = FromPixels(bgra);
+            return (grey, grey);
+        }
+        for (var i = 0; i < buckets; i++)
+        {
+            var apart = Math.Abs(i - first);
+            if (Math.Min(apart, buckets - apart) < 2 || weight[i] < weight[first] * 0.15) continue; // a neighbour or a speck
+            if (second < 0 || weight[i] > weight[second]) second = i;
+        }
+        var main = Light(first, weight, sat, sin, cos);
+        return (main, second < 0 ? main : Light(second, weight, sat, sin, cos));
+
+        static (byte, byte, byte) Light(int i, Span<double> weight, Span<double> sat, Span<double> sin, Span<double> cos)
+        {
+            var hue = Math.Atan2(sin[i], cos[i]) / Math.Tau;
+            return FromHsl(hue < 0 ? hue + 1 : hue, Math.Clamp(sat[i] / weight[i], 0.3, 0.68), 0.31);
+        }
+    }
+
+    /// <summary>A light, clear version of a cover tone for small marks on top of it (synced lyrics). Grey stays grey.</summary>
+    public static (byte R, byte G, byte B) Accent(byte r, byte g, byte b)
+    {
+        var (h, s, _) = ToHsl(r, g, b);
+        return FromHsl(h, Math.Min(s * 1.4, 0.8), 0.76);
+    }
+
     internal static (double H, double S, double L) ToHsl(byte r, byte g, byte b)
     {
         double rf = r / 255.0, gf = g / 255.0, bf = b / 255.0;

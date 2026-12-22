@@ -12,7 +12,6 @@ using YtmWindows.App.Views;
 using YtmWindows.Core;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
-using YtmWindows.Core.Settings;
 using VirtualKey = Windows.System.VirtualKey;
 
 namespace YtmWindows.App.Controls;
@@ -20,8 +19,8 @@ namespace YtmWindows.App.Controls;
 /// <summary>
 /// Rechts neben der Seite (3A), mit Tabs wie die Player-Seite im Web. „Nächster Titel“: die ganze Warteschlange,
 /// der laufende Titel markiert; die Liste folgt jeder Änderung, baut sich dabei aber nicht neu auf
-/// (<see cref="ListSync"/>). „Songtext“ und „Ähnliche“ gehören zum laufenden Titel und laden erst, wenn ihr Tab
-/// sichtbar ist (<see cref="TrackPages"/>).
+/// (<see cref="ListSync"/>). „Songtext“ (<see cref="LyricsView"/>) und „Ähnliche“ gehören zum laufenden Titel
+/// und laden erst, wenn ihr Tab sichtbar ist (<see cref="TrackPages"/>).
 /// Unsichtbar tut das Panel nichts.
 /// </summary>
 public sealed partial class QueuePanel : UserControl
@@ -38,17 +37,7 @@ public sealed partial class QueuePanel : UserControl
     private bool _dragging;
     private IReadOnlyList<QueueChip> _shownChips = [];
     private string _tab = "queue";
-    private string? _lyricsFor; // videoId, dessen Songtext gezeigt wird bzw. gerade lädt
-    private readonly SettingsStore _settings = App.Services.GetRequiredService<SettingsStore>();
-    private bool _lyricsSynced; // setting the shown lyrics were loaded with
-    private int _lyricsRequest;
-    private bool _lengthMissing; // the song came without its length, which finding synced lyrics needs
-    private Lyrics? _synced; // time-stamped lyrics on show, null for plain text
-    private IReadOnlyList<LyricsLineViewModel> _lines = [];
-    private int _currentLine = -1;
-    private bool _followPending; // the current line is not scrolled into view yet
-    private long _followAfter; // TickCount64 until which the user's own scrolling is left alone
-    private string? _relatedFor; // dasselbe für „Ähnliche“
+    private string? _relatedFor; // videoId, zu der „Ähnliche“ gezeigt wird bzw. gerade lädt
 
     public QueuePanel()
     {
@@ -61,45 +50,20 @@ public sealed partial class QueuePanel : UserControl
         {
             _playback.QueueChanged += QueueSync;
             _playback.PropertyChanged += OnPlaybackChanged;
-            _settings.Changed += OnSettingsChanged;
             QueueSync();
         };
         Unloaded += (_, _) =>
         {
             _playback.QueueChanged -= QueueSync;
             _playback.PropertyChanged -= OnPlaybackChanged;
-            _settings.Changed -= OnSettingsChanged;
         };
-        // Wheel, touch, scroll bar and keys: the reader looks elsewhere. ViewChanged would also report the panel's own
-        // scrolling and layout changes. A click on a line follows again (LyricsLine_Click comes after the press).
-        var pause = new PointerEventHandler((_, _) => PauseFollowing());
-        LyricsScroll.AddHandler(PointerWheelChangedEvent, pause, handledEventsToo: true);
-        LyricsScroll.AddHandler(PointerPressedEvent, pause, handledEventsToo: true);
-        LyricsScroll.AddHandler(KeyDownEvent, new KeyEventHandler((_, e) =>
-        {
-            if (e.Key is VirtualKey.Up or VirtualKey.Down or VirtualKey.PageUp or VirtualKey.PageDown or VirtualKey.Home or VirtualKey.End)
-                PauseFollowing();
-        }), handledEventsToo: true);
     }
 
     // Schalter und „Wiederholen“ ändern den Hinweis, auch wenn die Liste gleich bleibt
     private void OnPlaybackChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(PlaybackService.Autoplay) or nameof(PlaybackService.Repeat)) QueueSync();
-        else if (e.PropertyName == nameof(PlaybackService.Current))
-            DispatcherQueue.TryEnqueue(ShowTabContent); // length and position still belong to the previous song here
-        else if (e.PropertyName == nameof(PlaybackService.PositionSeconds)) FollowLyrics();
-        else if (e.PropertyName == nameof(PlaybackService.DurationSeconds) && _playback.DurationSeconds > 0 && _lengthMissing && _synced is null)
-        {
-            // The player knows the length now: look for synced lyrics once more
-            _lyricsFor = null;
-            ShowTabContent();
-        }
-    }
-
-    private void OnSettingsChanged(AppSettings settings)
-    {
-        if (settings.SyncedLyrics != _lyricsSynced) ShowTabContent();
+        else if (e.PropertyName == nameof(PlaybackService.Current)) ShowTabContent();
     }
 
     public bool IsOpen
@@ -109,6 +73,7 @@ public sealed partial class QueuePanel : UserControl
         {
             _open = value;
             Visibility = Ui.Visible(value);
+            Lyrics.IsActive = value && _tab == "lyrics";
             if (!value) return;
             _shownCurrent = null; // beim Öffnen zum laufenden Titel scrollen
             QueueSync();
@@ -124,7 +89,7 @@ public sealed partial class QueuePanel : UserControl
         QueueHead.Visibility = Ui.Visible(queue);
         List.Visibility = Ui.Visible(queue);
         EmptyText.Visibility = Ui.Visible(queue && _rows.Count == 0);
-        LyricsView.Visibility = Ui.Visible(tab == "lyrics");
+        Lyrics.IsActive = _open && tab == "lyrics";
         RelatedView.Visibility = Ui.Visible(tab == "related");
         if (queue)
         {
@@ -137,115 +102,7 @@ public sealed partial class QueuePanel : UserControl
     /// <summary>Lädt, was der sichtbare Tab zum laufenden Titel braucht (Warteschlange folgt über QueueSync).</summary>
     private void ShowTabContent()
     {
-        if (!_open) return;
-        if (_tab == "lyrics")
-        {
-            _ = ShowLyricsAsync();
-            FollowFromHere();
-        }
-        else if (_tab == "related") _ = ShowRelatedAsync();
-    }
-
-    private async Task ShowLyricsAsync()
-    {
-        var videoId = _playback.Current?.VideoId;
-        var synced = _settings.Current.SyncedLyrics;
-        if (videoId == _lyricsFor && synced == _lyricsSynced && videoId is not null) return;
-        _lyricsFor = videoId;
-        _lyricsSynced = synced;
-        _lengthMissing = false;
-        var request = ++_lyricsRequest;
-        ShowLyrics(null);
-        LyricsScroll.ChangeView(null, 0, null, true);
-        if (videoId is null)
-        {
-            ShowLyricsMessage(Loc.Get("Queue_NothingPlaying"));
-            return;
-        }
-        LyricsMessage.Visibility = Visibility.Collapsed;
-        LyricsRing.IsActive = true;
-        Lyrics? lyrics = null;
-        string? error = null;
-        var track = _playback.Current!;
-        if (track.Duration is null && _playback.DurationSeconds > 0)
-            track = track with { Duration = TimeSpan.FromSeconds(_playback.DurationSeconds) };
-        _lengthMissing = synced && track.Duration is null;
-        try { lyrics = await _pages.GetLyricsAsync(track, synced); }
-        catch (Exception ex)
-        {
-            Log.Error($"Could not load lyrics for {videoId}", ex);
-            error = Loc.Get("Queue_LyricsFailed", Ui.ErrorText(ex));
-        }
-        if (request != _lyricsRequest) return; // inzwischen läuft ein anderer Titel
-        LyricsRing.IsActive = false;
-        if (error is not null)
-        {
-            _lyricsFor = null; // beim nächsten Zeigen neu versuchen
-            ShowLyricsMessage(error);
-        }
-        else if (lyrics is null) ShowLyricsMessage(Loc.Get("Queue_NoLyrics"));
-        else ShowLyrics(lyrics);
-    }
-
-    private void ShowLyrics(Lyrics? lyrics)
-    {
-        _synced = lyrics?.Lines is null ? null : lyrics;
-        _lines = _synced?.Lines!.Select(l => new LyricsLineViewModel(l)).ToList() ?? [];
-        LyricsLines.ItemsSource = _lines;
-        LyricsLines.Visibility = Ui.Visible(_synced is not null);
-        LyricsText.Text = _synced is null ? lyrics?.Text ?? "" : "";
-        LyricsText.Visibility = Ui.Visible(_synced is null);
-        LyricsSource.Text = _synced is null ? lyrics?.Source ?? "" : Loc.Get("Queue_LyricsFromLrcLib");
-        _currentLine = -1;
-        FollowFromHere();
-    }
-
-    /// <summary>Go to the current line at once, also if the user has scrolled away (new song, tab opened, line clicked).</summary>
-    private void FollowFromHere()
-    {
-        _followAfter = 0;
-        _followPending = _synced is not null;
-        // The lines only have positions after the layout
-        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, FollowLyrics);
-    }
-
-    /// <summary>Marks the line that is sung now and keeps it in view.</summary>
-    private void FollowLyrics()
-    {
-        if (!_open || _tab != "lyrics" || _synced is null) return;
-        // While the next song loads, the player still reports the position in the previous one. The position comes
-        // four times a second, so look a little ahead.
-        var line = _playback.IsResolving ? -1 : _synced.LineAt(TimeSpan.FromSeconds(_playback.PositionSeconds + 0.2));
-        if (line != _currentLine)
-        {
-            if (_currentLine >= 0) _lines[_currentLine].IsCurrent = false;
-            if (line >= 0) _lines[line].IsCurrent = true;
-            _currentLine = line;
-            _followPending = true;
-        }
-        if (!_followPending || Environment.TickCount64 < _followAfter) return;
-        var target = 0.0;
-        if (line >= 0)
-        {
-            if (LyricsLines.ContainerFromIndex(line) is not FrameworkElement { ActualHeight: > 0 } row) return; // no layout yet
-            var top = row.TransformToVisual((UIElement)LyricsScroll.Content).TransformPoint(default).Y;
-            target = Math.Clamp(top + row.ActualHeight / 2 - LyricsScroll.ViewportHeight * 0.4, 0, LyricsScroll.ScrollableHeight);
-        }
-        _followPending = false;
-        LyricsScroll.ChangeView(null, target, null);
-    }
-
-    private void PauseFollowing()
-    {
-        _followAfter = Environment.TickCount64 + 4000;
-        _followPending = _synced is not null;
-    }
-
-    private void LyricsLine_Click(object sender, ItemClickEventArgs e)
-    {
-        if (e.ClickedItem is not LyricsLineViewModel line) return;
-        _playback.Seek(line.Start.TotalSeconds);
-        FollowFromHere();
+        if (_open && _tab == "related") _ = ShowRelatedAsync();
     }
 
     private async Task ShowRelatedAsync()
@@ -282,8 +139,6 @@ public sealed partial class QueuePanel : UserControl
         else RelatedShelves.ItemsSource = page.Shelves
             .Select(s => s.Layout == ShelfLayout.SongGrid ? s with { Layout = ShelfLayout.List } : s).ToList();
     }
-
-    private void ShowLyricsMessage(string text) => ShowMessage(LyricsRing, LyricsMessage, text);
 
     private static void ShowMessage(ProgressRing ring, TextBlock message, string text)
     {

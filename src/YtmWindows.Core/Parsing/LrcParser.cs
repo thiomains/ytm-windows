@@ -7,7 +7,7 @@ namespace YtmWindows.Core.Parsing;
 /// <summary>Reads lyrics in LRC format: <c>[mm:ss.xx]text</c>, one or more time stamps per line.</summary>
 public static partial class LrcParser
 {
-    /// <summary>A pause at least this long gets its own (empty) line; shorter ones are left out.</summary>
+    /// <summary>A pause at least this long, also before the first line, gets its own (empty) line; shorter ones are left out.</summary>
     private static readonly TimeSpan MinPause = TimeSpan.FromSeconds(4);
 
     /// <summary>Lines in time order; empty if the text has no usable time stamps.</summary>
@@ -39,6 +39,7 @@ public static partial class LrcParser
         var sorted = lines.Select(l => l with { Start = l.Start > offset ? l.Start - offset : TimeSpan.Zero })
             .OrderBy(l => l.Start).ToList();
         while (sorted.Count > 0 && sorted[^1].Text.Length == 0) sorted.RemoveAt(sorted.Count - 1);
+        if (sorted.Count > 0) sorted.Insert(0, new LyricsLine(TimeSpan.Zero, ""));
         // The last line always has text here, so an empty one has a successor
         return sorted.Where((l, i) => l.Text.Length > 0 || sorted[i + 1].Start - l.Start >= MinPause).ToList();
     }

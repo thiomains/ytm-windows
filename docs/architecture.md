@@ -35,8 +35,14 @@
   result with the same title and artist counts. The length must match within about two seconds, otherwise the lines of
   a live or video version would run out of step.
 - LRCLIB answers are kept in memory for the last 20 songs only, never on disk.
-- `QueuePanel` follows `PlaybackService.PositionSeconds` (four times a second) and leaves the view alone for four
-  seconds after the user scrolls.
+- A pause of at least four seconds, also before the first line, is a line with an empty text (`LrcParser`).
+- `Controls/LyricsView` shows both kinds. Everything that moves there is a composition animation, so it stays smooth
+  while the UI thread is busy: line opacity and scale, the glow and the marker beside the current line, the fade
+  towards the edges (an expression on the scroll position) and the scrolling itself (`ScrollAnimationStarting`).
+  Lines have a template without visual states or transitions (see the first pitfall below).
+- It follows `PlaybackService.PositionSeconds` (four times a second) plus a one-shot timer that fires exactly when the
+  next line starts. Lines light up 0.2 seconds early. Quick lines shorten all animations (`_glide`).
+- After the user scrolls, the view is left alone for four seconds. With Windows animations off nothing moves.
 
 ## Installer and updates
 
@@ -109,7 +115,8 @@ Building blocks:
   writes their labels in capitals and keeps the normal text as the automation name.
 - Colour wash: `Controls/CoverBackdrop` takes a cover URL (http or file), decodes it at 16×16 and lets
   `Core/CoverTint` pick a dark tone of its main colour; the gradient fades in over 300 ms and is cached per URL.
-  Used on the home page (first cover of the feed) and on album and playlist pages.
+  Used on the home page (first cover of the feed) and on album and playlist pages. The lyrics use the two strongest
+  colours instead (`CoverTint.Lights`), because the average of a purple and green cover is brown.
 - Album and playlist pages switch at a content width of 1000 between one column (head above the list) and two
   (head standing on the left, list on the right, together at most 1310 wide like the web). The head is one panel
   that `TrackListPage.Place` moves between the two hosts. Actions that used to be separate buttons (artist page,
@@ -144,6 +151,8 @@ Building blocks:
 - `Parent` of a `ScrollViewer`'s content is not reliable. To move an element between hosts, clear every host first.
 - A focused list or slider handles arrow keys (also with Ctrl or Shift) and Space before any `KeyboardAccelerator`
   of the page runs. `ShellPage.Key` therefore also routes these shortcuts through `OnPreviewKeyDown`.
+- A `GroupName` of radio buttons reaches over the whole window. `QueuePanel` exists twice, so its tabs have none and
+  are grouped by their parent.
 - `AutoSuggestBox` consumes Esc, so clearing it uses `PreviewKeyDown`.
 - A `DispatcherQueueTimer` that only its own `Tick` handler refers to is garbage collected and stops. Keep it in a
   field.

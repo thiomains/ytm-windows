@@ -29,6 +29,17 @@ public class LrcParserTests
             LrcParser.Parse("[00:01.00]a\n[00:04.00]\n[00:05.00]b\n[00:08.00]\n[00:20.00]c\n[00:30.00]\n[00:40.00]"));
     }
 
+    [Theory]
+    [InlineData("[00:12.00]a", 2)]
+    [InlineData("[00:00.00]\n[00:12.00]a", 2)] // already there
+    [InlineData("[00:03.00]a", 1)]
+    public void Long_intro_is_a_pause(string lrc, int count)
+    {
+        var lines = LrcParser.Parse(lrc);
+        Assert.Equal(count, lines.Count);
+        Assert.Equal("a", lines[^1].Text);
+    }
+
     [Fact]
     public void Offset_and_word_stamps()
     {
