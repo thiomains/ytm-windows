@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-22
+
+### Added
+
+- The app checks whether Deno or Node.js is installed and recent enough. If not, a notice says what does not work without
+  it and how to get it. After the installation the app finds it by itself, without a restart.
+
+### Changed
+
+- When a song cannot be played, the message says why in plain words, for example that the song is private or that YouTube
+  is blocking requests. The technical text is behind **Details**, with a button to copy it for a bug report.
+
+### Fixed
+
+- Your own uploads that could not be played were reported as "Private video", which hid the real reason.
+
 ## [0.3.1] - 2026-12-22
 
 ### Removed
@@ -137,7 +153,8 @@ First public release.
 - Automatic updates from GitHub releases, installed on restart or when the app closes; can be turned
   off in the settings.
 
-[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/thiomains/ytm-windows/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/thiomains/ytm-windows/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/thiomains/ytm-windows/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/thiomains/ytm-windows/compare/v0.2.2...v0.2.3
