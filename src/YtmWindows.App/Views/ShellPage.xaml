@@ -255,13 +255,24 @@
                      Visibility="{x:Bind h:Ui.Visible(Playback.HasTrack), Mode=OneWay}" />
 
         <!-- Meldungen über allem, auch über „Jetzt läuft“ -->
-        <InfoBar x:Name="UpdateBar" Grid.Row="1" Grid.ColumnSpan="3" Canvas.ZIndex="4" Severity="Informational" IsClosable="True"
-                 VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="640" Margin="16">
-            <InfoBar.ActionButton>
-                <Button x:Uid="UpdateRestart" Click="UpdateRestart_Click" Style="{StaticResource PillPrimaryButtonStyle}" />
-            </InfoBar.ActionButton>
-        </InfoBar>
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Canvas.ZIndex="4" VerticalAlignment="Top" HorizontalAlignment="Center"
+                    MaxWidth="640" Margin="16" Spacing="8">
+            <InfoBar x:Name="UpdateBar" Severity="Informational" IsClosable="True">
+                <InfoBar.ActionButton>
+                    <Button x:Uid="UpdateRestart" Click="UpdateRestart_Click" Style="{StaticResource PillPrimaryButtonStyle}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+            <!-- Deno and Node.js are missing or too old; stays until one is there or the user closes it -->
+            <InfoBar x:Name="RuntimeBar" Severity="Warning" IsClosable="True">
+                <InfoBar.ActionButton>
+                    <Button x:Uid="GetNode" Click="GetNode_Click" Style="{StaticResource PillPrimaryButtonStyle}" />
+                </InfoBar.ActionButton>
+                <c:NoticeDetails x:Name="RuntimeDetails" Opened="RuntimeDetails_Opened" CheckAgain="Runtime_CheckAgain" />
+            </InfoBar>
+        </StackPanel>
         <InfoBar x:Name="ErrorBar" Grid.Row="1" Grid.ColumnSpan="3" Canvas.ZIndex="4" Severity="Error" IsClosable="True"
-                 VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="640" Margin="16" />
+                 VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="640" Margin="16">
+            <c:NoticeDetails x:Name="ErrorDetails" Opened="ErrorDetails_Opened" Visibility="Collapsed" />
+        </InfoBar>
     </Grid>
 </Page>

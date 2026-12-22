@@ -15,6 +15,7 @@ using YtmWindows.Core;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
 using YtmWindows.Core.Settings;
+using YtmWindows.Core.Streams;
 using YtmWindows.Core.Updates;
 
 namespace YtmWindows.App.Views;
@@ -26,7 +27,10 @@ public sealed partial class ShellPage : Page
     private readonly YouTubeMusicApi _api = App.Services.GetRequiredService<YouTubeMusicApi>();
     private readonly UpdateService _updates = App.Services.GetRequiredService<UpdateService>();
     private readonly SettingsStore _settings = App.Services.GetRequiredService<SettingsStore>();
+    private readonly YtDlpManager _ytDlp = App.Services.GetRequiredService<YtDlpManager>();
     private readonly DispatcherQueueTimer _errorTimer;
+    private bool _checkingRuntime;
+    private bool _runtimeMissing;
     /// <summary>Below this window width the side bar is the narrow strip unless the menu button opened it.</summary>
     private const double NarrowWidth = 1000;
     private bool _narrowOpened;
@@ -44,7 +48,6 @@ public sealed partial class ShellPage : Page
         // A third of large windows, so that lyrics get room; the queue in it stays readable
         NowPlaying.SizeChanged += (_, e) => NowPanelColumn.Width = new GridLength(Math.Clamp(Math.Round(e.NewSize.Width * 0.34), 420, 680));
         _errorTimer = DispatcherQueue.CreateTimer();
-        _errorTimer.Interval = TimeSpan.FromSeconds(6);
         _errorTimer.Tick += (_, _) => { ErrorBar.IsOpen = false; _errorTimer.Stop(); };
 
         AddHandler(PointerPressedEvent, new PointerEventHandler((_, e) =>
@@ -235,7 +238,68 @@ public sealed partial class ShellPage : Page
         _updates.UpdateReady += OnUpdateReady;
         if (_updates.ReadyVersion is { } ready) ShowUpdate(ready);
         UpdateTitleBar();
+        App.MainWindow.Activated += OnWindowActivated;
+        _ = CheckRuntimeAsync();
     }
+
+    // ---------- Deno / Node.js ----------
+
+    /// <summary>
+    /// Says so when yt-dlp has no JavaScript runtime. Otherwise only some songs fail, with errors that point
+    /// elsewhere ("Private video").
+    /// </summary>
+    /// <param name="asked">The user pressed "Check again" and expects an answer either way.</param>
+    private async Task CheckRuntimeAsync(bool asked = false)
+    {
+        if (_checkingRuntime) return;
+        _checkingRuntime = true;
+        try
+        {
+            var status = await Task.Run(_ytDlp.CheckJsRuntime);
+            if (Current != this) return;
+            if (status.IsReady)
+            {
+                if (!_runtimeMissing) return;
+                _runtimeMissing = false;
+                RuntimeBar.IsOpen = false;
+                ErrorBar.IsOpen = false;
+                _playback.RuntimeInstalled();
+                ShowInfo(Loc.Get("Runtime_Found", status.Runtime!.ToString()));
+            }
+            else if (!_runtimeMissing)
+            {
+                _runtimeMissing = true;
+                ShowRuntimeBar(status);
+            }
+            else if (asked) ShowError(Loc.Get("Runtime_StillMissing"));
+        }
+        catch (Exception ex) { Log.Error("Could not look for a JavaScript runtime", ex); }
+        finally { _checkingRuntime = false; }
+    }
+
+    private void ShowRuntimeBar(JsRuntimeStatus status)
+    {
+        const string command = "winget install DenoLand.Deno";
+        var outdated = status.State == JsRuntimeState.Outdated;
+        RuntimeBar.Title = outdated ? Loc.Get("Runtime_OutdatedTitle", status.Runtime!.ToString()) : Loc.Get("Runtime_MissingTitle");
+        RuntimeBar.Message = Loc.Get("Runtime_Message");
+        RuntimeDetails.Show(Loc.Get("Runtime_Details", command, JsRuntime.MinimumVersion("deno").ToString(2),
+            JsRuntime.MinimumVersion("node").Major), Loc.Get("Notice_CopyCommand"), command);
+        RuntimeBar.IsOpen = true;
+    }
+
+    private void Runtime_CheckAgain(object? sender, EventArgs e) => _ = CheckRuntimeAsync(asked: true);
+
+    /// <summary>Back from the installer: look again without being asked.</summary>
+    private void OnWindowActivated(object sender, WindowActivatedEventArgs e)
+    {
+        if (e.WindowActivationState != WindowActivationState.Deactivated && _runtimeMissing) _ = CheckRuntimeAsync();
+    }
+
+    private void GetNode_Click(object sender, RoutedEventArgs e) => OpenNodeDownload();
+
+    private static void OpenNodeDownload() =>
+        _ = Windows.System.Launcher.LaunchUriAsync(new Uri("https://nodejs.org/en/download"));
 
     private void OnUpdateReady(object? sender, string version) => DispatcherQueue.TryEnqueue(() => ShowUpdate(version));
 
@@ -249,6 +313,7 @@ public sealed partial class ShellPage : Page
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        App.MainWindow.Activated -= OnWindowActivated;
         _playback.Error -= OnPlaybackError;
         _playback.PropertyChanged -= OnPlaybackChanged;
         _likes.Failed -= OnLikeFailed;
@@ -574,14 +639,18 @@ public sealed partial class ShellPage : Page
     /// <summary>Kurze Bestätigung (z. B. „Link kopiert“) in derselben Leiste.</summary>
     public void ShowInfo(string message) => ShowBar(message, InfoBarSeverity.Success);
 
-    private void ShowBar(string message, InfoBarSeverity severity, string? actionText = null, Action? action = null)
+    private void ShowBar(string message, InfoBarSeverity severity, string? actionText = null, Action? action = null,
+        string title = "", string? details = null, bool stay = false)
     {
         ErrorBar.Severity = severity;
+        ErrorBar.Title = title;
+        ErrorDetails.Visibility = Ui.VisibleIfSet(details);
+        if (details is not null) ErrorDetails.Show(details, Loc.Get("Notice_CopyDetails"));
         ErrorBar.Message = message;
         ErrorBar.ActionButton = null;
         if (actionText is not null && action is not null)
         {
-            var button = new Button { Content = actionText };
+            var button = new Button { Content = actionText, Style = (Style)Application.Current.Resources["PillButtonStyle"] };
             button.Click += (_, _) =>
             {
                 ErrorBar.IsOpen = false;
@@ -591,14 +660,30 @@ public sealed partial class ShellPage : Page
         }
         ErrorBar.IsOpen = true;
         _errorTimer.Stop();
+        if (stay) return;
+        _errorTimer.Interval = TimeSpan.FromSeconds(details is null ? 6 : 12); // time to find and open the details
         _errorTimer.Start();
     }
+
+    private void ErrorDetails_Opened(object? sender, EventArgs e)
+    {
+        _errorTimer.Stop();
+        RuntimeDetails.FoldIn(); // both open would cover each other
+    }
+
+    private void RuntimeDetails_Opened(object? sender, EventArgs e) => ErrorDetails.FoldIn();
 
     /// <summary>Erfolgsmeldung mit Knopf (z. B. „Rückgängig machen“).</summary>
     public void ShowInfo(string message, string actionText, Action action) =>
         ShowBar(message, InfoBarSeverity.Success, actionText, action);
 
-    private void OnPlaybackError(object? sender, string message) => ShowError(message);
+    private void OnPlaybackError(object? sender, PlaybackError error)
+    {
+        RuntimeDetails.FoldIn();
+        ShowBar(error.Message, InfoBarSeverity.Error,
+            error.NeedsJsRuntime ? Loc.Get("GetNode.Content") : null, error.NeedsJsRuntime ? OpenNodeDownload : null,
+            error.Title, error.Details is { } details ? $"{details}\nApp: {App.Version}" : null, stay: error.NeedsJsRuntime);
+    }
 
     private void OnLikeFailed(object? sender, LikeFailedEventArgs e) =>
         ShowError(Loc.Get("Error.RatingFailed", Ui.ErrorText(e.Error)));

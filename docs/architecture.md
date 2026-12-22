@@ -38,6 +38,8 @@
 - `StreamHeads` keeps the first 512 KB of songs in `songs\`, one file per song and audio quality, without URL or sign-in data. Stream URLs are signed, expire after exactly six hours and are bound to the IP address, but the file behind them does not change. `StreamInfo.FileId` (`itag`, `clen` and `lmt` from the URL) says whether it is the same file. A song with a saved beginning needs no preloading.
 - With a saved beginning and no valid URL, `PlaybackService` starts the player on the beginning at once; `RangedHttpStream` waits for the URL before it loads more. If the new URL leads to another file, the song starts again without the saved part.
 - Preloading uses the fast run only, in a second yt-dlp process (`YtDlpWorker`, address `ytmwindows:many`) that resolves many songs (0.5 s each), runs with low priority and ends after a minute without work. The process waiting for a click stays free.
+- yt-dlp needs Deno (2.3+) or Node.js (22+) to solve YouTube's JavaScript challenges. Without one, every signed-in run fails with "Requested format is not available", or "Video unavailable" for private uploads, and only the anonymous run is left. `JsRuntimes` looks in the PATH of the process, the current PATH in the registry and the usual folders, and passes the full path with `--js-runtimes`, so a fresh installation works without restarting the app. `ShellPage.CheckRuntimeAsync` shows a notice when there is none and looks again when the window is activated.
+- When all runs fail, `StreamResolveException.Combine` keeps the message of the last signed-in run (the anonymous one calls every private song "Private video"), picks a `StreamProblem` that `ProblemText` puts into words, and lists all runs in `Details`, which the notice folds out (`Controls/NoticeDetails`). Details contain no paths, they are meant for bug reports.
 - The other runs use plain yt-dlp without plugin and cache and wait with `-a -`.
 - yt-dlp is not copied into the app on purpose: YouTube changes often, and yt-dlp updates itself daily without an app release.
 - The cookie file is written right before the address is handed over and deleted when the process has ended.
@@ -89,7 +91,8 @@ names with invented ones, translates the German server strings, fills short list
 Use it for screenshots (the README images come from it) and for UI work without an account. It covers home,
 explore, charts, an album, a playlist, an artist, a search, the library playlists and saved songs, history, up next,
 lyrics (plain and synced) and related songs. Pages without a demo file show up empty. `YTM_DEMO_DELAY=<ms>` holds every answer
-back by that long, to look at loading placeholders and fades.
+back by that long, to look at loading placeholders and fades. `YTM_DEMO_PROBLEM=<name>` makes every song fail with that
+`StreamProblem` (`NoJsRuntime`, `OldJsRuntime`, `Private`, …), to look at the notices.
 
 With `YTM_SNAPSHOT=<file.png>` as well, the app saves its window to that file every two seconds
 (`DevSnapshot`). This works while the display is off or the window is covered; menus and other pop-ups are not

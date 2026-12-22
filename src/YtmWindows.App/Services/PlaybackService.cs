@@ -130,7 +130,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         });
     }
 
-    public event EventHandler<string>? Error;
+    public event EventHandler<PlaybackError>? Error;
 
     /// <summary>Plätze in Abspielreihenfolge (für das Warteschlangen-Panel).</summary>
     public IReadOnlyList<QueueEntry> QueueEntries => _queue.Entries;
@@ -166,7 +166,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error($"Could not load chip \"{chip.Title}\"", ex);
-            Error?.Invoke(this, Loc.Get("Error.SongsFailed", Ui.ErrorText(ex)));
+            Error?.Invoke(this, new PlaybackError(Loc.Get("Error.SongsFailed", Ui.ErrorText(ex))));
         }
     }
 
@@ -252,6 +252,13 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         if (s.Autoplay != Autoplay) Autoplay = s.Autoplay;
         _queue.QueueBeforeList = s.QueueBeforeList;
         if (s.NormalizeVolume != _normalizing) _ = RefreshGainAsync();
+    }
+
+    /// <summary>yt-dlp can use the sign-in from now on: forget the streams it got without, they are of lower quality.</summary>
+    public void RuntimeInstalled()
+    {
+        _streams.Clear();
+        PrefetchNext();
     }
 
     private bool _normalizing = true;
@@ -364,14 +371,14 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         {
             if (!await _feeder.StartAsync(source))
             {
-                if (_feeder.Source == source) Error?.Invoke(this, Loc.Get("Error.NoMixForEntry"));
+                if (_feeder.Source == source) Error?.Invoke(this, new PlaybackError(Loc.Get("Error.NoMixForEntry")));
                 return;
             }
         }
         catch (Exception ex)
         {
             Log.Error($"Could not load mix {mix.PlaylistId ?? mix.VideoId}", ex);
-            if (_feeder.Source == source) Error?.Invoke(this, Loc.Get("Error.MixFailed", Ui.ErrorText(ex)));
+            if (_feeder.Source == source) Error?.Invoke(this, new PlaybackError(Loc.Get("Error.MixFailed", Ui.ErrorText(ex))));
             return;
         }
         SourceTitle = null;
@@ -574,7 +581,9 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
                 _player.Source = null;
             }
             Log.Error($"Could not resolve {track.VideoId}", ex);
-            Error?.Invoke(this, Loc.Get("Error.CannotPlayWithReason", track.Title, Ui.ErrorText(ex)));
+            var song = ex as StreamResolveException;
+            Error?.Invoke(this, new PlaybackError(Loc.Get("Error.CannotPlay", track.Title), Ui.ErrorText(ex),
+                song?.Details ?? $"Song: {track.VideoId}\n{ex.GetType().Name}: {ex.Message}", song?.Problem ?? StreamProblem.Other));
             SkipAfterError();
         }
 
@@ -643,7 +652,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             return;
         }
         IsResolving = false;
-        Error?.Invoke(this, Loc.Get("Error.CannotPlay", track.Title));
+        Error?.Invoke(this, new PlaybackError(Loc.Get("Error.CannotPlay", track.Title), ProblemText.For(StreamProblem.Other),
+            $"Song: {track.VideoId}\nMedia player: {message} {code?.HResult:X8}", StreamProblem.Other));
         SkipAfterError();
     }
 

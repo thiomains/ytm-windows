@@ -11,6 +11,7 @@ public sealed class YtDlpResolverTests : IDisposable
     private readonly ConcurrentQueue<FakeProcess> _workers = new();
     private TimeSpan _workerIdle = TimeSpan.FromMinutes(1);
     private string _format = "best";
+    private JsRuntimeStatus? _runtime;
 
     public YtDlpResolverTests()
     {
@@ -27,7 +28,11 @@ public sealed class YtDlpResolverTests : IDisposable
     {
         var session = new SessionService(new MemoryStore());
         if (signedIn) session.SignIn(CookieSession.FromCookieHeader("SAPISID=secret"));
-        var manager = new YtDlpManager(new HttpClient(), Path.Combine(_dir, "bin")) { JsRuntime = js };
+        var manager = new YtDlpManager(new HttpClient(), Path.Combine(_dir, "bin"))
+        {
+            DetectJsRuntime = () => _runtime ?? (js is null ? JsRuntimeStatus.Missing
+                : new(JsRuntimeState.Ready, new(js, $@"C:\{js}\{js}.exe", null))),
+        };
         return new YtDlpResolver(manager, session, Temp, () => _format)
         {
             MaxWorkerIdle = _workerIdle,
@@ -145,6 +150,62 @@ public sealed class YtDlpResolverTests : IDisposable
         Assert.Equal(YtDlpResolver.MaxFastFailures, Used.Count(p => p.IsFast));
         await resolver.ResolveAsync("again");
         Assert.Equal(YtDlpResolver.MaxFastFailures + 1, Used.Count(p => p.IsFast));
+    }
+
+    private static ProcessRunner.Result Error(string text) => new(1, "", $"ERROR: [youtube] a: {text}");
+
+    [Fact]
+    public async Task Error_of_a_private_upload_names_the_missing_runtime_and_keeps_the_signed_in_message()
+    {
+        // As reported by a user without Deno and Node.js
+        var resolver = Create((p, _) => Error(p.HasCookies ? "Video unavailable. This video is not available"
+            : "Private video. If the owner of this video has granted you access, please sign in. Use --cookies"), js: null);
+        var ex = await Assert.ThrowsAsync<StreamResolveException>(() => resolver.ResolveAsync("a"));
+        Assert.Equal(StreamProblem.NoJsRuntime, ex.Problem);
+        Assert.Equal("[youtube] a: Video unavailable. This video is not available", ex.Message);
+        Assert.Contains("full, signed in: [youtube] a: Video unavailable", ex.Details);
+        Assert.Contains("anonymous, not signed in: [youtube] a: Private video.", ex.Details);
+        Assert.Contains("JavaScript runtime: not found", ex.Details);
+        Assert.DoesNotContain("--cookies", ex.Details);
+    }
+
+    [Fact]
+    public async Task Error_of_a_private_song_says_private_when_the_runtime_is_there()
+    {
+        var resolver = Create((p, _) => Error(p.HasCookies ? "Video unavailable. This video is not available" : "Private video."));
+        var ex = await Assert.ThrowsAsync<StreamResolveException>(() => resolver.ResolveAsync("a"));
+        Assert.Equal(StreamProblem.Private, ex.Problem);
+    }
+
+    [Fact]
+    public async Task Too_many_requests_come_before_a_missing_runtime()
+    {
+        var resolver = Create((p, _) => Error(p.HasCookies ? "HTTP Error 429: Too Many Requests" : "blocked"), js: null);
+        var ex = await Assert.ThrowsAsync<StreamResolveException>(() => resolver.ResolveAsync("a"));
+        Assert.True(ex.IsRateLimit);
+    }
+
+    [Fact]
+    public async Task Without_sign_in_the_runtime_is_not_blamed()
+    {
+        var resolver = Create((_, _) => Error("Private video."), signedIn: false, js: null);
+        var ex = await Assert.ThrowsAsync<StreamResolveException>(() => resolver.ResolveAsync("a"));
+        Assert.Equal(StreamProblem.Private, ex.Problem);
+    }
+
+    [Fact]
+    public async Task A_runtime_installed_meanwhile_is_used_for_the_next_song()
+    {
+        _runtime = JsRuntimeStatus.Missing;
+        var resolver = Create((_, url) => Ok(url));
+        await resolver.ResolveAsync("a");
+        Assert.False(Used.Last().IsFast);
+        Assert.DoesNotContain("--js-runtimes", Used.Last().Args);
+
+        _runtime = new(JsRuntimeState.Ready, new("deno", @"C:\deno\deno.exe", new(2, 5, 0)));
+        await resolver.ResolveAsync("b");
+        Assert.True(Used.Last().IsFast);
+        Assert.Contains(@"deno:C:\deno\deno.exe", Used.Last().Args);
     }
 
     [Fact]

@@ -70,6 +70,7 @@
             <!-- Notices (update, errors) on the dark grey of the web's toasts -->
             <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#FF212121" />
             <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#FF212121" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#FF212121" />
             <SolidColorBrush x:Key="InfoBarBorderBrush" Color="Transparent" />
 
             <!-- Scroll bars grey as on the web (6E.2): the thin indicator and the thumb in grey, the track only a faint

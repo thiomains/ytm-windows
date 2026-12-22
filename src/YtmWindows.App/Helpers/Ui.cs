@@ -131,7 +131,9 @@ public static class Ui
                 return Loc.Get("Error.SessionExpired");
             case HttpRequestException:
                 return Loc.Get("Error.NoConnection");
-            case InnerTubeException or StreamResolveException:
+            case StreamResolveException song:
+                return ProblemText.For(song.Problem);
+            case InnerTubeException:
                 return ex.Message;
             default:
                 Log.Error("Unexpected error", ex);

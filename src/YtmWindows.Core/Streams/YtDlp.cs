@@ -19,9 +19,18 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
     public string PluginDirectory => Path.Combine(binDirectory, "plugins");
     private string StampPath => Path.Combine(binDirectory, "yt-dlp.lastcheck");
 
-    /// <summary>"node" oder "deno", falls eine JS-Laufzeit im PATH liegt (yt-dlp braucht sie für YouTube).</summary>
-    public string? JsRuntime { get; init; } = FindOnPath("deno.exe") is not null ? "deno"
-        : FindOnPath("node.exe") is not null ? "node" : null;
+    /// <summary>Looks for the JavaScript runtime that yt-dlp needs for YouTube; tests put in their own.</summary>
+    internal Func<JsRuntimeStatus> DetectJsRuntime { get; init; } = JsRuntimes.Detect;
+    private JsRuntimeStatus? _jsRuntime;
+    public JsRuntimeStatus JsRuntime => _jsRuntime ?? CheckJsRuntime();
+
+    /// <summary>Looks again, e.g. after the user has installed one. Reads the disk, so not on the UI thread.</summary>
+    public JsRuntimeStatus CheckJsRuntime()
+    {
+        var status = DetectJsRuntime();
+        if (status != _jsRuntime) Log.Info($"JavaScript runtime: {status}");
+        return _jsRuntime = status;
+    }
 
     public event EventHandler<string>? Status;
 
@@ -88,12 +97,6 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
         await File.WriteAllTextAsync(StampPath, DateTime.UtcNow.ToString("O"), ct).ConfigureAwait(false);
         Log.Info($"Downloaded yt-dlp ({bytes.Length / 1024} KB)");
     }
-
-    private static string? FindOnPath(string exe) =>
-        (Environment.GetEnvironmentVariable("PATH") ?? "")
-        .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-        .Select(d => Path.Combine(d.Trim(), exe))
-        .FirstOrDefault(File.Exists);
 }
 
 /// <summary>
@@ -173,7 +176,9 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
     public async Task<StreamInfo> ResolveAsync(string videoId, CancellationToken ct = default)
     {
         var exe = await manager.EnsureAsync(ct).ConfigureAwait(false);
+        if (!manager.JsRuntime.IsReady) manager.CheckJsRuntime(); // the user may just have installed one
         var attempts = Attempts(countSong: true);
+        var failures = new List<(string, bool, StreamResolveException)>();
         for (var i = 0; ; i++)
         {
             try
@@ -182,8 +187,10 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
                 if (attempts[0].Fast) CountFast(succeeded: i == 0);
                 return info;
             }
-            catch (StreamResolveException ex) when (i + 1 < attempts.Count)
+            catch (StreamResolveException ex)
             {
+                failures.Add((attempts[i].Name, attempts[i].Cookies, ex));
+                if (i + 1 == attempts.Count) throw StreamResolveException.Combine(videoId, manager.JsRuntime, failures);
                 Log.Info($"Retrying {videoId} ({attempts[i + 1].Name}): {ex.Message}");
             }
         }
@@ -242,7 +249,7 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
     {
         if (session.Current is null) return [Anonymous];
         // Without a JS runtime the short run never finds a format
-        if (manager.JsRuntime is null) return [Full, Anonymous];
+        if (!manager.JsRuntime.IsReady) return [Full, Anonymous];
         lock (_gate)
         {
             if (_skipFast == 0) return [Fast, Full, Anonymous];
@@ -360,7 +367,8 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
             "-J", "--no-playlist", "--no-warnings", "--no-progress",
             "-f", formatProvider?.Invoke() ?? Format,
         };
-        if (manager.JsRuntime is { } js && js != "deno") args.AddRange(["--js-runtimes", js]);
+        // With the path: the PATH that yt-dlp gets from us may be older than the runtime
+        if (manager.JsRuntime is { IsReady: true, Runtime: { } js }) args.AddRange(["--js-runtimes", $"{js.Name}:{js.Path}"]);
         if (attempt.Fast) args.AddRange(["--extractor-args", FastArguments]);
         return args;
     }

@@ -78,16 +78,6 @@ public interface IBackgroundStreamResolver
     Task<StreamInfo> ResolveInBackgroundAsync(string videoId, CancellationToken ct = default);
 }
 
-public class StreamResolveException(string message) : Exception(message)
-{
-    /// <summary>YouTube wants fewer requests from this account or address ("rate-limited", "not a bot").</summary>
-    public bool IsRateLimit =>
-        Message.Contains("rate-limit", StringComparison.OrdinalIgnoreCase)
-        || Message.Contains("rate limit", StringComparison.OrdinalIgnoreCase)
-        || Message.Contains("HTTP Error 429", StringComparison.OrdinalIgnoreCase)
-        || Message.Contains("not a bot", StringComparison.OrdinalIgnoreCase);
-}
-
 /// <summary>
 /// Cacht aufgelöste Stream-URLs bis kurz vor Ablauf und bündelt gleichzeitige Anfragen,
 /// sodass Vorladen und Abspielen desselben Titels nur einen yt-dlp-Aufruf kosten.

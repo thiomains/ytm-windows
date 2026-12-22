@@ -91,7 +91,7 @@ your data in `%LOCALAPPDATA%\YtmWindows` (sign-in, settings, yt-dlp) as well; by
 
 - Windows 10 version 2004 (build 19041) or later, x64 or ARM64
 - [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on current Windows) for signing in
-- [Deno](https://deno.com/) or [Node.js](https://nodejs.org/) on `PATH`, which yt-dlp needs for YouTube
+- [Deno](https://deno.com/) 2.3 or later, or [Node.js](https://nodejs.org/) 22 or later, which yt-dlp needs for YouTube. The app tells you if both are missing
 - A Google account
 
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) is not part of this repository. The app downloads it

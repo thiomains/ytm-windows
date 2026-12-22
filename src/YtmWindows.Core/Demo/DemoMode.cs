@@ -21,6 +21,17 @@ public static class DemoMode
     /// <summary><c>YTM_DEMO_DELAY=&lt;ms&gt;</c> holds every demo answer back, to see loading states.</summary>
     public static TimeSpan Delay { get; } =
         int.TryParse(Environment.GetEnvironmentVariable("YTM_DEMO_DELAY"), out var ms) && ms > 0 ? TimeSpan.FromMilliseconds(ms) : TimeSpan.Zero;
+
+    /// <summary><c>YTM_DEMO_PROBLEM=&lt;name&gt;</c> (a <see cref="StreamProblem"/>) makes every song fail, to see the notices.</summary>
+    public static StreamProblem? Problem { get; } =
+        Enum.TryParse<StreamProblem>(Environment.GetEnvironmentVariable("YTM_DEMO_PROBLEM"), ignoreCase: true, out var problem) ? problem : null;
+
+    internal static JsRuntimeStatus JsRuntime => Problem switch
+    {
+        StreamProblem.NoJsRuntime => JsRuntimeStatus.Missing,
+        StreamProblem.OldJsRuntime => new(JsRuntimeState.Outdated, new("node", "node.exe", new(18, 20, 4))),
+        _ => new(JsRuntimeState.Ready, new("node", "node.exe", new(24, 0, 0))),
+    };
 }
 
 /// <summary>Serves InnerTube requests and synced lyrics from the demo folder and refuses every other request.</summary>
@@ -101,6 +112,10 @@ public sealed class DemoStreamResolver(string folder) : IStreamResolver
 
     public Task<StreamInfo> ResolveAsync(string videoId, CancellationToken ct = default)
     {
+        if (DemoMode.Problem is { } problem)
+            return Task.FromException<StreamInfo>(new StreamResolveException("Demo error", problem,
+                $"Song: {videoId}\nfull, signed in: [youtube] {videoId}: Requested format is not available.\n"
+                + $"anonymous, not signed in: [youtube] {videoId}: Private video.\nJavaScript runtime: {DemoMode.JsRuntime}"));
         var path = Path.Combine(folder, "silence.wav");
         if (!File.Exists(path)) WriteSilence(path, Length);
         return Task.FromResult(new StreamInfo(videoId, new Uri(path), "wav", "pcm", Length,
