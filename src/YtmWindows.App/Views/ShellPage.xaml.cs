@@ -262,6 +262,8 @@ public sealed partial class ShellPage : Page
     {
         _errorTimer.Stop();
         Player.StopTimers();
+        Queue.StopTimers();
+        NowQueue.StopTimers();
     }
 
     private void History_Click(object sender, RoutedEventArgs e) => Show("history");

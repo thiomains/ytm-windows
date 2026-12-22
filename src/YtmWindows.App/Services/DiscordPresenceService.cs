@@ -26,6 +26,7 @@ public sealed class DiscordPresenceService
     private PresencePolicy _policy = new();
     private DiscordIpcClient? _client;
     private bool _switching;
+    private bool _stopped; // for good: saving the volume on exit changes the settings, which must not connect again
 
     public DiscordPresenceService(PlaybackService player, SettingsStore settings)
     {
@@ -53,17 +54,17 @@ public sealed class DiscordPresenceService
     /// <summary>Follows the switch. One change at a time: the old client's goodbye must not wipe what a new one shows.</summary>
     private async Task ApplyAsync()
     {
-        if (_switching) return;
+        if (_switching || _stopped) return;
         _switching = true;
         try
         {
-            while (IsWanted != (_client is not null))
+            while (!_stopped && IsWanted != (_client is not null))
             {
                 if (IsWanted)
                 {
                     _policy = new PresencePolicy();
                     _client = new DiscordIpcClient(ApplicationId, TestPipe is null ? null : [TestPipe]);
-                    _client.StatusChanged += _ => _dispatcher.TryEnqueue(() => StatusChanged?.Invoke());
+                    _client.StatusChanged += _ => _dispatcher.TryEnqueue(() => { if (!_stopped) StatusChanged?.Invoke(); });
                     _timer.Start();
                     Look();
                 }
@@ -78,7 +79,7 @@ public sealed class DiscordPresenceService
         }
         catch (Exception ex) { Log.Error("Could not switch the Discord presence", ex); }
         finally { _switching = false; }
-        StatusChanged?.Invoke();
+        if (!_stopped) StatusChanged?.Invoke();
     }
 
     private void Look()
@@ -94,6 +95,7 @@ public sealed class DiscordPresenceService
     /// <summary>Clears the profile when the app closes. Discord also does that itself once the process is gone.</summary>
     public void Stop()
     {
+        _stopped = true;
         _timer.Stop();
         if (_client is not { } client) return;
         _client = null;

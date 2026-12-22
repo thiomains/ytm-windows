@@ -157,6 +157,16 @@ public sealed partial class LyricsView : UserControl
         }
     }
 
+    /// <summary>For closing the app, see <see cref="Views.ShellPage.StopTimers"/>. Lyrics that still arrive are dropped.</summary>
+    public void StopTimers()
+    {
+        _active = false;
+        _request++;
+        _nextLine.Stop();
+        _seekRest.Stop();
+        _ringDelay.Stop();
+    }
+
     private void OnPlaybackChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (!_active) return;

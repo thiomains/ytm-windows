@@ -39,6 +39,9 @@ public sealed partial class QueuePanel : UserControl
     private string _tab = "queue";
     private string? _relatedFor; // videoId, zu der „Ähnliche“ gezeigt wird bzw. gerade lädt
 
+    /// <summary>For closing the app, see <see cref="Views.ShellPage.StopTimers"/>.</summary>
+    public void StopTimers() => Lyrics.StopTimers();
+
     public QueuePanel()
     {
         InitializeComponent();
