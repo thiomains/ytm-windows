@@ -49,6 +49,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private double _gain = 1;
     private DispatcherQueueTimer? _saveVolumeTimer;
     private RangedHttpStream? _currentStream;
+    private bool _disposed;
 
     public PlaybackService(StreamUrlCache streams, YtDlpManager ytDlp, HttpClient http, LikeService likes,
         YouTubeMusicApi api, SettingsStore settings)
@@ -71,13 +72,13 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         var commands = _player.CommandManager;
         commands.NextBehavior.EnablingRule = MediaCommandEnablingRule.Always;
         commands.PreviousBehavior.EnablingRule = MediaCommandEnablingRule.Always;
-        commands.NextReceived += (_, e) => { e.Handled = true; _dispatcher.TryEnqueue(() => Next()); };
-        commands.PreviousReceived += (_, e) => { e.Handled = true; _dispatcher.TryEnqueue(Previous); };
+        commands.NextReceived += (_, e) => { e.Handled = true; Post(() => Next()); };
+        commands.PreviousReceived += (_, e) => { e.Handled = true; Post(Previous); };
 
         _player.PlaybackSession.PlaybackStateChanged += (s, _) =>
         {
             var state = s.PlaybackState;
-            _dispatcher.TryEnqueue(() =>
+            Post(() =>
             {
                 IsPlaying = state == MediaPlaybackState.Playing;
                 IsBuffering = state is MediaPlaybackState.Opening or MediaPlaybackState.Buffering;
@@ -87,7 +88,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         {
             var d = s.PlaybackSession.NaturalDuration;
             Log.Info($"MediaOpened, duration {d}");
-            _dispatcher.TryEnqueue(() =>
+            Post(() =>
             {
                 _consecutiveErrors = 0;
                 IsResolving = false;
@@ -97,9 +98,9 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _player.MediaEnded += (s, _) =>
         {
             Log.Info($"MediaEnded at {s.PlaybackSession.Position} / {s.PlaybackSession.NaturalDuration}");
-            _dispatcher.TryEnqueue(OnEnded);
+            Post(OnEnded);
         };
-        _player.MediaFailed += (_, e) => _dispatcher.TryEnqueue(() => OnFailed(e.ErrorMessage, e.ExtendedErrorCode));
+        _player.MediaFailed += (_, e) => Post(() => OnFailed(e.ErrorMessage, e.ExtendedErrorCode));
 
         _timer = _dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(250);
@@ -278,7 +279,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error($"Could not get loudness of {videoId}", ex);
-            _dispatcher.TryEnqueue(() => _loudness.Remove(videoId));
+            Post(() => _loudness.Remove(videoId));
             return null;
         }
     }
@@ -474,7 +475,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             var full = next.Tracks.FirstOrDefault(t => t.VideoId == track.VideoId);
             if (full is null || ct.IsCancellationRequested) return;
             if (full.Artists.Count == 0 && full.Album is null) return;
-            _dispatcher.TryEnqueue(() =>
+            Post(() =>
             {
                 if (Current is not { } cur || cur.VideoId != track.VideoId) return;
                 Current = cur with
@@ -617,9 +618,20 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         item.ApplyDisplayProperties(props);
     }
 
+    /// <summary>
+    /// Runs on the UI thread, but not after <see cref="Dispose"/>: the dispatcher queue still runs while the app shuts
+    /// down, and a property change would then reach controls that XAML has already torn down (fail fast).
+    /// </summary>
+    private void Post(Action action) => _dispatcher.TryEnqueue(() => { if (!_disposed) action(); });
+
+    /// <summary>Called when the main window closes. Also saves a volume change that is still waiting for its timer.</summary>
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
         _timer.Stop();
+        _saveVolumeTimer?.Stop();
+        _loadCts?.Cancel();
         _settings.Changed -= OnSettingsChanged;
         _settings.Update(x => x with { Volume = Volume });
         _player.Dispose();

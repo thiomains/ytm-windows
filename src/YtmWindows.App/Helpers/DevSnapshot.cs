@@ -38,6 +38,8 @@ public static class DevSnapshot
         timer.Start();
     }
 
+    public static void Stop() => _timer?.Stop();
+
     private static async Task SaveAsync(UIElement root, string path)
     {
         var rtb = new RenderTargetBitmap();

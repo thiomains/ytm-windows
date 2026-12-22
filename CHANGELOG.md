@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The app no longer crashes now and then while it is being closed during playback.
+- A volume change made right before closing the app is saved.
+
 ## [0.2.3] - 2026-12-22
 
 ### Fixed

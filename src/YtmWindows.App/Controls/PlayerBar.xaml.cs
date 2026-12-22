@@ -122,6 +122,9 @@ public sealed partial class PlayerBar : UserControl
         else if (_volumeOpen) _volumeClose.Start();
     }
 
+    /// <summary>For closing the app, see <see cref="ShellPage.StopTimers"/>.</summary>
+    public void StopTimers() => _volumeClose.Stop();
+
     private void ShowVolume(bool open)
     {
         if (_volumeOpen == open) return;

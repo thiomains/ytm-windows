@@ -36,8 +36,12 @@ public sealed partial class MainWindow : Window
         });
         Closed += (_, _) =>
         {
+            // The dispatcher queue runs on after XAML is gone; a timer that then touches a control ends in a crash
+            DevSnapshot.Stop();
+            ShellPage.Current?.StopTimers();
             MiniPlayerWindow.CloseSilently();
             _taskbarButtons?.Dispose();
+            App.Services.GetRequiredService<PlaybackService>().Dispose();
             App.Services.GetRequiredService<UpdateService>().ApplyOnExit();
         };
         DevSnapshot.Start(this);
