@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-22
+
 ### Fixed
 
 - With *Normalize volume* on, the end of a loud song jumped to the full volume for a moment when another song was started.
@@ -158,7 +160,8 @@ First public release.
 - Automatic updates from GitHub releases, installed on restart or when the app closes; can be turned
   off in the settings.
 
-[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/thiomains/ytm-windows/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/thiomains/ytm-windows/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/thiomains/ytm-windows/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/thiomains/ytm-windows/compare/v0.2.3...v0.3.0
