@@ -63,7 +63,7 @@
     <CornerRadius x:Key="YtmSideItemRadius">16</CornerRadius>
     <CornerRadius x:Key="YtmChipRadius">10</CornerRadius>
     <CornerRadius x:Key="YtmFieldRadius">24</CornerRadius>
-    <CornerRadius x:Key="YtmSuggestionsRadius">0,0,24,24</CornerRadius>
+    <CornerRadius x:Key="YtmSuggestionsRadius">24</CornerRadius>
     <CornerRadius x:Key="YtmCardRadius">16</CornerRadius>
     <CornerRadius x:Key="YtmRowRadius">10</CornerRadius>
     <CornerRadius x:Key="YtmDialogRadius">28</CornerRadius>

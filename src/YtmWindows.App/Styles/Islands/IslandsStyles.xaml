@@ -10,9 +10,13 @@
 
     <!-- What the Islands design does differently from Styles/Theme.xaml and Styles/Templates.xaml, under the same keys -->
 
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="ms-appx:///Styles/Islands/IslandsMenus.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
-            <!-- Text fields, drop-downs and dialog buttons; menus and lists that open -->
+            <!-- Text fields and dialog buttons; pop-ups that have no style in IslandsMenus.xaml -->
             <CornerRadius x:Key="ControlCornerRadius">12</CornerRadius>
             <CornerRadius x:Key="OverlayCornerRadius">16</CornerRadius>
             <!-- The list items take their corners from here and not from their CornerRadius -->

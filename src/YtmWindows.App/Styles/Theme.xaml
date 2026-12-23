@@ -383,6 +383,9 @@
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
+    <!-- Name at the top of the account menu -->
+    <Style x:Key="AccountNameItemStyle" TargetType="MenuFlyoutItem" BasedOn="{StaticResource DefaultMenuFlyoutItemStyle}" />
+
     <Style x:Key="FlatButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />

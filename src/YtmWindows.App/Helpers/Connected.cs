@@ -12,6 +12,7 @@ namespace YtmWindows.App.Helpers;
 public static class Connected
 {
     public const double Inner = 10;
+    private const double InnerRow = 6;
 
     public static bool IsOn => Designs.Get<bool>("YtmConnectedButtons");
 
@@ -33,6 +34,36 @@ public static class Connected
         // Shown and hidden buttons change the size of the panel
         panel.Loaded += (_, _) => Shape(panel);
         panel.SizeChanged += (_, _) => Shape(panel);
+    }
+
+    /// <summary>
+    /// The same from top to bottom, for the entries of a menu or a list that opens: <c>h:Connected.Rows="14"</c> on their
+    /// panel. A separator ends a block.
+    /// </summary>
+    public static readonly DependencyProperty RowsProperty = DependencyProperty.RegisterAttached(
+        "Rows", typeof(double), typeof(Connected), new PropertyMetadata(0.0, OnRowsChanged));
+
+    public static double GetRows(Panel panel) => (double)panel.GetValue(RowsProperty);
+    public static void SetRows(Panel panel, double value) => panel.SetValue(RowsProperty, value);
+
+    private static void OnRowsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not Panel panel) return;
+        // An entry can also vanish or come back while the menu is open
+        panel.Loaded += (_, _) => ShapeRows(panel);
+        panel.SizeChanged += (_, _) => ShapeRows(panel);
+    }
+
+    private static void ShapeRows(Panel panel)
+    {
+        var rows = panel.Children.Where(c => c.Visibility == Visibility.Visible).ToList();
+        for (var i = 0; i < rows.Count; i++)
+        {
+            if (rows[i] is not Control row) continue;
+            var top = i == 0 || rows[i - 1] is MenuFlyoutSeparator ? GetRows(panel) : InnerRow;
+            var bottom = i == rows.Count - 1 || rows[i + 1] is MenuFlyoutSeparator ? GetRows(panel) : InnerRow;
+            row.CornerRadius = new CornerRadius(top, top, bottom, bottom);
+        }
     }
 
     private static void Shape(Panel panel)

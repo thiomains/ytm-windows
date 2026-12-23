@@ -229,6 +229,8 @@ Building blocks:
 - `ShelfView` inside an `ItemsRepeater` causes an endless layout loop. Use an `ItemsControl`.
 - A `ResourceDictionary` with a `Source` cannot be changed from code (0x800F1000). Values that change go into a dictionary
   of their own that is merged after it (`LivePalette.Values`).
+- Never leave the app resources without a key while pages are on screen, not even for a moment: a control that looks it up
+  ends the app (0xC000027B). `Designs.Load` adds the new files before it removes the old ones.
 - An empty `x:String` resource cannot be read from code (E_FAIL). Use a placeholder such as `-`.
 - `ListViewItem` ignores its `CornerRadius` (the resource `ListViewItemCornerRadius` counts) and does not redraw a
   `Background` that is set after it was made. See `Helpers/PlayingRow`.

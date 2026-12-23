@@ -25,7 +25,9 @@ public static class Designs
     public static void Load(AppDesign design)
     {
         var merged = Application.Current.Resources.MergedDictionaries;
-        foreach (var old in _loaded) merged.Remove(old);
+        // The new files go on top and the old ones leave at the end: controls on screen look up resources in between, and a
+        // key that is missing for a moment ends the app
+        var before = _loaded;
         // One after the other: each file looks up its StaticResources in the ones that are already there, also those in
         // its templates
         var values = Add(new ResourceDictionary { Source = new Uri($"ms-appx:///Styles/Designs/{design}.xaml") });
@@ -37,6 +39,7 @@ public static class Designs
         var templates = new Templates();
         merged.Insert(merged.IndexOf(theme) + 1, templates);
         _loaded = [.. _loaded, templates];
+        foreach (var old in before) merged.Remove(old);
         _coverRequest++;
         _palette = null;
         if (!Get<bool>("YtmColorsFromCover")) return;
