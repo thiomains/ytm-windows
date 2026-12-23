@@ -46,8 +46,6 @@ public sealed partial class ShellPage : Page
     {
         InitializeComponent();
         Current = this;
-        // A third of large windows, so that lyrics get room; the queue in it stays readable
-        NowPlaying.SizeChanged += (_, e) => NowPanelColumn.Width = new GridLength(Math.Clamp(Math.Round(e.NewSize.Width * Designs.Get<double>("YtmNowPanelShare")), 420, 680));
         _errorTimer = DispatcherQueue.CreateTimer();
         _errorTimer.Tick += (_, _) => { ErrorBar.IsOpen = false; _errorTimer.Stop(); };
 
@@ -664,9 +662,8 @@ public sealed partial class ShellPage : Page
 
     private void FollowCover() => _ = Designs.FollowCoverAsync(Thumbnails.Best(_playback.Current?.Thumbnails, 60));
 
-    // Das Cover im LCD ist klein (120 px); hier eine eigene, große Fassung
-    private void UpdateNowCover() =>
-        NowCover.Source = Ui.Image(Thumbnails.Best(_playback.Current?.Thumbnails, 544), 544);
+    // Only while the view is open, so that its large covers are not loaded for nothing
+    private void UpdateNowCover() => NowCoverView.Content = _playback.Current;
 
     public void ShowError(string message) => ShowBar(message, InfoBarSeverity.Error);
 

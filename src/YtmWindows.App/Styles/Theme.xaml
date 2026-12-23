@@ -734,9 +734,6 @@
         <Setter Property="Grid.ColumnSpan" Value="3" />
         <Setter Property="Background" Value="{StaticResource YtmFrameBrush}" />
     </Style>
-    <Style x:Key="NowCoverPaneStyle" TargetType="Border">
-        <Setter Property="Visibility" Value="Collapsed" />
-    </Style>
     <Style x:Key="NowTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource AlbumTitleStyle}">
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="TextAlignment" Value="Center" />

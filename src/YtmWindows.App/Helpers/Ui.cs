@@ -120,6 +120,12 @@ public static class Ui
     /// <summary>Cover of a playlist in the side bar.</summary>
     public static ImageSource? PlaylistCover(IReadOnlyList<Thumbnail>? thumbnails) => Image(Thumbnails.Best(thumbnails, 120), 48);
 
+    /// <summary>Large cover of the player page, <paramref name="size"/> wide.</summary>
+    public static ImageSource? LargeCover(IReadOnlyList<Thumbnail>? thumbnails, int size) => Image(Thumbnails.Best(thumbnails, size), size);
+
+    /// <summary>For the note symbol that should not flash between two songs with a cover.</summary>
+    public static Visibility VisibleWithoutCover(IReadOnlyList<Thumbnail>? thumbnails) => Visible(thumbnails is not { Count: > 0 });
+
     // The filled thumbs only exist in Segoe Fluent Icons (Windows 11); Windows 10 keeps the outline in white
     private static readonly bool HasFilledThumbs = Environment.OSVersion.Version.Build >= 22000;
 

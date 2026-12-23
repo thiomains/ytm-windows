@@ -220,26 +220,11 @@
             <Grid.RenderTransform>
                 <TranslateTransform x:Name="NowSlide" />
             </Grid.RenderTransform>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <!-- Grows with the window, set in the code-behind -->
-                <ColumnDefinition x:Name="NowPanelColumn" Width="420" />
-            </Grid.ColumnDefinitions>
-            <Border Style="{StaticResource NowCoverPaneStyle}" />
-            <Viewbox Margin="{StaticResource YtmNowCoverMargin}" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">
-                <StackPanel Width="520" Spacing="6">
-                    <Border Width="520" Height="520" CornerRadius="{StaticResource YtmCoverRadius}" Margin="0,0,0,18"
-                            Background="{StaticResource YtmFill10Brush}">
-                        <Grid>
-                            <FontIcon Glyph="&#xEC4F;" FontSize="64" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                            <Image h:Fade.Image="True" x:Name="NowCover" Stretch="UniformToFill" />
-                        </Grid>
-                    </Border>
-                    <TextBlock Text="{x:Bind Playback.Current.Title, Mode=OneWay}" Style="{StaticResource NowTitleStyle}" />
-                    <TextBlock h:NameLinks.Track="{x:Bind Playback.Current, Mode=OneWay}" Style="{StaticResource NowNamesStyle}" />
-                </StackPanel>
-            </Viewbox>
-            <c:QueuePanel x:Name="NowQueue" Grid.Column="1" Margin="{StaticResource YtmQueueMargin}" Visibility="Collapsed" />
+            <c:NowPlayingPanel>
+                <!-- Content is the playing song -->
+                <ContentPresenter x:Name="NowCoverView" ContentTemplate="{StaticResource NowCoverTemplate}" />
+                <c:QueuePanel x:Name="NowQueue" Margin="{StaticResource YtmQueueMargin}" Visibility="Collapsed" />
+            </c:NowPlayingPanel>
         </Grid>
 
         <!-- Dims the player page while the menu button shows the side bar over it; a click closes the side bar -->

@@ -449,17 +449,27 @@
         <Setter Property="Foreground" Value="{StaticResource YtmOnPrimaryBrush}" />
     </Style>
 
-    <!-- Player page: beside the side bar, a pane for the cover and one for queue and lyrics -->
+    <!-- Player page: beside the side bar, a pane that frames the cover and one for queue and lyrics -->
     <Style x:Key="NowPlayingStyle" TargetType="Grid">
         <Setter Property="Grid.Column" Value="1" />
         <Setter Property="Grid.ColumnSpan" Value="2" />
         <Setter Property="Background" Value="{StaticResource YtmFrameBrush}" />
     </Style>
-    <Style x:Key="NowCoverPaneStyle" TargetType="Border">
-        <Setter Property="Margin" Value="12,0,12,12" />
-        <Setter Property="CornerRadius" Value="{StaticResource YtmPaneRadius}" />
-        <Setter Property="Background" Value="{StaticResource YtmContainerBrush}" />
-    </Style>
+    <DataTemplate x:Key="NowCoverTemplate" x:DataType="m:Track">
+        <Border Margin="12,0,12,12" HorizontalAlignment="Left" VerticalAlignment="Top"
+                CornerRadius="{StaticResource YtmPaneRadius}" Background="{StaticResource YtmContainerBrush}">
+            <c:CoverFrame Frame="12" TextHeight="124" LongTitleSize="28">
+                <!-- Its corners run along those of the pane: 28 - 12 -->
+                <Grid CornerRadius="16" Background="{StaticResource YtmFill10Brush}">
+                    <FontIcon Glyph="&#xEC4F;" FontSize="96" Foreground="{StaticResource YtmOnContainerBrush}"
+                              Visibility="{x:Bind h:Ui.VisibleWithoutCover(Thumbnails)}" />
+                    <Image h:Fade.Image="True" Source="{x:Bind h:Ui.LargeCover(Thumbnails, 1024)}" Stretch="UniformToFill" />
+                </Grid>
+                <TextBlock Text="{x:Bind Title}" Margin="8,0" Style="{StaticResource NowTitleStyle}" />
+                <TextBlock h:NameLinks.Track="{x:Bind}" Margin="8,4,8,0" Style="{StaticResource NowNamesStyle}" />
+            </c:CoverFrame>
+        </Border>
+    </DataTemplate>
     <Style x:Key="NowTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
         <Setter Property="FontSize" Value="40" />
         <Setter Property="TextWrapping" Value="Wrap" />

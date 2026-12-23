@@ -200,6 +200,9 @@ Building blocks:
 - The player page slides up from the player bar; `PlaybackService.SourceTitle` names the list it plays from.
   It covers the side bar, so there the menu button takes the side bar out of its column and slides it in over the
   page (`ShellPage.OpenDrawer`); `ResetDrawer` puts it back. The saved folded state does not change.
+- `Controls/NowPlayingPanel` divides the player page, and the design brings the cover with its texts as `NowCoverTemplate`:
+  YouTube scales both in a `Viewbox`, Islands frames the cover with `Controls/CoverFrame`, which sets the width of the pane. In
+  windows that are narrow for their height Islands puts the cover above the queue.
 - The volume box sits in a `Canvas` around the speaker button, so opening it moves nothing. Closed it is only
   transparent, which keeps the slider reachable with Tab and for screen readers.
 - `Ui.LikeGlyph` / `Ui.DislikeGlyph` pick the filled thumbs, which only Segoe Fluent Icons (Windows 11) has.

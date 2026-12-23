@@ -156,6 +156,23 @@
         </Grid>
     </DataTemplate>
 
+    <!-- Player page: cover, title and names, scaled as one picture -->
+    <DataTemplate x:Key="NowCoverTemplate" x:DataType="m:Track">
+        <Viewbox Margin="48,40,48,40" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">
+            <StackPanel Width="520" Spacing="6">
+                <Border Width="520" Height="520" CornerRadius="{StaticResource YtmCoverRadius}" Margin="0,0,0,18"
+                        Background="{StaticResource YtmFill10Brush}">
+                    <Grid>
+                        <FontIcon Glyph="&#xEC4F;" FontSize="64" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        <Image h:Fade.Image="True" Source="{x:Bind h:Ui.LargeCover(Thumbnails, 544)}" Stretch="UniformToFill" />
+                    </Grid>
+                </Border>
+                <TextBlock Text="{x:Bind Title}" Style="{StaticResource NowTitleStyle}" />
+                <TextBlock h:NameLinks.Track="{x:Bind}" Style="{StaticResource NowNamesStyle}" />
+            </StackPanel>
+        </Viewbox>
+    </DataTemplate>
+
     <!-- Playlist in the side bar -->
     <DataTemplate x:Key="SidePlaylistTemplate" x:DataType="m:LibraryItem">
             <StackPanel VerticalAlignment="Center" Spacing="2">

@@ -115,12 +115,11 @@
     <x:Double x:Key="YtmPlayerThumbSize">18</x:Double>
     <!-- Width below which the buttons of the player bar get smaller, 0 for never -->
     <x:Double x:Key="YtmPlayerNarrowBelow">0</x:Double>
-    <!-- Share of the player page for queue and lyrics -->
+    <!-- Share of the player page for queue and lyrics; 0 for all that the cover leaves -->
     <x:Double x:Key="YtmNowPanelShare">0.34</x:Double>
     <Thickness x:Key="YtmRowPadding">0</Thickness>
     <Thickness x:Key="YtmArtistRowPadding">6,0,8,0</Thickness>
     <Thickness x:Key="YtmTabsMargin">16,4,16,8</Thickness>
-    <Thickness x:Key="YtmNowCoverMargin">48,40,48,40</Thickness>
     <Thickness x:Key="YtmMiniButtonsMargin">-8,0,0,-2</Thickness>
     <!-- Thumbs up as a 24 × 24 path; - for the symbols of Windows -->
     <x:String x:Key="YtmThumbData">-</x:String>
