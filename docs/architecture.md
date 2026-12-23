@@ -171,6 +171,9 @@ What `Islands` uses, each switched on by a value of the design file:
   with the upright edges of both ends on whole pixels, and `Core/Glide` knows how far it is, also when it is turned round
   on the way. A storyboard only counts the time, so nothing runs while the icon stands still. The bars stay while the
   player only loads (`PlayPauseShape.Aim`): it stops for a moment at the start of every song.
+- The played part of its progress line is `Controls/WavyLine`, the wave of Material 3. Its measures come from Google's source
+  code (the comment there names the two places). The compositor moves it, in steps of 0.4 px: an animation for every frame of a
+  143 Hz screen took about twice the processor time.
 
 Corners in `Islands` follow one rule, and all numbers stand in the design file. What lies close to the edge of something round
 runs along it: inner radius = outer radius − distance between the two edges. The panes have 36, so an entry of the side bar 8
