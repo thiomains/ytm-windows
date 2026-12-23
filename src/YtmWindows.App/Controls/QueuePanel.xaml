@@ -149,7 +149,7 @@
                                        Visibility="{x:Bind h:Ui.Visible(ShowDuration), Mode=OneWay}" />
                             <StackPanel h:Fade.Toggle="True" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
-                                <Button x:Uid="MoreActions" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="More_Click">
+                                <Button x:Uid="MoreActions" h:MenuButton.IsOpen="{x:Bind IsMenuOpen, Mode=OneWay}" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="More_Click">
                                     <FontIcon Glyph="&#xE712;" FontSize="14" />
                                 </Button>
                                 <Button x:Uid="RemoveFromQueue" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="Remove_Click"

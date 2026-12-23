@@ -249,17 +249,17 @@ public sealed partial class QueuePanel : UserControl
 
     private void Row_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
-        if (RowOf(sender) is { } row) row.IsHovered = true;
+        if (RowOf(sender) is { } row) row.IsPointerOver = true;
     }
 
     private void Row_PointerExited(object sender, PointerRoutedEventArgs e)
     {
-        if (RowOf(sender) is { } row) row.IsHovered = false;
+        if (RowOf(sender) is { } row) row.IsPointerOver = false;
     }
 
     private void More_Click(object sender, RoutedEventArgs e)
     {
-        if (RowOf(sender) is { } row) ContextMenus.ForQueued(row.Entry).ShowAt((FrameworkElement)sender);
+        if (RowOf(sender) is { } row) ContextMenus.ShowAtButton(ContextMenus.ForQueued(row.Entry), sender);
     }
 
     private void Remove_Click(object sender, RoutedEventArgs e)

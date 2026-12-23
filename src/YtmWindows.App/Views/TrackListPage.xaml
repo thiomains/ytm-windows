@@ -107,7 +107,7 @@
                                     Click="Dislike_Click" DoubleTapped="Like_DoubleTapped">
                                 <c:ThumbIcon Down="True" IsOn="{x:Bind IsDisliked, Mode=OneWay}" />
                             </Button>
-                            <Button h:Fade.Toggle="True" x:Uid="MoreActions" Style="{StaticResource RowIconButtonStyle}"
+                            <Button h:Fade.Toggle="True" x:Uid="MoreActions" h:MenuButton.IsOpen="{x:Bind IsMenuOpen, Mode=OneWay}" Style="{StaticResource RowIconButtonStyle}"
                                     Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"
                                     Click="More_Click" DoubleTapped="Like_DoubleTapped">
                                 <FontIcon Glyph="&#xE712;" />

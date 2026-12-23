@@ -211,7 +211,7 @@ public sealed partial class TrackListPage : Page
             if (menu.Items.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
             menu.Items.Add(sorts);
         }
-        if (menu.Items.Count > 0) menu.ShowAt((FrameworkElement)sender);
+        if (menu.Items.Count > 0) ContextMenus.ShowAtButton(menu, sender);
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -304,12 +304,12 @@ public sealed partial class TrackListPage : Page
 
     private void Row_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = true;
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsPointerOver = true;
     }
 
     private void Row_PointerExited(object sender, PointerRoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = false;
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsPointerOver = false;
     }
 
     private void Like_Click(object sender, RoutedEventArgs e)
@@ -325,7 +325,7 @@ public sealed partial class TrackListPage : Page
     private void More_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item)
-            ContextMenus.ForRow(item).ShowAt((FrameworkElement)sender);
+            ContextMenus.ShowAtButton(ContextMenus.ForRow(item), sender);
     }
 
     // Doppelklick auf einen Knopf der Zeile soll den Titel nicht abspielen

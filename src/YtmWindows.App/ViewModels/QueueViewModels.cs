@@ -17,7 +17,7 @@ public sealed partial class AutoplayHeaderViewModel(PlaybackService playback) : 
 }
 
 /// <summary>Eine Zeile im Warteschlangen-Panel.</summary>
-public sealed partial class QueueRowViewModel(QueueEntry entry) : ObservableObject
+public sealed partial class QueueRowViewModel(QueueEntry entry) : HoverViewModel
 {
     private ImageSource? _cover;
 
@@ -33,9 +33,11 @@ public sealed partial class QueueRowViewModel(QueueEntry entry) : ObservableObje
     [NotifyPropertyChangedFor(nameof(ShowDuration), nameof(CanRemove))]
     public partial bool IsCurrent { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowDuration), nameof(CanRemove))]
-    public partial bool IsHovered { get; set; }
+    protected override void OnHoverChanged()
+    {
+        OnPropertyChanged(nameof(ShowDuration));
+        OnPropertyChanged(nameof(CanRemove));
+    }
 
     public bool ShowDuration => !IsHovered;
     public bool CanRemove => IsHovered && !IsCurrent;

@@ -25,27 +25,27 @@ public partial class TemplateHandlers : ResourceDictionary
     // Hover on a cover or row shows its play button and menu (6C.3, 6C.5)
     protected void Hover_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
-        if (TileOf(sender) is { } tile) tile.IsHovered = true;
+        if (TileOf(sender) is { } tile) tile.IsPointerOver = true;
     }
 
     protected void Hover_PointerExited(object sender, PointerRoutedEventArgs e)
     {
-        if (TileOf(sender) is { } tile) tile.IsHovered = false;
+        if (TileOf(sender) is { } tile) tile.IsPointerOver = false;
     }
 
     // Song rows also pick up the current like status for their thumbs
     protected void Row_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
         if (TileOf(sender) is not { } tile) return;
-        if (tile is ShelfItemViewModel { VideoId: { } id } song) song.Like = Likes.Get(id) ?? LikeStatus.Indifferent;
-        tile.IsHovered = true;
+        ContextMenus.ReadLike(tile);
+        tile.IsPointerOver = true;
     }
 
     protected void Play_Click(object sender, RoutedEventArgs e) => ContextMenus.Play(TileOf(sender));
 
     protected void More_Click(object sender, RoutedEventArgs e)
     {
-        if (ContextMenus.For(TileOf(sender)) is { } menu) menu.ShowAt((FrameworkElement)sender);
+        if (ContextMenus.For(TileOf(sender)) is { } menu) ContextMenus.ShowAtButton(menu, sender);
     }
 
     protected void Like_Click(object sender, RoutedEventArgs e)

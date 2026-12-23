@@ -63,12 +63,12 @@ public sealed partial class HistoryPage : Page
 
     private void Row_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = true;
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsPointerOver = true;
     }
 
     private void Row_PointerExited(object sender, PointerRoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = false;
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsPointerOver = false;
     }
 
     private void Dislike_Click(object sender, RoutedEventArgs e)
@@ -79,7 +79,7 @@ public sealed partial class HistoryPage : Page
     private void More_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item)
-            ContextMenus.ForRow(item).ShowAt((FrameworkElement)sender);
+            ContextMenus.ShowAtButton(ContextMenus.ForRow(item), sender);
     }
 
     private void Like_Click(object sender, RoutedEventArgs e)

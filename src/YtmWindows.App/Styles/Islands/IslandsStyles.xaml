@@ -46,6 +46,8 @@
     <StaticResource x:Key="ThumbOffBrush" ResourceKey="YtmRaisedBrush" />
     <StaticResource x:Key="ToggleOnIconBrush" ResourceKey="YtmOnPrimaryBrush" />
     <StaticResource x:Key="ToggleOffIconBrush" ResourceKey="YtmTextBrush" />
+    <StaticResource x:Key="MenuOpenBrush" ResourceKey="YtmPrimaryBrush" />
+    <StaticResource x:Key="MenuOpenIconBrush" ResourceKey="YtmOnPrimaryBrush" />
     <StaticResource x:Key="QueueRowBrush" ResourceKey="YtmSurfaceBrush" />
     <!-- Autoplay heading: covers the hover and selection fill of its list row, which is for songs -->
     <StaticResource x:Key="QueueHeadingBrush" ResourceKey="YtmPaneBrush" />
@@ -920,7 +922,7 @@
                 <Image h:Fade.Image="True" Source="{x:Bind LargeCover}" Stretch="UniformToFill" Margin="-1"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                 <Grid x:Name="Buttons" h:Fade.Toggle="True" Margin="8" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
-                    <Button x:Uid="MoreActions" Style="{StaticResource TileMoreButtonStyle}" Margin="0"
+                    <Button x:Uid="MoreActions" h:MenuButton.IsOpen="{x:Bind IsMenuOpen, Mode=OneWay}" Style="{StaticResource TileMoreButtonStyle}" Margin="0"
                             HorizontalAlignment="Right" VerticalAlignment="Top" Click="More_Click">
                         <FontIcon Glyph="&#xE712;" />
                     </Button>

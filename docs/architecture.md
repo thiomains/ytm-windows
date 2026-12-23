@@ -217,6 +217,9 @@ Building blocks:
   what sticks out of an element after a change of scale. Closed it is only transparent, which keeps the slider reachable
   with Tab and for screen readers, and lets clicks through to the page.
 - `Ui.LikeGlyph` / `Ui.DislikeGlyph` pick the filled thumbs, which only Segoe Fluent Icons (Windows 11) has.
+- Menus of rows and tiles open through `ContextMenus` (`ShowAtButton`, `Handle`). While one is open, `IsMenuOpen` of the
+  view model (`HoverViewModel`) keeps the buttons of the row visible, and `h:MenuButton.IsOpen` fills the three dots with
+  `MenuOpenBrush` of the design.
 - Motion (`Helpers/Fade`): `h:Fade.Toggle="True"` on an element whose Visibility changes on hover fades it in
   in 100 ms; `h:Fade.Image="True"` on an `Image` fades the picture in once it has loaded; `ShellPage` fades every
   new page in (pages navigate with `SuppressNavigationTransitionInfo`). Row hover fills blend with a

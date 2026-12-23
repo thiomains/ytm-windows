@@ -225,7 +225,7 @@ public sealed partial class PlayerBar : UserControl
 
     private void More_Click(object sender, RoutedEventArgs e)
     {
-        if (Player.Current is { } t) ContextMenus.ForTrack(t).ShowAt((FrameworkElement)sender);
+        if (Player.Current is { } t) ContextMenus.ShowAtButton(ContextMenus.ForTrack(t), sender);
     }
 
     private void Mute_Click(object sender, RoutedEventArgs e) => Player.ToggleMute();

@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml.Media;
@@ -17,11 +18,42 @@ namespace YtmWindows.App.ViewModels;
 public sealed record TrackListArgs(string BrowseId, string? Title = null, IReadOnlyList<Thumbnail>? Thumbnails = null,
     string? Params = null);
 
-/// <summary>Grundlage der Kachel-Vorlagen in Styles/Templates.xaml (Mediathek und Regale).</summary>
-public abstract class TileViewModel : ObservableObject
+/// <summary>A row or tile that shows its buttons while the pointer is on it, and as long as its menu is open.</summary>
+public abstract class HoverViewModel : ObservableObject
 {
-    private bool _isHovered;
+    private bool _pointerOver, _menuOpen;
 
+    public bool IsHovered => _pointerOver || _menuOpen;
+
+    /// <summary>Set by the lists when the pointer comes and goes.</summary>
+    public bool IsPointerOver
+    {
+        get => _pointerOver;
+        set => Set(ref _pointerOver, value);
+    }
+
+    /// <summary>Set by <see cref="ContextMenus"/>; the pointer leaves the row for the menu, which would hide its button.</summary>
+    public bool IsMenuOpen
+    {
+        get => _menuOpen;
+        set => Set(ref _menuOpen, value);
+    }
+
+    /// <summary>Raises the changes of everything that depends on <see cref="IsHovered"/>.</summary>
+    protected abstract void OnHoverChanged();
+
+    private void Set(ref bool field, bool value, [CallerMemberName] string? name = null)
+    {
+        var before = IsHovered;
+        if (!SetProperty(ref field, value, name) || IsHovered == before) return;
+        OnPropertyChanged(nameof(IsHovered));
+        OnHoverChanged();
+    }
+}
+
+/// <summary>Grundlage der Kachel-Vorlagen in Styles/Templates.xaml (Mediathek und Regale).</summary>
+public abstract class TileViewModel : HoverViewModel
+{
     public abstract string Title { get; }
     public abstract string Subtitle { get; }
     public abstract bool IsArtist { get; }
@@ -29,15 +61,7 @@ public abstract class TileViewModel : ObservableObject
     /// <summary>Symbol, solange kein Cover geladen ist.</summary>
     public virtual string PlaceholderGlyph => "\uE8D6";
 
-    /// <summary>Pointer over the cover or row: shows the play button and the menu (6C.3, 6C.5).</summary>
-    public bool IsHovered
-    {
-        get => _isHovered;
-        set
-        {
-            if (SetProperty(ref _isHovered, value)) OnPropertyChanged(nameof(HoverPlayVisible));
-        }
-    }
+    protected override void OnHoverChanged() => OnPropertyChanged(nameof(HoverPlayVisible));
 
     /// <summary>▶ over a row cover while hovered.</summary>
     public bool HoverPlayVisible => IsHovered && CanPlay;
@@ -169,7 +193,7 @@ public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
     public ImageSource? SmallCover => _smallCover ??= Ui.Image(Thumbnails.Best(Thumbs, 120), 48);
 }
 
-public sealed partial class TrackItemViewModel(Track track, int number) : ObservableObject
+public sealed partial class TrackItemViewModel(Track track, int number) : HoverViewModel
 {
     private ImageSource? _cover;
     public Track Track { get; } = track;
@@ -202,9 +226,13 @@ public sealed partial class TrackItemViewModel(Track track, int number) : Observ
     [NotifyPropertyChangedFor(nameof(IsLiked), nameof(IsDisliked), nameof(LikeVisible))]
     public partial LikeStatus Like { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LikeVisible), nameof(ActionsVisible), nameof(ShowNumber), nameof(ShowHoverPlay))]
-    public partial bool IsHovered { get; set; }
+    protected override void OnHoverChanged()
+    {
+        OnPropertyChanged(nameof(LikeVisible));
+        OnPropertyChanged(nameof(ActionsVisible));
+        OnPropertyChanged(nameof(ShowNumber));
+        OnPropertyChanged(nameof(ShowHoverPlay));
+    }
 
     /// <summary>Album rows show the track number instead of a cover (6C.6); set once by the list.</summary>
     public bool IsAlbumRow { get; init; }
@@ -218,7 +246,7 @@ public sealed partial class TrackItemViewModel(Track track, int number) : Observ
     /// <summary>▶ over the cover or number while the pointer is on the row (not on the playing row).</summary>
     public bool ShowHoverPlay => IsHovered && !IsPlaying && Track.IsAvailable;
 
-    /// <summary>Dislike and menu buttons: only while the pointer is on the row.</summary>
+    /// <summary>Dislike and menu buttons: only while the pointer is on the row or its menu is open.</summary>
     public bool ActionsVisible => IsHovered && Track.IsAvailable;
 
     public bool IsDisliked => Like == LikeStatus.Dislike;

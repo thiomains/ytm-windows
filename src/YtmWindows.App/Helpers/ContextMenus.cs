@@ -24,10 +24,53 @@ public static class ContextMenus
     /// <summary>Handler für ContextRequested an Listen und Karten: Menü zum Eintrag unter dem Zeiger.</summary>
     public static void Handle(ContextRequestedEventArgs e)
     {
-        if (e.OriginalSource is not FrameworkElement target || For(ItemAt(target)) is not { } menu) return;
+        if (e.OriginalSource is not FrameworkElement target) return;
+        var item = ItemAt(target);
+        if (For(item) is not { } menu) return;
+        if (item is HoverViewModel row) Mark(menu, row);
         if (e.TryGetPosition(target, out var point)) menu.ShowAt(target, point);
         else menu.ShowAt(target);
         e.Handled = true;
+    }
+
+    /// <summary>Opens a menu at its button, which looks switched on until the menu is closed.</summary>
+    public static void ShowAtButton(MenuFlyout menu, object sender)
+    {
+        var button = (Button)sender;
+        if (button.DataContext is HoverViewModel row)
+        {
+            // The button goes with the menu, and the focus would jump from it to the top of the window
+            menu.Closed += (_, _) =>
+            {
+                if (button.XamlRoot is { } root && ReferenceEquals(FocusManager.GetFocusedElement(root), button))
+                    ContainerOf(button)?.Focus(button.FocusState);
+            };
+            Mark(menu, row);
+        }
+        else
+        {
+            menu.Opening += (_, _) => MenuButton.SetIsOpen(button, true);
+            menu.Closed += (_, _) => MenuButton.SetIsOpen(button, false);
+        }
+        menu.ShowAt(button);
+    }
+
+    /// <summary>The row or tile keeps its buttons while the menu is open, and its menu button looks switched on
+    /// (<see cref="MenuButton"/>), so that one can see what the menu belongs to.</summary>
+    private static void Mark(MenuFlyout menu, HoverViewModel row)
+    {
+        menu.Opening += (_, _) =>
+        {
+            ReadLike(row);
+            row.IsMenuOpen = true;
+        };
+        menu.Closed += (_, _) => row.IsMenuOpen = false;
+    }
+
+    /// <summary>Song rows of shelves pick up the current like status when their thumbs appear.</summary>
+    public static void ReadLike(HoverViewModel row)
+    {
+        if (row is ShelfItemViewModel { VideoId: { } id } song) song.Like = Likes.Get(id) ?? LikeStatus.Indifferent;
     }
 
     /// <summary>Menü zu einem Eintrag aus einer Liste; null, wenn es keines gibt.</summary>
@@ -46,11 +89,14 @@ public static class ContextMenus
     };
 
     // Zeile bzw. Kachel: Inhalt des umgebenden Containers, sonst (Karten) der DataContext
-    private static object? ItemAt(FrameworkElement source)
+    private static object? ItemAt(FrameworkElement source) =>
+        ContainerOf(source) is { } container ? container.Content : source.DataContext;
+
+    private static SelectorItem? ContainerOf(DependencyObject source)
     {
         for (DependencyObject? e = source; e is not null; e = VisualTreeHelper.GetParent(e))
-            if (e is SelectorItem container) return container.Content;
-        return source.DataContext;
+            if (e is SelectorItem container) return container;
+        return null;
     }
 
     /// <summary>

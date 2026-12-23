@@ -150,12 +150,12 @@ public sealed partial class ArtistPage : Page
 
     private void Row_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = true;
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsPointerOver = true;
     }
 
     private void Row_PointerExited(object sender, PointerRoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsHovered = false;
+        if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item) item.IsPointerOver = false;
     }
 
     private void Like_Click(object sender, RoutedEventArgs e)
@@ -171,14 +171,14 @@ public sealed partial class ArtistPage : Page
     private void More_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is TrackItemViewModel item)
-            ContextMenus.ForRow(item).ShowAt((FrameworkElement)sender);
+            ContextMenus.ShowAtButton(ContextMenus.ForRow(item), sender);
     }
 
     /// <summary>⋮ next to the pills: share the artist page.</summary>
     private void HeadMore_Click(object sender, RoutedEventArgs e)
     {
         if (VM.Args is not { } args) return;
-        new MenuFlyout { Items = { ContextMenus.Share(MusicLinks.ForPage(args.BrowseId)) } }.ShowAt((FrameworkElement)sender);
+        ContextMenus.ShowAtButton(new MenuFlyout { Items = { ContextMenus.Share(MusicLinks.ForPage(args.BrowseId)) } }, sender);
     }
 
     private void Items_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);

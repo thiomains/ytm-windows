@@ -610,6 +610,9 @@
     <StaticResource x:Key="ThumbOffBrush" ResourceKey="TransparentBrush" />
     <StaticResource x:Key="ToggleOnIconBrush" ResourceKey="YtmTextBrush" />
     <StaticResource x:Key="ToggleOffIconBrush" ResourceKey="YtmTextSecondaryBrush" />
+    <!-- Three dots while their menu is open -->
+    <StaticResource x:Key="MenuOpenBrush" ResourceKey="YtmFill15Brush" />
+    <StaticResource x:Key="MenuOpenIconBrush" ResourceKey="YtmTextBrush" />
     <StaticResource x:Key="QueueRowBrush" ResourceKey="TransparentBrush" />
     <StaticResource x:Key="QueueHeadingBrush" ResourceKey="TransparentBrush" />
     <StaticResource x:Key="QueueCurrentRowBrush" ResourceKey="YtmFill10Brush" />

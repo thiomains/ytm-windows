@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - *Settings > Appearance > Design* switches between the YouTube Music look (default) and *Islands*, a design with rounded
   areas and large buttons that takes its colours from the cover of the playing song, down to menus, dialogs and scroll
   bars. The change applies right away.
+- The button with the three dots stays visible and highlighted while its menu is open, also when the menu was opened with
+  a right click, so you can see which song it belongs to.
 
 ### Fixed
 
