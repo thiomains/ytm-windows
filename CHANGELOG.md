@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the designs *Islands* and *Floating*, the triangle of the play button turns into the pause bars and back instead of
   switching over at once, in the player bar and in the miniplayer. With the animation effects of Windows off, it still
   switches at once.
+- *Islands* is rounder, closer to the current apps of Google: buttons, chips, tabs and the search box are fully round, and
+  covers, cards and panes have larger corners.
 
 ## [0.5.0] - 2026-12-23
 

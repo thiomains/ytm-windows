@@ -197,13 +197,7 @@
                     <StaticResource x:Key="ListViewItemCornerRadius" ResourceKey="YtmSideItemRadius" />
                     <!-- Only the lower corners are round here; for designs whose scroll bars keep out of the corners -->
                     <x:Double x:Key="ScrollBarTopGap">4</x:Double>
-                    <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
                     <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="Transparent" />
-                    <StaticResource x:Key="ListViewItemBackgroundPointerOver" ResourceKey="YtmFill10Brush" />
-                    <StaticResource x:Key="ListViewItemBackgroundPressed" ResourceKey="YtmFill8Brush" />
-                    <StaticResource x:Key="ListViewItemBackgroundSelected" ResourceKey="YtmFill10Brush" />
-                    <StaticResource x:Key="ListViewItemBackgroundSelectedPointerOver" ResourceKey="YtmFill15Brush" />
-                    <StaticResource x:Key="ListViewItemBackgroundSelectedPressed" ResourceKey="YtmFill8Brush" />
                 </ListView.Resources>
             </ListView>
         </Grid>

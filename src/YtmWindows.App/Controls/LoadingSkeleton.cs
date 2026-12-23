@@ -86,7 +86,7 @@ public sealed partial class LoadingSkeleton : Grid
         for (var i = 0; i < 8; i++)
         {
             var tile = new StackPanel { Spacing = 10 };
-            tile.Children.Add(Box(200, 200, 8));
+            tile.Children.Add(Box(200, 200, Designs.Get<CornerRadius>("YtmCoverRadius")));
             tile.Children.Add(Box(150, 14));
             tile.Children.Add(Box(110, 12));
             tiles.Children.Add(tile);
@@ -100,7 +100,7 @@ public sealed partial class LoadingSkeleton : Grid
         for (var i = 0; i < count; i++)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
-            row.Children.Add(Box(48, 48));
+            row.Children.Add(Box(48, 48, Designs.Get<CornerRadius>("YtmCoverSmallRadius")));
             var text = new StackPanel { Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
             text.Children.Add(Box(220 - i % 3 * 30, 14));
             text.Children.Add(Box(140 - i % 2 * 20, 12));
@@ -110,11 +110,11 @@ public sealed partial class LoadingSkeleton : Grid
         return rows;
     }
 
-    private static Border Box(double width, double height, double radius = 4) => new()
+    private static Border Box(double width, double height, CornerRadius? radius = null) => new()
     {
         Width = width,
         Height = height,
-        CornerRadius = new CornerRadius(radius),
+        CornerRadius = radius ?? new CornerRadius(4),
         Background = (Brush)Application.Current.Resources["YtmFill10Brush"],
         HorizontalAlignment = HorizontalAlignment.Left,
     };

@@ -27,8 +27,7 @@ public static class Connected
     public static bool GetRows(Panel panel) => (bool)panel.GetValue(RowsProperty);
     public static void SetRows(Panel panel, bool value) => panel.SetValue(RowsProperty, value);
 
-    /// <summary>A selected button stands out of the row: it has the corners of its style on both sides, unless it is so narrow
-    /// that they would make it a pill.</summary>
+    /// <summary>A selected button, or the main one of its row, stands out: it has the corners of its style on both sides.</summary>
     public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.RegisterAttached(
         "IsSelected", typeof(bool), typeof(Connected), new PropertyMetadata(false, (d, _) => Shape((Control)d)));
 
@@ -92,8 +91,12 @@ public static class Connected
     {
         var ends = (int)button.GetValue(EndsProperty);
         if (ends < 0) return; // not in a row, or not yet
-        double own = Own(button), cut = !GetIsSelected(button) ? Cut(own)
-            : button.ActualWidth > 0 ? Math.Min(own, Math.Round(button.ActualWidth * 0.36)) : own;
+        var own = Own(button);
+        if (button.ActualWidth > 0) own = Math.Min(own, button.ActualWidth / 2);
+        // Tall buttons get larger cuts, which would look sharp next to those of a chip otherwise; but no narrow one may turn
+        // into a pill, because that is how a selected one looks
+        var cut = GetIsSelected(button) ? own
+            : Math.Max(Cut(own), Math.Min(own, Math.Round(Math.Min(button.ActualHeight / 4, button.ActualWidth / 3))));
         double left = (ends & First) != 0 ? own : cut, right = (ends & Last) != 0 ? own : cut;
         SetCorners(button, new CornerRadius(left, right, right, left));
     }

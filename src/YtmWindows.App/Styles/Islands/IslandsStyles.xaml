@@ -19,6 +19,7 @@
             <!-- Text fields and dialog buttons; pop-ups that have no style in IslandsMenus.xaml -->
             <StaticResource x:Key="ControlCornerRadius" ResourceKey="YtmControlRadius" />
             <StaticResource x:Key="OverlayCornerRadius" ResourceKey="YtmButtonRadius" />
+            <Thickness x:Key="TextControlThemePadding">14,5,14,6</Thickness>
             <!-- The list items take their corners from here and not from their CornerRadius -->
             <StaticResource x:Key="ListViewItemCornerRadius" ResourceKey="YtmRowRadius" />
             <StaticResource x:Key="GridViewItemCornerRadius" ResourceKey="YtmCoverRadius" />
@@ -162,7 +163,7 @@
         <Setter Property="Width" Value="40" />
         <Setter Property="Height" Value="36" />
     </Style>
-    <!-- 8 inside a cover: 20 - 8 -->
+    <!-- 8 inside a cover: 28 - 8 -->
     <Style x:Key="TilePlayButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Width" Value="60" />
         <Setter Property="Height" Value="44" />
@@ -266,7 +267,7 @@
     <Style x:Key="AppMarkStyle" TargetType="Border">
         <Setter Property="Width" Value="30" />
         <Setter Property="Height" Value="30" />
-        <Setter Property="CornerRadius" Value="11" /> <!-- 30 * YtmMarkRoundness -->
+        <Setter Property="CornerRadius" Value="15" /> <!-- 30 * YtmMarkRoundness -->
         <Setter Property="Background" Value="{StaticResource BrandBrush}" />
     </Style>
 
@@ -342,7 +343,8 @@
     <Style x:Key="PlayerPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Width" Value="118" />
         <Setter Property="Height" Value="72" />
-        <Setter Property="CornerRadius" Value="{StaticResource YtmPlayRadius}" />
+        <Setter Property="CornerRadius" Value="36" /> <!-- fully round, between buttons that are cut -->
+        <Setter Property="h:Connected.IsSelected" Value="True" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Background" Value="{StaticResource YtmPrimaryBrush}" />
         <Setter Property="Foreground" Value="{StaticResource YtmOnPrimaryBrush}" />
@@ -543,8 +545,8 @@
          of the rounded corners. A list that does not reach a corner sets the gap for that end in its own resources. -->
     <Thickness x:Key="ScrollViewerScrollBarMargin">0</Thickness>
     <Thickness x:Key="ScrollViewScrollBarsMargin">0</Thickness>
-    <x:Double x:Key="ScrollBarTopGap">24</x:Double>
-    <x:Double x:Key="ScrollBarBottomGap">24</x:Double>
+    <x:Double x:Key="ScrollBarTopGap">32</x:Double>
+    <x:Double x:Key="ScrollBarBottomGap">32</x:Double>
     <!-- Lets through what is below, so it stands out from panes and from the coloured head of an album alike -->
     <SolidColorBrush x:Key="ScrollBarBrush" Color="{StaticResource YtmTextSecondaryColor}" Opacity="0.4" />
     <ControlTemplate x:Key="ScrollBarEmptyTemplate" TargetType="RepeatButton">
@@ -720,7 +722,7 @@
     <Style x:Key="MiniButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Width" Value="38" />
         <Setter Property="Height" Value="40" />
-        <Setter Property="CornerRadius" Value="{StaticResource YtmControlRadius}" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmIconButtonRadius}" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="FontSize" Value="16" />
@@ -728,6 +730,7 @@
     </Style>
     <Style x:Key="MiniPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource MiniButtonStyle}">
         <Setter Property="Width" Value="54" />
+        <Setter Property="h:Connected.IsSelected" Value="True" />
         <Setter Property="Background" Value="{StaticResource YtmPrimaryBrush}" />
         <Setter Property="Foreground" Value="{StaticResource YtmOnPrimaryBrush}" />
     </Style>
@@ -742,8 +745,8 @@
         <Border Margin="12,0,12,12" HorizontalAlignment="Left" VerticalAlignment="Top"
                 CornerRadius="{StaticResource YtmPaneRadius}" Background="{StaticResource YtmContainerBrush}">
             <c:CoverFrame Frame="12" TextHeight="124" LongTitleSize="28">
-                <!-- Its corners run along those of the pane: 28 - 12 -->
-                <Grid CornerRadius="16" Background="{StaticResource YtmFill10Brush}">
+                <!-- Its corners run along those of the pane: 36 - 12 -->
+                <Grid CornerRadius="24" Background="{StaticResource YtmFill10Brush}">
                     <FontIcon Glyph="&#xEC4F;" FontSize="96" Foreground="{StaticResource YtmOnContainerBrush}"
                               Visibility="{x:Bind h:Ui.VisibleWithoutCover(Thumbnails)}" />
                     <Image h:Fade.Image="True" Source="{x:Bind h:Ui.LargeCover(Thumbnails, 1024)}" Stretch="UniformToFill" />
@@ -848,7 +851,7 @@
         <Setter Property="Background" Value="{StaticResource YtmContainerBrush}" />
         <Setter Property="Padding" Value="24" />
         <Setter Property="ColumnSpacing" Value="28" />
-        <Setter Property="CornerRadius" Value="0,0,28,28" /> <!-- YtmPaneRadius; the pane cuts the upper corners -->
+        <Setter Property="CornerRadius" Value="0,0,36,36" /> <!-- YtmPaneRadius; the pane cuts the upper corners -->
         <Setter Property="MinHeight" Value="256" />
     </Style>
     <Style x:Key="HeadCoverStyle" TargetType="Grid">
@@ -902,6 +905,7 @@
         <Setter Property="Background" Value="{StaticResource HeadButtonBrush}" />
     </Style>
     <Style x:Key="HeadPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource HeadButtonStyle}">
+        <Setter Property="h:Connected.IsSelected" Value="True" />
         <Setter Property="Padding" Value="44,0" />
         <Setter Property="FontSize" Value="17" />
         <Setter Property="Background" Value="{StaticResource YtmPrimaryBrush}" />

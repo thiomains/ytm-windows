@@ -7,11 +7,11 @@
     <!-- Everything that pops up in the Islands design: menus, lists of drop-downs, search suggestions, notices,
          tool tips.
          Implicit styles, so menus made in code get them, too, and all of it is gone again with the design.
-         A pop-up is a small pane with blocks cut into slices, like the lists on the pages. Its radius is 20 with 6 around
-         the blocks, so these have 14, and 8 at the cuts (YtmCutRadius). -->
+         A pop-up is a small pane with blocks cut into slices, like the lists on the pages. Its radius is 26 with 6 around
+         the blocks, so these have 20, and 12 at the cuts (YtmCutRadius). -->
 
-    <CornerRadius x:Key="MenuRadius">20</CornerRadius>
-    <CornerRadius x:Key="MenuItemRadius">14</CornerRadius>
+    <CornerRadius x:Key="MenuRadius">26</CornerRadius>
+    <CornerRadius x:Key="MenuItemRadius">20</CornerRadius>
     <x:Double x:Key="MenuItemHeight">44</x:Double>
     <ItemsPanelTemplate x:Key="MenuItemsPanel">
         <StackPanel Spacing="3" h:Connected.Rows="True" />
