@@ -203,8 +203,10 @@ Building blocks:
 - `Controls/NowPlayingPanel` divides the player page, and the design brings the cover with its texts as `NowCoverTemplate`:
   YouTube scales both in a `Viewbox`, Islands frames the cover with `Controls/CoverFrame`, which sets the width of the pane. In
   windows that are narrow for their height Islands puts the cover above the queue.
-- The volume box sits in a `Canvas` around the speaker button, so opening it moves nothing. Closed it is only
-  transparent, which keeps the slider reachable with Tab and for screen readers.
+- The volume slider lies in the grid of the player bar, so opening it moves nothing: in YouTube a box beside the speaker
+  button, in Islands a pane above the options. For that pane the bar reaches 68 px over the page, because WinUI may cut off
+  what sticks out of an element after a change of scale. Closed it is only transparent, which keeps the slider reachable
+  with Tab and for screen readers, and lets clicks through to the page.
 - `Ui.LikeGlyph` / `Ui.DislikeGlyph` pick the filled thumbs, which only Segoe Fluent Icons (Windows 11) has.
 - Motion (`Helpers/Fade`): `h:Fade.Toggle="True"` on an element whose Visibility changes on hover fades it in
   in 100 ms; `h:Fade.Image="True"` on an `Image` fades the picture in once it has loaded; `ShellPage` fades every

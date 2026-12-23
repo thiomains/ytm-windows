@@ -93,16 +93,15 @@
         </Grid>
 
         <!-- Box with the volume slider, left of and around the speaker button, which keeps its place and is drawn on
-             top (ZIndex: song, box, buttons). Shown while the pointer is over it or the slider has keyboard focus.
+             top (ZIndex: song, box, buttons), or a pane above the buttons, as the design wants. Shown while the pointer
+             is over it or the slider has keyboard focus.
              Closed it is only transparent: the slider stays reachable with Tab and for screen readers.
              It lies in the bar itself and not next to the button: there it would stick out of the button row, and
-             WinUI cuts that off whenever the row is rounded to other pixels, as on a screen with another scale.
-             Right margin: the five buttons after the speaker with their gaps (5 * 42), less the 4 it reaches over. -->
-        <Border x:Name="VolumePanel" Grid.ColumnSpan="3" Canvas.ZIndex="1" Style="{StaticResource PlayerVolumeStyle}" Opacity="0" IsHitTestVisible="False"
+             WinUI cuts that off whenever the row is rounded to other pixels, as on a screen with another scale. -->
+        <Border x:Name="VolumePanel" Canvas.ZIndex="1" Style="{StaticResource PlayerVolumeStyle}" Opacity="0" IsHitTestVisible="False"
                 PointerEntered="Volume_PointerEntered" PointerExited="Volume_PointerExited"
                 PointerWheelChanged="Volume_PointerWheelChanged">
-            <Slider x:Name="VolumeSlider" x:Uid="VolumeSlider" Width="96" Margin="13,0,0,0" Minimum="0" Maximum="100"
-                    HorizontalAlignment="Left" VerticalAlignment="Center"
+            <Slider x:Name="VolumeSlider" x:Uid="VolumeSlider" Style="{StaticResource PlayerVolumeSliderStyle}" Minimum="0" Maximum="100"
                     GotFocus="Volume_FocusChanged" LostFocus="Volume_FocusChanged"
                     Value="{x:Bind Player.Volume, Mode=TwoWay}" />
         </Border>

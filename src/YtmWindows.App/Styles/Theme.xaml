@@ -715,6 +715,7 @@
     </Style>
     <!-- Right margin: the five buttons after the speaker with their gaps (5 * 42), less the 4 it reaches over -->
     <Style x:Key="PlayerVolumeStyle" TargetType="Border">
+        <Setter Property="Grid.ColumnSpan" Value="3" />
         <Setter Property="Width" Value="162" />
         <Setter Property="Height" Value="48" />
         <Setter Property="Margin" Value="0,0,206,0" />
@@ -724,6 +725,12 @@
         <Setter Property="Background" Value="{StaticResource YtmRaisedBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+    <Style x:Key="PlayerVolumeSliderStyle" TargetType="Slider" BasedOn="{StaticResource DefaultSliderStyle}">
+        <Setter Property="Width" Value="96" />
+        <Setter Property="Margin" Value="13,0,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <!-- Mini player -->

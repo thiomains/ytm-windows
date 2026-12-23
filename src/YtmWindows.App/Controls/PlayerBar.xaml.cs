@@ -78,9 +78,6 @@ public sealed partial class PlayerBar : UserControl
         foreach (var button in Transport.Children.Concat(Rating.Children).Concat(Options.Children).Select(Connected.ButtonOf))
             if (button is not null) button.Width = Math.Round(button.Width * factor);
         TimeStart.Visibility = TimeEnd.Visibility = Ui.Visible(!narrow);
-        // The box ends at the speaker button, five buttons before the right edge
-        Options.UpdateLayout();
-        VolumePanel.Margin = new Thickness(0, 0, Options.ActualWidth - Options.Padding.Left - ((FrameworkElement)Options.Children[0]).ActualWidth - 4, 0);
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
