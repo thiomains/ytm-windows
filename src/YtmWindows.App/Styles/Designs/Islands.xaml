@@ -167,6 +167,11 @@
     <Thickness x:Key="YtmMiniButtonsMargin">0,0,0,-2</Thickness>
     <!-- Thumbs up as a 24 × 24 path; - for the symbols of Windows -->
     <x:String x:Key="YtmThumbData">M8.6,10.4 L12,2.2 A3.1,3.1 0 0 1 15,6 L14.1,10 H19.7 A2.1,2.1 0 0 1 21.7,12.7 L19.5,20.3 A2.1,2.1 0 0 1 17.5,21.8 H10.5 A2,2 0 0 1 8.6,19.8 Z M3.7,10.2 H4.7 A1.7,1.7 0 0 1 6.4,11.9 V20.1 A1.7,1.7 0 0 1 4.7,21.8 H3.7 A1.7,1.7 0 0 1 2,20.1 V11.9 A1.7,1.7 0 0 1 3.7,10.2 Z</x:String>
+    <!-- Play and pause in a square of 24 with the corners of each piece as x,y,radius; - for the symbols of Windows. The
+         upper half of the triangle becomes the right bar, the lower half the left one; they overlap a little, so that the
+         cut opens at once and not as a dotted line (Core/PlayPauseShape) -->
+    <x:String x:Key="YtmPlayShape">6.11,1.97,2.9 20.58,10.33,2.9 20.58,12.2,0 6.11,12.2,0 | 6.11,11.8,0 20.58,11.8,0 20.58,13.67,2.9 6.11,22.03,2.9</x:String>
+    <x:String x:Key="YtmPauseShape">19.1,3.9,2.5 19.1,20.1,2.5 14,20.1,2.5 14,3.9,2.5 | 10,3.9,2.5 10,20.1,2.5 4.9,20.1,2.5 4.9,3.9,2.5</x:String>
 
     <!-- Font (Assets/Fonts, SIL OFL 1.1): Roboto Flex for everything; the headings use a wider cut of it, see
          HeadingTextStyle in Styles/Islands -->

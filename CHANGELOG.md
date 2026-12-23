@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- In the designs *Islands* and *Floating*, the triangle of the play button turns into the pause bars and back instead of
+  switching over at once, in the player bar and in the miniplayer. With the animation effects of Windows off, it still
+  switches at once.
+
 ## [0.5.0] - 2026-12-23
 
 ### Added

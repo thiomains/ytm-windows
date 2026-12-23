@@ -152,6 +152,11 @@
     <Thickness x:Key="YtmMiniButtonsMargin">-8,0,0,-2</Thickness>
     <!-- Thumbs up as a 24 × 24 path; - for the symbols of Windows -->
     <x:String x:Key="YtmThumbData">M2.4,11.9 Q2.4,10.4 3.9,10.4 L4.9,10.4 Q6.4,10.4 6.4,11.9 L6.4,19.1 Q6.4,20.6 4.9,20.6 L3.9,20.6 Q2.4,20.6 2.4,19.1 Z M8,11.5 Q8,10.2 8.59,9.04 L11.12,4.11 Q11.9,2.6 13.58,2.85 L13.92,2.9 Q15.9,3.2 15.46,5.15 L14.8,8.12 Q14.6,9 15.5,9 L19.3,9 Q21.9,9 21.39,11.55 L20.18,17.66 Q19.6,20.6 16.6,20.6 L9.5,20.6 Q8,20.6 8,19.1 Z</x:String>
+    <!-- Play and pause in a square of 24 with the corners of each piece as x,y,radius; - for the symbols of Windows. The
+         upper half of the triangle becomes the right bar, the lower half the left one; they overlap a little, so that the
+         cut opens at once and not as a dotted line (Core/PlayPauseShape) -->
+    <x:String x:Key="YtmPlayShape">6.25,2.21,1.7 21.5,11.02,1.7 21.5,12.2,0 6.25,12.2,0 | 6.25,11.8,0 21.5,11.8,0 21.5,12.98,1.7 6.25,21.79,1.7</x:String>
+    <x:String x:Key="YtmPauseShape">19,4,1.3 19,20,1.3 14,20,1.3 14,4,1.3 | 10,4,1.3 10,20,1.3 5,20,1.3 5,4,1.3</x:String>
 
     <!-- Fonts: the variable Segoe UI of Windows 11, close to Apple's font (which may not be used here); Windows 10
          falls back to the older Segoe UI -->

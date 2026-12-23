@@ -150,6 +150,11 @@
     <Thickness x:Key="YtmMiniButtonsMargin">-8,0,0,-2</Thickness>
     <!-- Thumbs up as a 24 × 24 path; - for the symbols of Windows -->
     <x:String x:Key="YtmThumbData">-</x:String>
+    <!-- Play and pause in a square of 24 with the corners of each piece as x,y,radius; - for the symbols of Windows. The
+         upper half of the triangle becomes the right bar, the lower half the left one; they overlap a little, so that the
+         cut opens at once and not as a dotted line (Core/PlayPauseShape) -->
+    <x:String x:Key="YtmPlayShape">-</x:String>
+    <x:String x:Key="YtmPauseShape">-</x:String>
 
     <!-- Fonts (Assets/Fonts, SIL OFL 1.1): Roboto for text as on music.youtube.com; Outfit for headings, a free
          font close to the heavy, round headings there (their own font is not free) -->
