@@ -40,6 +40,9 @@ public sealed partial class ShelfView : UserControl
     /// <see cref="ShellPage.OpenMore"/>.</summary>
     public event EventHandler<MoreLink>? MoreInvoked;
 
+    /// <summary>The pointer came onto an entry (its cover or row, where the play button shows).</summary>
+    public event EventHandler<ShelfItemViewModel>? ItemHovered;
+
     private void Apply()
     {
         var shelf = Shelf;
@@ -106,6 +109,10 @@ public sealed partial class ShelfView : UserControl
     private ShelfItemViewModel Wrap(ShelfItem item)
     {
         var vm = new ShelfItemViewModel(item);
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(TileViewModel.IsHovered) && vm.IsHovered) ItemHovered?.Invoke(this, vm);
+        };
         vm.Hide = () =>
         {
             var items = Items; // erst jetzt lesen: beim Erzeugen ist die neue Liste noch nicht zugewiesen

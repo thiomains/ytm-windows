@@ -9,8 +9,8 @@
     Background="Transparent">
 
     <Grid>
-        <!-- Colour wash from the first cover, dark red-brown until the feed is there (6D.2) -->
-        <c:CoverBackdrop x:Name="Backdrop" Height="520" />
+        <!-- Colour wash from the first cover, then from the entry under the pointer; dark red-brown until the feed is there (6D.2) -->
+        <c:CoverBackdrop x:Name="Backdrop" Height="520" FadeTime="0:0:1.8" />
 
         <ScrollViewer x:Name="Scroller" ViewChanged="Scroller_ViewChanged">
             <StackPanel Padding="0,0,0,32" h:PageLayout.Centered="True" SizeChanged="Content_SizeChanged">
@@ -51,7 +51,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="m:Shelf">
-                            <c:ShelfView Shelf="{x:Bind}" />
+                            <c:ShelfView Shelf="{x:Bind}" ItemHovered="Shelf_ItemHovered" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

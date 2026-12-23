@@ -15,13 +15,35 @@ public sealed partial class HomePage : Page
 {
     public HomeViewModel VM { get; } = App.Services.GetRequiredService<HomeViewModel>();
 
+    /// <summary>The pointer must stay on an entry this long before the colour wash follows, so crossing the page changes nothing.</summary>
+    private static readonly TimeSpan HoverDelay = TimeSpan.FromMilliseconds(120);
+
+    private string? _firstCover;
+    private int _hover;
+
     public HomePage()
     {
         InitializeComponent();
         // Eine Instanz je Shell: Zurück und erneuter Klick in der Seitenleiste laden nicht neu
         NavigationCacheMode = NavigationCacheMode.Required;
         Backdrop.Fallback = Windows.UI.Color.FromArgb(255, 70, 36, 30);
-        VM.Shelves.CollectionChanged += (_, _) => Backdrop.Url = FirstCover();
+        VM.Shelves.CollectionChanged += (_, _) =>
+        {
+            // Shelves added while scrolling leave the colour alone, only a new feed starts over
+            var cover = FirstCover();
+            if (cover == _firstCover) return;
+            _firstCover = cover;
+            _hover++;
+            Backdrop.Url = cover;
+        };
+    }
+
+    /// <summary>The colour wash blends over to the cover under the pointer and keeps its colour afterwards.</summary>
+    private async void Shelf_ItemHovered(object? sender, ShelfItemViewModel entry)
+    {
+        var hover = ++_hover;
+        await Task.Delay(HoverDelay);
+        if (hover == _hover && entry.IsHovered && SmallCover(entry.Item) is { } url) Backdrop.Url = url;
     }
 
     /// <summary>Small cover of the first item in the feed (normally the quick picks), for the colour wash.</summary>
@@ -29,17 +51,16 @@ public sealed partial class HomePage : Page
     {
         foreach (var shelf in VM.Shelves)
             foreach (var item in shelf.Items)
-            {
-                var thumbs = item switch
-                {
-                    SongItem song => song.Track.Thumbnails,
-                    TileItem tile => tile.Item.Thumbnails,
-                    _ => null,
-                };
-                if (Thumbnails.Best(thumbs, 60) is { } url) return url;
-            }
+                if (SmallCover(item) is { } url) return url;
         return null;
     }
+
+    private static string? SmallCover(ShelfItem item) => Thumbnails.Best(item switch
+    {
+        SongItem song => song.Track.Thumbnails,
+        TileItem tile => tile.Item.Thumbnails,
+        _ => null,
+    }, 60);
 
     /// <summary>So nah am Ende (in Pixeln) werden die nächsten Regale geladen.</summary>
     private const double LoadMoreDistance = 800;

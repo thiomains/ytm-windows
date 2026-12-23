@@ -13,15 +13,21 @@ namespace YtmWindows.App.Controls;
 /// <summary>
 /// Colour wash at the top of a page, taken from a cover as on music.youtube.com (6D.1): the cover is decoded at 16×16,
 /// <see cref="CoverTint"/> picks a dark tone of its main colour, and a gradient runs from it into the page background.
-/// A new cover fades in over 300 ms. Without a cover the <see cref="Fallback"/> colour is used, if any.
+/// A new cover blends over from the colour on screen within <see cref="FadeTime"/>. Without a cover the
+/// <see cref="Fallback"/> colour is used, if any.
 /// </summary>
+/// <remarks>
+/// The colour is one solid fill with a fixed gradient of the page background on top, not a gradient of the colour itself:
+/// a solid brush can blend from any colour to any other, also when the next cover comes in halfway.
+/// </remarks>
 public sealed partial class CoverBackdrop : Grid
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
     private static readonly Dictionary<string, Color> Cache = [];
 
-    private readonly Rectangle _back = new() { IsHitTestVisible = false };
-    private readonly Rectangle _front = new() { IsHitTestVisible = false };
+    private readonly Color _page = (Color)Application.Current.Resources["YtmBackgroundColor"];
+    private readonly SolidColorBrush _fill;
+    private Storyboard? _blend;
     private Color? _shown;
     private int _request;
 
@@ -29,9 +35,13 @@ public sealed partial class CoverBackdrop : Grid
     {
         IsHitTestVisible = false;
         VerticalAlignment = VerticalAlignment.Top;
-        Children.Add(_back);
-        Children.Add(_front);
+        _fill = new SolidColorBrush(_page);
+        Children.Add(new Rectangle { IsHitTestVisible = false, Fill = _fill });
+        Children.Add(new Rectangle { IsHitTestVisible = false, Fill = Shade(_page) });
     }
+
+    /// <summary>How long the wash takes to blend over to the colour of a new cover.</summary>
+    public TimeSpan FadeTime { get; set; } = TimeSpan.FromMilliseconds(300);
 
     public static readonly DependencyProperty UrlProperty = DependencyProperty.Register(
         nameof(Url), typeof(string), typeof(CoverBackdrop), new PropertyMetadata(null, (d, _) => ((CoverBackdrop)d).Update()));
@@ -70,25 +80,31 @@ public sealed partial class CoverBackdrop : Grid
     private void Show(Color? color)
     {
         _shown = color;
-        _back.Fill = _front.Fill;
-        _back.Opacity = _front.Opacity;
-        _front.Fill = color is { } c ? Gradient(c) : null;
-        _front.Opacity = 0;
-        var fade = new DoubleAnimation { From = 0, To = 1, Duration = TimeSpan.FromMilliseconds(300) };
-        Storyboard.SetTarget(fade, _front);
-        Storyboard.SetTargetProperty(fade, nameof(Opacity));
-        var board = new Storyboard();
-        board.Children.Add(fade);
-        board.Begin();
+        // Start from the colour on screen, which lies between two covers while a blend is still running
+        var from = _fill.Color;
+        _blend?.Stop();
+        _fill.Color = from;
+        var blend = new ColorAnimation
+        {
+            From = from,
+            To = color ?? _page,
+            Duration = FadeTime,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        Storyboard.SetTarget(blend, _fill);
+        Storyboard.SetTargetProperty(blend, nameof(SolidColorBrush.Color));
+        _blend = new Storyboard();
+        _blend.Children.Add(blend);
+        _blend.Begin();
     }
 
-    /// <summary>The wash: the tone at the top, half strength in the middle, gone at the bottom.</summary>
-    public static LinearGradientBrush Gradient(Color c)
+    /// <summary>Page background over the fill: lets the colour through at the top, less than half in the middle, nothing at the bottom.</summary>
+    private static LinearGradientBrush Shade(Color page)
     {
         var brush = new LinearGradientBrush { StartPoint = new(0.5, 0), EndPoint = new(0.5, 1) };
-        brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(235, c.R, c.G, c.B), Offset = 0 });
-        brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(110, c.R, c.G, c.B), Offset = 0.55 });
-        brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(0, c.R, c.G, c.B), Offset = 1 });
+        brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(20, page.R, page.G, page.B), Offset = 0 });
+        brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(145, page.R, page.G, page.B), Offset = 0.55 });
+        brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(255, page.R, page.G, page.B), Offset = 1 });
         return brush;
     }
 

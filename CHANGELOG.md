@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- On the home page the colour at the top slowly changes to match the cover under the mouse pointer.
+
 ## [0.3.3] - 2026-12-22
 
 ### Fixed
