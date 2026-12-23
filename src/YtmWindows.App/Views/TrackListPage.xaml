@@ -136,7 +136,7 @@
                     <Image h:Fade.Image="True" Source="{x:Bind VM.Cover, Mode=OneWay}" Stretch="UniformToFill" />
                 </Grid>
                 <StackPanel x:Name="HeadText" Style="{StaticResource HeadTextPanelStyle}">
-                    <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource HeadTitleStyle}" />
+                    <TextBlock x:Name="HeadTitle" Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource HeadTitleStyle}" />
                     <!-- Artist or owner with a small round picture, as a link -->
                     <StackPanel Style="{StaticResource HeadAuthorStyle}" Visibility="{x:Bind h:Ui.VisibleIf(VM.Author), Mode=OneWay}">
                         <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource YtmFill10Brush}"

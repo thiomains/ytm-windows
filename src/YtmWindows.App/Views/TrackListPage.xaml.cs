@@ -40,17 +40,53 @@ public sealed partial class TrackListPage : Page
     private const double BandRowMargin = 14;
     private readonly bool _band = Designs.Get<bool>("YtmHeadBand");
 
-    /// <summary>Without room for all names only play keeps its own; the others still have their tooltips.</summary>
+    // Below this width (small window with the queue open) cover, title and buttons of the band get smaller
+    private const double SmallBandBelow = 660;
+
+    private void FitHead(double width)
+    {
+        var small = width < SmallBandBelow;
+        CoverBox.Width = CoverBox.Height = small ? 144 : 208;
+        HeadPanel.MinHeight = CoverBox.Height + HeadPanel.Padding.Top + HeadPanel.Padding.Bottom;
+        if (small)
+        {
+            HeadTitle.FontSize = 32;
+            HeadTitle.LineHeight = 36;
+        }
+        else
+        {
+            HeadTitle.ClearValue(TextBlock.FontSizeProperty);
+            HeadTitle.ClearValue(TextBlock.LineHeightProperty);
+        }
+        FitHeadButtons(width - HeadPanel.Padding.Left - HeadPanel.Padding.Right - CoverBox.Width - HeadPanel.ColumnSpacing);
+    }
+
+    /// <summary>
+    /// Every button has to stay in sight. Without room first the names go, except the one of play, then that one too, and at
+    /// last the buttons get narrower. All of them have tooltips.
+    /// </summary>
     private void FitHeadButtons(double room)
     {
-        Label(true);
-        HeadButtons.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        if (HeadButtons.DesiredSize.Width > room) Label(false);
+        var buttons = HeadButtons.Children.OfType<Button>().ToList();
+        foreach (var button in buttons) button.ClearValue(Control.PaddingProperty);
+        Name(buttons, true);
+        if (Fits()) return;
+        Name(buttons.Where(b => b != HeadPlayButton), false);
+        if (Fits()) return;
+        Name(buttons, false);
+        if (Fits()) return;
+        foreach (var button in buttons) button.Padding = new Thickness(button == HeadPlayButton ? 24 : 13, 0, button == HeadPlayButton ? 24 : 13, 0);
 
-        void Label(bool show)
+        bool Fits()
         {
-            foreach (var button in HeadButtons.Children.OfType<Button>())
-                if (button != HeadPlayButton && button.Content is StackPanel { Children: [_, TextBlock name] }) name.Visibility = Ui.Visible(show);
+            HeadButtons.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return HeadButtons.DesiredSize.Width <= room;
+        }
+
+        static void Name(IEnumerable<Button> of, bool show)
+        {
+            foreach (var button in of)
+                if (button.Content is StackPanel { Children: [_, TextBlock name] }) name.Visibility = Ui.Visible(show);
         }
     }
 
@@ -80,7 +116,7 @@ public sealed partial class TrackListPage : Page
             Place(wide: false);
             HeadPanel.Margin = new Thickness(-BandRowMargin, 0, -BandRowMargin, BandRowMargin);
             List.Padding = new Thickness(BandRowMargin, 0, BandRowMargin, BandRowMargin);
-            FitHeadButtons(width - HeadPanel.Padding.Left - HeadPanel.Padding.Right - CoverBox.Width - HeadPanel.ColumnSpacing);
+            FitHead(width);
             return;
         }
         var wide = width >= TwoColumnsFrom;
