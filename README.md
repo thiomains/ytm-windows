@@ -59,6 +59,9 @@ The app follows the dark look of the YouTube Music website, built with native Wi
 - Roboto for text and Outfit for headings, Roboto Flex in the Islands design, all under the SIL Open Font License and shipped with
   the app (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md))
 
+If you want something else, choose *Islands* under **Settings → Appearance → Design**: rounded panes, large buttons and
+colours taken from the cover of the playing song.
+
 It uses its own logo mark and no YouTube logos or brand fonts.
 
 ## Install
