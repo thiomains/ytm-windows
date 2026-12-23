@@ -150,7 +150,11 @@ Its class derives from `TemplateHandlers`, so its templates can use the shared h
 What `Islands` uses, each switched on by a value of the design file:
 
 - `YtmColorsFromCover`: `Core/CoverPalette` makes a palette from the playing cover (OKLCH, so text stays readable in every
-  hue), and `Helpers/LivePalette` changes the shared brushes, which recolours everything on screen. Use the shared brushes
+  hue), and `Helpers/LivePalette` changes the shared brushes, which recolours everything on screen. There is only this one
+  palette: a page never takes a colour from a cover of its own, or two covers fight each other. Hues that look dirty as
+  dark surfaces (brown, olive, swamp green) go to the light buttons, and the surfaces take another colour of the cover or
+  stay almost grey. The colours in the design file, for the time before the first song, are
+  `CoverPalette.From(278, 0.07, 28, 0.085)`. Use the shared brushes
   (`{StaticResource Ytm…Brush}`), not new ones made from a `Ytm…Color`: those would keep the old colour. Within such a
   design, one colour value must always mean the same role.
 - `YtmConnectedButtons`: `h:Connected.Outer` on a panel shapes its buttons as pieces of one long button.

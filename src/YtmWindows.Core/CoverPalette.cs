@@ -1,10 +1,14 @@
 namespace YtmWindows.Core;
 
 /// <summary>
-/// A whole set of colours for the app derived from a cover: surfaces and containers in its main colour, buttons in its
-/// second colour. Calculated in OKLCH, where the same lightness looks equally light in every hue, so text stays
+/// A whole set of colours for the app derived from a cover: calm surfaces in its main colour, light buttons in its second
+/// colour, if it has one. Calculated in OKLCH, where the same lightness looks equally light in every hue, so text stays
 /// readable on every cover. Pure functions like <see cref="CoverTint"/>.
 /// </summary>
+/// <remarks>
+/// Brown, olive and swamp green look dirty as dark surfaces, but fine as light buttons (<see cref="Clean"/>). A cover with
+/// another colour therefore uses that one for the surfaces; without one the surfaces are almost grey.
+/// </remarks>
 /// <param name="Frame">Window behind the panes.</param>
 /// <param name="Pane">Side bar, page, player bar: a very dark grey with a touch of the cover's colour.</param>
 /// <param name="Surface">Rows, menus and dialogs, one step lighter than <paramref name="Pane"/>.</param>
@@ -17,7 +21,10 @@ public sealed record CoverPalette(
     Rgb Primary, Rgb PrimaryHover, Rgb PrimaryPressed, Rgb OnPrimary)
 {
     private const int Bins = 24;
-    private const double MaxContainerChroma = 0.1, MaxPrimaryChroma = 0.11;
+    private const double MaxContainerChroma = 0.07, MaxPrimaryChroma = 0.1;
+
+    /// <summary>Share of the pixels from which a hue counts as a colour of the cover and not as a few stray pixels.</summary>
+    private const double MinAccentShare = 0.08;
 
     /// <summary>Palette from a small BGRA picture (opaque).</summary>
     public static CoverPalette FromPixels(ReadOnlySpan<byte> bgra)
@@ -32,38 +39,58 @@ public sealed record CoverPalette(
             var chroma = Math.Sqrt(pa * pa + pb * pb);
             if (l < 0.15 || chroma < 0.03) continue; // black, grey and white say nothing about the hue
             var bin = (int)(Oklab.Hue(pa, pb) / 360 * Bins) % Bins;
-            weight[bin] += chroma;
+            weight[bin] += Math.Min(chroma, 0.12); // by area: a neon colour does not count more than a strong one
             a[bin] += pa;
             b[bin] += pb;
             count[bin]++;
         }
 
-        var main = Peak(weight, _ => true);
+        var main = Peak(weight, bin => Clean((bin + 0.5) * 360 / Bins));
         if (main < 0) return From(0, 0, 0, 0);
-        var (hue, chromaMain, share) = Around(main, weight, a, b, count, total);
+        var (hue, chromaMain, share) = Around(main, a, b, count, total);
         // A grey cover with a little colour somewhere gets a hint of it, not the full colour
         var container = Math.Min(MaxContainerChroma, chromaMain * Math.Min(1, share * 3));
 
-        var other = Peak(weight, bin => Distance(bin, main) >= Bins / 6);
-        if (other >= 0 && Sum(weight, other) >= Sum(weight, main) * 0.12)
+        var other = Peak(weight, bin => Distance(bin, main) >= Bins / 6 ? 1 : 0);
+        if (other >= 0)
         {
-            var (hue2, chroma2, _) = Around(other, weight, a, b, count, total);
-            return From(hue, container, hue2, Math.Clamp(chroma2 * 0.75, 0.05, MaxPrimaryChroma));
+            var (hue2, chroma2, share2) = Around(other, a, b, count, total);
+            if (share2 >= MinAccentShare) return From(hue, container, hue2, Math.Clamp(chroma2 * 0.85, 0.05, MaxPrimaryChroma));
         }
-        return From(hue, container, hue, Math.Min(0.08, container));
+        return From(hue, container, hue, Math.Min(MaxPrimaryChroma, chromaMain * 0.85) * Math.Min(1, share / MinAccentShare));
     }
 
     /// <param name="hue">Main hue in degrees.</param>
-    /// <param name="chroma">Strength of <see cref="Container"/>; the quieter colours are shares of it.</param>
+    /// <param name="chroma">Strength of <see cref="Container"/> in a clean hue; the quieter colours are shares of it.</param>
     public static CoverPalette From(double hue, double chroma, double primaryHue, double primaryChroma)
     {
-        Rgb Main(double lightness, double share) => Oklab.Fit(lightness, chroma * share, hue);
+        var quiet = chroma * Clean(hue);
+        // Dark tones of warm hues lean towards red, as shadows do: yellow gets a warm grey instead of khaki, red no brown
+        var dark = hue * (1 - 0.27 * Plateau(hue, 10, 30, 105, 125));
+        Rgb Dark(double lightness, double share) => Oklab.Fit(lightness, quiet * share, dark);
+        Rgb Light(double lightness, double share) => Oklab.Fit(lightness, chroma * share, hue);
         Rgb Second(double lightness, double share) => Oklab.Fit(lightness, primaryChroma * share, primaryHue);
+        // Yellow is only bright when it is very light, and a button without colour needs to be almost white
+        var lift = Math.Max(0.05 * (1 - Clean(primaryHue)), 0.06 * (1 - Math.Min(1, primaryChroma / 0.05)));
         return new CoverPalette(
-            Frame: Main(0.355, 0.8), Pane: Main(0.272, 0.26), Surface: Main(0.335, 0.38), Raised: Main(0.415, 0.52),
-            ToolTip: Main(0.48, 0.6), Container: Main(0.455, 1), OnContainer: Main(0.93, 0.38), Tint: Main(0.86, 0.75),
-            TextSecondary: Main(0.838, 0.32), TextTertiary: Main(0.70, 0.42), TextDisabled: Main(0.60, 0.45),
-            Primary: Second(0.86, 1), PrimaryHover: Second(0.90, 0.75), PrimaryPressed: Second(0.78, 1), OnPrimary: Second(0.31, 0.75));
+            Frame: Dark(0.33, 0.6), Pane: Dark(0.262, 0.2), Surface: Dark(0.315, 0.28), Raised: Dark(0.385, 0.4),
+            ToolTip: Dark(0.46, 0.4), Container: Dark(0.45, 1), OnContainer: Light(0.93, 0.35), Tint: Light(0.86, 0.5),
+            TextSecondary: Light(0.85, 0.25), TextTertiary: Light(0.70, 0.3), TextDisabled: Light(0.60, 0.3),
+            Primary: Second(0.86 + lift, 1), PrimaryHover: Second(0.90 + lift, 0.75), PrimaryPressed: Second(0.78 + lift, 1),
+            OnPrimary: Second(0.29, 0.5));
+    }
+
+    /// <summary>
+    /// How good a hue looks in a dark tone, 0.25 to 1: brown, olive and swamp green look dirty, while the same hues are
+    /// fine as light colours. Red, blue, purple and teal stay clean.
+    /// </summary>
+    private static double Clean(double hue) => 1 - 0.75 * Plateau(hue, 30, 75, 130, 165);
+
+    /// <summary>1 between <paramref name="full"/> and <paramref name="fullEnd"/>, falling softly to 0 at the outer two.</summary>
+    private static double Plateau(double x, double start, double full, double fullEnd, double end)
+    {
+        var t = Math.Clamp(Math.Min((x - start) / (full - start), (end - x) / (end - fullEnd)), 0, 1);
+        return t * t * (3 - 2 * t);
     }
 
     private static int Distance(int x, int y) => Math.Min((x - y + Bins) % Bins, (y - x + Bins) % Bins);
@@ -71,19 +98,20 @@ public sealed record CoverPalette(
     private static double Sum(ReadOnlySpan<double> values, int bin) =>
         values[(bin + Bins - 1) % Bins] + values[bin] + values[(bin + 1) % Bins];
 
-    private static int Peak(ReadOnlySpan<double> weight, Func<int, bool> allowed)
+    private static int Peak(ReadOnlySpan<double> weight, Func<int, double> factor)
     {
-        var best = -1;
+        var (best, most) = (-1, 0.0);
         for (var i = 0; i < Bins; i++)
-            if (allowed(i) && Sum(weight, i) > (best < 0 ? 0 : Sum(weight, best))) best = i;
+            if (Sum(weight, i) * factor(i) is var sum && sum > most) (best, most) = (i, sum);
         return best;
     }
 
-    private static (double Hue, double Chroma, double Share) Around(int bin, ReadOnlySpan<double> weight,
+    private static (double Hue, double Chroma, double Share) Around(int bin,
         ReadOnlySpan<double> a, ReadOnlySpan<double> b, ReadOnlySpan<double> count, int total)
     {
         var n = Sum(count, bin);
-        return (Oklab.Hue(Sum(a, bin), Sum(b, bin)), Sum(weight, bin) / n, n / total);
+        double sa = Sum(a, bin), sb = Sum(b, bin);
+        return (Oklab.Hue(sa, sb), Math.Sqrt(sa * sa + sb * sb) / n, n / total);
     }
 }
 

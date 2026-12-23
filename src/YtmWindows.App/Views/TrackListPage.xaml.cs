@@ -2,11 +2,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.Foundation;
 using Windows.System;
-using Windows.UI;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
@@ -37,12 +35,10 @@ public sealed partial class TrackListPage : Page
         Place(wide: false);
     }
 
-    // ---------- Head as a band over the full width (YtmHeadBand), in the colour of its cover ----------
+    // ---------- Head as a band over the full width (YtmHeadBand) ----------
 
     private const double BandRowMargin = 14;
     private readonly bool _band = Designs.Get<bool>("YtmHeadBand");
-    private readonly SolidColorBrush _bandFill = new(Designs.Get<Color>("YtmContainerColor"));
-    private string? _bandCover;
 
     /// <summary>Without room for all names only play keeps its own; the others still have their tooltips.</summary>
     private void FitHeadButtons(double room)
@@ -56,21 +52,6 @@ public sealed partial class TrackListPage : Page
             foreach (var button in HeadButtons.Children.OfType<Button>())
                 if (button != HeadPlayButton && button.Content is StackPanel { Children: [_, TextBlock name] }) name.Visibility = Ui.Visible(show);
         }
-    }
-
-    private async Task ColorBandAsync()
-    {
-        if (!_band) return;
-        HeadPanel.Background = _bandFill;
-        if (VM.CoverUrl is not { Length: > 0 } url || url == _bandCover) return;
-        _bandCover = url;
-        try
-        {
-            if (await CoverPixels.LoadAsync(url) is not { } pixels || url != _bandCover) return;
-            var (r, g, b) = CoverPalette.FromPixels(pixels).Container;
-            _bandFill.Color = Color.FromArgb(255, r, g, b);
-        }
-        catch (Exception ex) { Log.Info($"Cover colour not available: {ex.Message}"); }
     }
 
     // ---------- Layout (6D.3): two columns from this content width, one column below ----------
@@ -208,7 +189,6 @@ public sealed partial class TrackListPage : Page
             MixButton.Visibility = args.BrowseId is YouTubeMusicApi.HistoryBrowseId or YouTubeMusicApi.LibraryTitlesBrowseId
                 ? Visibility.Collapsed : Visibility.Visible;
             _ = VM.LoadAsync(args);
-            _ = ColorBandAsync();
         }
     }
 
@@ -224,7 +204,6 @@ public sealed partial class TrackListPage : Page
 
     private void OnSortsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(VM.CoverUrl)) _ = ColorBandAsync();
         // One button more or less; the binding shows it only after this event
         if (_band && e.PropertyName == nameof(VM.CanSave)) DispatcherQueue.TryEnqueue(() => Arrange(Root.ActualWidth));
         if (e.PropertyName == nameof(VM.Sorts) && _args is { } args)

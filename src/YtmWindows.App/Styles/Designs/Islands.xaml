@@ -8,49 +8,49 @@
     <!-- Palette. With YtmColorsFromCover the colours below only last until a song plays (Helpers/LivePalette); the same
          value must then always mean the same role. -->
     <x:Boolean x:Key="YtmColorsFromCover">True</x:Boolean>
-    <Color x:Key="YtmFrameColor">#FF2F325E</Color>
-    <Color x:Key="YtmBackgroundColor">#FF242534</Color>
-    <Color x:Key="YtmSurfaceColor">#FF32344B</Color>
-    <Color x:Key="YtmRaisedColor">#FF454869</Color>
-    <Color x:Key="YtmToolTipColor">#FF565A82</Color>
-    <Color x:Key="YtmFill5Color">#0DB9C0FF</Color>
-    <Color x:Key="YtmFill8Color">#14B9C0FF</Color>
-    <Color x:Key="YtmFill10Color">#1FB9C0FF</Color>
-    <Color x:Key="YtmFill15Color">#2BB9C0FF</Color>
-    <Color x:Key="YtmFill20Color">#38B9C0FF</Color>
+    <Color x:Key="YtmFrameColor">#FF30334B</Color>
+    <Color x:Key="YtmBackgroundColor">#FF23242B</Color>
+    <Color x:Key="YtmSurfaceColor">#FF2F313C</Color>
+    <Color x:Key="YtmRaisedColor">#FF404253</Color>
+    <Color x:Key="YtmToolTipColor">#FF545768</Color>
+    <Color x:Key="YtmFill5Color">#0DCBCFE8</Color>
+    <Color x:Key="YtmFill8Color">#14CBCFE8</Color>
+    <Color x:Key="YtmFill10Color">#1FCBCFE8</Color>
+    <Color x:Key="YtmFill15Color">#2BCBCFE8</Color>
+    <Color x:Key="YtmFill20Color">#38CBCFE8</Color>
     <Color x:Key="YtmTextColor">#FFFFFFFF</Color>
-    <Color x:Key="YtmTextSecondaryColor">#FFC5C7DF</Color>
-    <Color x:Key="YtmTextTertiaryColor">#FF9A9CBA</Color>
-    <Color x:Key="YtmTextDisabledColor">#FF7B7D9C</Color>
+    <Color x:Key="YtmTextSecondaryColor">#FFCBCDD9</Color>
+    <Color x:Key="YtmTextTertiaryColor">#FF9B9DAC</Color>
+    <Color x:Key="YtmTextDisabledColor">#FF7D7F8D</Color>
 
     <!-- Selected and playing entries -->
-    <Color x:Key="YtmContainerColor">#FF4B4F8C</Color>
-    <Color x:Key="YtmOnContainerColor">#FFE3E4FF</Color>
+    <Color x:Key="YtmContainerColor">#FF4C517C</Color>
+    <Color x:Key="YtmOnContainerColor">#FFE4E7F9</Color>
 
     <!-- Primary buttons and selected chips -->
-    <Color x:Key="YtmPrimaryColor">#FFFFB4A6</Color>
-    <Color x:Key="YtmOnPrimaryColor">#FF561C12</Color>
+    <Color x:Key="YtmPrimaryColor">#FFFFBFB6</Color>
+    <Color x:Key="YtmOnPrimaryColor">#FF3E231F</Color>
 
     <!-- Switches, check boxes and radio buttons that are on -->
-    <Color x:Key="YtmSwitchColor">#FFFFB4A6</Color>
-    <Color x:Key="YtmSwitchHoverColor">#FFFFC8BD</Color>
-    <Color x:Key="YtmSwitchPressedColor">#FFE89B8C</Color>
-    <Color x:Key="YtmSwitchKnobColor">#FF561C12</Color>
+    <Color x:Key="YtmSwitchColor">#FFFFBFB6</Color>
+    <Color x:Key="YtmSwitchHoverColor">#FFFFD2CB</Color>
+    <Color x:Key="YtmSwitchPressedColor">#FFE9A399</Color>
+    <Color x:Key="YtmSwitchKnobColor">#FF3E231F</Color>
 
     <!-- Progress line, mark of the app, colour at the top of the home page without a cover -->
-    <Color x:Key="YtmProgressColor">#FFFFB4A6</Color>
-    <Color x:Key="YtmBrandColor">#FFFFB4A6</Color>
-    <Color x:Key="YtmOnBrandColor">#FF561C12</Color>
-    <Color x:Key="YtmHomeWashColor">#FF4B4F8C</Color>
+    <Color x:Key="YtmProgressColor">#FFFFBFB6</Color>
+    <Color x:Key="YtmBrandColor">#FFFFBFB6</Color>
+    <Color x:Key="YtmOnBrandColor">#FF3E231F</Color>
+    <Color x:Key="YtmHomeWashColor">#FF4C517C</Color>
 
     <!-- Accent of Windows controls: focus, selection, progress rings -->
-    <Color x:Key="SystemAccentColor">#FFFFB4A6</Color>
-    <Color x:Key="SystemAccentColorLight1">#FFFFB4A6</Color>
-    <Color x:Key="SystemAccentColorLight2">#FFFFB4A6</Color>
-    <Color x:Key="SystemAccentColorLight3">#FFFFB4A6</Color>
-    <Color x:Key="SystemAccentColorDark1">#FFE89B8C</Color>
-    <Color x:Key="SystemAccentColorDark2">#FFD08374</Color>
-    <Color x:Key="SystemAccentColorDark3">#FFB56C5E</Color>
+    <Color x:Key="SystemAccentColor">#FFFFBFB6</Color>
+    <Color x:Key="SystemAccentColorLight1">#FFFFBFB6</Color>
+    <Color x:Key="SystemAccentColorLight2">#FFFFBFB6</Color>
+    <Color x:Key="SystemAccentColorLight3">#FFFFBFB6</Color>
+    <Color x:Key="SystemAccentColorDark1">#FFE9A399</Color>
+    <Color x:Key="SystemAccentColorDark2">#FFCF8A80</Color>
+    <Color x:Key="SystemAccentColorDark3">#FFB27369</Color>
 
     <!-- Corners -->
     <CornerRadius x:Key="YtmButtonRadius">16</CornerRadius>

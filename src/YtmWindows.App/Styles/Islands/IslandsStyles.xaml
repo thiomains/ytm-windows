@@ -452,6 +452,7 @@
 
     <!-- Head of album and playlist pages: a band with the cover on the left -->
     <Style x:Key="HeadPanelStyle" TargetType="Grid">
+        <Setter Property="Background" Value="{StaticResource YtmContainerBrush}" />
         <Setter Property="Padding" Value="24" />
         <Setter Property="ColumnSpacing" Value="28" />
         <Setter Property="CornerRadius" Value="0,0,28,28" />
