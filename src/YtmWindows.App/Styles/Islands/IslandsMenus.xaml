@@ -29,7 +29,9 @@
     </Style>
 
     <!-- Hover and press lay the text colour over the item, like the buttons (YtmButtonTemplate). The template also leaves
-         out the tighter rows that Windows uses for menus opened with the mouse. -->
+         out the tighter rows that Windows uses for menus opened with the mouse.
+         The fades must name their states: one for all states also runs when the menu opens, and until it is over WinUI
+         holds back the icons, so the menu would unfold without them and then jump to its full width. -->
     <Style TargetType="MenuFlyoutItem" BasedOn="{StaticResource DefaultMenuFlyoutItemStyle}">
         <Setter Property="Background" Value="{StaticResource YtmSurfaceBrush}" />
         <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
@@ -54,7 +56,8 @@
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualStateGroup.Transitions>
-                                    <VisualTransition GeneratedDuration="0:0:0.1" />
+                                    <VisualTransition To="PointerOver" GeneratedDuration="0:0:0.1" />
+                                    <VisualTransition From="PointerOver" To="Normal" GeneratedDuration="0:0:0.1" />
                                 </VisualStateGroup.Transitions>
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">
@@ -135,7 +138,8 @@
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualStateGroup.Transitions>
-                                    <VisualTransition GeneratedDuration="0:0:0.1" />
+                                    <VisualTransition To="PointerOver" GeneratedDuration="0:0:0.1" />
+                                    <VisualTransition From="PointerOver" To="Normal" GeneratedDuration="0:0:0.1" />
                                 </VisualStateGroup.Transitions>
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">
@@ -204,7 +208,8 @@
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualStateGroup.Transitions>
-                                    <VisualTransition GeneratedDuration="0:0:0.1" />
+                                    <VisualTransition To="PointerOver" GeneratedDuration="0:0:0.1" />
+                                    <VisualTransition From="PointerOver" To="Normal" GeneratedDuration="0:0:0.1" />
                                 </VisualStateGroup.Transitions>
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">

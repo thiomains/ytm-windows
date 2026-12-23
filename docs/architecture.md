@@ -259,6 +259,9 @@ Building blocks:
 - XAML also draws the focus frame when a program sets the focus. `Helpers/FocusFrame` keeps it for the keyboard: Tab, arrow
   and page keys turn it on, a press of a mouse button turns it off. In *Islands* its colours are the
   `…FocusVisualPrimaryBrush` keys; `ListViewItem` and `GridViewItem` have keys of their own.
+- A `VisualTransition` without `From` and `To` also runs when a template is applied, and until it is over WinUI holds back
+  the setters of the other state groups. In the menus that was 100 ms without icons, then a jump to the full width in the
+  middle of the opening animation. Name the states of the fade (`Styles/Islands/IslandsMenus.xaml`).
 - A `GroupName` of radio buttons reaches over the whole window. `QueuePanel` exists twice, so its tabs have none and
   are grouped by their parent.
 - `AutoSuggestBox` consumes Esc, so clearing it uses `PreviewKeyDown`.
