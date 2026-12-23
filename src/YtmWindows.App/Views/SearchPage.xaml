@@ -14,22 +14,17 @@
             <StackPanel Padding="0,0,0,32" h:PageLayout.Centered="True" SizeChanged="Content_SizeChanged">
                 <!-- No title as on the web: the query stays in the search box; filter chips on top (6D.11).
                      Selecting one shows its list, clicking it again goes back to "All". -->
-                <ItemsControl ItemsSource="{x:Bind VM.Chips}" IsTabStop="False" Margin="6,24,0,28"
-                              AutomationProperties.Name="{x:Bind VM.Query, Mode=OneWay}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <c:WrapPanel />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
+                <c:ChipLine ItemsSource="{x:Bind VM.Chips}" Style="{StaticResource ChipLineStyle}" IsTabStop="False" Margin="6,24,0,28"
+                            AutomationProperties.Name="{x:Bind VM.Query, Mode=OneWay}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="m:Chip">
-                            <Button Content="{x:Bind Title}" Click="Chip_Click" Style="{StaticResource ChipButtonStyle}"
+                            <Button Content="{x:Bind Title}" Click="Chip_Click" Style="{StaticResource PageChipStyle}"
                                         h:Connected.IsSelected="{x:Bind IsSelected}"
                                     Background="{x:Bind h:Ui.ChipBackground(IsSelected)}"
                                     Foreground="{x:Bind h:Ui.ChipForeground(IsSelected)}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                </c:ChipLine>
 
                 <!-- Korrektur: „Ergebnisse für coldplay · Stattdessen suchen nach coldpaly“ bzw. „Meintest du: adele hello“ -->
                 <StackPanel Margin="6,0,0,24" Spacing="2" Visibility="{x:Bind h:Ui.Visible(VM.HasCorrection), Mode=OneWay}">

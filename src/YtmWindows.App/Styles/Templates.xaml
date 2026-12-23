@@ -167,6 +167,19 @@
             </StackPanel>
         </DataTemplate>
 
+    <!-- Chips on top of a page -->
+    <Style x:Key="PageChipStyle" TargetType="Button" BasedOn="{StaticResource ChipButtonStyle}">
+    </Style>
+    <Style x:Key="ChipLineStyle" TargetType="c:ChipLine">
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <c:WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <s:TileTemplateSelector x:Key="TileTemplateSelector"
                             Square="{StaticResource TileSquareTemplate}"
                             Round="{StaticResource TileRoundTemplate}"

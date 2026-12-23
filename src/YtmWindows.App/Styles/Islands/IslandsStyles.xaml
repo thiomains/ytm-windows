@@ -85,6 +85,54 @@
         <Setter Property="Padding" Value="18,0" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <!-- Chips on top of a page: always one line (Controls/ChipLine). They are narrow, so that more of them fit, and share the
+         room that is left. If it is still not enough, the line scrolls: it runs out into the pane, and an arrow shaped as
+         the end of the long button leads on. The scroller is 4 larger on every side, or it would cut off the focus
+         frame of the chips -->
+    <Style x:Key="PageChipStyle" TargetType="Button" BasedOn="{StaticResource ChipButtonStyle}">
+        <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style x:Key="ChipLineStyle" TargetType="c:ChipLine">
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <c:ConnectedRow />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:ChipLine">
+                    <Grid>
+                        <!-- Scrolled by ChipLine only; a scroller that takes the wheel itself would keep it from the page -->
+                        <ScrollViewer x:Name="Scroller" Margin="-4" ZoomMode="Disabled"
+                                      HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden"
+                                      VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                            <Grid x:Name="Track" Padding="4" Background="Transparent">
+                                <ItemsPresenter />
+                            </Grid>
+                        </ScrollViewer>
+                        <Grid x:Name="BackEnd" Width="92" Margin="-4" HorizontalAlignment="Left" Visibility="Collapsed" h:Fade.Toggle="True">
+                            <Border Width="52" HorizontalAlignment="Left" Background="{StaticResource YtmPageBrush}" />
+                            <c:EdgeFade HorizontalAlignment="Right" ToLeft="True" Fill="{StaticResource YtmPageBrush}" />
+                            <Button x:Name="BackButton" x:Uid="PreviousPage" Margin="4" HorizontalAlignment="Left" IsTabStop="False"
+                                    Style="{StaticResource CircleIconButtonStyle}">
+                                <FontIcon Glyph="&#xE76B;" FontSize="14" />
+                            </Button>
+                        </Grid>
+                        <Grid x:Name="OnEnd" Width="92" Margin="-4" HorizontalAlignment="Right" Visibility="Collapsed" h:Fade.Toggle="True">
+                            <Border Width="52" HorizontalAlignment="Right" Background="{StaticResource YtmPageBrush}" />
+                            <c:EdgeFade HorizontalAlignment="Left" Fill="{StaticResource YtmPageBrush}" />
+                            <Button x:Name="OnButton" x:Uid="NextPage" Margin="4" HorizontalAlignment="Right" IsTabStop="False"
+                                    Style="{StaticResource CircleIconButtonStyle}">
+                                <FontIcon Glyph="&#xE76C;" FontSize="14" />
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="RowIconButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
         <Setter Property="Width" Value="40" />
         <Setter Property="Height" Value="36" />

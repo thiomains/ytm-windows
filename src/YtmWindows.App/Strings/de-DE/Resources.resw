@@ -165,6 +165,7 @@
   <data name="NewPlaylist.Text" xml:space="preserve"><value>Neue Playlist</value></data>
   <data name="Next.AutomationProperties.Name" xml:space="preserve"><value>Weiter</value></data>
   <data name="Next.ToolTipService.ToolTip" xml:space="preserve"><value>Weiter</value></data>
+  <data name="NextPage.AutomationProperties.Name" xml:space="preserve"><value>Weiter</value></data>
   <data name="NextPage.ToolTipService.ToolTip" xml:space="preserve"><value>Weiter</value></data>
   <data name="NextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Weiter (Strg+→)</value></data>
   <data name="NormalizeSetting.Header" xml:space="preserve"><value>Lautstärke angleichen</value></data>
@@ -208,6 +209,7 @@
   <data name="PreloadComboBox.AutomationProperties.Name" xml:space="preserve"><value>Sichtbare Titel vorab laden</value></data>
   <data name="Previous.AutomationProperties.Name" xml:space="preserve"><value>Zurück</value></data>
   <data name="Previous.ToolTipService.ToolTip" xml:space="preserve"><value>Zurück</value></data>
+  <data name="PreviousPage.AutomationProperties.Name" xml:space="preserve"><value>Zurück</value></data>
   <data name="PreviousPage.ToolTipService.ToolTip" xml:space="preserve"><value>Zurück</value></data>
   <data name="PreviousTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zurück (Strg+←)</value></data>
   <data name="Privacy.Private" xml:space="preserve"><value>Privat</value></data>

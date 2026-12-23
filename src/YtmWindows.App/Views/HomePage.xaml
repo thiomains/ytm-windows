@@ -21,21 +21,16 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <!-- Stimmungs-Chips: Auswahl lädt den Feed neu, erneuter Klick wählt ab -->
-                    <ItemsControl ItemsSource="{x:Bind VM.Chips}" IsTabStop="False" VerticalAlignment="Center">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <c:WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
+                    <c:ChipLine ItemsSource="{x:Bind VM.Chips}" Style="{StaticResource ChipLineStyle}" IsTabStop="False" VerticalAlignment="Center">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="m:Chip">
-                                <Button Content="{x:Bind Title}" Click="Chip_Click" Style="{StaticResource ChipButtonStyle}"
+                                <Button Content="{x:Bind Title}" Click="Chip_Click" Style="{StaticResource PageChipStyle}"
                                         h:Connected.IsSelected="{x:Bind IsSelected}"
                                         Background="{x:Bind h:Ui.ChipBackground(IsSelected)}"
                                         Foreground="{x:Bind h:Ui.ChipForeground(IsSelected)}" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    </c:ChipLine>
                     <Button x:Uid="Refresh" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource CircleIconButtonStyle}"
                             Click="Refresh_Click"
                             IsEnabled="{x:Bind h:Ui.Not(VM.IsLoading), Mode=OneWay}">
