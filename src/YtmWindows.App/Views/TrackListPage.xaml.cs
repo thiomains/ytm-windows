@@ -21,10 +21,10 @@ public sealed partial class TrackListPage : Page
     public TrackListPage()
     {
         InitializeComponent();
+        if (Designs.Get<bool>("YtmCoverWash")) FindName(nameof(Wash));
         DescriptionMore.Content = Loc.Get("More.Content");
         if (_band)
         {
-            Wash.Visibility = Visibility.Collapsed;
             HeadButtons.Children.Remove(HeadPlayButton);
             HeadButtons.Children.Insert(0, HeadPlayButton);
             // Into the corner, where it takes no room

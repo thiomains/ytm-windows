@@ -10,7 +10,7 @@
 
     <Grid x:Name="Root" SizeChanged="Root_SizeChanged">
         <!-- Colour wash from the cover behind both columns (6D.5) -->
-        <c:CoverBackdrop x:Name="Wash" Url="{x:Bind VM.CoverUrl, Mode=OneWay}" Height="560" />
+        <c:CoverBackdrop x:Name="Wash" x:Load="False" Url="{x:Bind VM.CoverUrl, Mode=OneWay}" Height="560" />
 
         <!-- The list spans the page so its scroll bar sits at the window edge; padding keeps it in the right column -->
         <ListView

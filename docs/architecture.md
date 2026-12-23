@@ -184,7 +184,8 @@ Building blocks:
 - Colour wash: `Controls/CoverBackdrop` takes a cover URL (http or file), decodes it at 16×16 and lets
   `Core/CoverTint` pick a dark tone of its main colour; a new colour blends over from the one on screen
   (`FadeTime`, 300 ms by default) and is cached per URL. Used on album and playlist pages and on the home page, there
-  first with the first cover of the feed, then with the entry under the pointer (`ShelfView.ItemHovered`, 1.8 s).
+  first with the first cover of the feed, then with the entry under the pointer (`ShelfView.ItemHovered`, 1.8 s). Only in
+  designs with `YtmCoverWash`: the element has `x:Load="False"`, and the pages create it when the value is set.
 - Album and playlist pages switch at a content width of 1000 between one column (head above the list) and two
   (head standing on the left, list on the right, together at most 1310 wide like the web). The head is one panel
   that `TrackListPage.Place` moves between the two hosts. Actions that used to be separate buttons (artist page,

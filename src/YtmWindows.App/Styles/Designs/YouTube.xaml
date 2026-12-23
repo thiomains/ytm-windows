@@ -103,6 +103,8 @@
     <x:Boolean x:Key="YtmHeroPicks">False</x:Boolean>
     <!-- Album head as a coloured band above the songs instead of a column beside them -->
     <x:Boolean x:Key="YtmHeadBand">False</x:Boolean>
+    <!-- Pages fade in at the top from the colour of a cover (Controls/CoverBackdrop) instead of being one plain colour -->
+    <x:Boolean x:Key="YtmCoverWash">True</x:Boolean>
     <x:Double x:Key="YtmChipSpacing">8</x:Double>
     <x:Double x:Key="YtmLibraryChipSpacing">12</x:Double>
     <x:Double x:Key="YtmArrowSpacing">12</x:Double>

@@ -27,6 +27,13 @@ public sealed partial class HomePage : Page
         InitializeComponent();
         // Eine Instanz je Shell: Zurück und erneuter Klick in der Seitenleiste laden nicht neu
         NavigationCacheMode = NavigationCacheMode.Required;
+        if (Designs.Get<bool>("YtmCoverWash")) AddWash();
+    }
+
+    /// <summary>Creates the colour wash. A design without one never gets the element, so no covers are loaded for it either.</summary>
+    private void AddWash()
+    {
+        FindName(nameof(Backdrop));
         Backdrop.Fallback = Designs.Get<Windows.UI.Color>("YtmHomeWashColor");
         VM.Shelves.CollectionChanged += (_, _) =>
         {
@@ -42,6 +49,7 @@ public sealed partial class HomePage : Page
     /// <summary>The colour wash blends over to the cover under the pointer and keeps its colour afterwards.</summary>
     private async void Shelf_ItemHovered(object? sender, ShelfItemViewModel entry)
     {
+        if (Backdrop is null) return;
         var hover = ++_hover;
         await Task.Delay(HoverDelay);
         if (hover == _hover && entry.IsHovered && SmallCover(entry.Item) is { } url) Backdrop.Url = url;
