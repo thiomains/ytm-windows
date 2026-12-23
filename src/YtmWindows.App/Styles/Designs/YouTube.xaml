@@ -134,6 +134,7 @@
     <!-- The same for lists and texts that scroll in a dialog; there the bar moves into the padding of the dialog -->
     <Thickness x:Key="YtmDialogScrollPadding">0</Thickness>
     <Thickness x:Key="YtmDialogScrollMargin">0</Thickness>
+    <Thickness x:Key="YtmQueueChipsMargin">20,0,20,10</Thickness>
     <Thickness x:Key="YtmMiniButtonsMargin">-8,0,0,-2</Thickness>
     <!-- Thumbs up as a 24 × 24 path; - for the symbols of Windows -->
     <x:String x:Key="YtmThumbData">-</x:String>

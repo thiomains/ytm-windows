@@ -475,6 +475,9 @@
     <Style x:Key="PlayerSeekSliderStyle" TargetType="Slider">
         <Setter Property="IsThumbToolTipEnabled" Value="False" />
         <Setter Property="ManipulationMode" Value="None" />
+        <!-- The keyboard frame runs around the wave with some air -->
+        <Setter Property="CornerRadius" Value="{StaticResource YtmTinyRadius}" />
+        <Setter Property="FocusVisualMargin" Value="-8,-3" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">

@@ -86,7 +86,7 @@
         <ScrollViewer x:Name="ChipBar" Visibility="Collapsed" Margin="0,0,0,6"
                       HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto"
                       VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
-            <ItemsControl x:Name="Chips" Margin="20,0,20,10">
+            <ItemsControl x:Name="Chips" Margin="{StaticResource YtmQueueChipsMargin}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource YtmChipSpacing}" h:Connected.Buttons="True" />
