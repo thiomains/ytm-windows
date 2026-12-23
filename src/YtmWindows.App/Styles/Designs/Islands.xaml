@@ -69,6 +69,7 @@
     <CornerRadius x:Key="YtmDialogRadius">28</CornerRadius>
     <CornerRadius x:Key="YtmCoverRadius">24</CornerRadius>
     <CornerRadius x:Key="YtmCoverSmallRadius">10</CornerRadius>
+    <CornerRadius x:Key="YtmHeroCoverRadius">28</CornerRadius>
     <CornerRadius x:Key="YtmPlayerCoverRadius">0</CornerRadius>
 
     <!-- Frame: the window behind everything, side bar, page, queue and player bar. Brushes, so that a design may also
@@ -101,6 +102,8 @@
     <x:Boolean x:Key="YtmSeekInSong">True</x:Boolean>
     <!-- Quick picks as one row of covers of different widths -->
     <x:Boolean x:Key="YtmHeroPicks">True</x:Boolean>
+    <!-- Nothing stays behind a cover once its picture is there (Helpers/Fade) -->
+    <x:Boolean x:Key="YtmBareCovers">True</x:Boolean>
     <!-- Album head as a coloured band above the songs instead of a column beside them -->
     <x:Boolean x:Key="YtmHeadBand">True</x:Boolean>
     <!-- Pages fade in at the top from the colour of a cover (Controls/CoverBackdrop) instead of being one plain colour -->

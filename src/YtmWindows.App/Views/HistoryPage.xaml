@@ -32,8 +32,8 @@
                       Tapped="Cover_Tapped" DoubleTapped="Like_DoubleTapped">
                     <Grid Background="{StaticResource YtmFill10Brush}" Visibility="{x:Bind h:Ui.Visible(ShowCover)}">
                         <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
-                        <Border Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}" />
-                        <Border Background="#80000000" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}" />
+                        <Border Style="{StaticResource CoverPlayingStyle}" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}" />
+                        <Border Style="{StaticResource CoverHoverStyle}" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}" />
                     </Grid>
                     <TextBlock Text="{x:Bind Number, Mode=OneWay}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
                                Style="{StaticResource SecondaryTextStyle}"

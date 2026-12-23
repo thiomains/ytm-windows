@@ -95,10 +95,27 @@
         <Setter Property="Height" Value="44" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="8" />
         <Setter Property="FontSize" Value="20" />
         <Setter Property="Background" Value="{StaticResource YtmPrimaryBrush}" />
         <Setter Property="Foreground" Value="{StaticResource YtmOnPrimaryBrush}" />
     </Style>
+
+    <!-- Covers stay as they are, also on hover: whatever lies over or under a picture up to its edge is cut on its own,
+         and in the half covered pixels of the round corners the layer below shines through as a bright rim. So nothing
+         is laid over the edge; the buttons have a fill of their own to be readable on any cover. -->
+    <SolidColorBrush x:Key="CoverShadeBrush" Color="Transparent" />
+    <Style x:Key="TileMoreButtonStyle" TargetType="Button" BasedOn="{StaticResource CircleIconButtonStyle}">
+        <Setter Property="Margin" Value="8" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+    <Style x:Key="CoverHoverStyle" TargetType="Border">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="{StaticResource YtmBackgroundBrush}" />
+    </Style>
+    <Style x:Key="CoverPlayingStyle" TargetType="Border" BasedOn="{StaticResource CoverHoverStyle}" />
 
     <!-- Search box, 48 high -->
     <Style x:Key="SearchTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource AutoSuggestBoxTextBoxStyle}">
@@ -518,31 +535,34 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- Quick picks: title and subtitle in the cover, only where it is wide enough -->
-    <LinearGradientBrush x:Key="HeroCaptionBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#00141420" />
-        <GradientStop Offset="0.6" Color="#D1141420" />
-        <GradientStop Offset="1" Color="#EB141420" />
-    </LinearGradientBrush>
+    <!-- Quick picks: text below the cover as in the other shelves, only where the cover is wide enough for it. It keeps
+         its place when it is hidden, and its lines do not wrap, so all covers of the row have the same height. -->
     <DataTemplate x:Key="TileHeroTemplate" x:DataType="vm:ShelfItemViewModel">
-        <Grid h:Preload.Song="{x:Bind PreloadId}" Height="220" CornerRadius="28" Background="{StaticResource YtmSurfaceBrush}"
-              ToolTipService.ToolTip="{x:Bind Title}" SizeChanged="Hero_SizeChanged"
-              PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
-            <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-            <Image h:Fade.Image="True" Source="{x:Bind LargeCover}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            <StackPanel VerticalAlignment="Bottom" Padding="20,56,20,16" Background="{StaticResource HeroCaptionBrush}">
-                <TextBlock FontSize="19" FontWeight="Bold" Foreground="#FFFFFFFF" TextTrimming="CharacterEllipsis" MaxLines="1">
-                    <Run Text="{x:Bind Title}" /><Run Text="{x:Bind h:Ui.CollectionMark(IsCollection)}" />
-                </TextBlock>
-                <TextBlock Text="{x:Bind Subtitle}" FontSize="14" Foreground="#FFE6E6F2" TextTrimming="CharacterEllipsis" MaxLines="1"
+        <StackPanel h:Preload.Song="{x:Bind PreloadId}" ToolTipService.ToolTip="{x:Bind Title}" SizeChanged="Hero_SizeChanged">
+            <Grid Height="220" CornerRadius="{StaticResource YtmHeroCoverRadius}" Background="{StaticResource YtmSurfaceBrush}"
+                  PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
+                <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <!-- A bit larger than its box: the layout cuts a centred picture at half pixels, which must not show -->
+                <Image h:Fade.Image="True" Source="{x:Bind LargeCover}" Stretch="UniformToFill" Margin="-1"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Grid x:Name="Buttons" h:Fade.Toggle="True" Margin="12" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
+                    <Button x:Uid="MoreActions" Style="{StaticResource TileMoreButtonStyle}" Margin="0"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" Click="More_Click">
+                        <FontIcon Glyph="&#xE712;" />
+                    </Button>
+                    <Button x:Uid="PlayTile" Style="{StaticResource TilePlayButtonStyle}" Margin="0"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="Play_Click"
+                            Visibility="{x:Bind h:Ui.Visible(CanPlay)}">
+                        <FontIcon Glyph="&#xF5B0;" />
+                    </Button>
+                </Grid>
+            </Grid>
+            <StackPanel x:Name="Caption" Margin="0,10,0,0" Spacing="2" Opacity="0">
+                <TextBlock Text="{x:Bind Title}" FontSize="16" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock Text="{x:Bind Subtitle}" FontSize="14" Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />
             </StackPanel>
-            <Button h:Fade.Toggle="True" x:Uid="PlayTile" Style="{StaticResource TilePlayButtonStyle}" Margin="12"
-                    HorizontalAlignment="Right" VerticalAlignment="Top" Click="Play_Click"
-                    Visibility="{x:Bind h:Ui.Visible(HoverPlayVisible), Mode=OneWay}">
-                <FontIcon Glyph="&#xF5B0;" />
-            </Button>
-        </Grid>
+        </StackPanel>
     </DataTemplate>
 
     <!-- Playlist in the side bar, with its cover -->

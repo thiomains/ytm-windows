@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
 
@@ -47,7 +48,50 @@ public static class Fade
     private static void OnImageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not Image image || e.NewValue is not true) return;
-        image.ImageOpened += (_, _) => Run(image, 0, ImageIn);
+        if (!Designs.Get<bool>("YtmBareCovers"))
+        {
+            image.ImageOpened += (_, _) => Run(image, 0, ImageIn);
+            return;
+        }
+        image.ImageOpened += (_, _) =>
+        {
+            var source = image.Source;
+            // Lists reuse their rows: by now the image may be waiting for the next picture
+            Run(image, 0, ImageIn, done: () => { if (image.Source == source) TakeFill(image); });
+        };
+        image.RegisterPropertyChangedCallback(Image.SourceProperty, (_, _) => GiveFillBack(image));
+    }
+
+    // The fill of the box around an image stands in for the picture while it loads. Behind the finished picture it would
+    // shine through at round corners: WinUI cuts every layer on its own, so pixels on the curve show a bit of each.
+    private static readonly DependencyProperty FillProperty = DependencyProperty.RegisterAttached(
+        "Fill", typeof(Brush), typeof(Fade), new PropertyMetadata(null));
+
+    private static void TakeFill(Image image)
+    {
+        if (BoxFill(image) is not { } fill) return;
+        image.SetValue(FillProperty, fill);
+        SetBoxFill(image, null);
+    }
+
+    private static void GiveFillBack(Image image)
+    {
+        if (image.GetValue(FillProperty) is not Brush fill) return;
+        image.ClearValue(FillProperty);
+        SetBoxFill(image, fill);
+    }
+
+    private static Brush? BoxFill(Image image) => image.Parent switch
+    {
+        Panel panel => panel.Background,
+        Border border => border.Background,
+        _ => null,
+    };
+
+    private static void SetBoxFill(Image image, Brush? fill)
+    {
+        if (image.Parent is Panel panel) panel.Background = fill;
+        else if (image.Parent is Border border) border.Background = fill;
     }
 
     /// <summary>Fades a page in that the frame has just shown (instead of the Fluent slide).</summary>
@@ -56,13 +100,14 @@ public static class Fade
     /// <summary>Fades from the current opacity, so it can turn round halfway.</summary>
     public static void To(UIElement element, double opacity) => Run(element, element.Opacity, PageIn, opacity);
 
-    private static void Run(UIElement element, double from, TimeSpan duration, double to = 1)
+    private static void Run(UIElement element, double from, TimeSpan duration, double to = 1, Action? done = null)
     {
         var animation = new DoubleAnimation { From = from, To = to, Duration = duration };
         Storyboard.SetTarget(animation, element);
         Storyboard.SetTargetProperty(animation, "Opacity");
         var board = new Storyboard();
         board.Children.Add(animation);
+        if (done is not null) board.Completed += (_, _) => done();
         board.Begin();
     }
 }

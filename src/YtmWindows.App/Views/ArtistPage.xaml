@@ -96,12 +96,12 @@
                                     <Grid Width="48" Height="48" CornerRadius="{StaticResource YtmCoverSmallRadius}" VerticalAlignment="Center"
                                           Background="{StaticResource YtmFill10Brush}">
                                         <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
-                                        <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}">
+                                        <Border Style="{StaticResource CoverPlayingStyle}" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}">
                                             <FontIcon Glyph="&#xF5B0;" FontSize="16" Foreground="{StaticResource YtmTextBrush}" />
-                                        </Grid>
-                                        <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}">
+                                        </Border>
+                                        <Border Style="{StaticResource CoverPlayingStyle}" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}">
                                             <c:PlayingBars IsActive="{x:Bind IsPlaying, Mode=OneWay}" />
-                                        </Grid>
+                                        </Border>
                                     </Grid>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind Title}" FontSize="15" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />

@@ -26,12 +26,17 @@ public static class Designs
     {
         var merged = Application.Current.Resources.MergedDictionaries;
         foreach (var old in _loaded) merged.Remove(old);
-        // One after the other: each file looks up its StaticResources in the ones that are already there
+        // One after the other: each file looks up its StaticResources in the ones that are already there, also those in
+        // its templates
         var values = Add(new ResourceDictionary { Source = new Uri($"ms-appx:///Styles/Designs/{design}.xaml") });
         var theme = Add(new ResourceDictionary { Source = new Uri("ms-appx:///Styles/Theme.xaml") });
-        _loaded = [values, theme, Add(new Templates())];
+        _loaded = [values, theme];
         // Styles and templates of one design only; they replace those with the same key
         if (design == AppDesign.Islands) _loaded = [.. _loaded, Add(new IslandsStyles())];
+        // Read last, so that the shared templates find the styles of the design, but behind them in the search order
+        var templates = new Templates();
+        merged.Insert(merged.IndexOf(theme) + 1, templates);
+        _loaded = [.. _loaded, templates];
         _coverRequest++;
         _palette = null;
         if (!Get<bool>("YtmColorsFromCover")) return;

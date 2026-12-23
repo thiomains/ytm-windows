@@ -131,9 +131,9 @@
                         </Grid.ColumnDefinitions>
                         <Grid Width="40" Height="40" CornerRadius="{StaticResource YtmCoverSmallRadius}" VerticalAlignment="Center" Background="{StaticResource YtmFill10Brush}">
                             <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
-                            <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsCurrent), Mode=OneWay}">
+                            <Border Style="{StaticResource CoverPlayingStyle}" Visibility="{x:Bind h:Ui.Visible(IsCurrent), Mode=OneWay}">
                                 <c:PlayingBars IsActive="{x:Bind IsCurrent, Mode=OneWay}" />
-                            </Grid>
+                            </Border>
                         </Grid>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind Title}" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />

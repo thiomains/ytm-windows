@@ -7,14 +7,18 @@ namespace YtmWindows.App.Styles;
 /// <summary>Styles and templates that only the Islands design has; same keys as the shared ones they replace.</summary>
 public sealed partial class IslandsStyles : TemplateHandlers
 {
-    private const double CaptionFrom = 150;
+    private const double CaptionFrom = 120, ButtonMargins = 24;
 
     public IslandsStyles() => InitializeComponent();
 
-    // The caption leaves while its cover is too narrow for a title
+    // The caption leaves while its cover is too narrow for a title, and the buttons shrink with the narrowest covers
     private void Hero_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (sender is Grid tile && tile.Children.OfType<StackPanel>().FirstOrDefault() is { } caption)
-            caption.Visibility = Ui.Visible(e.NewSize.Width >= CaptionFrom);
+        var tile = (FrameworkElement)sender;
+        var (before, now) = (e.PreviousSize.Width, e.NewSize.Width);
+        if (before >= CaptionFrom != now >= CaptionFrom && tile.FindName("Caption") is UIElement caption)
+            Fade.To(caption, now >= CaptionFrom ? 1 : 0);
+        if (tile.FindName("Buttons") is not Panel buttons) return;
+        foreach (var button in buttons.Children.OfType<Button>()) button.MaxWidth = Math.Max(0, now - ButtonMargins);
     }
 }

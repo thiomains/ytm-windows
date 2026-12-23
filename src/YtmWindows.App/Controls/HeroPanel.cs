@@ -11,7 +11,8 @@ namespace YtmWindows.App.Controls;
 /// </summary>
 public sealed partial class HeroPanel : Panel
 {
-    private const double Gap = 8, RowHeight = 220, Wide = 372;
+    // A few covers do not have to fill the width: none gets wider than Widest
+    private const double Gap = 8, Wide = 372, Widest = 440;
     private static readonly double[] Large = [Wide, 250, 190, 120, 80], Small = [330, 215, 90, 60];
 
     public static readonly DependencyProperty OffsetProperty = DependencyProperty.Register(
@@ -71,21 +72,38 @@ public sealed partial class HeroPanel : Panel
             DispatcherQueue.TryEnqueue(() => Changed?.Invoke());
         }
         _slots = slots;
-        for (var i = 0; i < Children.Count; i++) Children[i].Measure(new Size(WidthOf(i), RowHeight));
-        return new Size(width, RowHeight);
+        // The height comes from all covers, also from those out of sight, so it stays the same while the row moves
+        double height = 0;
+        foreach (var (child, _, childWidth) in Places())
+        {
+            child.Measure(new Size(childWidth, double.PositiveInfinity));
+            height = Math.Max(height, child.DesiredSize.Height);
+        }
+        return new Size(width, height);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        foreach (var (child, left, width) in Places())
+        {
+            child.Opacity = width < 8 ? 0 : 1;
+            child.Arrange(new Rect(left, 0, width, finalSize.Height));
+        }
+        return finalSize;
+    }
+
+    // Both edges on whole pixels, otherwise a cover ends in a pale column
+    private IEnumerable<(UIElement Child, double Left, double Width)> Places()
+    {
+        var scale = XamlRoot?.RasterizationScale ?? 1;
         double x = 0;
         for (var i = 0; i < Children.Count; i++)
         {
             var width = WidthOf(i);
-            Children[i].Opacity = width < 8 ? 0 : 1;
-            Children[i].Arrange(new Rect(x, 0, width, RowHeight));
+            var left = Math.Round(x * scale) / scale;
+            yield return (Children[i], left, Math.Round((x + width) * scale) / scale - left);
             if (width > 0) x += width + Gap * Math.Min(1, width / _slots.Min());
         }
-        return finalSize;
     }
 
     private static double[] Slots(double width, int count)
@@ -95,8 +113,7 @@ public sealed partial class HeroPanel : Panel
         if (free > 0) slots = [.. Enumerable.Repeat(Wide, (int)(free / (Wide + Gap))), .. slots];
         slots = slots[..Math.Min(count, slots.Length)];
         var scale = (width - Gap * (slots.Length - 1)) / Math.Max(1, slots.Sum());
-        // A few covers do not have to fill the width: no wider than twice their height
-        return [.. slots.Select(s => Math.Min(s * scale, 2 * RowHeight))];
+        return [.. slots.Select(s => Math.Min(s * scale, Widest))];
     }
 
     private double WidthOf(int index)

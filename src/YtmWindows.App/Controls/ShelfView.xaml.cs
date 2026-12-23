@@ -86,7 +86,7 @@ public sealed partial class ShelfView : UserControl
             case ShelfLayout.QuickPicks when Designs.Get<bool>("YtmHeroPicks"):
                 SetRowLayout("HeroRowPanel", null, (DataTemplate)Application.Current.Resources["TileHeroTemplate"]);
                 RowView.ItemContainerStyle = (Style)Resources["HeroItemStyle"];
-                RowView.Margin = new Thickness(6, 0, 6, 0);
+                RowView.Margin = new Thickness(6, 6, 6, 14); // as the tiles of the other shelves
                 // The panel fills the width instead of scrolling
                 ScrollViewer.SetHorizontalScrollBarVisibility(RowView, ScrollBarVisibility.Disabled);
                 break;

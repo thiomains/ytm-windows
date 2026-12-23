@@ -142,7 +142,8 @@ If a design needs a value that is still fixed in a page, make it a key in every 
 `YtmPlayerBarBrush`, …) takes any kind of brush.
 
 Where values are not enough, a design brings its own styles and templates: a dictionary like
-`Styles/Islands/IslandsStyles.xaml`, which `Designs.Load` adds last. It replaces entries of `Theme.xaml` and
+`Styles/Islands/IslandsStyles.xaml`, which `Designs.Load` puts behind the shared ones, so that it wins (`Templates.xaml` is
+read after it, or the shared templates would keep the styles of `Theme.xaml`). It replaces entries of `Theme.xaml` and
 `Templates.xaml` by using the same key; pages only name the key (`PlayerBarStyle`, `HeadPanelStyle`,
 `SidePlaylistTemplate`, …). Styles in `Theme.xaml` that are based on a replaced one keep the original, so replace those, too.
 Its class derives from `TemplateHandlers`, so its templates can use the shared hover and click handlers.
@@ -160,6 +161,8 @@ What `Islands` uses, each switched on by a value of the design file:
 - `YtmConnectedButtons`: `h:Connected.Outer` on a panel shapes its buttons as pieces of one long button.
 - `YtmSeekInSong`, `YtmHeadBand`, `YtmFillPlayingRow`, `YtmHeroPicks`: progress line in the song area, album head as a band,
   coloured playing row, quick picks in a `HeroPanel`.
+- `YtmBareCovers`: `Helpers/Fade` takes the fill behind a cover away once the picture is there (see the pitfall on round
+  corners below).
 - `YtmThumbData`: shape of the thumbs (`Controls/ThumbIcon`), `-` for the Windows symbols.
 
 Frame (`Views/ShellPage.xaml`): a 64 px header that is also the title bar (menu button, mark, back, search,
@@ -217,6 +220,9 @@ Building blocks:
   UI Automation tests did not catch it). Button states now use storyboards with a generated `VisualTransition`,
   and fades are storyboards.
 
+- A `CornerRadius` cuts every layer inside on its own. In the half covered pixels of the curve the lower layer shines through
+  the upper one: a gradient or shade over a light cover leaves a bright rim. `CompositeMode`, `CacheMode` and a group opacity
+  do not help. Lay nothing over or under a picture that reaches its round corners.
 - `ShelfView` inside an `ItemsRepeater` causes an endless layout loop. Use an `ItemsControl`.
 - A `ResourceDictionary` with a `Source` cannot be changed from code (0x800F1000). Values that change go into a dictionary
   of their own that is merged after it (`LivePalette.Values`).

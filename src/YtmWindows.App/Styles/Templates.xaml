@@ -16,11 +16,11 @@
                 <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                 <Grid h:Fade.Toggle="True" Background="{StaticResource CoverShadeBrush}" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
-                    <Button x:Uid="MoreActions" Style="{StaticResource TileMoreButtonStyle}" Margin="6"
+                    <Button x:Uid="MoreActions" Style="{StaticResource TileMoreButtonStyle}"
                             HorizontalAlignment="Right" VerticalAlignment="Top" Click="More_Click">
                         <FontIcon Glyph="&#xE712;" />
                     </Button>
-                    <Button x:Uid="PlayTile" Style="{StaticResource TilePlayButtonStyle}" Margin="12"
+                    <Button x:Uid="PlayTile" Style="{StaticResource TilePlayButtonStyle}"
                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="Play_Click"
                             Visibility="{x:Bind h:Ui.Visible(CanPlay)}">
                         <FontIcon Glyph="&#xF5B0;" />
@@ -106,9 +106,9 @@
                   Background="{StaticResource YtmFill10Brush}">
                 <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="16" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <Image h:Fade.Image="True" Source="{x:Bind SmallCover}" Stretch="UniformToFill" />
-                <Grid h:Fade.Toggle="True" Background="#80000000" Visibility="{x:Bind h:Ui.Visible(HoverPlayVisible), Mode=OneWay}">
+                <Border h:Fade.Toggle="True" Style="{StaticResource CoverHoverStyle}" Visibility="{x:Bind h:Ui.Visible(HoverPlayVisible), Mode=OneWay}">
                     <FontIcon Glyph="&#xF5B0;" FontSize="18" Foreground="{StaticResource YtmTextBrush}" />
-                </Grid>
+                </Border>
             </Grid>
             <StackPanel Grid.Column="2" Margin="12,0" VerticalAlignment="Center">
                 <TextBlock Text="{x:Bind Title}" FontSize="16" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
