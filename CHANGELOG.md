@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
 ### Added
 
 - On the home page the colour at the top slowly changes to match the cover under the mouse pointer.
@@ -177,7 +179,8 @@ First public release.
 - Automatic updates from GitHub releases, installed on restart or when the app closes; can be turned
   off in the settings.
 
-[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/thiomains/ytm-windows/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/thiomains/ytm-windows/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/thiomains/ytm-windows/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/thiomains/ytm-windows/compare/v0.3.0...v0.3.1
