@@ -61,7 +61,7 @@
             </Button>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                 <TextBlock Text="{x:Bind Player.Current.Title, Mode=OneWay}" Style="{StaticResource PlayerTitleStyle}" />
-                <TextBlock h:NameLinks.Track="{x:Bind Player.Current, Mode=OneWay}" FontSize="14"
+                <TextBlock h:NameLinks.Track="{x:Bind Player.Current, Mode=OneWay}" FontSize="14" TextTrimming="CharacterEllipsis" MaxLines="1"
                            Foreground="{StaticResource YtmTextSecondaryBrush}" />
                 <!-- Progress line below the names, with the times on both sides -->
                 <Grid Style="{StaticResource PlayerSeekRowStyle}">

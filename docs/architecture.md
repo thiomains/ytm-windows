@@ -118,7 +118,8 @@ of literal colours. The values below are those of `YouTube.xaml`.
 | `YtmSwitch` | `#3EA6FF` | Switches and check boxes that are on |
 
 Fonts: Roboto for text and Outfit for headings, both in `Assets/Fonts` under the SIL Open Font License
-(`YtmTextFont`, `YtmHeadingFont`).
+(`YtmTextFont`, `YtmHeadingFont`). `Islands` uses Roboto Flex for both, a variable font: `FontStretch="Expanded"` in its
+heading styles picks the wide cut from the same file.
 
 Shapes: covers 8 px corner radius (4 px in rows), chips 8 px, pill buttons fully round, arrow buttons are circles.
 

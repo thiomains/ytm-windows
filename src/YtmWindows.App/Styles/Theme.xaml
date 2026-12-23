@@ -591,6 +591,12 @@
     <StaticResource x:Key="QueueCurrentRowBrush" ResourceKey="YtmFill10Brush" />
     <StaticResource x:Key="HeadButtonBrush" ResourceKey="YtmFill10Brush" />
 
+    <Style x:Key="AppNameStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource YtmHeadingFont}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style x:Key="AppMarkStyle" TargetType="Border">
         <Setter Property="Width" Value="24" />
         <Setter Property="Height" Value="24" />

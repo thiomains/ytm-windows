@@ -56,7 +56,7 @@ The app follows the dark look of the YouTube Music website, built with native Wi
 - A now-playing page that slides up from the player bar, with up next, lyrics and related songs
 - Lyrics that glide from line to line
 - Grey placeholders while a page loads, soft fades instead of sliding pages
-- Roboto for text and Outfit for headings, both under the SIL Open Font License and shipped with
+- Roboto for text and Outfit for headings, Roboto Flex in the Islands design, all under the SIL Open Font License and shipped with
   the app (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md))
 
 It uses its own logo mark and no YouTube logos or brand fonts.

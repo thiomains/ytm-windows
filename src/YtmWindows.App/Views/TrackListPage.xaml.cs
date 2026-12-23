@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using Windows.Foundation;
 using Windows.System;
 using Windows.UI;
 using YtmWindows.App.Helpers;
@@ -42,6 +43,20 @@ public sealed partial class TrackListPage : Page
     private readonly bool _band = Designs.Get<bool>("YtmHeadBand");
     private readonly SolidColorBrush _bandFill = new(Designs.Get<Color>("YtmContainerColor"));
     private string? _bandCover;
+
+    /// <summary>Without room for all names only play keeps its own; the others still have their tooltips.</summary>
+    private void FitHeadButtons(double room)
+    {
+        Label(true);
+        HeadButtons.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        if (HeadButtons.DesiredSize.Width > room) Label(false);
+
+        void Label(bool show)
+        {
+            foreach (var button in HeadButtons.Children.OfType<Button>())
+                if (button != HeadPlayButton && button.Content is StackPanel { Children: [_, TextBlock name] }) name.Visibility = Ui.Visible(show);
+        }
+    }
 
     private async Task ColorBandAsync()
     {
@@ -84,6 +99,7 @@ public sealed partial class TrackListPage : Page
             Place(wide: false);
             HeadPanel.Margin = new Thickness(-BandRowMargin, 0, -BandRowMargin, BandRowMargin);
             List.Padding = new Thickness(BandRowMargin, 0, BandRowMargin, BandRowMargin);
+            FitHeadButtons(width - HeadPanel.Padding.Left - HeadPanel.Padding.Right - CoverBox.Width - HeadPanel.ColumnSpacing);
             return;
         }
         var wide = width >= TwoColumnsFrom;
@@ -209,6 +225,8 @@ public sealed partial class TrackListPage : Page
     private void OnSortsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(VM.CoverUrl)) _ = ColorBandAsync();
+        // One button more or less; the binding shows it only after this event
+        if (_band && e.PropertyName == nameof(VM.CanSave)) DispatcherQueue.TryEnqueue(() => Arrange(Root.ActualWidth));
         if (e.PropertyName == nameof(VM.Sorts) && _args is { } args)
             SortMenu.Fill(LibrarySort, VM.Sorts, sort => _ = VM.LoadAsync(args, sort));
     }

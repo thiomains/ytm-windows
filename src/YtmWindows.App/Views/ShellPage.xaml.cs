@@ -396,6 +396,8 @@ public sealed partial class ShellPage : Page
         if (_drawerShown) mini = false; // over the player page it always shows in full
         PlaylistHead.Visibility = PlaylistList.Visibility = mini ? Visibility.Collapsed : Visibility.Visible;
         PlaylistPane.Opacity = mini ? 0 : 1;
+        _sideMini = mini;
+        ShapeNavButtons();
         MainNav.Padding = new Thickness(mini ? 4 : 8);
         foreach (var button in NavButtons)
         {
@@ -408,6 +410,17 @@ public sealed partial class ShellPage : Page
             button.Padding = mini ? new Thickness(0, 14, 0, 12) : new Thickness(16, 0, 16, 0);
             button.HorizontalContentAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         }
+    }
+
+    private string? _markedTag;
+    private bool _sideMini;
+
+    // The labels of the narrow strip need the corners that the round shape of the marked button would cut off
+    private void ShapeNavButtons()
+    {
+        foreach (var button in NavButtons)
+            button.CornerRadius = Designs.Get<CornerRadius>(!_sideMini && _markedTag is not null && _markedTag.Equals(button.Tag)
+                ? "YtmNavSelectedRadius" : "YtmNavRadius");
     }
 
     // ---------- Side bar over the player page ----------
@@ -1215,8 +1228,9 @@ public sealed partial class ShellPage : Page
             var selected = tag is not null && tag.Equals(button.Tag);
             button.Background = Ui.AppBrush(selected ? "YtmContainerBrush" : "TransparentBrush");
             button.Foreground = Ui.AppBrush(selected ? "YtmOnContainerBrush" : "YtmTextBrush");
-            button.CornerRadius = Designs.Get<CornerRadius>(selected ? "YtmNavSelectedRadius" : "YtmNavRadius");
         }
+        _markedTag = tag;
+        ShapeNavButtons();
         // The clock to the history belongs to the library pages, as on the web
         var history = page == typeof(LibraryPage) || CurrentParameter is TrackListArgs { BrowseId: YouTubeMusicApi.LibraryTitlesBrowseId }
             ? Visibility.Visible : Visibility.Collapsed;

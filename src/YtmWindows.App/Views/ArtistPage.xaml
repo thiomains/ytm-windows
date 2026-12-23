@@ -91,7 +91,7 @@
                                         <ColumnDefinition Width="2*" />
                                         <ColumnDefinition Width="2*" />
                                         <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="54" />
+                                        <ColumnDefinition Width="Auto" MinWidth="54" />
                                     </Grid.ColumnDefinitions>
                                     <Grid Width="48" Height="48" CornerRadius="{StaticResource YtmCoverSmallRadius}" VerticalAlignment="Center"
                                           Background="{StaticResource YtmFill10Brush}">

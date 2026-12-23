@@ -113,6 +113,7 @@
     <Style x:Key="HeadingTextStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource YtmHeadingFont}" />
         <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontStretch" Value="Expanded" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         <Setter Property="MaxLines" Value="1" />
     </Style>
@@ -129,6 +130,10 @@
         <Setter Property="FontSize" Value="26" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="MaxLines" Value="2" />
+    </Style>
+    <Style x:Key="AppNameStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="AppMarkStyle" TargetType="Border">
         <Setter Property="Width" Value="30" />
