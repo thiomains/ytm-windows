@@ -270,6 +270,17 @@ class Transformer:
         return t | {"url": self.covers[index]}
 
 
+def add_playlist_covers(node):
+    """Gives the playlists of the library a cover; the fixture has them without one."""
+    for x in node if isinstance(node, list) else node.values() if isinstance(node, dict) else []:
+        add_playlist_covers(x)
+    item = node.get("musicTwoRowItemRenderer") if isinstance(node, dict) else None
+    browse_id = item.get("navigationEndpoint", {}).get("browseEndpoint", {}).get("browseId") if item else None
+    if browse_id and "thumbnailRenderer" not in item:
+        thumbnails = [{"url": f"https://example.com/{browse_id}", "width": 192, "height": 192}]
+        item["thumbnailRenderer"] = {"musicThumbnailRenderer": {"thumbnail": {"thumbnails": thumbnails}}}
+
+
 def grow(node, size):
     """Fills up song lists (album, playlist, queue, history) to `size` items with marked copies of the first item."""
     if isinstance(node, list):
@@ -364,6 +375,8 @@ def main():
     for name, (fixture, size) in files.items():
         t = Transformer(Faker(), covers, audit)  # names are unique within a page
         data = json.loads((FIXTURES / fixture).read_text(encoding="utf-8"))
+        if name == "library_playlists.json":
+            add_playlist_covers(data)
         if size:
             grow(data, size)
         data = t.walk(data)
