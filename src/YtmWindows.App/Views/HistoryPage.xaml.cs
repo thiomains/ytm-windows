@@ -14,7 +14,11 @@ public sealed partial class HistoryPage : Page
 {
     public HistoryViewModel VM { get; } = App.Services.GetRequiredService<HistoryViewModel>();
 
-    public HistoryPage() => InitializeComponent();
+    public HistoryPage()
+    {
+        InitializeComponent();
+        RowKeys.PlayOnEnter(List, VM.PlayFrom);
+    }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -47,9 +51,9 @@ public sealed partial class HistoryPage : Page
 
     private void List_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (List.SelectedItem is not TrackItemViewModel item) return;
-        if (e.Key == VirtualKey.Enter) { VM.PlayFrom(item); e.Handled = true; }
-        else if (e.Key == VirtualKey.Delete && item.RemoveFromHistory is { } remove) { remove(); e.Handled = true; }
+        if (e.Key != VirtualKey.Delete || List.SelectedItem is not TrackItemViewModel { RemoveFromHistory: { } remove }) return;
+        remove();
+        e.Handled = true;
     }
 
     private void Play_Click(object sender, RoutedEventArgs e)

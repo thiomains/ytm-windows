@@ -19,6 +19,7 @@ public sealed partial class TrackListPage : Page
     public TrackListPage()
     {
         InitializeComponent();
+        RowKeys.PlayOnEnter(List, VM.PlayFrom);
         if (Designs.Get<bool>("YtmCoverWash")) FindName(nameof(Wash));
         DescriptionMore.Content = Loc.Get("More.Content");
         if (_band)
@@ -295,17 +296,10 @@ public sealed partial class TrackListPage : Page
 
     private void List_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key == VirtualKey.Enter && List.SelectedItem is TrackItemViewModel item)
-        {
-            VM.PlayFrom(item);
-            e.Handled = true;
-        }
         // Entf entfernt in eigenen Playlists den markierten Titel (wie im Warteschlangen-Panel)
-        else if (e.Key == VirtualKey.Delete && List.SelectedItem is TrackItemViewModel { RemoveFromPlaylist: { } remove })
-        {
-            remove();
-            e.Handled = true;
-        }
+        if (e.Key != VirtualKey.Delete || List.SelectedItem is not TrackItemViewModel { RemoveFromPlaylist: { } remove }) return;
+        remove();
+        e.Handled = true;
     }
 
     private void Row_PointerEntered(object sender, PointerRoutedEventArgs e)
