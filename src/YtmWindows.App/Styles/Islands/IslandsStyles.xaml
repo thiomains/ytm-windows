@@ -279,8 +279,9 @@
     </Style>
     <Style x:Key="SidePlaylistItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="Padding" Value="8,0" />
-        <Setter Property="Margin" Value="8,0" />
+        <Setter Property="Padding" Value="8,0,4,0" />
+        <!-- With the 4 a list row keeps free itself: 16 for the scroll bar -->
+        <Setter Property="Margin" Value="8,0,12,0" />
         <Setter Property="MinHeight" Value="66" />
         <Setter Property="CornerRadius" Value="{StaticResource YtmNavRadius}" />
     </Style>
@@ -438,6 +439,184 @@
         </Setter>
     </Style>
 
+    <!-- Scroll bars: a pill in the 16 wide gutter between the content and the edge of the pane. Rest: 6 wide; 10 while the
+         pointer is in the gutter, which reacts as a whole. The buttons at the ends are empty: they only keep the pill out
+         of the rounded corners. A list that does not reach a corner sets the gap for that end in its own resources. -->
+    <Thickness x:Key="ScrollViewerScrollBarMargin">0</Thickness>
+    <Thickness x:Key="ScrollViewScrollBarsMargin">0</Thickness>
+    <x:Double x:Key="ScrollBarTopGap">24</x:Double>
+    <x:Double x:Key="ScrollBarBottomGap">24</x:Double>
+    <!-- Lets through what is below, so it stands out from panes and from the coloured head of an album alike -->
+    <SolidColorBrush x:Key="ScrollBarBrush" Color="{StaticResource YtmTextSecondaryColor}" Opacity="0.4" />
+    <ControlTemplate x:Key="ScrollBarEmptyTemplate" TargetType="RepeatButton">
+        <Border Background="Transparent" />
+    </ControlTemplate>
+    <ControlTemplate x:Key="ScrollBarThumbTemplate" TargetType="Thumb">
+        <Grid>
+            <!-- The padding is negative: it can be grabbed beside the pill, too -->
+            <Border Background="Transparent" Margin="{TemplateBinding Padding}" />
+            <Border Background="{StaticResource ScrollBarBrush}" CornerRadius="5" />
+            <Border x:Name="Lighter" Background="{StaticResource ScrollBarBrush}" CornerRadius="5" Opacity="0" />
+            <Border x:Name="Dragged" Background="{StaticResource YtmPrimaryBrush}" CornerRadius="5" Opacity="0" />
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualStateGroup.Transitions>
+                        <VisualTransition GeneratedDuration="0:0:0.1" />
+                    </VisualStateGroup.Transitions>
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Lighter" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                        </Storyboard>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Dragged" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                        </Storyboard>
+                    </VisualState>
+                    <VisualState x:Name="Disabled" />
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+        </Grid>
+    </ControlTemplate>
+    <Style TargetType="ScrollBar">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid x:Name="Root">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="ScrollingIndicatorStates">
+                                <VisualState x:Name="NoIndicator">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="VerticalRoot" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="HorizontalRoot" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="VerticalPanningRoot" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="HorizontalPanningRoot" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="TouchIndicator">
+                                    <VisualState.Setters>
+                                        <Setter Target="VerticalPanningRoot.Opacity" Value="1" />
+                                        <Setter Target="HorizontalPanningRoot.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="MouseIndicator">
+                                    <VisualState.Setters>
+                                        <Setter Target="VerticalRoot.IsHitTestVisible" Value="True" />
+                                        <Setter Target="HorizontalRoot.IsHitTestVisible" Value="True" />
+                                    </VisualState.Setters>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="VerticalRoot" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" />
+                                        <DoubleAnimation Storyboard.TargetName="HorizontalRoot" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <!-- The states without animation are for people who turned animations off in Windows -->
+                            <VisualStateGroup x:Name="ConsciousStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition From="Expanded" To="Collapsed">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="VerticalThumb" Storyboard.TargetProperty="Width" To="6"
+                                                             BeginTime="0:0:0.4" Duration="0:0:0.15" EnableDependentAnimation="True" />
+                                            <DoubleAnimation Storyboard.TargetName="HorizontalThumb" Storyboard.TargetProperty="Height" To="6"
+                                                             BeginTime="0:0:0.4" Duration="0:0:0.15" EnableDependentAnimation="True" />
+                                        </Storyboard>
+                                    </VisualTransition>
+                                </VisualStateGroup.Transitions>
+                                <VisualState x:Name="Collapsed" />
+                                <VisualState x:Name="CollapsedWithoutAnimation" />
+                                <VisualState x:Name="Expanded">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="VerticalThumb" Storyboard.TargetProperty="Width" To="10"
+                                                         BeginTime="0:0:0.05" Duration="0:0:0.12" EnableDependentAnimation="True" />
+                                        <DoubleAnimation Storyboard.TargetName="HorizontalThumb" Storyboard.TargetProperty="Height" To="8"
+                                                         BeginTime="0:0:0.05" Duration="0:0:0.12" EnableDependentAnimation="True" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="ExpandedWithoutAnimation">
+                                    <VisualState.Setters>
+                                        <Setter Target="VerticalThumb.Width" Value="10" />
+                                        <Setter Target="HorizontalThumb.Height" Value="8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Grid x:Name="VerticalRoot" Width="16" Background="Transparent" IsHitTestVisible="False" Opacity="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <RepeatButton x:Name="VerticalSmallDecrease" Height="{ThemeResource ScrollBarTopGap}" IsHitTestVisible="False" IsTabStop="False"
+                                          Template="{StaticResource ScrollBarEmptyTemplate}" AutomationProperties.AccessibilityView="Raw" />
+                            <RepeatButton x:Name="VerticalLargeDecrease" Grid.Row="1" Height="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                          Interval="50" IsTabStop="False" AllowFocusOnInteraction="False" Template="{StaticResource ScrollBarEmptyTemplate}" />
+                            <Thumb x:Name="VerticalThumb" Grid.Row="2" Width="6" MinHeight="48" HorizontalAlignment="Center" Padding="-3,0"
+                                   Template="{StaticResource ScrollBarThumbTemplate}" AutomationProperties.AccessibilityView="Raw" />
+                            <RepeatButton x:Name="VerticalLargeIncrease" Grid.Row="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                          Interval="50" IsTabStop="False" AllowFocusOnInteraction="False" Template="{StaticResource ScrollBarEmptyTemplate}" />
+                            <RepeatButton x:Name="VerticalSmallIncrease" Grid.Row="4" Height="{ThemeResource ScrollBarBottomGap}" IsHitTestVisible="False" IsTabStop="False"
+                                          Template="{StaticResource ScrollBarEmptyTemplate}" AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
+                        <!-- Only the chips of the queue scroll sideways; there are 10 below them, so this one is lower -->
+                        <Grid x:Name="HorizontalRoot" Height="8" Background="Transparent" IsHitTestVisible="False" Opacity="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <RepeatButton x:Name="HorizontalSmallDecrease" Width="20" IsHitTestVisible="False" IsTabStop="False"
+                                          Template="{StaticResource ScrollBarEmptyTemplate}" AutomationProperties.AccessibilityView="Raw" />
+                            <RepeatButton x:Name="HorizontalLargeDecrease" Grid.Column="1" Width="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                          Interval="50" IsTabStop="False" AllowFocusOnInteraction="False" Template="{StaticResource ScrollBarEmptyTemplate}" />
+                            <Thumb x:Name="HorizontalThumb" Grid.Column="2" Height="6" MinWidth="48" VerticalAlignment="Center" Padding="0,-1"
+                                   Template="{StaticResource ScrollBarThumbTemplate}" AutomationProperties.AccessibilityView="Raw" />
+                            <RepeatButton x:Name="HorizontalLargeIncrease" Grid.Column="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                          Interval="50" IsTabStop="False" AllowFocusOnInteraction="False" Template="{StaticResource ScrollBarEmptyTemplate}" />
+                            <RepeatButton x:Name="HorizontalSmallIncrease" Grid.Column="4" Width="20" IsHitTestVisible="False" IsTabStop="False"
+                                          Template="{StaticResource ScrollBarEmptyTemplate}" AutomationProperties.AccessibilityView="Raw" />
+                        </Grid>
+
+                        <!-- While scrolling with a finger: only shows the place. WinUI moves these over the full length and makes them
+                             longer by the empty ends, so the pill inside leaves out the same gaps. They lie above the thumb, also while
+                             they do not show, and must not take its clicks. -->
+                        <Grid x:Name="VerticalPanningRoot" Width="16" IsHitTestVisible="False" Visibility="Collapsed" Opacity="0">
+                            <Grid x:Name="VerticalPanningThumb" MinHeight="96" VerticalAlignment="Top">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Border Height="{ThemeResource ScrollBarTopGap}" />
+                                <Border Grid.Row="1" Width="6" HorizontalAlignment="Center" CornerRadius="3" Background="{StaticResource ScrollBarBrush}" />
+                                <Border Grid.Row="2" Height="{ThemeResource ScrollBarBottomGap}" />
+                            </Grid>
+                        </Grid>
+                        <Grid x:Name="HorizontalPanningRoot" Height="8" IsHitTestVisible="False" Visibility="Collapsed" Opacity="0">
+                            <Grid x:Name="HorizontalPanningThumb" MinWidth="88" HorizontalAlignment="Left">
+                                <Border Height="6" Margin="20,0" VerticalAlignment="Center" CornerRadius="3" Background="{StaticResource ScrollBarBrush}" />
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Mini player -->
     <Style x:Key="MiniButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Width" Value="38" />
@@ -506,7 +685,7 @@
     </Style>
     <Style x:Key="QueueRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Margin" Value="0,0,0,3" />
+        <Setter Property="Margin" Value="8,0,8,3" />
     </Style>
 
     <!-- Tabs: connected buttons, the selected one filled and round -->

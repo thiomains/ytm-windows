@@ -120,6 +120,11 @@
     <Thickness x:Key="YtmRowPadding">0</Thickness>
     <Thickness x:Key="YtmArtistRowPadding">6,0,8,0</Thickness>
     <Thickness x:Key="YtmTabsMargin">16,4,16,8</Thickness>
+    <!-- Related songs in the queue: the right side leaves room for the scroll bar -->
+    <Thickness x:Key="YtmRelatedPadding">10,6,10,24</Thickness>
+    <!-- The same for lists and texts that scroll in a dialog; there the bar moves into the padding of the dialog -->
+    <Thickness x:Key="YtmDialogScrollPadding">0</Thickness>
+    <Thickness x:Key="YtmDialogScrollMargin">0</Thickness>
     <Thickness x:Key="YtmMiniButtonsMargin">-8,0,0,-2</Thickness>
     <!-- Thumbs up as a 24 × 24 path; - for the symbols of Windows -->
     <x:String x:Key="YtmThumbData">-</x:String>

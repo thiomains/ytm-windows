@@ -133,6 +133,8 @@ public sealed partial class TrackListPage : Page
             Content = new ScrollViewer
             {
                 MaxHeight = 420,
+                Padding = Designs.Get<Thickness>("YtmDialogScrollPadding"),
+                Margin = Designs.Get<Thickness>("YtmDialogScrollMargin"),
                 Content = new TextBlock { Text = VM.Description, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true },
             },
         };

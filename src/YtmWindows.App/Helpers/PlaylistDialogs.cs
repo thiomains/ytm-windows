@@ -45,6 +45,8 @@ public static class PlaylistDialogs
         dialog.Resources["ContentDialogTopOverlay"] = surface;
         dialog.Resources["ContentDialogBorderBrush"] = new SolidColorBrush(Colors.Transparent);
         dialog.Resources["ContentDialogSeparatorBorderBrush"] = new SolidColorBrush(Colors.Transparent);
+        // What scrolls in a dialog reaches no rounded corner, so the scroll bar can use the full height (Islands)
+        dialog.Resources["ScrollBarTopGap"] = dialog.Resources["ScrollBarBottomGap"] = 4.0;
         // Fields in the dialog: light fill without the Fluent bottom line, a thin white edge while typing (6D.13)
         var fill = (Brush)Application.Current.Resources["YtmFill10Brush"];
         var none = new SolidColorBrush(Colors.Transparent);
@@ -133,6 +135,8 @@ public static class PlaylistDialogs
             IsItemClickEnabled = true,
             MaxHeight = 420,
             Width = 380,
+            Padding = Designs.Get<Thickness>("YtmDialogScrollPadding"),
+            Margin = Designs.Get<Thickness>("YtmDialogScrollMargin"),
         };
         foreach (var target in targets) list.Items.Add(TargetRow(target));
         list.ItemClick += (_, e) =>

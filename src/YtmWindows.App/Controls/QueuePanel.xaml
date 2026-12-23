@@ -9,6 +9,9 @@
     xmlns:m="using:YtmWindows.Core.Models">
 
     <UserControl.Resources>
+        <!-- Everything that scrolls lies below the tabs, away from the upper corners of the pane; for designs whose scroll
+             bars keep out of the corners -->
+        <x:Double x:Key="ScrollBarTopGap">4</x:Double>
         <!-- Abgesetzt wie im Web: was darunter steht, hängt Autoplay an -->
         <DataTemplate x:Key="AutoplayTemplate" x:DataType="vm:AutoplayHeaderViewModel">
             <Grid ColumnSpacing="10" Padding="0,14,0,8" Background="{StaticResource QueueHeadingBrush}"
@@ -167,7 +170,7 @@
 
         <!-- „Ähnliche Titel“: Regale wie auf der Startseite, Titel als Liste (das Panel ist schmal) -->
         <Grid x:Name="RelatedView" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
-            <ScrollViewer x:Name="RelatedScroll" Padding="10,6,10,24">
+            <ScrollViewer x:Name="RelatedScroll" Padding="{StaticResource YtmRelatedPadding}">
                 <ItemsControl x:Name="RelatedShelves">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
