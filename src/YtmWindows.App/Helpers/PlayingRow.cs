@@ -1,14 +1,11 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Media;
 
 namespace YtmWindows.App.Helpers;
 
 /// <summary>
 /// <c>h:PlayingRow.IsPlaying</c> on the root of a row template fills the whole list row while its song plays, in designs
-/// with <c>YtmFillPlayingRow</c>. The list item
-/// around the template has corners of its own, which bindings cannot reach.
+/// with <c>YtmFillPlayingRow</c>.
 /// </summary>
 public static class PlayingRow
 {
@@ -33,16 +30,10 @@ public static class PlayingRow
 
     private static void Show(FrameworkElement row)
     {
-        DependencyObject? parent = row;
-        while (parent is not (null or ListViewItem)) parent = VisualTreeHelper.GetParent(parent);
-        if (parent is not ListViewItem item) return;
-        var playing = GetIsPlaying(row);
         // The list item keeps the fill it was made with, so the content, which covers it, takes the colour
-        if (Ui.FindDescendant<ListViewItemPresenter>(item) is not { } presenter) return;
-        var radius = playing ? new CornerRadius(item.ActualHeight / 2) : Designs.Get<CornerRadius>("YtmRowRadius");
-        presenter.CornerRadius = radius;
         if (row is not Grid grid) return;
-        grid.CornerRadius = radius;
+        var playing = GetIsPlaying(row);
+        grid.CornerRadius = Designs.Get<CornerRadius>("YtmRowRadius");
         // The list draws the fill of a row a little inside the row; the colour keeps to the same edges
         var padding = Designs.Get<Thickness>("YtmRowPadding");
         grid.Margin = playing ? new Thickness(InsetX, InsetY, InsetX, InsetY) : default;

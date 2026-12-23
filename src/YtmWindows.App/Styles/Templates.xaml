@@ -84,18 +84,20 @@
     -->
     <DataTemplate x:Key="ShelfRowTemplate" x:DataType="vm:ShelfItemViewModel">
         <!-- No column spacing: the chart place is collapsed outside charts and must not leave a gap -->
-        <Grid h:Preload.Song="{x:Bind PreloadId}" Height="64" Padding="0,0,4,0" CornerRadius="{StaticResource YtmRowRadius}"
-              Background="{x:Bind h:Ui.HoverFill(IsHovered), Mode=OneWay}"
+        <Grid h:Preload.Song="{x:Bind PreloadId}" Height="64" Padding="0,0,4,0" Background="Transparent"
               PointerEntered="Row_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
-            <Grid.BackgroundTransition>
-                <BrushTransition Duration="0:0:0.1" />
-            </Grid.BackgroundTransition>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="48" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
+            <Grid Grid.ColumnSpan="4" Margin="{StaticResource YtmRowHoverMargin}" CornerRadius="{StaticResource YtmRowRadius}"
+                  Background="{x:Bind h:Ui.HoverFill(IsHovered), Mode=OneWay}">
+                <Grid.BackgroundTransition>
+                    <BrushTransition Duration="0:0:0.1" />
+                </Grid.BackgroundTransition>
+            </Grid>
             <!-- Charts: place with the trend below (▲ green, ▼ red, • grey) -->
             <StackPanel Width="28" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="{x:Bind h:Ui.VisibleIf(Rank)}">
                 <TextBlock Text="{x:Bind Rank}" FontSize="16" FontWeight="Medium" HorizontalAlignment="Center" />
@@ -139,8 +141,8 @@
 
     <!-- Stimmungen, Genres und Einstiege von Entdecken: Knopf mit farbigem Streifen links -->
     <DataTemplate x:Key="GenreTemplate" x:DataType="vm:ShelfItemViewModel">
-        <Grid Width="210" Height="52" Margin="6" CornerRadius="{StaticResource YtmCardRadius}" Background="{StaticResource YtmFill10Brush}">
-            <Border Width="6" HorizontalAlignment="Left" Background="{x:Bind GenreBrush}" />
+        <Grid Width="210" Height="52" Margin="6" CornerRadius="{StaticResource YtmChipRadius}" Background="{StaticResource YtmFill10Brush}">
+            <Border Style="{StaticResource GenreStripeStyle}" Background="{x:Bind GenreBrush}" />
             <TextBlock Text="{x:Bind Title}" Margin="22,0,12,0" VerticalAlignment="Center" FontWeight="SemiBold"
                        TextTrimming="CharacterEllipsis" MaxLines="1" />
         </Grid>

@@ -35,7 +35,7 @@ public static class PlaylistDialogs
 
     /// <summary>
     /// YouTube Music look for a dialog. A dialog made in code does not pick up implicit styles or theme overrides
-    /// from the app resources, so the style and the colours are set on the dialog itself.
+    /// from the app resources, so the style, the colours and the corners are set on the dialog itself.
     /// </summary>
     private static void ApplyLook(ContentDialog dialog)
     {
@@ -47,6 +47,8 @@ public static class PlaylistDialogs
         dialog.Resources["ContentDialogSeparatorBorderBrush"] = new SolidColorBrush(Colors.Transparent);
         // What scrolls in a dialog reaches no rounded corner, so the scroll bar can use the full height (Islands)
         dialog.Resources["ScrollBarTopGap"] = dialog.Resources["ScrollBarBottomGap"] = 4.0;
+        // Its fields and buttons
+        dialog.Resources["ControlCornerRadius"] = Designs.Get<CornerRadius>("YtmControlRadius");
         // Fields in the dialog: light fill without the Fluent bottom line, a thin white edge while typing (6D.13)
         var fill = (Brush)Application.Current.Resources["YtmFill10Brush"];
         var none = new SolidColorBrush(Colors.Transparent);
@@ -176,7 +178,7 @@ public static class PlaylistDialogs
         {
             Width = 44,
             Height = 44,
-            CornerRadius = new CornerRadius(4),
+            CornerRadius = Designs.Get<CornerRadius>("YtmCoverSmallRadius"),
             Background = (Brush)Application.Current.Resources["ControlFillColorSecondaryBrush"],
             Child = new Image { Source = Ui.Image(Thumbnails.Best(target.Thumbnails, 88), 44), Stretch = Stretch.UniformToFill },
         };

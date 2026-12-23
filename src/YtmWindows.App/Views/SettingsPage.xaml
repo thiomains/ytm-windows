@@ -18,7 +18,7 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="{StaticResource YtmCardRadius}" />
             <Setter Property="Padding" Value="16,12" />
-            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="Margin" Value="{StaticResource YtmCardMargin}" />
         </Style>
         <Style TargetType="Button" BasedOn="{StaticResource PillButtonStyle}" />
         <StaticResource x:Key="ComboBoxBackground" ResourceKey="YtmFill10Brush" />
@@ -31,7 +31,7 @@
 
     <ScrollViewer>
         <Grid Padding="0,28,0,36" h:PageLayout.Centered="True">
-        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left" h:Connected.Rows="True">
             <TextBlock x:Uid="Settings" Style="{StaticResource PageTitleStyle}" AutomationProperties.HeadingLevel="Level1" />
 
             <TextBlock x:Uid="Playback" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />

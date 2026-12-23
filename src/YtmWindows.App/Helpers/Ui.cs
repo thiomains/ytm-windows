@@ -63,7 +63,15 @@ public static class Ui
 
     /// <summary>Künstlerbilder rund, Cover leicht abgerundet.</summary>
     public static CornerRadius CoverRadius(bool round, double size) =>
-        round ? new(size / 2) : (CornerRadius)Application.Current.Resources[size >= 100 ? "YtmCoverRadius" : "YtmCoverSmallRadius"];
+        round ? new(size / 2) : Designs.Get<CornerRadius>(size switch
+        {
+            >= 100 => "YtmCoverRadius",
+            > 40 => "YtmCoverSmallRadius",
+            _ => "YtmTinyRadius",
+        });
+
+    /// <summary>The mark of the app, where it has another size than in the header.</summary>
+    public static CornerRadius MarkRadius(double size) => new(size * Designs.Get<double>("YtmMarkRoundness"));
 
     /// <summary>Erstes Element vom Typ <typeparamref name="T"/> im visuellen Baum (z. B. ScrollViewer einer GridView).</summary>
     public static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
@@ -114,8 +122,6 @@ public static class Ui
 
     /// <summary>Row of the queue; the playing one is marked.</summary>
     public static Brush QueueRowFill(bool current) => AppBrush(current ? "QueueCurrentRowBrush" : "QueueRowBrush");
-    public static CornerRadius QueueRowRadius(bool current) =>
-        Designs.Get<CornerRadius>(current ? "YtmCurrentRowRadius" : "YtmRowRadius");
 
     /// <summary>Cover of a playlist in the side bar.</summary>
     public static ImageSource? PlaylistCover(IReadOnlyList<Thumbnail>? thumbnails) => Image(Thumbnails.Best(thumbnails, 120), 48);
@@ -137,6 +143,7 @@ public static class Ui
 
     public static Brush RepeatIcon(RepeatMode mode) => ToggleIcon(mode != RepeatMode.Off);
     public static Brush RepeatFill(RepeatMode mode) => ToggleFill(mode != RepeatMode.Off);
+    public static bool Repeats(RepeatMode mode) => mode != RepeatMode.Off;
 
     public static ImageSource? Image(string? url, int decodeSize)
     {

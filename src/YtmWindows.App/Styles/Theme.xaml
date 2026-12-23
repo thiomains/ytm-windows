@@ -215,6 +215,12 @@
         <Setter Property="Foreground" Value="{StaticResource YtmOnPrimaryBrush}" />
     </Style>
 
+    <Style x:Key="SignInButtonStyle" TargetType="Button" BasedOn="{StaticResource PillPrimaryButtonStyle}">
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Padding" Value="28,0" />
+        <Setter Property="CornerRadius" Value="22" />
+    </Style>
+
     <!-- Round icon buttons: arrows next to shelves (outline), actions on album pages (filled), big white play -->
     <Style x:Key="CircleIconButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Width" Value="36" />
@@ -754,6 +760,10 @@
     </Style>
 
     <!-- Shelves, tabs and rows -->
+    <Style x:Key="GenreStripeStyle" TargetType="Border">
+        <Setter Property="Width" Value="6" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
     <Style x:Key="ShelfArrowStyle" TargetType="Button" BasedOn="{StaticResource CircleIconButtonStyle}">
     </Style>
     <Style x:Key="TabBarStyle" TargetType="Grid">

@@ -71,7 +71,7 @@ public sealed partial class ConnectedRow : Panel
             var (child, width) = (Children[i], Children[i].DesiredSize.Width + extra);
             child.Arrange(new Rect(x, 0, width, finalSize.Height));
             x += width + _spacing;
-            if (Connected.ButtonOf(child) is { } button) Connected.Shape(button, i == 0, i == Children.Count - 1, finalSize.Height / 2);
+            if (Connected.ButtonOf(child) is { } button) Connected.Shape(button, i == 0, i == Children.Count - 1);
         }
         return finalSize;
     }

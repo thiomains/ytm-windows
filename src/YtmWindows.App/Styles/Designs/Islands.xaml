@@ -52,25 +52,43 @@
     <Color x:Key="SystemAccentColorDark2">#FFCF8A80</Color>
     <Color x:Key="SystemAccentColorDark3">#FFB27369</Color>
 
-    <!-- Corners -->
+    <!-- Corners. What lies close to the edge of something round runs along it: its radius is the outer one less the distance
+         between the two edges. What stands free (more than 16 away) takes the step for its height, so that nothing looks
+         rounder than its neighbours, and nothing but pictures of artists is fully round:
+             28            panes and dialogs
+             20            from 60 high: large covers, cards, buttons of the album head; pop-ups
+             16            44 to 58 high: buttons, chips, tabs, search box, rows
+             12            around 40 high: fields, icon buttons, small covers
+             8             below that
+         Buttons and cards that belong together are one such thing that was cut into pieces, with 8 at the cuts
+         (Helpers/Connected). ScrollBarTopGap and ScrollBarBottomGap in Styles/Islands go with the 28 of the panes. -->
     <CornerRadius x:Key="YtmButtonRadius">16</CornerRadius>
-    <CornerRadius x:Key="YtmIconButtonRadius">16</CornerRadius>
-    <CornerRadius x:Key="YtmBigPlayRadius">24</CornerRadius>
-    <CornerRadius x:Key="YtmPlayRadius">24</CornerRadius>
-    <CornerRadius x:Key="YtmNavRadius">16</CornerRadius>
-    <CornerRadius x:Key="YtmNavSelectedRadius">27</CornerRadius>
-    <CornerRadius x:Key="YtmCurrentRowRadius">28</CornerRadius>
-    <CornerRadius x:Key="YtmSideItemRadius">16</CornerRadius>
-    <CornerRadius x:Key="YtmChipRadius">10</CornerRadius>
-    <CornerRadius x:Key="YtmFieldRadius">24</CornerRadius>
-    <CornerRadius x:Key="YtmSuggestionsRadius">24</CornerRadius>
-    <CornerRadius x:Key="YtmCardRadius">16</CornerRadius>
-    <CornerRadius x:Key="YtmRowRadius">10</CornerRadius>
+    <CornerRadius x:Key="YtmChipRadius">16</CornerRadius>
+    <CornerRadius x:Key="YtmFieldRadius">16</CornerRadius>
+    <CornerRadius x:Key="YtmIconButtonRadius">12</CornerRadius>
+    <CornerRadius x:Key="YtmControlRadius">12</CornerRadius>
+    <CornerRadius x:Key="YtmBigPlayRadius">20</CornerRadius>
+    <CornerRadius x:Key="YtmCardRadius">20</CornerRadius>
+    <CornerRadius x:Key="YtmSuggestionsRadius">20</CornerRadius>
     <CornerRadius x:Key="YtmDialogRadius">28</CornerRadius>
-    <CornerRadius x:Key="YtmCoverRadius">24</CornerRadius>
-    <CornerRadius x:Key="YtmCoverSmallRadius">10</CornerRadius>
-    <CornerRadius x:Key="YtmHeroCoverRadius">28</CornerRadius>
-    <CornerRadius x:Key="YtmPlayerCoverRadius">0</CornerRadius>
+    <x:Double x:Key="YtmCutRadius">8</x:Double>
+    <!-- Player bar: 12 inside its panes, 28 - 12. The cover fills the left end of its pane -->
+    <CornerRadius x:Key="YtmPlayRadius">16</CornerRadius>
+    <CornerRadius x:Key="YtmPlayerCoverRadius">28,0,0,28</CornerRadius>
+    <!-- Side bar: 8 inside its panes, 28 - 8; folded 4 inside, 28 - 4 -->
+    <CornerRadius x:Key="YtmNavRadius">20</CornerRadius>
+    <CornerRadius x:Key="YtmSideItemRadius">20</CornerRadius>
+    <CornerRadius x:Key="YtmNavMiniRadius">24</CornerRadius>
+    <!-- Rows, and covers 4 inside a row: 16 - 4 (8 inside an entry of the side bar: 20 - 8) -->
+    <CornerRadius x:Key="YtmRowRadius">16</CornerRadius>
+    <CornerRadius x:Key="YtmCoverSmallRadius">12</CornerRadius>
+    <!-- Covers up to 40 (queue: 8 inside a row, 16 - 8) and other small things -->
+    <CornerRadius x:Key="YtmTinyRadius">8</CornerRadius>
+    <CornerRadius x:Key="YtmBadgeRadius">3</CornerRadius>
+    <!-- Large covers; the buttons on them are 8 inside, 20 - 8 (YtmControlRadius) -->
+    <CornerRadius x:Key="YtmCoverRadius">20</CornerRadius>
+    <!-- Mark of the app: radius as a share of its size, the same as a button has (16 of 44) -->
+    <x:Double x:Key="YtmMarkRoundness">0.36</x:Double>
 
     <!-- Frame: the window behind everything, side bar, page, queue and player bar. Brushes, so that a design may also
          use other kinds than plain colours -->
@@ -83,6 +101,8 @@
     <CornerRadius x:Key="YtmPaneRadius">28</CornerRadius>
     <Thickness x:Key="YtmSideBarMargin">12,0,0,12</Thickness>
     <Thickness x:Key="YtmSideBarBorder">0</Thickness>
+    <!-- Folded, with the margin: wide enough that the round corners do not cut off the labels -->
+    <x:Double x:Key="YtmSideBarMiniWidth">84</x:Double>
     <Thickness x:Key="YtmPageMargin">12,0,12,12</Thickness>
     <Thickness x:Key="YtmQueueMargin">0,0,12,12</Thickness>
     <Thickness x:Key="YtmQueueBorder">0</Thickness>
@@ -120,7 +140,11 @@
     <!-- Share of the player page for queue and lyrics; 0 for all that the cover leaves -->
     <x:Double x:Key="YtmNowPanelShare">0</x:Double>
     <Thickness x:Key="YtmRowPadding">8,0,16,0</Thickness>
+    <!-- Hover fill of the rows without a fill of their own (shelves, search), around the cover -->
+    <Thickness x:Key="YtmRowHoverMargin">-4,4,-4,4</Thickness>
     <Thickness x:Key="YtmArtistRowPadding">8,0,16,0</Thickness>
+    <!-- Cards of the settings, one below the other -->
+    <Thickness x:Key="YtmCardMargin">0,0,0,4</Thickness>
     <Thickness x:Key="YtmTabsMargin">16,16,16,8</Thickness>
     <!-- Related songs in the queue: the right side leaves room for the scroll bar -->
     <Thickness x:Key="YtmRelatedPadding">10,6,16,24</Thickness>

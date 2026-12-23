@@ -45,7 +45,7 @@
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="{x:Bind Title}" FontSize="15" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                        <Border Background="{StaticResource YtmFill20Brush}" CornerRadius="2" Padding="3,0"
+                        <Border Background="{StaticResource YtmFill20Brush}" CornerRadius="{StaticResource YtmBadgeRadius}" Padding="3,0"
                                 VerticalAlignment="Center" Visibility="{x:Bind h:Ui.Visible(IsExplicit)}">
                             <TextBlock Text="E" FontSize="9" FontWeight="Bold" />
                         </Border>

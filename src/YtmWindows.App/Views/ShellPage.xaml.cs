@@ -387,15 +387,13 @@ public sealed partial class ShellPage : Page
         SetSidebarMini(narrow ? !_narrowOpened : _settings.Current.SidebarCollapsed);
     }
 
-    /// <summary>Narrow strip as on the web: 72 wide, icon over a small label, no playlists.</summary>
+    /// <summary>Narrow strip as on the web: icon over a small label, no playlists.</summary>
     private void SetSidebarMini(bool mini)
     {
-        SideColumn.Width = new GridLength(mini ? 72 : 240);
+        SideColumn.Width = new GridLength(mini ? Designs.Get<double>("YtmSideBarMiniWidth") : 240);
         if (_drawerShown) mini = false; // over the player page it always shows in full
         PlaylistHead.Visibility = PlaylistList.Visibility = mini ? Visibility.Collapsed : Visibility.Visible;
         PlaylistPane.Opacity = mini ? 0 : 1;
-        _sideMini = mini;
-        ShapeNavButtons();
         MainNav.Padding = new Thickness(mini ? 4 : 8);
         foreach (var button in NavButtons)
         {
@@ -407,18 +405,8 @@ public sealed partial class ShellPage : Page
             text.HorizontalAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
             button.Padding = mini ? new Thickness(0, 14, 0, 12) : new Thickness(16, 0, 16, 0);
             button.HorizontalContentAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+            button.CornerRadius = Designs.Get<CornerRadius>(mini ? "YtmNavMiniRadius" : "YtmNavRadius");
         }
-    }
-
-    private string? _markedTag;
-    private bool _sideMini;
-
-    // The labels of the narrow strip need the corners that the round shape of the marked button would cut off
-    private void ShapeNavButtons()
-    {
-        foreach (var button in NavButtons)
-            button.CornerRadius = Designs.Get<CornerRadius>(!_sideMini && _markedTag is not null && _markedTag.Equals(button.Tag)
-                ? "YtmNavSelectedRadius" : "YtmNavRadius");
     }
 
     // ---------- Side bar over the player page ----------
@@ -1226,8 +1214,6 @@ public sealed partial class ShellPage : Page
             button.Background = Ui.AppBrush(selected ? "YtmContainerBrush" : "TransparentBrush");
             button.Foreground = Ui.AppBrush(selected ? "YtmOnContainerBrush" : "YtmTextBrush");
         }
-        _markedTag = tag;
-        ShapeNavButtons();
         // The clock to the history belongs to the library pages, as on the web
         var history = page == typeof(LibraryPage) || CurrentParameter is TrackListArgs { BrowseId: YouTubeMusicApi.LibraryTitlesBrowseId }
             ? Visibility.Visible : Visibility.Collapsed;

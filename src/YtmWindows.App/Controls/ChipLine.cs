@@ -32,8 +32,8 @@ public sealed partial class ChipLine : ItemsControl
         _onEnd = (FrameworkElement)GetTemplateChild("OnEnd");
         var back = (Button)GetTemplateChild("BackButton");
         var on = (Button)GetTemplateChild("OnButton");
-        Connected.Shape(back, true, false, back.Height / 2);
-        Connected.Shape(on, false, true, on.Height / 2);
+        Connected.Shape(back, true, false);
+        Connected.Shape(on, false, true);
         back.Click += (_, _) => Page(-1);
         on.Click += (_, _) => Page(+1);
 

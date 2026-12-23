@@ -17,7 +17,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel x:Name="Chips" Orientation="Horizontal" Spacing="{StaticResource YtmLibraryChipSpacing}" VerticalAlignment="Center" h:Connected.Outer="24">
+            <StackPanel x:Name="Chips" Orientation="Horizontal" Spacing="{StaticResource YtmLibraryChipSpacing}" VerticalAlignment="Center" h:Connected.Buttons="True">
                 <Button x:Uid="Playlists" Tag="playlists" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
                 <Button x:Uid="SongsNav" Tag="songs" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />
                 <Button x:Uid="Albums" Tag="albums" Style="{StaticResource ChipButtonStyle}" Click="Chip_Click" />

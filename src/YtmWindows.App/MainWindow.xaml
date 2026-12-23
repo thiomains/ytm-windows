@@ -3,12 +3,13 @@
     x:Class="YtmWindows.App.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:YtmWindows.App.Helpers"
     Title="YTM for Windows">
     <Grid x:Name="Root" Background="{StaticResource YtmFrameBrush}">
         <Frame x:Name="RootFrame" FontFamily="{StaticResource YtmTextFont}" />
         <Grid x:Name="Splash">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20">
-                <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource BrandBrush}">
+                <Border Width="64" Height="64" CornerRadius="{x:Bind h:Ui.MarkRadius(64)}" Background="{StaticResource BrandBrush}">
                     <FontIcon Glyph="&#xF5B0;" FontSize="26" Foreground="{StaticResource OnBrandBrush}" Margin="4,0,0,0" />
                 </Border>
                 <ProgressRing IsActive="True" Width="28" Height="28" />

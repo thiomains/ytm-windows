@@ -158,18 +158,27 @@ What `Islands` uses, each switched on by a value of the design file:
   `CoverPalette.From(278, 0.07, 28, 0.085)`. Use the shared brushes
   (`{StaticResource Ytm…Brush}`), not new ones made from a `Ytm…Color`: those would keep the old colour. Within such a
   design, one colour value must always mean the same role.
-- `YtmConnectedButtons`: `h:Connected.Outer` on a panel shapes its buttons as pieces of one long button.
+- `YtmConnectedButtons`: `h:Connected.Buttons` on a panel shapes its buttons as pieces of one long button, `h:Connected.Rows`
+  menu entries and cards as slices of one block (see corners below).
 - `YtmSeekInSong`, `YtmHeadBand`, `YtmFillPlayingRow`, `YtmHeroPicks`: progress line in the song area, album head as a band,
   coloured playing row, quick picks in a `HeroPanel`.
 - `YtmBareCovers`: `Helpers/Fade` takes the fill behind a cover away once the picture is there (see the pitfall on round
   corners below).
 - `YtmThumbData`: shape of the thumbs (`Controls/ThumbIcon`), `-` for the Windows symbols.
 
+Corners in `Islands` follow one rule, and all numbers stand in the design file. What lies close to the edge of something round
+runs along it: inner radius = outer radius − distance between the two edges. The panes have 28, so an entry of the side bar 8
+inside has 20, a button of the player bar 12 inside has 16, a cover 4 inside a row of 16 has 12. What stands free takes the step
+for its height: 20 from 60 px, 16 from 44, 12 around 40, 8 below. Only pictures of artists are fully round. A row of buttons or a
+block of cards counts as one thing that was cut (`Helpers/Connected`): the ends keep the radius of the style, the cuts get 8
+(`YtmCutRadius`), and a selected or switched-on button gets its full radius on both sides. So give a new element the radius of its
+place or of its height, never a number of its own, and after a change of a padding, check what lies inside.
+
 Frame (`Views/ShellPage.xaml`): a 64 px header that is also the title bar (menu button, mark, back, search,
 account), the side bar on the left and the player bar (`Controls/PlayerBar.xaml`) at the bottom, hidden until
 something plays. The side bar is a plain button stack and a `ListView` of playlists, not a `NavigationView`;
 `ShellPage.Show(tag)` opens its places and the former library entries (`liked`, `songs`, `history`, …). It folds
-into a 72 px strip with the menu button (kept as `SidebarCollapsed` in the settings) and always below 1000 px
+into a 72 px strip (`YtmSideBarMiniWidth`) with the menu button (kept as `SidebarCollapsed` in the settings) and always below 1000 px
 window width. Controls in the header must be listed in `UpdateTitleBar`, or they cannot be clicked. The progress
 line on top of the player bar is a `Slider` with `ProgressLineSliderStyle`.
 
@@ -235,7 +244,8 @@ Building blocks:
   ends the app (0xC000027B). `Designs.Load` adds the new files before it removes the old ones.
 - An empty `x:String` resource cannot be read from code (E_FAIL). Use a placeholder such as `-`.
 - `ListViewItem` ignores its `CornerRadius` (the resource `ListViewItemCornerRadius` counts) and does not redraw a
-  `Background` that is set after it was made. See `Helpers/PlayingRow`.
+  `Background` that is set after it was made. See `Helpers/PlayingRow`. `GridViewItem` takes `GridViewItemCornerRadius`, for its
+  focus frame, too, and cuts its content with it: keep texts out of its corners.
 - Everything after the dot of a text in `Resources.resw` is a property of the element with that `x:Uid`. A text
   `Design.Hint` read from code therefore breaks the page with `x:Uid="Design"`; name it `Design_Hint`.
 - `x:Bind` does not call a function again when its argument becomes null. Bind to a bool property instead.

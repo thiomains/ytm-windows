@@ -58,19 +58,22 @@
     <CornerRadius x:Key="YtmBigPlayRadius">28</CornerRadius>
     <CornerRadius x:Key="YtmPlayRadius">26</CornerRadius>
     <CornerRadius x:Key="YtmNavRadius">8</CornerRadius>
-    <CornerRadius x:Key="YtmNavSelectedRadius">8</CornerRadius>
-    <CornerRadius x:Key="YtmCurrentRowRadius">4</CornerRadius>
+    <CornerRadius x:Key="YtmNavMiniRadius">8</CornerRadius>
     <CornerRadius x:Key="YtmSideItemRadius">4</CornerRadius>
     <CornerRadius x:Key="YtmChipRadius">8</CornerRadius>
     <CornerRadius x:Key="YtmFieldRadius">8</CornerRadius>
+    <CornerRadius x:Key="YtmControlRadius">4</CornerRadius>
     <CornerRadius x:Key="YtmSuggestionsRadius">0,0,8,8</CornerRadius>
     <CornerRadius x:Key="YtmCardRadius">8</CornerRadius>
     <CornerRadius x:Key="YtmRowRadius">4</CornerRadius>
     <CornerRadius x:Key="YtmDialogRadius">12</CornerRadius>
     <CornerRadius x:Key="YtmCoverRadius">8</CornerRadius>
     <CornerRadius x:Key="YtmCoverSmallRadius">4</CornerRadius>
-    <CornerRadius x:Key="YtmHeroCoverRadius">8</CornerRadius>
+    <CornerRadius x:Key="YtmTinyRadius">4</CornerRadius>
     <CornerRadius x:Key="YtmPlayerCoverRadius">2</CornerRadius>
+    <CornerRadius x:Key="YtmBadgeRadius">2</CornerRadius>
+    <x:Double x:Key="YtmMarkRoundness">0.5</x:Double>
+    <x:Double x:Key="YtmCutRadius">0</x:Double>
 
     <!-- Frame: the window behind everything, side bar, page, queue and player bar. Brushes, so that a design may also
          use other kinds than plain colours -->
@@ -83,6 +86,8 @@
     <CornerRadius x:Key="YtmPaneRadius">0</CornerRadius>
     <Thickness x:Key="YtmSideBarMargin">0</Thickness>
     <Thickness x:Key="YtmSideBarBorder">0,0,1,0</Thickness>
+    <!-- Folded; with the margin -->
+    <x:Double x:Key="YtmSideBarMiniWidth">72</x:Double>
     <Thickness x:Key="YtmPageMargin">0</Thickness>
     <Thickness x:Key="YtmQueueMargin">0</Thickness>
     <Thickness x:Key="YtmQueueBorder">1,0,0,0</Thickness>
@@ -118,7 +123,11 @@
     <!-- Share of the player page for queue and lyrics; 0 for all that the cover leaves -->
     <x:Double x:Key="YtmNowPanelShare">0.34</x:Double>
     <Thickness x:Key="YtmRowPadding">0</Thickness>
+    <!-- Hover fill of the rows without a fill of their own (shelves, search), around the cover -->
+    <Thickness x:Key="YtmRowHoverMargin">0,0,-4,0</Thickness>
     <Thickness x:Key="YtmArtistRowPadding">6,0,8,0</Thickness>
+    <!-- Cards of the settings, one below the other -->
+    <Thickness x:Key="YtmCardMargin">0,0,0,2</Thickness>
     <Thickness x:Key="YtmTabsMargin">16,4,16,8</Thickness>
     <!-- Related songs in the queue: the right side leaves room for the scroll bar -->
     <Thickness x:Key="YtmRelatedPadding">10,6,10,24</Thickness>

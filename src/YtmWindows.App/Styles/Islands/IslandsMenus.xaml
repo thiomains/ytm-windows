@@ -4,16 +4,17 @@
     xmlns:h="using:YtmWindows.App.Helpers"
     xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives">
 
-    <!-- Everything that pops up in the Islands design: menus, lists of drop-downs, search suggestions, tool tips.
+    <!-- Everything that pops up in the Islands design: menus, lists of drop-downs, search suggestions, notices,
+         tool tips.
          Implicit styles, so menus made in code get them, too, and all of it is gone again with the design.
          A pop-up is a small pane with blocks cut into slices, like the lists on the pages. Its radius is 20 with 6 around
-         the blocks, so these have 14. -->
+         the blocks, so these have 14, and 8 at the cuts (YtmCutRadius). -->
 
     <CornerRadius x:Key="MenuRadius">20</CornerRadius>
     <CornerRadius x:Key="MenuItemRadius">14</CornerRadius>
     <x:Double x:Key="MenuItemHeight">44</x:Double>
     <ItemsPanelTemplate x:Key="MenuItemsPanel">
-        <StackPanel Spacing="3" h:Connected.Rows="14" />
+        <StackPanel Spacing="3" h:Connected.Rows="True" />
     </ItemsPanelTemplate>
 
     <Style TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource DefaultMenuFlyoutPresenterStyle}">
@@ -35,6 +36,7 @@
         <Setter Property="FontFamily" Value="{StaticResource YtmTextFont}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="CornerRadius" Value="{StaticResource MenuItemRadius}" />
         <Setter Property="Padding" Value="14,0,20,0" />
         <Setter Property="MinHeight" Value="{StaticResource MenuItemHeight}" />
         <Setter Property="Template">
@@ -105,6 +107,7 @@
         <Setter Property="FontFamily" Value="{StaticResource YtmTextFont}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="CornerRadius" Value="{StaticResource MenuItemRadius}" />
         <Setter Property="Padding" Value="14,0,14,0" />
         <Setter Property="MinHeight" Value="{StaticResource MenuItemHeight}" />
         <!-- Windows opens the next menu 4 over the edge of the item. The item reaches over the pane without showing it, so
@@ -179,6 +182,7 @@
         <Setter Property="FontFamily" Value="{StaticResource YtmTextFont}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="CornerRadius" Value="{StaticResource MenuItemRadius}" />
         <Setter Property="Padding" Value="14,0" />
         <Setter Property="MinHeight" Value="{StaticResource MenuItemHeight}" />
         <Setter Property="Template">
@@ -255,13 +259,13 @@
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Padding" Value="14,0,0,0" />
         <Setter Property="MinHeight" Value="40" />
-        <Setter Property="CornerRadius" Value="{StaticResource MenuItemRadius}" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmControlRadius}" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
         <Setter Property="FocusVisualMargin" Value="-3" />
         <Setter Property="ItemsPanel">
             <Setter.Value>
                 <ItemsPanelTemplate>
-                    <CarouselPanel h:Connected.Rows="14" />
+                    <CarouselPanel h:Connected.Rows="True" />
                 </ItemsPanelTemplate>
             </Setter.Value>
         </Setter>
@@ -353,6 +357,7 @@
         <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="CornerRadius" Value="{StaticResource MenuItemRadius}" />
         <Setter Property="Padding" Value="14,0" />
         <Setter Property="Margin" Value="0,0,0,3" />
         <Setter Property="MinHeight" Value="{StaticResource MenuItemHeight}" />
@@ -444,6 +449,7 @@
         <Setter Property="Background" Value="{StaticResource YtmSurfaceBrush}" />
         <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
         <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="CornerRadius" Value="{StaticResource MenuItemRadius}" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="MinHeight" Value="48" />
         <Setter Property="Template">
@@ -510,7 +516,7 @@
                                  UseSystemFocusVisuals="{TemplateBinding UseSystemFocusVisuals}" CornerRadius="{TemplateBinding CornerRadius}" />
                         <Popup x:Name="SuggestionsPopup" ShouldConstrainToRootBounds="False">
                             <Border x:Name="SuggestionsContainer" Margin="0,8,0,0" Padding="6" Background="{StaticResource YtmPaneBrush}"
-                                    CornerRadius="{StaticResource YtmSuggestionsRadius}">
+                                    CornerRadius="{StaticResource MenuRadius}">
                                 <Border.RenderTransform />
                                 <ListView x:Name="SuggestionsList" DisplayMemberPath="{TemplateBinding DisplayMemberPath}" IsItemClickEnabled="True"
                                           ItemTemplate="{TemplateBinding ItemTemplate}" ItemTemplateSelector="{TemplateBinding ItemTemplateSelector}"
@@ -518,7 +524,7 @@
                                     <ListView.ItemContainerTransitions />
                                     <ListView.ItemsPanel>
                                         <ItemsPanelTemplate>
-                                            <StackPanel Spacing="3" h:Connected.Rows="18" />
+                                            <StackPanel Spacing="3" h:Connected.Rows="True" />
                                         </ItemsPanelTemplate>
                                     </ListView.ItemsPanel>
                                 </ListView>
@@ -530,6 +536,11 @@
         </Setter>
     </Style>
 
+    <!-- Notices over the page -->
+    <Style TargetType="InfoBar">
+        <Setter Property="CornerRadius" Value="{StaticResource MenuRadius}" />
+    </Style>
+
     <Style TargetType="ToolTip" BasedOn="{StaticResource DefaultToolTipStyle}">
         <Setter Property="Background" Value="{StaticResource YtmToolTipBrush}" />
         <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
@@ -538,6 +549,6 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="12,8" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmControlRadius}" />
     </Style>
 </ResourceDictionary>

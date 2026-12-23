@@ -27,7 +27,7 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="MinWidth" Value="0" />
             <Setter Property="MinHeight" Value="0" />
-            <Setter Property="CornerRadius" Value="{StaticResource YtmHeroCoverRadius}" />
+            <Setter Property="CornerRadius" Value="{StaticResource YtmCoverRadius}" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
         </Style>
@@ -68,7 +68,7 @@
                 <TextBlock x:Name="MoreText" />
             </Button>
             <StackPanel x:Name="Arrows" Grid.Column="2" Orientation="Horizontal" Spacing="{StaticResource YtmArrowSpacing}" Margin="8,0,0,0" VerticalAlignment="Bottom"
-                        h:Connected.Outer="22">
+                        h:Connected.Buttons="True">
                 <Button x:Uid="PreviousPage" x:Name="PrevButton" Style="{StaticResource ShelfArrowStyle}" Click="Prev_Click">
                     <FontIcon Glyph="&#xE76B;" FontSize="14" />
                 </Button>

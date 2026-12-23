@@ -45,7 +45,7 @@
 
         <!-- Tabs as on the web player page: upper case, white line under the selected one, thin line under all -->
         <Grid Margin="{StaticResource YtmTabsMargin}">
-            <Grid x:Name="Tabs" Style="{StaticResource TabBarStyle}" h:Connected.Outer="24">
+            <Grid x:Name="Tabs" Style="{StaticResource TabBarStyle}" h:Connected.Buttons="True">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.35*" /> <!-- the longest label, cut off in German otherwise -->
                     <ColumnDefinition Width="*" />
@@ -89,7 +89,7 @@
             <ItemsControl x:Name="Chips" Margin="20,0,20,10">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource YtmChipSpacing}" h:Connected.Outer="20" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource YtmChipSpacing}" h:Connected.Buttons="True" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -121,7 +121,7 @@
                     <c:QueueTemplateSelector.Row>
                 <DataTemplate x:DataType="vm:QueueRowViewModel">
                     <!-- The playing row has the light fill (6D.6) -->
-                    <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="10" Padding="8,0" CornerRadius="{x:Bind h:Ui.QueueRowRadius(IsCurrent), Mode=OneWay}" Background="{x:Bind h:Ui.QueueRowFill(IsCurrent), Mode=OneWay}"
+                    <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="10" Padding="8,0" CornerRadius="{StaticResource YtmRowRadius}" Background="{x:Bind h:Ui.QueueRowFill(IsCurrent), Mode=OneWay}"
                           PointerEntered="Row_PointerEntered"
                           PointerExited="Row_PointerExited" PointerCanceled="Row_PointerExited">
                         <Grid.BackgroundTransition>
@@ -132,7 +132,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="40" Height="40" CornerRadius="{StaticResource YtmCoverSmallRadius}" VerticalAlignment="Center" Background="{StaticResource YtmFill10Brush}">
+                        <Grid Width="40" Height="40" CornerRadius="{StaticResource YtmTinyRadius}" VerticalAlignment="Center" Background="{StaticResource YtmFill10Brush}">
                             <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                             <Border Style="{StaticResource CoverPlayingStyle}" Visibility="{x:Bind h:Ui.Visible(IsCurrent), Mode=OneWay}">
                                 <c:PlayingBars IsActive="{x:Bind IsCurrent, Mode=OneWay}" />

@@ -86,7 +86,7 @@
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <TextBlock Text="{x:Bind Title}" FontSize="15" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                <Border Background="{StaticResource YtmFill20Brush}" CornerRadius="2" Padding="3,0"
+                                <Border Background="{StaticResource YtmFill20Brush}" CornerRadius="{StaticResource YtmBadgeRadius}" Padding="3,0"
                                         VerticalAlignment="Center" Visibility="{x:Bind h:Ui.Visible(IsExplicit)}">
                                     <TextBlock Text="E" FontSize="9" FontWeight="Bold" />
                                 </Border>
@@ -160,7 +160,7 @@
 
                     <!-- Buttons as on the web (6D.4): shuffle and save left of a big play circle, mix and ⋮ right of it.
                          With YtmHeadBand play comes first (see the constructor) and the buttons show their names. -->
-                    <StackPanel x:Name="HeadButtons" Style="{StaticResource HeadButtonsStyle}" h:Connected.Outer="30">
+                    <StackPanel x:Name="HeadButtons" Style="{StaticResource HeadButtonsStyle}" h:Connected.Buttons="True">
                         <Button x:Uid="HeadShuffle" Style="{StaticResource HeadButtonStyle}"
                                 Command="{x:Bind VM.ShuffleCommand}" IsEnabled="{x:Bind VM.CanPlay, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal">

@@ -115,6 +115,7 @@ public sealed partial class PlayerBar : UserControl
     public void ShowQueueOpen(bool open)
     {
         QueueButton.Background = Ui.ToggleFill(open);
+        Connected.SetIsSelected(QueueButton, open);
         QueueIcon.Foreground = Ui.ToggleIcon(open);
     }
 
@@ -202,8 +203,10 @@ public sealed partial class PlayerBar : UserControl
         var status = Player.Current is { } t ? _likes.Get(t.VideoId) : null;
         LikeIcon.IsOn = status == LikeStatus.Like;
         LikeButton.Background = Ui.ThumbFill(LikeIcon.IsOn);
+        Connected.SetIsSelected(LikeButton, LikeIcon.IsOn);
         DislikeIcon.IsOn = status == LikeStatus.Dislike;
         DislikeButton.Background = Ui.ThumbFill(DislikeIcon.IsOn);
+        Connected.SetIsSelected(DislikeButton, DislikeIcon.IsOn);
     }
 
     private void Like_Click(object sender, RoutedEventArgs e)

@@ -22,7 +22,7 @@
         <Border Grid.Column="2" Style="{StaticResource PlayerOptionsPaneStyle}" />
 
         <!-- Controls and time -->
-        <StackPanel x:Name="Transport" Style="{StaticResource PlayerTransportStyle}" h:Connected.Outer="36">
+        <StackPanel x:Name="Transport" Style="{StaticResource PlayerTransportStyle}" h:Connected.Buttons="True">
             <Button x:Uid="PreviousTip" Style="{StaticResource PlayerSkipButtonStyle}"
                     Click="Previous_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="&#xF8AC;" FontSize="18" />
@@ -78,7 +78,7 @@
                 </Grid>
             </StackPanel>
             <!-- Rating next to the title: thumbs up left, thumbs down right -->
-            <StackPanel x:Name="Rating" Grid.Column="2" Style="{StaticResource PlayerRatingStyle}" h:Connected.Outer="36"
+            <StackPanel x:Name="Rating" Grid.Column="2" Style="{StaticResource PlayerRatingStyle}" h:Connected.Buttons="True"
                         Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}">
                 <Button x:Name="LikeButton" x:Uid="LikeButton" Style="{StaticResource PlayerThumbButtonStyle}" Click="Like_Click">
                     <c:ThumbIcon x:Name="LikeIcon" FontSize="{StaticResource YtmPlayerThumbSize}" OnFill="True" />
@@ -107,7 +107,7 @@
         </Border>
 
         <!-- Volume, repeat, shuffle, mini player, queue, player page -->
-        <StackPanel x:Name="Options" Grid.Column="2" Canvas.ZIndex="2" Style="{StaticResource PlayerOptionsStyle}" h:Connected.Outer="30">
+        <StackPanel x:Name="Options" Grid.Column="2" Canvas.ZIndex="2" Style="{StaticResource PlayerOptionsStyle}" h:Connected.Buttons="True">
             <Grid Background="Transparent"
                   PointerEntered="Volume_PointerEntered" PointerExited="Volume_PointerExited"
                   PointerWheelChanged="Volume_PointerWheelChanged">
@@ -115,12 +115,12 @@
                     <FontIcon Glyph="{x:Bind h:Ui.VolumeGlyph(Player.Volume), Mode=OneWay}" FontSize="18" />
                 </Button>
             </Grid>
-            <Button x:Uid="RepeatTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Repeat_Click"
+            <Button x:Uid="RepeatTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Repeat_Click" h:Connected.IsSelected="{x:Bind h:Ui.Repeats(Player.Repeat), Mode=OneWay}"
                     Background="{x:Bind h:Ui.RepeatFill(Player.Repeat), Mode=OneWay}" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="{x:Bind h:Ui.RepeatGlyph(Player.Repeat), Mode=OneWay}" FontSize="18"
                           Foreground="{x:Bind h:Ui.RepeatIcon(Player.Repeat), Mode=OneWay}" />
             </Button>
-            <Button x:Uid="ShuffleTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Shuffle_Click"
+            <Button x:Uid="ShuffleTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Shuffle_Click" h:Connected.IsSelected="{x:Bind Player.IsShuffle, Mode=OneWay}"
                     Background="{x:Bind h:Ui.ToggleFill(Player.IsShuffle), Mode=OneWay}" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="&#xE8B1;" FontSize="18" Foreground="{x:Bind h:Ui.ToggleIcon(Player.IsShuffle), Mode=OneWay}" />
             </Button>
@@ -145,7 +145,7 @@
 
         <!-- Time under the pointer, above the line -->
         <Canvas x:Name="SeekTip" Grid.ColumnSpan="3" Margin="{StaticResource YtmProgressMargin}" VerticalAlignment="Top" IsHitTestVisible="False">
-            <Border x:Name="HoverTime" Visibility="Collapsed" Canvas.Top="-27" Padding="8,4" CornerRadius="4"
+            <Border x:Name="HoverTime" Visibility="Collapsed" Canvas.Top="-27" Padding="8,4" CornerRadius="{StaticResource YtmTinyRadius}"
                     Background="{StaticResource YtmToolTipBrush}">
                 <TextBlock x:Name="HoverTimeText" FontSize="12" />
             </Border>
