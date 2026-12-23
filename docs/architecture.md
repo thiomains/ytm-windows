@@ -210,6 +210,12 @@ into a narrow strip (`YtmSideBarMiniWidth`) with the menu button (kept as `Sideb
 below a window width of `YtmNarrowWidth`. Controls in the header must be listed in `UpdateTitleBar`, or they cannot be
 clicked. The progress line on top of the player bar is a `Slider` with `ProgressLineSliderStyle`.
 
+The minimize, maximize and close buttons are our own (`Controls/CaptionButtons.xaml`, on top of every page in `MainWindow`),
+registered with Windows as non-client regions: XAML gets no pointer events there, and Windows minimizes and maximizes by
+itself, so only close is handled in code. Windows also empties these regions whenever the window moves; `RegionsChanged`
+puts them back. The control outlives a change of the design, so it takes its look in `ApplyDesign` and not from XAML. The mini
+player keeps the button Windows draws (`Designs.ColorCaptionButtons`).
+
 Building blocks:
 
 - Content width: put `h:PageLayout.Centered="True"` on a page's scrolling content (or its `ListView`/`GridView`).

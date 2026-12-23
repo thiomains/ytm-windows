@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   switches at once.
 - *Islands* is rounder, closer to the current apps of Google: buttons, chips, tabs and the search box are fully round, and
   covers, cards and panes have larger corners.
+- The minimize, maximize and close buttons sit on one line with the account picture and light up as circles, like the
+  other buttons in the header. The snap layouts of Windows 11 still open on the maximize button.
 
 ## [0.5.0] - 2026-12-23
 

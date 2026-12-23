@@ -70,13 +70,14 @@ public sealed partial class MainWindow : Window
     public double Scale => Content?.XamlRoot?.RasterizationScale ?? GetDpiForWindow(Win32Interop.GetWindowFromWindowId(AppWindow.Id)) / 96.0;
 
     /// <summary>Rechter Rand, den die Fenster-Schaltflächen belegen (in DIPs).</summary>
-    public double CaptionButtonsWidth => AppWindow.TitleBar.RightInset / Scale;
+    public double CaptionButtonsWidth => Caption.ActualWidth;
 
     private void ConfigureWindow()
     {
         ExtendsContentIntoTitleBar = true;
-        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
-        Designs.ColorCaptionButtons(AppWindow.TitleBar);
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Collapsed; // own buttons instead (CaptionButtons)
+        SetTitleBar(SplashDragArea);
+        Caption.Attach(this);
 
         var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
         if (File.Exists(icon)) AppWindow.SetIcon(icon);
@@ -151,7 +152,7 @@ public sealed partial class MainWindow : Window
         Designs.Load(design);
         Root.Background = Designs.Get<Brush>("YtmFrameBrush");
         RootFrame.FontFamily = Designs.Get<FontFamily>("YtmTextFont");
-        Designs.ColorCaptionButtons(AppWindow.TitleBar);
+        Caption.ApplyDesign();
     }
 
     private static async Task WarmUpAsync()

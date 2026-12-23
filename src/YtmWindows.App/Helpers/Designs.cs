@@ -74,7 +74,7 @@ public static class Designs
 
     public static T Get<T>(string key) => (T)Application.Current.Resources[key];
 
-    /// <summary>Colours of the window buttons, which Windows draws itself.</summary>
+    /// <summary>Colours of the window buttons Windows draws itself. The main window has its own, see <see cref="Controls.CaptionButtons"/>.</summary>
     public static void ColorCaptionButtons(AppWindowTitleBar bar)
     {
         var text = Get<Color>("YtmTextColor");

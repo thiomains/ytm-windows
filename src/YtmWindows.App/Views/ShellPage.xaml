@@ -31,7 +31,7 @@
                 <ColumnDefinition Width="240" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition x:Name="CaptionColumn" Width="140" />
+                <ColumnDefinition x:Name="CaptionColumn" Width="144" />
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" Spacing="12" Margin="16,0,0,0" VerticalAlignment="Center">
                 <Button x:Name="MenuButton" x:Uid="SideBarToggle" Style="{StaticResource IconButtonStyle}" Click="Menu_Click">

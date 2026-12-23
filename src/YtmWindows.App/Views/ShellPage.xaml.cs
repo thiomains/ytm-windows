@@ -360,7 +360,7 @@ public sealed partial class ShellPage : Page
 
     private void UpdateTitleBar()
     {
-        CaptionColumn.Width = new GridLength(Math.Max(140, App.MainWindow.CaptionButtonsWidth + 16));
+        CaptionColumn.Width = new GridLength(Math.Max(144, App.MainWindow.CaptionButtonsWidth));
         // Erst nach dem Layout sind die Positionen gültig
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
             () => App.MainWindow.SetPassthrough([MenuButton, BackButton, SearchBox, HistoryButton, AccountButton]));

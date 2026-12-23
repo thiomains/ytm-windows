@@ -28,6 +28,10 @@
   <data name="BackToApp.ToolTipService.ToolTip" xml:space="preserve"><value>Zurück zur App</value></data>
   <data name="CacheHint.Text" xml:space="preserve"><value>Gemerkte Stream-Adressen, gespeicherte Songanfänge, temporäre Dateien und Mitschnitte zur Fehlersuche. Anmeldung und Einstellungen bleiben.</value></data>
   <data name="CancelSignIn.AutomationProperties.Name" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Caption.Maximize" xml:space="preserve"><value>Maximieren</value></data>
+  <data name="Caption.Restore" xml:space="preserve"><value>Verkleinern</value></data>
+  <data name="CaptionClose.AutomationProperties.Name" xml:space="preserve"><value>Schließen</value></data>
+  <data name="CaptionMinimize.AutomationProperties.Name" xml:space="preserve"><value>Minimieren</value></data>
   <data name="CancelSignIn.ToolTipService.ToolTip" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="ChooseCountry" xml:space="preserve"><value>Land wählen</value></data>
   <data name="Clear.Content" xml:space="preserve"><value>Leeren</value></data>

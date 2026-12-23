@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="YtmWindows.App.Controls.CaptionButtons"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Height="64" HorizontalAlignment="Right" VerticalAlignment="Top">
+
+    <UserControl.Resources>
+        <!-- The whole cell reacts to the mouse, the 40 px circle in it is what shows. Colours and corners: ApplyDesign -->
+        <Style x:Key="CaptionButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <!-- BorderBrush carries the hover colour of the circle -->
+                            <Border x:Name="Circle" Width="40" Height="40" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0"
+                                    Background="{TemplateBinding BorderBrush}" />
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Content="{TemplateBinding Content}" />
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Circle.Opacity" Value="1" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Circle.Opacity" Value="0.7" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel x:Name="Icons" Orientation="Horizontal">
+        <Button x:Name="MinimizeButton" x:Uid="CaptionMinimize" Style="{StaticResource CaptionButtonStyle}" Click="Minimize_Click">
+            <FontIcon Glyph="&#xE921;" FontSize="10" />
+        </Button>
+        <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButtonStyle}" Click="Maximize_Click">
+            <FontIcon x:Name="MaximizeIcon" Glyph="&#xE922;" FontSize="10" />
+        </Button>
+        <!-- Reaches into the corner, so a maximized window still closes from there -->
+        <Button x:Name="CloseButton" x:Uid="CaptionClose" Style="{StaticResource CaptionButtonStyle}" Width="56" Padding="0,0,12,0"
+                BorderBrush="#FFE81123" Click="Close_Click">
+            <FontIcon Glyph="&#xE8BB;" FontSize="10" />
+        </Button>
+    </StackPanel>
+</UserControl>
