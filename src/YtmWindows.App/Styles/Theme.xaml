@@ -93,12 +93,23 @@
             <!-- Tiles bring their own hover (darker cover, play button), so the grid item itself stays flat -->
             <SolidColorBrush x:Key="GridViewItemBackgroundPointerOver" Color="Transparent" />
             <SolidColorBrush x:Key="GridViewItemBackgroundPressed" Color="Transparent" />
+
+            <!-- Accent of the volume slider and progress rings, from the design instead of the fixed accent of the app -->
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="{StaticResource SystemAccentColorLight2}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="{StaticResource SystemAccentColorLight2}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="{StaticResource SystemAccentColorLight2}" />
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="{StaticResource SystemAccentColorLight2}" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="{StaticResource SystemAccentColorLight2}" Opacity="0.9" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="{StaticResource SystemAccentColorLight2}" Opacity="0.8" />
+            <SolidColorBrush x:Key="ProgressRingForegroundThemeBrush" Color="{StaticResource SystemAccentColorLight2}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
     <SolidColorBrush x:Key="YtmBackgroundBrush" Color="{StaticResource YtmBackgroundColor}" />
     <SolidColorBrush x:Key="YtmSurfaceBrush" Color="{StaticResource YtmSurfaceColor}" />
     <SolidColorBrush x:Key="YtmFill10Brush" Color="{StaticResource YtmFill10Color}" />
+    <SolidColorBrush x:Key="YtmFill8Brush" Color="{StaticResource YtmFill8Color}" />
+    <SolidColorBrush x:Key="YtmFill15Brush" Color="{StaticResource YtmFill15Color}" />
     <SolidColorBrush x:Key="YtmFill20Brush" Color="{StaticResource YtmFill20Color}" />
     <SolidColorBrush x:Key="YtmStroke20Brush" Color="{StaticResource YtmFill20Color}" />
     <SolidColorBrush x:Key="YtmTextBrush" Color="{StaticResource YtmTextColor}" />
@@ -109,6 +120,8 @@
 
     <SolidColorBrush x:Key="BrandBrush" Color="{StaticResource YtmBrandColor}" />
     <SolidColorBrush x:Key="OnBrandBrush" Color="{StaticResource YtmOnBrandColor}" />
+    <SolidColorBrush x:Key="YtmContainerBrush" Color="{StaticResource YtmContainerColor}" />
+    <SolidColorBrush x:Key="YtmOnContainerBrush" Color="{StaticResource YtmOnContainerColor}" />
     <SolidColorBrush x:Key="YtmPrimaryBrush" Color="{StaticResource YtmPrimaryColor}" />
     <SolidColorBrush x:Key="YtmOnPrimaryBrush" Color="{StaticResource YtmOnPrimaryColor}" />
     <SolidColorBrush x:Key="YtmRaisedBrush" Color="{StaticResource YtmRaisedColor}" />
@@ -560,5 +573,233 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- The styles from here on give the frame and the player their shape. A design that needs another one replaces them
+         in a dictionary of its own (Styles/Islands), which Helpers/Designs loads after this file. -->
+
+    <!-- Fields and buttons that can be on -->
+    <StaticResource x:Key="FieldBrush" ResourceKey="YtmFill10Brush" />
+    <StaticResource x:Key="FieldHoverBrush" ResourceKey="YtmFill15Brush" />
+    <StaticResource x:Key="ActiveIconBrush" ResourceKey="YtmTextBrush" />
+    <StaticResource x:Key="ToggleOnBrush" ResourceKey="TransparentBrush" />
+    <StaticResource x:Key="ToggleOffBrush" ResourceKey="TransparentBrush" />
+    <StaticResource x:Key="ThumbOffBrush" ResourceKey="TransparentBrush" />
+    <StaticResource x:Key="ToggleOnIconBrush" ResourceKey="YtmTextBrush" />
+    <StaticResource x:Key="ToggleOffIconBrush" ResourceKey="YtmTextSecondaryBrush" />
+    <StaticResource x:Key="QueueRowBrush" ResourceKey="TransparentBrush" />
+    <StaticResource x:Key="QueueCurrentRowBrush" ResourceKey="YtmFill10Brush" />
+    <StaticResource x:Key="HeadButtonBrush" ResourceKey="YtmFill10Brush" />
+
+    <Style x:Key="AppMarkStyle" TargetType="Border">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Background" Value="{StaticResource BrandBrush}" />
+    </Style>
+
+    <!-- Side bar -->
+    <Style x:Key="SideNavPaneStyle" TargetType="StackPanel">
+    </Style>
+    <Style x:Key="SidePlaylistsPaneStyle" TargetType="Border">
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="SideDividerStyle" TargetType="Border">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Margin" Value="24,8,24,0" />
+        <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+    <Style x:Key="SidePlaylistsTitleStyle" TargetType="TextBlock">
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="NewPlaylistButtonStyle" TargetType="Button" BasedOn="{StaticResource PillButtonStyle}">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmIconButtonRadius}" />
+        <Setter Property="Margin" Value="16,29,16,12" />
+    </Style>
+    <Style x:Key="NewPlaylistTextStyle" TargetType="TextBlock">
+    </Style>
+
+    <!-- Player bar: one bar over the full width -->
+    <Style x:Key="PlayerBarStyle" TargetType="Grid">
+        <Setter Property="Height" Value="{StaticResource YtmPlayerBarHeight}" />
+        <Setter Property="Padding" Value="8,0,16,0" />
+        <Setter Property="ColumnSpacing" Value="16" />
+    </Style>
+    <Style x:Key="PlayerBarFillStyle" TargetType="Border">
+        <Setter Property="Margin" Value="-8,0,-16,0" />
+        <Setter Property="Background" Value="{StaticResource YtmPlayerBarBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmPlayerBarRadius}" />
+    </Style>
+    <Style x:Key="PlayerTransportStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Spacing" Value="4" />
+    </Style>
+    <Style x:Key="PlayerBusyRingStyle" TargetType="ProgressRing">
+        <Setter Property="Width" Value="52" />
+        <Setter Property="Height" Value="52" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+    </Style>
+    <Style x:Key="PlayerTimeStyle" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="12,0,0,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+    </Style>
+    <Style x:Key="PlayerSongStyle" TargetType="Grid">
+        <Setter Property="MaxWidth" Value="720" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="ColumnSpacing" Value="16" />
+    </Style>
+    <Style x:Key="PlayerCoverStyle" TargetType="Grid">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmPlayerCoverRadius}" />
+        <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+    <Style x:Key="PlayerTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style x:Key="PlayerSeekRowStyle" TargetType="Grid">
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="PlayerSeekSliderStyle" TargetType="Slider" BasedOn="{StaticResource ProgressLineSliderStyle}">
+    </Style>
+    <Style x:Key="PlayerRatingStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Spacing" Value="4" />
+    </Style>
+    <Style x:Key="PlayerThumbButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+    </Style>
+    <Style x:Key="PlayerMoreButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+    </Style>
+    <Style x:Key="PlayerOptionsStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Spacing" Value="2" />
+    </Style>
+    <Style x:Key="PlayerOptionsPaneStyle" TargetType="Border">
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="PlayerOptionButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+    </Style>
+    <!-- Right margin: the five buttons after the speaker with their gaps (5 * 42), less the 4 it reaches over -->
+    <Style x:Key="PlayerVolumeStyle" TargetType="Border">
+        <Setter Property="Width" Value="162" />
+        <Setter Property="Height" Value="48" />
+        <Setter Property="Margin" Value="0,0,206,0" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmCardRadius}" />
+        <Setter Property="Background" Value="{StaticResource YtmRaisedBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+
+    <!-- Mini player -->
+    <Style x:Key="MiniButtonStyle" TargetType="Button" BasedOn="{StaticResource TransportButtonStyle}">
+    </Style>
+    <Style x:Key="MiniPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource TransportButtonStyle}">
+    </Style>
+
+    <!-- Player page: over side bar and page -->
+    <Style x:Key="NowPlayingStyle" TargetType="Grid">
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+        <Setter Property="Background" Value="{StaticResource YtmFrameBrush}" />
+    </Style>
+    <Style x:Key="NowCoverPaneStyle" TargetType="Border">
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="NowTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource AlbumTitleStyle}">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="NowNamesStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Shelves, tabs and rows -->
+    <Style x:Key="ShelfArrowStyle" TargetType="Button" BasedOn="{StaticResource CircleIconButtonStyle}">
+    </Style>
+    <Style x:Key="TabBarStyle" TargetType="Grid">
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="BorderBrush" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+    <Style x:Key="LibraryTabBarStyle" TargetType="Grid" BasedOn="{StaticResource TabBarStyle}">
+    </Style>
+    <!-- Heading between the songs of a list -->
+    <Style x:Key="ListHeadingStyle" TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
+    </Style>
+    <Style x:Key="QueueRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
+    </Style>
+
+    <!-- Head of album and playlist pages: everything centred below the cover -->
+    <Style x:Key="HeadPanelStyle" TargetType="Grid">
+        <Setter Property="Padding" Value="0,28,0,24" />
+    </Style>
+    <Style x:Key="HeadCoverStyle" TargetType="Grid">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Width" Value="264" />
+        <Setter Property="Height" Value="264" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmCoverRadius}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,0,24" />
+        <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+    <Style x:Key="HeadTextPanelStyle" TargetType="StackPanel">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Spacing" Value="4" />
+    </Style>
+    <Style x:Key="HeadTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource AlbumTitleStyle}">
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="MaxLines" Value="3" />
+    </Style>
+    <Style x:Key="HeadAuthorStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="8" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,6,0,4" />
+    </Style>
+    <Style x:Key="HeadLineStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style x:Key="HeadDescriptionStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+    </Style>
+    <Style x:Key="HeadMoreLinkStyle" TargetType="HyperlinkButton" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Padding" Value="4,2" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
+    </Style>
+    <Style x:Key="HeadButtonsStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,20,0,0" />
+    </Style>
+    <Style x:Key="HeadButtonStyle" TargetType="Button" BasedOn="{StaticResource CircleFillButtonStyle}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="HeadPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource BigPlayButtonStyle}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="HeadButtonTextStyle" TargetType="TextBlock">
+        <Setter Property="Visibility" Value="Collapsed" />
     </Style>
 </ResourceDictionary>

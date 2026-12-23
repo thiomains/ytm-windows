@@ -24,6 +24,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="m:Chip">
                             <Button Content="{x:Bind Title}" Click="Chip_Click" Style="{StaticResource ChipButtonStyle}"
+                                        h:Connected.IsSelected="{x:Bind IsSelected}"
                                     Background="{x:Bind h:Ui.ChipBackground(IsSelected)}"
                                     Foreground="{x:Bind h:Ui.ChipForeground(IsSelected)}" />
                         </DataTemplate>

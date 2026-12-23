@@ -4,8 +4,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
-using Windows.Graphics.Imaging;
 using Windows.UI;
+using YtmWindows.App.Helpers;
 using YtmWindows.Core;
 
 namespace YtmWindows.App.Controls;
@@ -22,11 +22,11 @@ namespace YtmWindows.App.Controls;
 /// </remarks>
 public sealed partial class CoverBackdrop : Grid
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
     private static readonly Dictionary<string, Color> Cache = [];
 
-    private readonly Color _page = (Color)Application.Current.Resources["YtmBackgroundColor"];
+    private Color _page = Designs.Get<Color>("YtmBackgroundColor");
     private readonly SolidColorBrush _fill;
+    private readonly LinearGradientBrush _shade;
     private Storyboard? _blend;
     private Color? _shown;
     private int _request;
@@ -37,7 +37,24 @@ public sealed partial class CoverBackdrop : Grid
         VerticalAlignment = VerticalAlignment.Top;
         _fill = new SolidColorBrush(_page);
         Children.Add(new Rectangle { IsHitTestVisible = false, Fill = _fill });
-        Children.Add(new Rectangle { IsHitTestVisible = false, Fill = Shade(_page) });
+        Children.Add(new Rectangle { IsHitTestVisible = false, Fill = _shade = Shade(_page) });
+        Loaded += (_, _) => { LivePalette.Changed += OnColorsChanged; if (_page != Designs.Get<Color>("YtmBackgroundColor")) OnColorsChanged(TimeSpan.Zero); };
+        Unloaded += (_, _) => LivePalette.Changed -= OnColorsChanged;
+    }
+
+    // The gradient ends in the page background, so it has to follow it
+    private void OnColorsChanged(TimeSpan duration)
+    {
+        _page = Designs.Get<Color>("YtmBackgroundColor");
+        var board = new Storyboard();
+        foreach (var stop in _shade.GradientStops)
+        {
+            var from = stop.Color;
+            stop.Color = Color.FromArgb(from.A, _page.R, _page.G, _page.B);
+            if (duration > TimeSpan.Zero) board.Children.Add(LivePalette.Animation(stop, from, stop.Color, duration));
+        }
+        board.Begin();
+        if (_shown is null) Show(null);
     }
 
     /// <summary>How long the wash takes to blend over to the colour of a new cover.</summary>
@@ -112,14 +129,8 @@ public sealed partial class CoverBackdrop : Grid
     public static async Task<Color?> ColorAsync(string url)
     {
         if (Cache.TryGetValue(url, out var cached)) return cached;
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return null;
-        var bytes = uri.IsFile ? await File.ReadAllBytesAsync(uri.LocalPath) : await Http.GetByteArrayAsync(uri);
-        using var stream = new MemoryStream(bytes).AsRandomAccessStream();
-        var decoder = await BitmapDecoder.CreateAsync(stream);
-        var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
-            new BitmapTransform { ScaledWidth = 16, ScaledHeight = 16, InterpolationMode = BitmapInterpolationMode.Fant },
-            ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);
-        var (r, g, b) = CoverTint.FromPixels(pixels.DetachPixelData());
+        if (await CoverPixels.LoadAsync(url) is not { } pixels) return null;
+        var (r, g, b) = CoverTint.FromPixels(pixels);
         var color = Color.FromArgb(255, r, g, b);
         Cache[url] = color;
         return color;

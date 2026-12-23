@@ -59,8 +59,7 @@ public sealed partial class MiniPlayer : UserControl
     private void UpdateRating()
     {
         var status = Player.Current is { } t ? _likes.Get(t.VideoId) : null;
-        LikeIcon.Foreground = Ui.ActiveBrush(status == LikeStatus.Like);
-        LikeIcon.Glyph = Ui.LikeGlyph(status == LikeStatus.Like);
+        LikeIcon.IsOn = status == LikeStatus.Like;
     }
 
     private void OnLikeChanged(object? sender, LikeChangedEventArgs e)

@@ -3,6 +3,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Windows.UI;
 using YtmWindows.App.Styles;
+using YtmWindows.Core;
 using YtmWindows.Core.Settings;
 
 namespace YtmWindows.App.Helpers;
@@ -14,6 +15,8 @@ namespace YtmWindows.App.Helpers;
 public static class Designs
 {
     private static ResourceDictionary[] _loaded = [];
+    private static LivePalette? _palette;
+    private static int _coverRequest;
 
     /// <summary>
     /// Everything in here is resolved while XAML loads, so elements that already exist keep the old look: after a change
@@ -27,12 +30,32 @@ public static class Designs
         var values = Add(new ResourceDictionary { Source = new Uri($"ms-appx:///Styles/Designs/{design}.xaml") });
         var theme = Add(new ResourceDictionary { Source = new Uri("ms-appx:///Styles/Theme.xaml") });
         _loaded = [values, theme, Add(new Templates())];
+        // Styles and templates of one design only; they replace those with the same key
+        if (design == AppDesign.Islands) _loaded = [.. _loaded, Add(new IslandsStyles())];
+        _coverRequest++;
+        _palette = null;
+        if (!Get<bool>("YtmColorsFromCover")) return;
+        _palette = new LivePalette(values, _loaded);
+        _loaded = [.. _loaded, Add(_palette.Values)];
 
         ResourceDictionary Add(ResourceDictionary dictionary)
         {
             merged.Add(dictionary);
             return dictionary;
         }
+    }
+
+    /// <summary>Colours the app after the playing cover, if the design wants that. Without a cover it keeps its colours.</summary>
+    public static async Task FollowCoverAsync(string? url)
+    {
+        var request = ++_coverRequest;
+        if (_palette is not { } palette || string.IsNullOrEmpty(url)) return;
+        try
+        {
+            var pixels = await CoverPixels.LoadAsync(url);
+            if (pixels is not null && request == _coverRequest) palette.Show(CoverPalette.FromPixels(pixels));
+        }
+        catch (Exception ex) { Log.Error("Cover colours not available", ex); }
     }
 
     public static T Get<T>(string key) => (T)Application.Current.Resources[key];

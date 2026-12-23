@@ -25,6 +25,7 @@ public sealed partial class PlayerBar : UserControl
     public PlayerBar()
     {
         InitializeComponent();
+        if (Designs.Get<bool>("YtmSeekInSong")) MoveSeekIntoSong();
         SeekSlider.AddHandler(PointerPressedEvent, new PointerEventHandler((_, _) => _dragging = true), true);
         SeekSlider.AddHandler(PointerReleasedEvent, new PointerEventHandler((_, _) => EndDrag()), true);
         SeekSlider.AddHandler(PointerCaptureLostEvent, new PointerEventHandler((_, _) => EndDrag()), true);
@@ -46,6 +47,40 @@ public sealed partial class PlayerBar : UserControl
             Player.PropertyChanged -= OnPlayerChanged;
             _likes.Changed -= OnLikeChanged;
         };
+    }
+
+    /// <summary>From the top edge of the whole bar into the row below the names.</summary>
+    private void MoveSeekIntoSong()
+    {
+        foreach (var part in new FrameworkElement[] { SeekSlider, SeekTip })
+        {
+            Root.Children.Remove(part);
+            part.Margin = default;
+            Grid.SetColumnSpan(part, 1);
+            SeekHost.Children.Add(part);
+        }
+    }
+
+    // ---------- Narrow windows ----------
+
+    private bool _narrow;
+
+    /// <summary>
+    /// Designs with wide buttons make them smaller below <c>YtmPlayerNarrowBelow</c>, so the song keeps its room, and
+    /// leave out the times next to the progress line.
+    /// </summary>
+    private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var narrow = e.NewSize.Width < Designs.Get<double>("YtmPlayerNarrowBelow");
+        if (narrow == _narrow) return;
+        _narrow = narrow;
+        var factor = narrow ? 0.76 : 1 / 0.76;
+        foreach (var button in Transport.Children.Concat(Rating.Children).Concat(Options.Children).Select(Connected.ButtonOf))
+            if (button is not null) button.Width = Math.Round(button.Width * factor);
+        TimeStart.Visibility = TimeEnd.Visibility = Ui.Visible(!narrow);
+        // The box ends at the speaker button, five buttons before the right edge
+        Options.UpdateLayout();
+        VolumePanel.Margin = new Thickness(0, 0, Options.ActualWidth - Options.Padding.Left - ((FrameworkElement)Options.Children[0]).ActualWidth - 4, 0);
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
@@ -80,7 +115,11 @@ public sealed partial class PlayerBar : UserControl
     private void Cover_Click(object sender, RoutedEventArgs e) => ShellPage.Current?.ToggleNowPlaying();
 
     /// <summary>Queue button lit while the queue panel is open.</summary>
-    public void ShowQueueOpen(bool open) => QueueIcon.Foreground = Ui.ActiveBrush(open);
+    public void ShowQueueOpen(bool open)
+    {
+        QueueButton.Background = Ui.ToggleFill(open);
+        QueueIcon.Foreground = Ui.ToggleIcon(open);
+    }
 
     /// <summary>The arrow on the right points down while the player page is open (click closes it).</summary>
     public void ShowNowPlayingOpen(bool open) => ExpandIcon.Glyph = open ? "\uE70D" : "\uE70E";
@@ -164,10 +203,10 @@ public sealed partial class PlayerBar : UserControl
     private void UpdateRating()
     {
         var status = Player.Current is { } t ? _likes.Get(t.VideoId) : null;
-        LikeIcon.Foreground = Ui.ActiveBrush(status == LikeStatus.Like);
-        LikeIcon.Glyph = Ui.LikeGlyph(status == LikeStatus.Like);
-        DislikeIcon.Foreground = Ui.ActiveBrush(status == LikeStatus.Dislike);
-        DislikeIcon.Glyph = Ui.DislikeGlyph(status == LikeStatus.Dislike);
+        LikeIcon.IsOn = status == LikeStatus.Like;
+        LikeButton.Background = Ui.ThumbFill(LikeIcon.IsOn);
+        DislikeIcon.IsOn = status == LikeStatus.Dislike;
+        DislikeButton.Background = Ui.ThumbFill(DislikeIcon.IsOn);
     }
 
     private void Like_Click(object sender, RoutedEventArgs e)

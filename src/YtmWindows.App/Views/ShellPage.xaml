@@ -34,7 +34,7 @@
                 <Button x:Name="MenuButton" x:Uid="SideBarToggle" Style="{StaticResource IconButtonStyle}" Click="Menu_Click">
                     <FontIcon Glyph="&#xE700;" FontSize="18" />
                 </Button>
-                <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource BrandBrush}">
+                <Border Style="{StaticResource AppMarkStyle}">
                     <FontIcon Glyph="&#xF5B0;" FontSize="10" Foreground="{StaticResource OnBrandBrush}" Margin="1,0,0,0" />
                 </Border>
                 <TextBlock Text="Music" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
@@ -54,23 +54,23 @@
                 </Button>
                 <Grid Grid.Column="1">
                     <!-- Suggestions while typing: texts (history first) and direct hits with cover; an empty box shows the history -->
-                    <AutoSuggestBox x:Uid="Search" x:Name="SearchBox" Height="40" CornerRadius="{StaticResource YtmFieldRadius}"
+                    <AutoSuggestBox x:Uid="Search" x:Name="SearchBox" Height="{StaticResource YtmFieldHeight}" CornerRadius="{StaticResource YtmFieldRadius}"
                                     TextBoxStyle="{StaticResource SearchTextBoxStyle}"
                                     ItemsSource="{x:Bind VM.Suggestions}" UpdateTextOnSelect="False"
                                     TextChanged="SearchBox_TextChanged" GotFocus="SearchBox_GotFocus"
                                     QuerySubmitted="SearchBox_QuerySubmitted" PreviewKeyDown="SearchBox_PreviewKeyDown">
                         <AutoSuggestBox.Resources>
-                            <SolidColorBrush x:Key="TextControlBackground" Color="{StaticResource YtmFill10Color}" />
-                            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="{StaticResource YtmFill15Color}" />
-                            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="{StaticResource YtmSurfaceColor}" />
+                            <StaticResource x:Key="TextControlBackground" ResourceKey="FieldBrush" />
+                            <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="FieldHoverBrush" />
+                            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="YtmSurfaceBrush" />
                             <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
                             <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="{StaticResource YtmFill20Color}" />
+                            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="YtmFill20Brush" />
                             <SolidColorBrush x:Key="TextControlElevationBorderBrush" Color="Transparent" />
-                            <SolidColorBrush x:Key="TextControlElevationBorderFocusedBrush" Color="{StaticResource YtmFill20Color}" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{StaticResource YtmTextSecondaryColor}" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="{StaticResource YtmTextSecondaryColor}" />
-                            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="{StaticResource YtmTextSecondaryColor}" />
+                            <StaticResource x:Key="TextControlElevationBorderFocusedBrush" ResourceKey="YtmFill20Brush" />
+                            <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="YtmTextSecondaryBrush" />
+                            <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="YtmTextSecondaryBrush" />
+                            <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="YtmTextSecondaryBrush" />
                             <!-- Drop-down right under the box, round only at the bottom (6D.11) -->
                             <StaticResource x:Key="OverlayCornerRadius" ResourceKey="YtmSuggestionsRadius" />
                             <Thickness x:Key="AutoSuggestListMargin">0,0,0,0</Thickness>
@@ -154,7 +154,9 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <StackPanel x:Name="MainNav" Padding="8" Spacing="4">
+            <!-- Behind the playlists: a pane of their own in designs that split the side bar in two -->
+            <Border x:Name="PlaylistPane" Grid.Row="1" Grid.RowSpan="2" Style="{StaticResource SidePlaylistsPaneStyle}" />
+            <StackPanel x:Name="MainNav" Style="{StaticResource SideNavPaneStyle}" Padding="8" Spacing="4">
                 <Button x:Name="NavHome" Tag="home" Style="{StaticResource SideNavButtonStyle}" Click="NavButton_Click">
                     <StackPanel Orientation="Horizontal" Spacing="20">
                         <FontIcon Glyph="&#xE80F;" FontSize="20" />
@@ -174,41 +176,31 @@
                     </StackPanel>
                 </Button>
             </StackPanel>
-            <StackPanel x:Name="PlaylistHead" Grid.Row="1">
-                <Border Height="1" Margin="24,8,24,20" Background="{StaticResource YtmFill10Brush}" />
-                <Button x:Name="NewPlaylistButton" Style="{StaticResource PillButtonStyle}" HorizontalAlignment="Stretch"
-                        MinHeight="40" CornerRadius="{StaticResource YtmIconButtonRadius}" Margin="16,0,16,12" Click="NewPlaylist_Click">
+            <Grid x:Name="PlaylistHead" Grid.Row="1">
+                <Border VerticalAlignment="Top" Style="{StaticResource SideDividerStyle}" />
+                <TextBlock x:Uid="SidePlaylists" Style="{StaticResource SidePlaylistsTitleStyle}" />
+                <Button x:Name="NewPlaylistButton" x:Uid="NewPlaylistTip" Style="{StaticResource NewPlaylistButtonStyle}" Click="NewPlaylist_Click">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE710;" FontSize="14" />
-                        <TextBlock x:Uid="NewPlaylist" />
+                        <TextBlock x:Uid="NewPlaylist" Style="{StaticResource NewPlaylistTextStyle}" />
                     </StackPanel>
                 </Button>
-            </StackPanel>
+            </Grid>
             <ListView x:Name="PlaylistList" Grid.Row="2" ItemsSource="{x:Bind VM.Playlists}" SelectionMode="Single"
                       IsItemClickEnabled="True" ItemClick="Playlist_ItemClick" Padding="0,0,0,12"
-                      ItemContainerStyle="{StaticResource SidePlaylistItemStyle}"
+                      ItemContainerStyle="{StaticResource SidePlaylistItemStyle}" ItemTemplate="{StaticResource SidePlaylistTemplate}"
                       ContainerContentChanging="Playlist_ContainerContentChanging"
                       ContextRequested="Playlist_ContextRequested">
                 <ListView.Resources>
+                    <StaticResource x:Key="ListViewItemCornerRadius" ResourceKey="YtmSideItemRadius" />
                     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
                     <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="Transparent" />
-                    <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="{StaticResource YtmFill10Color}" />
-                    <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="{StaticResource YtmFill8Color}" />
-                    <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{StaticResource YtmFill10Color}" />
-                    <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{StaticResource YtmFill15Color}" />
-                    <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{StaticResource YtmFill8Color}" />
+                    <StaticResource x:Key="ListViewItemBackgroundPointerOver" ResourceKey="YtmFill10Brush" />
+                    <StaticResource x:Key="ListViewItemBackgroundPressed" ResourceKey="YtmFill8Brush" />
+                    <StaticResource x:Key="ListViewItemBackgroundSelected" ResourceKey="YtmFill10Brush" />
+                    <StaticResource x:Key="ListViewItemBackgroundSelectedPointerOver" ResourceKey="YtmFill15Brush" />
+                    <StaticResource x:Key="ListViewItemBackgroundSelectedPressed" ResourceKey="YtmFill8Brush" />
                 </ListView.Resources>
-                <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="m:LibraryItem">
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="{x:Bind Title}" FontSize="14" FontWeight="Medium" MaxLines="1"
-                                       TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind h:Ui.Owner(Subtitle)}" FontSize="12" MaxLines="1"
-                                       TextTrimming="CharacterEllipsis" Foreground="{StaticResource YtmTextSecondaryBrush}"
-                                       Visibility="{x:Bind h:Ui.OwnerVisibility(Subtitle)}" />
-                        </StackPanel>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
             </ListView>
         </Grid>
 
@@ -225,8 +217,7 @@
         <!-- „Jetzt läuft“ (3A.8): über Seitenleiste und Seite, großes Cover links, Tabs rechts. Die Seite darunter
              bleibt, wie sie war. -->
         <!-- 6D.6: black, slides up from the player bar; closed with ▼ in the bar or Esc -->
-        <Grid x:Name="NowPlaying" Grid.Row="1" Grid.ColumnSpan="3" Visibility="Collapsed"
-              Background="{StaticResource YtmFrameBrush}">
+        <Grid x:Name="NowPlaying" Grid.Row="1" Style="{StaticResource NowPlayingStyle}" Visibility="Collapsed">
             <Grid.RenderTransform>
                 <TranslateTransform x:Name="NowSlide" />
             </Grid.RenderTransform>
@@ -235,7 +226,8 @@
                 <!-- Grows with the window, set in the code-behind -->
                 <ColumnDefinition x:Name="NowPanelColumn" Width="420" />
             </Grid.ColumnDefinitions>
-            <Viewbox Margin="48,40,48,40" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">
+            <Border Style="{StaticResource NowCoverPaneStyle}" />
+            <Viewbox Margin="{StaticResource YtmNowCoverMargin}" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">
                 <StackPanel Width="520" Spacing="6">
                     <Border Width="520" Height="520" CornerRadius="{StaticResource YtmCoverRadius}" Margin="0,0,0,18"
                             Background="{StaticResource YtmFill10Brush}">
@@ -244,10 +236,8 @@
                             <Image h:Fade.Image="True" x:Name="NowCover" Stretch="UniformToFill" />
                         </Grid>
                     </Border>
-                    <TextBlock Text="{x:Bind Playback.Current.Title, Mode=OneWay}" Style="{StaticResource AlbumTitleStyle}"
-                               HorizontalAlignment="Center" TextAlignment="Center" />
-                    <TextBlock h:NameLinks.Track="{x:Bind Playback.Current, Mode=OneWay}" FontSize="16"
-                               HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
+                    <TextBlock Text="{x:Bind Playback.Current.Title, Mode=OneWay}" Style="{StaticResource NowTitleStyle}" />
+                    <TextBlock h:NameLinks.Track="{x:Bind Playback.Current, Mode=OneWay}" Style="{StaticResource NowNamesStyle}" />
                 </StackPanel>
             </Viewbox>
             <c:QueuePanel x:Name="NowQueue" Grid.Column="1" Margin="{StaticResource YtmQueueMargin}" Visibility="Collapsed" />

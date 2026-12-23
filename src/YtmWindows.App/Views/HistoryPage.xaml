@@ -17,7 +17,8 @@
         </DataTemplate>
 
         <DataTemplate x:Key="TrackTemplate" x:DataType="vm:TrackItemViewModel">
-            <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="16" Opacity="{x:Bind RowOpacity}" Background="Transparent"
+            <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="16" Opacity="{x:Bind RowOpacity}" Background="Transparent" Padding="{StaticResource YtmRowPadding}"
+                  h:PlayingRow.IsPlaying="{x:Bind IsPlaying, Mode=OneWay}"
                   PointerEntered="Row_PointerEntered" PointerExited="Row_PointerExited"
                   PointerCanceled="Row_PointerExited">
                 <Grid.ColumnDefinitions>
@@ -58,12 +59,12 @@
                     <Button x:Uid="LikeButton" Style="{StaticResource RowIconButtonStyle}"
                             Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
                             Click="Like_Click" DoubleTapped="Like_DoubleTapped">
-                        <FontIcon Glyph="{x:Bind h:Ui.LikeGlyph(IsLiked), Mode=OneWay}" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
+                        <c:ThumbIcon IsOn="{x:Bind IsLiked, Mode=OneWay}" />
                     </Button>
                     <Button x:Uid="Dislike" Style="{StaticResource RowIconButtonStyle}"
                             Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"
                             Click="Dislike_Click" DoubleTapped="Like_DoubleTapped">
-                        <FontIcon Glyph="{x:Bind h:Ui.DislikeGlyph(IsDisliked), Mode=OneWay}" Foreground="{x:Bind h:Ui.ActiveBrush(IsDisliked), Mode=OneWay}" />
+                        <c:ThumbIcon Down="True" IsOn="{x:Bind IsDisliked, Mode=OneWay}" />
                     </Button>
                     <Button x:Uid="MoreActions" Style="{StaticResource RowIconButtonStyle}"
                             Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"
@@ -78,11 +79,12 @@
 
         <local:HistoryTemplateSelector x:Key="RowSelector" Header="{StaticResource HeaderTemplate}"
                                        Track="{StaticResource TrackTemplate}" />
+        <local:HistoryStyleSelector x:Key="RowStyles" Header="{StaticResource ListHeadingStyle}" Track="{StaticResource TrackRowStyle}" />
     </Page.Resources>
 
     <Grid>
         <ListView x:Name="List" ItemsSource="{x:Bind VM.Rows}" SelectionMode="Single" Padding="0,0,0,24" h:PageLayout.Centered="True"
-                  ItemContainerStyle="{StaticResource TrackRowStyle}" ItemTemplateSelector="{StaticResource RowSelector}"
+                  ItemContainerStyleSelector="{StaticResource RowStyles}" ItemTemplateSelector="{StaticResource RowSelector}"
                   DoubleTapped="List_DoubleTapped" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
             <ListView.Header>
                 <Grid Margin="6,28,6,6">

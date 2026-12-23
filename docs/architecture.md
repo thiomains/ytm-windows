@@ -138,7 +138,24 @@ To add a design:
 
 If a design needs a value that is still fixed in a page, make it a key in every design file and keep the old value in
 `YouTube.xaml`. Do not ask for the design in pages (`if (design == …)`). The frame (`YtmFrameBrush`, `YtmPageBrush`,
-`YtmPlayerBarBrush`, …) takes any kind of brush. `Islands` is a preview: its values are set, its layout is not done yet.
+`YtmPlayerBarBrush`, …) takes any kind of brush.
+
+Where values are not enough, a design brings its own styles and templates: a dictionary like
+`Styles/Islands/IslandsStyles.xaml`, which `Designs.Load` adds last. It replaces entries of `Theme.xaml` and
+`Templates.xaml` by using the same key; pages only name the key (`PlayerBarStyle`, `HeadPanelStyle`,
+`SidePlaylistTemplate`, …). Styles in `Theme.xaml` that are based on a replaced one keep the original, so replace those, too.
+Its class derives from `TemplateHandlers`, so its templates can use the shared hover and click handlers.
+
+What `Islands` uses, each switched on by a value of the design file:
+
+- `YtmColorsFromCover`: `Core/CoverPalette` makes a palette from the playing cover (OKLCH, so text stays readable in every
+  hue), and `Helpers/LivePalette` changes the shared brushes, which recolours everything on screen. Use the shared brushes
+  (`{StaticResource Ytm…Brush}`), not new ones made from a `Ytm…Color`: those would keep the old colour. Within such a
+  design, one colour value must always mean the same role.
+- `YtmConnectedButtons`: `h:Connected.Outer` on a panel shapes its buttons as pieces of one long button.
+- `YtmSeekInSong`, `YtmHeadBand`, `YtmFillPlayingRow`, `YtmHeroPicks`: progress line in the song area, album head as a band,
+  coloured playing row, quick picks in a `HeroPanel`.
+- `YtmThumbData`: shape of the thumbs (`Controls/ThumbIcon`), `-` for the Windows symbols.
 
 Frame (`Views/ShellPage.xaml`): a 64 px header that is also the title bar (menu button, mark, back, search,
 account), the side bar on the left and the player bar (`Controls/PlayerBar.xaml`) at the bottom, hidden until
@@ -195,6 +212,11 @@ Building blocks:
   and fades are storyboards.
 
 - `ShelfView` inside an `ItemsRepeater` causes an endless layout loop. Use an `ItemsControl`.
+- A `ResourceDictionary` with a `Source` cannot be changed from code (0x800F1000). Values that change go into a dictionary
+  of their own that is merged after it (`LivePalette.Values`).
+- An empty `x:String` resource cannot be read from code (E_FAIL). Use a placeholder such as `-`.
+- `ListViewItem` ignores its `CornerRadius` (the resource `ListViewItemCornerRadius` counts) and does not redraw a
+  `Background` that is set after it was made. See `Helpers/PlayingRow`.
 - Everything after the dot of a text in `Resources.resw` is a property of the element with that `x:Uid`. A text
   `Design.Hint` read from code therefore breaks the page with `x:Uid="Design"`; name it `Design_Hint`.
 - `x:Bind` does not call a function again when its argument becomes null. Bind to a bool property instead.

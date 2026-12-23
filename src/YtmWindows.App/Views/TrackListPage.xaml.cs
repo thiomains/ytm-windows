@@ -2,8 +2,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.System;
+using Windows.UI;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
@@ -19,7 +21,41 @@ public sealed partial class TrackListPage : Page
     {
         InitializeComponent();
         DescriptionMore.Content = Loc.Get("More.Content");
+        if (_band)
+        {
+            Wash.Visibility = Visibility.Collapsed;
+            HeadButtons.Children.Remove(HeadPlayButton);
+            HeadButtons.Children.Insert(0, HeadPlayButton);
+            // Into the corner, where it takes no room
+            HeadText.Children.Remove(MoreRing);
+            HeadPanel.Children.Add(MoreRing);
+            Grid.SetColumn(MoreRing, 1);
+            MoreRing.HorizontalAlignment = HorizontalAlignment.Right;
+            MoreRing.VerticalAlignment = VerticalAlignment.Top;
+        }
         Place(wide: false);
+    }
+
+    // ---------- Head as a band over the full width (YtmHeadBand), in the colour of its cover ----------
+
+    private const double BandRowMargin = 14;
+    private readonly bool _band = Designs.Get<bool>("YtmHeadBand");
+    private readonly SolidColorBrush _bandFill = new(Designs.Get<Color>("YtmContainerColor"));
+    private string? _bandCover;
+
+    private async Task ColorBandAsync()
+    {
+        if (!_band) return;
+        HeadPanel.Background = _bandFill;
+        if (VM.CoverUrl is not { Length: > 0 } url || url == _bandCover) return;
+        _bandCover = url;
+        try
+        {
+            if (await CoverPixels.LoadAsync(url) is not { } pixels || url != _bandCover) return;
+            var (r, g, b) = CoverPalette.FromPixels(pixels).Container;
+            _bandFill.Color = Color.FromArgb(255, r, g, b);
+        }
+        catch (Exception ex) { Log.Info($"Cover colour not available: {ex.Message}"); }
     }
 
     // ---------- Layout (6D.3): two columns from this content width, one column below ----------
@@ -41,6 +77,13 @@ public sealed partial class TrackListPage : Page
         {
             var side = PageLayout.SideMargin(width);
             List.Padding = new Thickness(side, 0, side, 24);
+            return;
+        }
+        if (_band)
+        {
+            Place(wide: false);
+            HeadPanel.Margin = new Thickness(-BandRowMargin, 0, -BandRowMargin, BandRowMargin);
+            List.Padding = new Thickness(BandRowMargin, 0, BandRowMargin, BandRowMargin);
             return;
         }
         var wide = width >= TwoColumnsFrom;
@@ -74,7 +117,7 @@ public sealed partial class TrackListPage : Page
         if (wide) SideHost.Content = HeadPanel;
         else ListHeaderHost.Child = HeadPanel;
         SideHost.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
-        HeadPanel.MaxWidth = wide ? double.PositiveInfinity : 560;
+        HeadPanel.MaxWidth = wide || _band ? double.PositiveInfinity : 560;
         HeadPanel.Margin = new Thickness(0, 0, 0, wide ? 0 : 16);
     }
 
@@ -149,6 +192,7 @@ public sealed partial class TrackListPage : Page
             MixButton.Visibility = args.BrowseId is YouTubeMusicApi.HistoryBrowseId or YouTubeMusicApi.LibraryTitlesBrowseId
                 ? Visibility.Collapsed : Visibility.Visible;
             _ = VM.LoadAsync(args);
+            _ = ColorBandAsync();
         }
     }
 
@@ -164,6 +208,7 @@ public sealed partial class TrackListPage : Page
 
     private void OnSortsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(VM.CoverUrl)) _ = ColorBandAsync();
         if (e.PropertyName == nameof(VM.Sorts) && _args is { } args)
             SortMenu.Fill(LibrarySort, VM.Sorts, sort => _ = VM.LoadAsync(args, sort));
     }

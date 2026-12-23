@@ -98,3 +98,12 @@ public sealed partial class HistoryTemplateSelector : DataTemplateSelector
 
     protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
 }
+
+/// <summary>Headings have no fill of their own in designs whose song rows have one.</summary>
+public sealed partial class HistoryStyleSelector : StyleSelector
+{
+    public Style? Header { get; set; }
+    public Style? Track { get; set; }
+
+    protected override Style? SelectStyleCore(object item, DependencyObject container) => item is HistoryHeaderRow ? Header : Track;
+}

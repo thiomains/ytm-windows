@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
+using YtmWindows.App.Controls;
 using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
 using YtmWindows.App.Views;
@@ -93,10 +94,10 @@ public static class ContextMenus
         menu.Items.Add(Item(Loc.Get("Menu.AddToQueue"), "\uE710", () => Playback.AddToQueue(new[] { track }), playable));
         menu.Items.Add(Item(Loc.Get("Menu.AddToPlaylist"), "\uECC8", () => _ = ShellPage.Current?.AddToPlaylistAsync(new[] { track }), playable));
         menu.Items.Add(new MenuFlyoutSeparator());
-        menu.Items.Add(Item(like == LikeStatus.Like ? Loc.Get("Menu.RemoveLike") : Loc.Get("Menu.Like"), Ui.LikeGlyph(like == LikeStatus.Like),
-            () => _ = Likes.ToggleLikeAsync(id), playable));
-        menu.Items.Add(Item(like == LikeStatus.Dislike ? Loc.Get("Menu.RemoveDislike") : Loc.Get("Menu.Dislike"), Ui.DislikeGlyph(like == LikeStatus.Dislike),
-            () => Dislike(id), playable));
+        menu.Items.Add(Item(like == LikeStatus.Like ? Loc.Get("Menu.RemoveLike") : Loc.Get("Menu.Like"), null,
+            () => _ = Likes.ToggleLikeAsync(id), playable, ThumbIcon.Create(down: false, like == LikeStatus.Like)));
+        menu.Items.Add(Item(like == LikeStatus.Dislike ? Loc.Get("Menu.RemoveDislike") : Loc.Get("Menu.Dislike"), null,
+            () => Dislike(id), playable, ThumbIcon.Create(down: true, like == LikeStatus.Dislike)));
 
         var pages = new List<MenuFlyoutItemBase>();
         if (track.Album is { BrowseId: { } albumId } album && ShellPage.CanOpenPage(albumId))
@@ -322,10 +323,12 @@ public static class ContextMenus
         foreach (var item in items) menu.Items.Add(item);
     }
 
-    private static MenuFlyoutItem Item(string text, string? glyph, Action action, bool enabled = true)
+    private static MenuFlyoutItem Item(string text, string? glyph, Action action, bool enabled = true,
+        IconElement? icon = null)
     {
         var item = new MenuFlyoutItem { Text = text, IsEnabled = enabled };
-        if (glyph is not null) item.Icon = new FontIcon { Glyph = glyph };
+        if (icon is not null) item.Icon = icon;
+        else if (glyph is not null) item.Icon = new FontIcon { Glyph = glyph };
         item.Click += (_, _) => action();
         return item;
     }

@@ -47,7 +47,7 @@ public sealed partial class ShellPage : Page
         InitializeComponent();
         Current = this;
         // A third of large windows, so that lyrics get room; the queue in it stays readable
-        NowPlaying.SizeChanged += (_, e) => NowPanelColumn.Width = new GridLength(Math.Clamp(Math.Round(e.NewSize.Width * 0.34), 420, 680));
+        NowPlaying.SizeChanged += (_, e) => NowPanelColumn.Width = new GridLength(Math.Clamp(Math.Round(e.NewSize.Width * Designs.Get<double>("YtmNowPanelShare")), 420, 680));
         _errorTimer = DispatcherQueue.CreateTimer();
         _errorTimer.Tick += (_, _) => { ErrorBar.IsOpen = false; _errorTimer.Stop(); };
 
@@ -248,6 +248,7 @@ public sealed partial class ShellPage : Page
         AlignSearch(); // the frame has its first size before Loaded, so no SizeChanged follows
         _playback.Error += OnPlaybackError;
         _playback.PropertyChanged += OnPlaybackChanged;
+        FollowCover();
         _likes.Failed += OnLikeFailed;
         _updates.UpdateReady += OnUpdateReady;
         if (_updates.ReadyVersion is { } ready) ShowUpdate(ready);
@@ -365,11 +366,11 @@ public sealed partial class ShellPage : Page
     /// <summary>
     /// The menu button folds the side bar into the narrow strip and back. In wide windows the choice is kept in the
     /// settings; narrow windows always start with the strip and the button opens the full bar only for now.
-    /// The player page covers the side bar: there the button shows it on top instead and changes nothing else.
+    /// If the player page covers the side bar, the button shows it on top instead and changes nothing else.
     /// </summary>
     private void Menu_Click(object sender, RoutedEventArgs e)
     {
-        if (IsNowPlayingOpen)
+        if (IsNowPlayingOpen && Grid.GetColumn(NowPlaying) == 0)
         {
             if (_drawerOpen) CloseDrawer();
             else OpenDrawer();
@@ -394,6 +395,7 @@ public sealed partial class ShellPage : Page
         SideColumn.Width = new GridLength(mini ? 72 : 240);
         if (_drawerShown) mini = false; // over the player page it always shows in full
         PlaylistHead.Visibility = PlaylistList.Visibility = mini ? Visibility.Collapsed : Visibility.Visible;
+        PlaylistPane.Opacity = mini ? 0 : 1;
         MainNav.Padding = new Thickness(mini ? 4 : 8);
         foreach (var button in NavButtons)
         {
@@ -642,9 +644,12 @@ public sealed partial class ShellPage : Page
     private void OnPlaybackChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(PlaybackService.Current)) return;
+        FollowCover();
         if (_playback.Current is null) CloseNowPlaying();
         else if (IsNowPlayingOpen) UpdateNowCover();
     }
+
+    private void FollowCover() => _ = Designs.FollowCoverAsync(Thumbnails.Best(_playback.Current?.Thumbnails, 60));
 
     // Das Cover im LCD ist klein (120 px); hier eine eigene, große Fassung
     private void UpdateNowCover() =>
@@ -1206,7 +1211,12 @@ public sealed partial class ShellPage : Page
                 _ => null,
             };
         foreach (var button in NavButtons)
-            button.Background = Ui.AppBrush(tag is not null && tag.Equals(button.Tag) ? "YtmFill10Brush" : "TransparentBrush");
+        {
+            var selected = tag is not null && tag.Equals(button.Tag);
+            button.Background = Ui.AppBrush(selected ? "YtmContainerBrush" : "TransparentBrush");
+            button.Foreground = Ui.AppBrush(selected ? "YtmOnContainerBrush" : "YtmTextBrush");
+            button.CornerRadius = Designs.Get<CornerRadius>(selected ? "YtmNavSelectedRadius" : "YtmNavRadius");
+        }
         // The clock to the history belongs to the library pages, as on the web
         var history = page == typeof(LibraryPage) || CurrentParameter is TrackListArgs { BrowseId: YouTubeMusicApi.LibraryTitlesBrowseId }
             ? Visibility.Visible : Visibility.Collapsed;

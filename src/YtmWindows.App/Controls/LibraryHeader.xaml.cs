@@ -43,6 +43,7 @@ public sealed partial class LibraryHeader : UserControl
             var selected = Section is not null && Section.Equals(chip.Tag);
             chip.Background = Ui.ChipBackground(selected);
             chip.Foreground = Ui.ChipForeground(selected);
+            Connected.SetIsSelected(chip, selected);
         }
     }
 

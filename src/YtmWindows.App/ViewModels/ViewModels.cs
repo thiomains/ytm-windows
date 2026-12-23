@@ -65,7 +65,7 @@ public sealed class LibraryItemViewModel(LibraryItem item) : TileViewModel
 /// <summary>Eintrag eines Regals (<see cref="ShelfItem"/>): als Kachel oder als Zeile darstellbar.</summary>
 public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
 {
-    private ImageSource? _cover, _smallCover;
+    private ImageSource? _cover, _smallCover, _largeCover;
     public ShelfItem Item { get; } = item;
 
     /// <summary>In der Kurzwahl angepinnt (3B.6); ändert sich über das Menü.</summary>
@@ -165,6 +165,7 @@ public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
 
     private IReadOnlyList<Thumbnail>? Thumbs => Song?.Thumbnails ?? Tile?.Thumbnails;
     public override ImageSource? Cover => _cover ??= Ui.Image(Thumbnails.Best(Thumbs, 360), 180);
+    public ImageSource? LargeCover => _largeCover ??= Ui.Image(Thumbnails.Best(Thumbs, 544), 440);
     public ImageSource? SmallCover => _smallCover ??= Ui.Image(Thumbnails.Best(Thumbs, 120), 48);
 }
 

@@ -3,40 +3,42 @@
     x:Class="YtmWindows.App.Controls.PlayerBar"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:YtmWindows.App.Controls"
     xmlns:h="using:YtmWindows.App.Helpers">
 
-    <!-- Player bar at the bottom as on music.youtube.com: controls left, song in the middle, options right -->
-    <!-- The fill is a border of its own: a corner radius on the grid would cut off the progress line on its edge -->
-    <Grid Height="{StaticResource YtmPlayerBarHeight}" Padding="8,0,16,0" ColumnSpacing="16">
+    <!-- Player bar: controls left, song in the middle, options right. Sizes and fills are styles, so that a design can make
+         one bar of it or three areas; the progress line lies on the top edge or in the song area (YtmSeekInSong). -->
+    <Grid x:Name="Root" Style="{StaticResource PlayerBarStyle}" SizeChanged="Root_SizeChanged">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <Border Grid.ColumnSpan="3" Margin="-8,0,-16,0" Background="{StaticResource YtmPlayerBarBrush}"
-                CornerRadius="{StaticResource YtmPlayerBarRadius}" />
+        <!-- The fill is a border of its own: a corner radius on the grid would cut off the progress line on its edge -->
+        <Border Grid.ColumnSpan="3" Style="{StaticResource PlayerBarFillStyle}" />
+
+        <!-- Pane behind the options, below the volume box -->
+        <Border Grid.Column="2" Style="{StaticResource PlayerOptionsPaneStyle}" />
 
         <!-- Controls and time -->
-        <StackPanel x:Name="Transport" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+        <StackPanel x:Name="Transport" Style="{StaticResource PlayerTransportStyle}" h:Connected.Outer="36">
             <Button x:Uid="PreviousTip" Style="{StaticResource PlayerSkipButtonStyle}"
                     Click="Previous_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="&#xF8AC;" FontSize="18" />
             </Button>
             <Grid>
-                <ProgressRing Width="52" Height="52" IsActive="{x:Bind Player.IsBusy, Mode=OneWay}"
-                              Foreground="{StaticResource YtmTextSecondaryBrush}" />
                 <Button x:Uid="PlayPauseTip" Style="{StaticResource PlayerPlayButtonStyle}"
                         Click="PlayPause_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                     <FontIcon Glyph="{x:Bind h:Ui.PlayGlyph(Player.IsPlaying), Mode=OneWay}" FontSize="28" />
                 </Button>
+                <ProgressRing Style="{StaticResource PlayerBusyRingStyle}" IsActive="{x:Bind Player.IsBusy, Mode=OneWay}" IsHitTestVisible="False" />
             </Grid>
             <Button x:Uid="NextTip" Style="{StaticResource PlayerSkipButtonStyle}"
                     Click="Next_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="&#xF8AD;" FontSize="18" />
             </Button>
-            <TextBlock VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12"
-                       Foreground="{StaticResource YtmTextSecondaryBrush}">
+            <TextBlock Style="{StaticResource PlayerTimeStyle}">
                 <Run Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" />
                 <Run Text="/" />
                 <Run Text="{x:Bind h:Ui.Time(Player.DurationSeconds), Mode=OneWay}" />
@@ -44,7 +46,7 @@
         </StackPanel>
 
         <!-- Song: cover opens the player page, then title, names and rating -->
-        <Grid x:Name="SongPanel" Grid.Column="1" MaxWidth="720" HorizontalAlignment="Center" ColumnSpacing="16">
+        <Grid x:Name="SongPanel" Grid.Column="1" Style="{StaticResource PlayerSongStyle}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -52,27 +54,39 @@
             </Grid.ColumnDefinitions>
             <Button x:Uid="NowPlaying" Style="{StaticResource YtmButtonStyle}" Padding="0" MinHeight="0" CornerRadius="{StaticResource YtmPlayerCoverRadius}"
                     VerticalAlignment="Center" Click="Cover_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
-                <Grid Width="40" Height="40" CornerRadius="{StaticResource YtmPlayerCoverRadius}" Background="{StaticResource YtmFill10Brush}">
+                <Grid Style="{StaticResource PlayerCoverStyle}">
                     <FontIcon Glyph="&#xEC4F;" FontSize="16" Foreground="{StaticResource YtmTextTertiaryBrush}" />
                     <Image h:Fade.Image="True" Source="{x:Bind Player.Cover, Mode=OneWay}" Stretch="UniformToFill" />
                 </Grid>
             </Button>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="{x:Bind Player.Current.Title, Mode=OneWay}" FontSize="16" FontWeight="Medium"
-                           TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <TextBlock Text="{x:Bind Player.Current.Title, Mode=OneWay}" Style="{StaticResource PlayerTitleStyle}" />
                 <TextBlock h:NameLinks.Track="{x:Bind Player.Current, Mode=OneWay}" FontSize="14"
                            Foreground="{StaticResource YtmTextSecondaryBrush}" />
+                <!-- Progress line below the names, with the times on both sides -->
+                <Grid Style="{StaticResource PlayerSeekRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TimeStart" Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" FontSize="12" FontWeight="Medium"
+                               Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{StaticResource YtmTextSecondaryBrush}" />
+                    <Grid x:Name="SeekHost" Grid.Column="1" />
+                    <TextBlock x:Name="TimeEnd" Grid.Column="2" Text="{x:Bind h:Ui.Time(Player.DurationSeconds), Mode=OneWay}" FontSize="12" FontWeight="Medium"
+                               Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource YtmTextSecondaryBrush}" />
+                </Grid>
             </StackPanel>
             <!-- Rating next to the title: thumbs up left, thumbs down right -->
-            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4"
+            <StackPanel x:Name="Rating" Grid.Column="2" Style="{StaticResource PlayerRatingStyle}" h:Connected.Outer="36"
                         Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}">
-                <Button x:Uid="LikeButton" Style="{StaticResource IconButtonStyle}" Click="Like_Click">
-                    <FontIcon x:Name="LikeIcon" Glyph="&#xE8E1;" FontSize="18" />
+                <Button x:Name="LikeButton" x:Uid="LikeButton" Style="{StaticResource PlayerThumbButtonStyle}" Click="Like_Click">
+                    <c:ThumbIcon x:Name="LikeIcon" FontSize="{StaticResource YtmPlayerThumbSize}" OnFill="True" />
                 </Button>
-                <Button x:Uid="Dislike" Style="{StaticResource IconButtonStyle}" Click="Dislike_Click">
-                    <FontIcon x:Name="DislikeIcon" Glyph="&#xE8E0;" FontSize="18" />
+                <Button x:Name="DislikeButton" x:Uid="Dislike" Style="{StaticResource PlayerThumbButtonStyle}" Click="Dislike_Click">
+                    <c:ThumbIcon x:Name="DislikeIcon" Down="True" FontSize="{StaticResource YtmPlayerThumbSize}" OnFill="True" />
                 </Button>
-                <Button x:Uid="MoreActions" Style="{StaticResource IconButtonStyle}" Click="More_Click">
+                <Button x:Uid="MoreActions" Style="{StaticResource PlayerMoreButtonStyle}" Click="More_Click">
                     <FontIcon Glyph="&#xE712;" FontSize="18" />
                 </Button>
             </StackPanel>
@@ -84,9 +98,7 @@
              It lies in the bar itself and not next to the button: there it would stick out of the button row, and
              WinUI cuts that off whenever the row is rounded to other pixels, as on a screen with another scale.
              Right margin: the five buttons after the speaker with their gaps (5 * 42), less the 4 it reaches over. -->
-        <Border x:Name="VolumePanel" Grid.ColumnSpan="3" Canvas.ZIndex="1" Width="162" Height="48" Margin="0,0,206,0"
-                HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="{StaticResource YtmCardRadius}" Background="{StaticResource YtmRaisedBrush}"
-                BorderThickness="1" BorderBrush="{StaticResource YtmFill10Brush}" Opacity="0" IsHitTestVisible="False"
+        <Border x:Name="VolumePanel" Grid.ColumnSpan="3" Canvas.ZIndex="1" Style="{StaticResource PlayerVolumeStyle}" Opacity="0" IsHitTestVisible="False"
                 PointerEntered="Volume_PointerEntered" PointerExited="Volume_PointerExited"
                 PointerWheelChanged="Volume_PointerWheelChanged">
             <Slider x:Name="VolumeSlider" x:Uid="VolumeSlider" Width="96" Margin="13,0,0,0" Minimum="0" Maximum="100"
@@ -96,44 +108,44 @@
         </Border>
 
         <!-- Volume, repeat, shuffle, mini player, queue, player page -->
-        <StackPanel x:Name="Options" Grid.Column="2" Canvas.ZIndex="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
-            <Grid Width="40" Height="40" Background="Transparent"
+        <StackPanel x:Name="Options" Grid.Column="2" Canvas.ZIndex="2" Style="{StaticResource PlayerOptionsStyle}" h:Connected.Outer="30">
+            <Grid Background="Transparent"
                   PointerEntered="Volume_PointerEntered" PointerExited="Volume_PointerExited"
                   PointerWheelChanged="Volume_PointerWheelChanged">
-                <Button x:Uid="MuteTip" Style="{StaticResource IconButtonStyle}" Click="Mute_Click">
+                <Button x:Uid="MuteTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Mute_Click">
                     <FontIcon Glyph="{x:Bind h:Ui.VolumeGlyph(Player.Volume), Mode=OneWay}" FontSize="18" />
                 </Button>
             </Grid>
-            <Button x:Uid="RepeatTip" Style="{StaticResource IconButtonStyle}" Click="Repeat_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+            <Button x:Uid="RepeatTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Repeat_Click"
+                    Background="{x:Bind h:Ui.RepeatFill(Player.Repeat), Mode=OneWay}" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="{x:Bind h:Ui.RepeatGlyph(Player.Repeat), Mode=OneWay}" FontSize="18"
-                          Foreground="{x:Bind h:Ui.RepeatBrush(Player.Repeat), Mode=OneWay}" />
+                          Foreground="{x:Bind h:Ui.RepeatIcon(Player.Repeat), Mode=OneWay}" />
             </Button>
-            <Button x:Uid="ShuffleTip" Style="{StaticResource IconButtonStyle}" Click="Shuffle_Click"
-                    IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
-                <FontIcon Glyph="&#xE8B1;" FontSize="18" Foreground="{x:Bind h:Ui.ActiveBrush(Player.IsShuffle), Mode=OneWay}" />
+            <Button x:Uid="ShuffleTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Shuffle_Click"
+                    Background="{x:Bind h:Ui.ToggleFill(Player.IsShuffle), Mode=OneWay}" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+                <FontIcon Glyph="&#xE8B1;" FontSize="18" Foreground="{x:Bind h:Ui.ToggleIcon(Player.IsShuffle), Mode=OneWay}" />
             </Button>
-            <Button x:Uid="MiniPlayerTip" Style="{StaticResource IconButtonStyle}" Click="Mini_Click">
+            <Button x:Uid="MiniPlayerTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Mini_Click">
                 <!-- Picture in picture: a frame with a small filled window at the bottom right -->
                 <PathIcon Width="18" Height="14" Data="F0 M2.5,0 H15.5 A2.5,2.5 0 0 1 18,2.5 V11.5 A2.5,2.5 0 0 1 15.5,14 H2.5 A2.5,2.5 0 0 1 0,11.5 V2.5 A2.5,2.5 0 0 1 2.5,0 Z M2.5,1.4 A1.1,1.1 0 0 0 1.4,2.5 V11.5 A1.1,1.1 0 0 0 2.5,12.6 H15.5 A1.1,1.1 0 0 0 16.6,11.5 V2.5 A1.1,1.1 0 0 0 15.5,1.4 Z M9.4,6.6 H14.2 A0.6,0.6 0 0 1 14.8,7.2 V10.2 A0.6,0.6 0 0 1 14.2,10.8 H9.4 A0.6,0.6 0 0 1 8.8,10.2 V7.2 A0.6,0.6 0 0 1 9.4,6.6 Z" />
             </Button>
-            <Button x:Uid="Queue" Style="{StaticResource IconButtonStyle}" Click="Queue_Click">
+            <Button x:Name="QueueButton" x:Uid="Queue" Style="{StaticResource PlayerOptionButtonStyle}" Click="Queue_Click">
                 <FontIcon x:Name="QueueIcon" Glyph="&#xE8FD;" FontSize="18" />
             </Button>
-            <Button x:Name="ExpandButton" x:Uid="NowPlayingExpand" Style="{StaticResource IconButtonStyle}" Click="Cover_Click"
+            <Button x:Name="ExpandButton" x:Uid="NowPlayingExpand" Style="{StaticResource PlayerOptionButtonStyle}" Click="Cover_Click"
                     IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon x:Name="ExpandIcon" Glyph="&#xE70E;" FontSize="16" />
             </Button>
         </StackPanel>
 
         <!-- Progress line along the top edge; 16 high so it is easy to hit, the line itself sits on the edge -->
-        <Slider x:Name="SeekSlider" x:Uid="SeekSlider" Grid.ColumnSpan="3" Style="{StaticResource ProgressLineSliderStyle}"
+        <Slider x:Name="SeekSlider" x:Uid="SeekSlider" Grid.ColumnSpan="3" Style="{StaticResource PlayerSeekSliderStyle}"
                 Height="16" Margin="{StaticResource YtmProgressMargin}" VerticalAlignment="Top" Minimum="0" StepFrequency="1"
                 Maximum="{x:Bind Player.DurationSeconds, Mode=OneWay}" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
                 ValueChanged="Seek_ValueChanged" PointerMoved="Seek_PointerMoved" PointerExited="Seek_PointerExited" />
 
         <!-- Time under the pointer, above the line -->
-        <Canvas Grid.ColumnSpan="3" Margin="{StaticResource YtmProgressMargin}" VerticalAlignment="Top" IsHitTestVisible="False">
+        <Canvas x:Name="SeekTip" Grid.ColumnSpan="3" Margin="{StaticResource YtmProgressMargin}" VerticalAlignment="Top" IsHitTestVisible="False">
             <Border x:Name="HoverTime" Visibility="Collapsed" Canvas.Top="-27" Padding="8,4" CornerRadius="4"
                     Background="{StaticResource YtmToolTipBrush}">
                 <TextBlock x:Name="HoverTimeText" FontSize="12" />

@@ -83,6 +83,13 @@ public sealed partial class ShelfView : UserControl
             case ShelfLayout.ButtonRows:
                 SetRowLayout("FourRowPanel", (DataTemplateSelector)Application.Current.Resources["TileTemplateSelector"], null);
                 break;
+            case ShelfLayout.QuickPicks when Designs.Get<bool>("YtmHeroPicks"):
+                SetRowLayout("HeroRowPanel", null, (DataTemplate)Application.Current.Resources["TileHeroTemplate"]);
+                RowView.ItemContainerStyle = (Style)Resources["HeroItemStyle"];
+                RowView.Margin = new Thickness(6, 0, 6, 0);
+                // The panel fills the width instead of scrolling
+                ScrollViewer.SetHorizontalScrollBarVisibility(RowView, ScrollBarVisibility.Disabled);
+                break;
             case ShelfLayout.QuickPicks:
                 SetRowLayout("TwoRowPanel", null, (DataTemplate)Application.Current.Resources["TileCompactTemplate"]);
                 break;
@@ -140,6 +147,25 @@ public sealed partial class ShelfView : UserControl
         RowView.ItemTemplateSelector = selector;
         RowView.ItemTemplate = template;
         RowView.ClearValue(ItemsControl.ItemContainerStyleProperty);
+        RowView.ClearValue(MarginProperty);
+        ScrollViewer.SetHorizontalScrollBarVisibility(RowView, ScrollBarVisibility.Hidden);
+        _hero = null;
+    }
+
+    private HeroPanel? _hero;
+
+    /// <summary>The row of quick picks, once the list has made its panel.</summary>
+    private HeroPanel? Hero
+    {
+        get
+        {
+            if (_hero is null && RowView.ItemsPanelRoot is HeroPanel panel)
+            {
+                _hero = panel;
+                panel.Changed += UpdateArrows;
+            }
+            return _hero;
+        }
     }
 
     private void RowView_Loaded(object sender, RoutedEventArgs e)
@@ -154,6 +180,12 @@ public sealed partial class ShelfView : UserControl
 
     private void UpdateArrows()
     {
+        if (Hero is { } hero)
+        {
+            PrevButton.IsEnabled = hero.CanGoBack;
+            NextButton.IsEnabled = hero.CanGoOn;
+            return;
+        }
         var s = _rowScroller;
         PrevButton.IsEnabled = s is not null && s.HorizontalOffset > 1;
         NextButton.IsEnabled = s is not null && s.HorizontalOffset < s.ScrollableWidth - 1;
@@ -165,6 +197,11 @@ public sealed partial class ShelfView : UserControl
     /// <summary>Blättert um knapp eine Fensterbreite, damit die letzte Kachel als Anschluss sichtbar bleibt.</summary>
     private void Page(int direction)
     {
+        if (Hero is { } hero)
+        {
+            hero.Move(direction);
+            return;
+        }
         if (_rowScroller is not { } s) return;
         var target = Math.Clamp(s.HorizontalOffset + direction * s.ViewportWidth * 0.9, 0, s.ScrollableWidth);
         s.ChangeView(target, null, null);

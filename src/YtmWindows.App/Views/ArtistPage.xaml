@@ -82,6 +82,7 @@
                             <DataTemplate x:DataType="vm:TrackItemViewModel">
                                 <!-- Table as on the web: title, artist, album; thumbs and ⋮ on hover, then the length -->
                                 <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="12" Height="64" Padding="6,0,8,0" Opacity="{x:Bind RowOpacity}" Background="Transparent"
+                  h:PlayingRow.IsPlaying="{x:Bind IsPlaying, Mode=OneWay}"
                                       PointerEntered="Row_PointerEntered" PointerExited="Row_PointerExited"
                                       PointerCanceled="Row_PointerExited">
                                     <Grid.ColumnDefinitions>
@@ -117,11 +118,11 @@
                                         <Button x:Uid="LikeButton" Style="{StaticResource RowIconButtonStyle}"
                                                 Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}"
                                                 IsEnabled="{x:Bind Track.IsAvailable}" Click="Like_Click">
-                                            <FontIcon Glyph="{x:Bind h:Ui.LikeGlyph(IsLiked), Mode=OneWay}" Foreground="{x:Bind h:Ui.ActiveBrush(IsLiked), Mode=OneWay}" />
+                                            <c:ThumbIcon IsOn="{x:Bind IsLiked, Mode=OneWay}" />
                                         </Button>
                                         <Button x:Uid="Dislike" Style="{StaticResource RowIconButtonStyle}"
                                                 Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}" Click="Dislike_Click">
-                                            <FontIcon Glyph="{x:Bind h:Ui.DislikeGlyph(IsDisliked), Mode=OneWay}" Foreground="{x:Bind h:Ui.ActiveBrush(IsDisliked), Mode=OneWay}" />
+                                            <c:ThumbIcon Down="True" IsOn="{x:Bind IsDisliked, Mode=OneWay}" />
                                         </Button>
                                         <Button x:Uid="MoreActions" Style="{StaticResource RowIconButtonStyle}"
                                                 Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}" Click="More_Click">

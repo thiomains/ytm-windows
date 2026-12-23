@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using YtmWindows.Core;
 using YtmWindows.Core.InnerTube;
+using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
 using YtmWindows.Core.Streams;
 
@@ -35,6 +36,7 @@ public static class Ui
     /// </summary>
     public static void UpperCaseTabs(Panel tabs)
     {
+        if (!Designs.Get<bool>("YtmUpperCaseTabs")) return;
         foreach (var tab in tabs.Children.OfType<RadioButton>())
         {
             if (tab.Content is not string text) continue;
@@ -99,9 +101,24 @@ public static class Ui
         _ => "\uE995",
     };
 
-    /// <summary>Icons that can be on (shuffle, repeat, like, queue): white when on, grey when off.</summary>
+    /// <summary>Icons that can be on (like, dislike in rows), grey when off.</summary>
     public static Brush ActiveBrush(bool active) =>
-        (Brush)Application.Current.Resources[active ? "YtmTextBrush" : "YtmTextSecondaryBrush"];
+        AppBrush(active ? "ActiveIconBrush" : "YtmTextSecondaryBrush");
+
+    /// <summary>Fill of a player bar button that can be on (repeat, shuffle, queue).</summary>
+    public static Brush ToggleFill(bool on) => AppBrush(on ? "ToggleOnBrush" : "ToggleOffBrush");
+    /// <summary>Fill of the thumbs in the player bar.</summary>
+    public static Brush ThumbFill(bool on) => AppBrush(on ? "ToggleOnBrush" : "ThumbOffBrush");
+    /// <summary>Icon on <see cref="ToggleFill"/> or <see cref="ThumbFill"/>.</summary>
+    public static Brush ToggleIcon(bool on) => AppBrush(on ? "ToggleOnIconBrush" : "ToggleOffIconBrush");
+
+    /// <summary>Row of the queue; the playing one is marked.</summary>
+    public static Brush QueueRowFill(bool current) => AppBrush(current ? "QueueCurrentRowBrush" : "QueueRowBrush");
+    public static CornerRadius QueueRowRadius(bool current) =>
+        Designs.Get<CornerRadius>(current ? "YtmCurrentRowRadius" : "YtmRowRadius");
+
+    /// <summary>Cover of a playlist in the side bar.</summary>
+    public static ImageSource? PlaylistCover(IReadOnlyList<Thumbnail>? thumbnails) => Image(Thumbnails.Best(thumbnails, 120), 48);
 
     // The filled thumbs only exist in Segoe Fluent Icons (Windows 11); Windows 10 keeps the outline in white
     private static readonly bool HasFilledThumbs = Environment.OSVersion.Version.Build >= 22000;
@@ -112,7 +129,8 @@ public static class Ui
     /// <summary>Thumbs down: filled when disliked, outline otherwise.</summary>
     public static string DislikeGlyph(bool active) => active && HasFilledThumbs ? "\uF3C0" : "\uE8E0";
 
-    public static Brush RepeatBrush(RepeatMode mode) => ActiveBrush(mode != RepeatMode.Off);
+    public static Brush RepeatIcon(RepeatMode mode) => ToggleIcon(mode != RepeatMode.Off);
+    public static Brush RepeatFill(RepeatMode mode) => ToggleFill(mode != RepeatMode.Off);
 
     public static ImageSource? Image(string? url, int decodeSize)
     {

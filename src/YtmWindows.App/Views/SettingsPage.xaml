@@ -21,9 +21,9 @@
             <Setter Property="Margin" Value="0,0,0,2" />
         </Style>
         <Style TargetType="Button" BasedOn="{StaticResource PillButtonStyle}" />
-        <SolidColorBrush x:Key="ComboBoxBackground" Color="{StaticResource YtmFill10Color}" />
-        <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{StaticResource YtmFill15Color}" />
-        <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="{StaticResource YtmFill20Color}" />
+        <StaticResource x:Key="ComboBoxBackground" ResourceKey="YtmFill10Brush" />
+        <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="YtmFill15Brush" />
+        <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="YtmFill20Brush" />
         <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
         <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
         <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />

@@ -37,8 +37,8 @@
   <data name="DataFolder.Text" xml:space="preserve"><value>Datenordner</value></data>
   <data name="DeletePlaylist.AutomationProperties.Name" xml:space="preserve"><value>Playlist löschen</value></data>
   <data name="DeletePlaylist.ToolTipService.ToolTip" xml:space="preserve"><value>Playlist löschen</value></data>
-  <data name="Design_Islands" xml:space="preserve"><value>Inseln (Vorschau)</value></data>
-  <data name="Design_IslandsHint" xml:space="preserve"><value>Runde Flächen mit Abstand dazwischen. Noch in Arbeit. Gilt sofort.</value></data>
+  <data name="Design_Islands" xml:space="preserve"><value>Inseln</value></data>
+  <data name="Design_IslandsHint" xml:space="preserve"><value>Runde Flächen in den Farben des laufenden Covers. Gilt sofort.</value></data>
   <data name="Design.Text" xml:space="preserve"><value>Design</value></data>
   <data name="Design_YouTube" xml:space="preserve"><value>YouTube Music</value></data>
   <data name="Design_YouTubeHint" xml:space="preserve"><value>Nah an music.youtube.com. Gilt sofort.</value></data>
@@ -98,6 +98,8 @@
   <data name="Error.Unexpected" xml:space="preserve"><value>Unerwarteter Fehler: {0}</value></data>
   <data name="Error.UnsubscribeFailed" xml:space="preserve"><value>Das Abo konnte nicht beendet werden. {0}</value></data>
   <data name="Explore.Content" xml:space="preserve"><value>Entdecken</value></data>
+  <data name="HeadSaveLabel.Text" xml:space="preserve"><value>Merken</value></data>
+  <data name="HeadShuffleLabel.Text" xml:space="preserve"><value>Zufall</value></data>
   <data name="History.Text" xml:space="preserve"><value>Verlauf</value></data>
   <data name="HistoryEmpty.Text" xml:space="preserve"><value>Dein Verlauf ist leer.</value></data>
   <data name="HistoryTip.AutomationProperties.Name" xml:space="preserve"><value>Verlauf</value></data>
@@ -123,6 +125,7 @@
   <data name="LoadingMore.ToolTipService.ToolTip" xml:space="preserve"><value>Weitere Titel werden geladen</value></data>
   <data name="Lyrics_Instrumental" xml:space="preserve"><value>Instrumental</value></data>
   <data name="LyricsScroller.AutomationProperties.Name" xml:space="preserve"><value>Songtext</value></data>
+  <data name="NewPlaylistTip.AutomationProperties.Name" xml:space="preserve"><value>Neue Playlist</value></data>
   <data name="PageLoading" xml:space="preserve"><value>Wird geladen</value></data>
   <data name="Login.BrowserFailed" xml:space="preserve"><value>Der Anmeldebrowser (WebView2) konnte nicht gestartet werden. Du kannst die Cookies auch unter „Erweitert“ einfügen.</value></data>
   <data name="Login.Checking" xml:space="preserve"><value>Konto wird geprüft …</value></data>
@@ -183,6 +186,7 @@
   <data name="Playback.Text" xml:space="preserve"><value>Wiedergabe</value></data>
   <data name="LibraryTab.Content" xml:space="preserve"><value>Mediathek</value></data>
   <data name="Queue_LyricsFromLrcLib" xml:space="preserve"><value>Quelle: LRCLIB</value></data>
+  <data name="SidePlaylists.Text" xml:space="preserve"><value>Playlists</value></data>
   <data name="SyncedLyricsHint.Text" xml:space="preserve"><value>Sucht Songtexte mit Zeitstempeln bei LRCLIB, einer freien Datenbank. Dorthin gehen Künstler, Titel und Länge des Songs, sobald du den Tab „Songtext“ öffnest. Aus: nur der Text von YouTube Music.</value></data>
   <data name="SyncedLyricsSetting.Header" xml:space="preserve"><value>Mitlaufende Songtexte</value></data>
   <data name="SyncedLyricsSetting.OffContent" xml:space="preserve"><value>Aus</value></data>

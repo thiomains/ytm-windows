@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - On the home page the colour at the top slowly changes to match the cover under the mouse pointer.
-- *Settings > Appearance > Design* switches between the YouTube Music look (default) and a preview of a second design
-  with rounded areas. The change applies right away.
+- *Settings > Appearance > Design* switches between the YouTube Music look (default) and *Islands*, a design with rounded
+  areas and large buttons that takes its colours from the cover of the playing song. The change applies right away.
 
 ## [0.3.3] - 2026-12-22
 

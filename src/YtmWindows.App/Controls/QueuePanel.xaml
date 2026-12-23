@@ -41,8 +41,8 @@
         <c:LyricsView x:Name="Lyrics" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed" />
 
         <!-- Tabs as on the web player page: upper case, white line under the selected one, thin line under all -->
-        <Grid Margin="16,4,16,8">
-            <Grid x:Name="Tabs" BorderThickness="0,0,0,1" BorderBrush="{StaticResource YtmFill10Brush}">
+        <Grid Margin="{StaticResource YtmTabsMargin}">
+            <Grid x:Name="Tabs" Style="{StaticResource TabBarStyle}" h:Connected.Outer="24">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.35*" /> <!-- the longest label, cut off in German otherwise -->
                     <ColumnDefinition Width="*" />
@@ -86,12 +86,12 @@
             <ItemsControl x:Name="Chips" Margin="20,0,20,10">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource YtmChipSpacing}" h:Connected.Outer="20" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="m:QueueChip">
-                        <Button Style="{StaticResource ChipButtonStyle}" Content="{x:Bind Title}" Click="Chip_Click"
+                        <Button Style="{StaticResource ChipButtonStyle}" Content="{x:Bind Title}" Click="Chip_Click" h:Connected.IsSelected="{x:Bind IsSelected}"
                                 Background="{x:Bind h:Ui.ChipBackground(IsSelected)}"
                                 Foreground="{x:Bind h:Ui.ChipForeground(IsSelected)}" />
                     </DataTemplate>
@@ -106,7 +106,7 @@
                   DragItemsStarting="List_DragItemsStarting" DragItemsCompleted="List_DragItemsCompleted"
                   ItemClick="List_ItemClick" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
             <ListView.ItemContainerStyle>
-                <Style TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource QueueRowStyle}">
                     <Setter Property="Padding" Value="0" />
                     <Setter Property="MinWidth" Value="0" />
                     <Setter Property="MinHeight" Value="56" />
@@ -118,7 +118,7 @@
                     <c:QueueTemplateSelector.Row>
                 <DataTemplate x:DataType="vm:QueueRowViewModel">
                     <!-- The playing row has the light fill (6D.6) -->
-                    <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="10" Padding="8,0" CornerRadius="{StaticResource YtmRowRadius}" Background="{x:Bind h:Ui.HoverFill(IsCurrent), Mode=OneWay}"
+                    <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="10" Padding="8,0" CornerRadius="{x:Bind h:Ui.QueueRowRadius(IsCurrent), Mode=OneWay}" Background="{x:Bind h:Ui.QueueRowFill(IsCurrent), Mode=OneWay}"
                           PointerEntered="Row_PointerEntered"
                           PointerExited="Row_PointerExited" PointerCanceled="Row_PointerExited">
                         <Grid.BackgroundTransition>

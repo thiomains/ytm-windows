@@ -5,7 +5,10 @@
     <!-- The look of music.youtube.com, measured there (see docs/architecture.md "Look"). Default design.
          Every design file has the same keys; DesignFilesTests checks it. -->
 
-    <!-- Palette -->
+    <!-- Palette. With YtmColorsFromCover the colours below only last until a song plays (Helpers/LivePalette); the same
+         value must then always mean the same role. -->
+    <x:Boolean x:Key="YtmColorsFromCover">False</x:Boolean>
+    <Color x:Key="YtmFrameColor">#FF030303</Color>
     <Color x:Key="YtmBackgroundColor">#FF030303</Color>
     <Color x:Key="YtmSurfaceColor">#FF212121</Color>
     <Color x:Key="YtmRaisedColor">#FF303030</Color>
@@ -19,6 +22,10 @@
     <Color x:Key="YtmTextSecondaryColor">#B3FFFFFF</Color>
     <Color x:Key="YtmTextTertiaryColor">#FF909090</Color>
     <Color x:Key="YtmTextDisabledColor">#FF717171</Color>
+
+    <!-- Selected and playing entries -->
+    <Color x:Key="YtmContainerColor">#1AFFFFFF</Color>
+    <Color x:Key="YtmOnContainerColor">#FFFFFFFF</Color>
 
     <!-- Primary buttons and selected chips -->
     <Color x:Key="YtmPrimaryColor">#FFF1F1F1</Color>
@@ -51,6 +58,9 @@
     <CornerRadius x:Key="YtmBigPlayRadius">28</CornerRadius>
     <CornerRadius x:Key="YtmPlayRadius">26</CornerRadius>
     <CornerRadius x:Key="YtmNavRadius">8</CornerRadius>
+    <CornerRadius x:Key="YtmNavSelectedRadius">8</CornerRadius>
+    <CornerRadius x:Key="YtmCurrentRowRadius">4</CornerRadius>
+    <CornerRadius x:Key="YtmSideItemRadius">4</CornerRadius>
     <CornerRadius x:Key="YtmChipRadius">8</CornerRadius>
     <CornerRadius x:Key="YtmFieldRadius">8</CornerRadius>
     <CornerRadius x:Key="YtmSuggestionsRadius">0,0,8,8</CornerRadius>
@@ -63,7 +73,7 @@
 
     <!-- Frame: the window behind everything, side bar, page, queue and player bar. Brushes, so that a design may also
          use other kinds than plain colours -->
-    <SolidColorBrush x:Key="YtmFrameBrush" Color="{StaticResource YtmBackgroundColor}" />
+    <SolidColorBrush x:Key="YtmFrameBrush" Color="{StaticResource YtmFrameColor}" />
     <SolidColorBrush x:Key="YtmSideBarBrush" Color="Transparent" />
     <SolidColorBrush x:Key="YtmDrawerBrush" Color="{StaticResource YtmBackgroundColor}" />
     <SolidColorBrush x:Key="YtmPageBrush" Color="Transparent" />
@@ -79,6 +89,35 @@
     <CornerRadius x:Key="YtmPlayerBarRadius">0</CornerRadius>
     <x:Double x:Key="YtmPlayerBarHeight">72</x:Double>
     <Thickness x:Key="YtmProgressMargin">-8,-7,-16,0</Thickness>
+
+    <!-- Layout -->
+    <!-- Buttons that belong together form one long button (Helpers/Connected) -->
+    <x:Boolean x:Key="YtmConnectedButtons">False</x:Boolean>
+    <!-- The playing song fills its row (Helpers/PlayingRow) -->
+    <x:Boolean x:Key="YtmFillPlayingRow">False</x:Boolean>
+    <!-- Tab labels in capitals -->
+    <x:Boolean x:Key="YtmUpperCaseTabs">True</x:Boolean>
+    <!-- Progress line below the song instead of on the edge of the player bar -->
+    <x:Boolean x:Key="YtmSeekInSong">False</x:Boolean>
+    <!-- Quick picks as one row of covers of different widths -->
+    <x:Boolean x:Key="YtmHeroPicks">False</x:Boolean>
+    <!-- Album head as a coloured band above the songs instead of a column beside them -->
+    <x:Boolean x:Key="YtmHeadBand">False</x:Boolean>
+    <x:Double x:Key="YtmChipSpacing">8</x:Double>
+    <x:Double x:Key="YtmLibraryChipSpacing">12</x:Double>
+    <x:Double x:Key="YtmArrowSpacing">12</x:Double>
+    <x:Double x:Key="YtmFieldHeight">40</x:Double>
+    <x:Double x:Key="YtmPlayerThumbSize">18</x:Double>
+    <!-- Width below which the buttons of the player bar get smaller, 0 for never -->
+    <x:Double x:Key="YtmPlayerNarrowBelow">0</x:Double>
+    <!-- Share of the player page for queue and lyrics -->
+    <x:Double x:Key="YtmNowPanelShare">0.34</x:Double>
+    <Thickness x:Key="YtmRowPadding">0</Thickness>
+    <Thickness x:Key="YtmTabsMargin">16,4,16,8</Thickness>
+    <Thickness x:Key="YtmNowCoverMargin">48,40,48,40</Thickness>
+    <Thickness x:Key="YtmMiniButtonsMargin">-8,0,0,-2</Thickness>
+    <!-- Thumbs up as a 24 × 24 path; - for the symbols of Windows -->
+    <x:String x:Key="YtmThumbData">-</x:String>
 
     <!-- Fonts (Assets/Fonts, SIL OFL 1.1): Roboto for text as on music.youtube.com; Outfit for headings, a free
          font close to the heavy, round headings there (their own font is not free) -->
