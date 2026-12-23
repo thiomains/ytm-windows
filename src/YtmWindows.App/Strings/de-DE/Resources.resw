@@ -107,6 +107,7 @@
   <data name="Home.Text" xml:space="preserve"><value>Startseite</value></data>
   <data name="Info.AddedSongsTo" xml:space="preserve"><value>{0} Titel zu „{1}“ hinzugefügt.</value></data>
   <data name="Info.AddedTo" xml:space="preserve"><value>Zu „{0}“ hinzugefügt.</value></data>
+  <data name="Info.Pinned" xml:space="preserve"><value>An Kurzwahl angepinnt.</value></data>
   <data name="Info.PlaylistCreated" xml:space="preserve"><value>Playlist „{0}“ erstellt.</value></data>
   <data name="Info.PlaylistCreatedWithSongs" xml:space="preserve"><value>Playlist „{0}“ mit {1} Titeln erstellt.</value></data>
   <data name="Info.PlaylistDeleted" xml:space="preserve"><value>Playlist „{0}“ gelöscht.</value></data>
@@ -114,6 +115,7 @@
   <data name="Info.RemovedFromHome" xml:space="preserve"><value>Von der Startseite entfernt.</value></data>
   <data name="Info.RemovedFromLibrary" xml:space="preserve"><value>Aus der Mediathek entfernt.</value></data>
   <data name="Info.SavedToLibrary" xml:space="preserve"><value>In der Mediathek gespeichert.</value></data>
+  <data name="Info.Unpinned" xml:space="preserve"><value>Aus Kurzwahl entfernt.</value></data>
   <data name="Language.Text" xml:space="preserve"><value>Sprache der Inhalte</value></data>
   <data name="LanguageComboBox.AutomationProperties.Name" xml:space="preserve"><value>Sprache der Inhalte</value></data>
   <data name="LanguageHint.Text" xml:space="preserve"><value>Sprache der Titel und Überschriften von YouTube Music. Gilt ab der nächsten geöffneten Seite.</value></data>
@@ -137,16 +139,24 @@
   <data name="Menu.AddToQueue" xml:space="preserve"><value>In die Wiedergabeliste</value></data>
   <data name="Menu.Dislike" xml:space="preserve"><value>Gefällt mir nicht</value></data>
   <data name="Menu.Like" xml:space="preserve"><value>Gefällt mir</value></data>
+  <data name="Menu.NotInterested" xml:space="preserve"><value>Kein Interesse</value></data>
   <data name="Menu.OpenAsList" xml:space="preserve"><value>Als Liste öffnen</value></data>
+  <data name="Menu.Pin" xml:space="preserve"><value>An Kurzwahl anpinnen</value></data>
+  <data name="Menu.Play" xml:space="preserve"><value>Abspielen</value></data>
   <data name="Menu.PlayNext" xml:space="preserve"><value>Als Nächstes abspielen</value></data>
   <data name="Menu.RemoveDislike" xml:space="preserve"><value>„Gefällt mir nicht“ entfernen</value></data>
+  <data name="Menu.RemoveFromHistory" xml:space="preserve"><value>Aus Verlauf entfernen</value></data>
   <data name="Menu.RemoveFromLibrary" xml:space="preserve"><value>Aus Mediathek entfernen</value></data>
   <data name="Menu.RemoveFromPlaylist" xml:space="preserve"><value>Aus Playlist entfernen</value></data>
   <data name="Menu.RemoveFromQueue" xml:space="preserve"><value>Aus der Warteschlange entfernen</value></data>
   <data name="Menu.RemoveLike" xml:space="preserve"><value>„Gefällt mir“ entfernen</value></data>
   <data name="Menu.SaveToLibrary" xml:space="preserve"><value>In Mediathek speichern</value></data>
+  <data name="Menu.ShowAlbum" xml:space="preserve"><value>Album anzeigen</value></data>
   <data name="Menu.ShowArtist" xml:space="preserve"><value>Künstlerseite anzeigen</value></data>
   <data name="Menu.Shuffle" xml:space="preserve"><value>Zufällig</value></data>
+  <data name="Menu.ShuffleMix" xml:space="preserve"><value>Zufallsmix</value></data>
+  <data name="Menu.StartMix" xml:space="preserve"><value>Mix starten</value></data>
+  <data name="Menu.Unpin" xml:space="preserve"><value>Aus Kurzwahl entfernen</value></data>
   <data name="MiniPlayer.Text" xml:space="preserve"><value>Miniplayer</value></data>
   <data name="MiniPlayerOnTop.Header" xml:space="preserve"><value>Miniplayer über anderen Fenstern</value></data>
   <data name="MiniPlayerOnTop.OffContent" xml:space="preserve"><value>Aus</value></data>

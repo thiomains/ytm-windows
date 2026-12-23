@@ -89,7 +89,7 @@ public static class ContextMenus
         var like = Likes.Get(id);
         var menu = new MenuFlyout();
 
-        menu.Items.Add(Item("Mix starten", "\uE93E", () => Playback.PlayWithMix(track), playable));
+        menu.Items.Add(Item(Loc.Get("Menu.StartMix"), "\uE93E", () => Playback.PlayWithMix(track), playable));
         menu.Items.Add(Item(Loc.Get("Menu.PlayNext"), "\uE893", () => Playback.PlayNext(new[] { track }), playable));
         menu.Items.Add(Item(Loc.Get("Menu.AddToQueue"), "\uE710", () => Playback.AddToQueue(new[] { track }), playable));
         menu.Items.Add(Item(Loc.Get("Menu.AddToPlaylist"), "\uECC8", () => _ = ShellPage.Current?.AddToPlaylistAsync(new[] { track }), playable));
@@ -101,7 +101,7 @@ public static class ContextMenus
 
         var pages = new List<MenuFlyoutItemBase>();
         if (track.Album is { BrowseId: { } albumId } album && ShellPage.CanOpenPage(albumId))
-            pages.Add(Item("Album anzeigen", "\uE93C", () => ShellPage.Current?.OpenName(albumId, album.Name)));
+            pages.Add(Item(Loc.Get("Menu.ShowAlbum"), "\uE93C", () => ShellPage.Current?.OpenName(albumId, album.Name)));
         var artists = track.Artists.Where(a => a.BrowseId is { } b && ShellPage.CanOpenPage(b)).ToList();
         if (artists is [var only])
             pages.Add(Item(Loc.Get("Menu.ShowArtist"), "\uE77B", () => ShellPage.Current?.OpenName(only.BrowseId!, only.Name)));
@@ -124,7 +124,7 @@ public static class ContextMenus
         // Hinter „Zu Playlist hinzufügen“, vor dem ersten Trennstrich
         var at = menu.Items.IndexOf(menu.Items.OfType<MenuFlyoutSeparator>().First());
         if (row.RemoveFromPlaylist is { } remove) menu.Items.Insert(at, Item(Loc.Get("Menu.RemoveFromPlaylist"), "\uE74D", remove));
-        if (row.RemoveFromHistory is { } forget) menu.Items.Insert(at, Item("Aus Verlauf entfernen", "\uE74D", forget));
+        if (row.RemoveFromHistory is { } forget) menu.Items.Insert(at, Item(Loc.Get("Menu.RemoveFromHistory"), "\uE74D", forget));
         return menu;
     }
 
@@ -149,8 +149,8 @@ public static class ContextMenus
             // Profile von Nutzern haben keine Mixe
             if (tile.Item.Subtitle?.StartsWith("Profil") != true)
             {
-                menu.Items.Add(Item("Zufallsmix", "\uE8B1", () => Run(() => ShuffleArtistAsync(channel))));
-                menu.Items.Add(Item("Mix starten", "\uE93E", () => _ = ShellPage.Current?.StartMixAsync(browseId)));
+                menu.Items.Add(Item(Loc.Get("Menu.ShuffleMix"), "\uE8B1", () => Run(() => ShuffleArtistAsync(channel))));
+                menu.Items.Add(Item(Loc.Get("Menu.StartMix"), "\uE93E", () => _ = ShellPage.Current?.StartMixAsync(browseId)));
             }
             Group(menu, [Item(Loc.Get("Menu.ShowArtist"), "\uE77B", () => ShellPage.Current?.OpenArtist(channel, title))]);
             Group(menu, [Share(MusicLinks.ForPage(channel))]);
@@ -158,9 +158,9 @@ public static class ContextMenus
         }
 
         var playlistId = tile.PlayPlaylistId ?? (browseId.StartsWith("VL") ? browseId[2..] : null);
-        menu.Items.Add(Item("Abspielen", "\uF5B0", () => Run(() => PlayPageAsync(browseId, playlistId, shuffle: false))));
+        menu.Items.Add(Item(Loc.Get("Menu.Play"), "\uF5B0", () => Run(() => PlayPageAsync(browseId, playlistId, shuffle: false))));
         menu.Items.Add(Item(Loc.Get("Menu.Shuffle"), "\uE8B1", () => Run(() => PlayPageAsync(browseId, playlistId, shuffle: true))));
-        menu.Items.Add(Item("Mix starten", "\uE93E", () => _ = ShellPage.Current?.StartMixAsync(browseId, tile.PlayPlaylistId)));
+        menu.Items.Add(Item(Loc.Get("Menu.StartMix"), "\uE93E", () => _ = ShellPage.Current?.StartMixAsync(browseId, tile.PlayPlaylistId)));
         Group(menu,
         [
             Item(Loc.Get("Menu.PlayNext"), "\uE893", () => Run(async () => Playback.PlayNext(await PlayableAsync(browseId)))),
@@ -179,10 +179,10 @@ public static class ContextMenus
         if (menu is null || entry.Item.Feedback is not { } feedback) return menu;
         var items = new List<MenuFlyoutItemBase>();
         if (feedback.CanPin)
-            items.Add(Item(entry.IsPinned ? "Aus Kurzwahl entfernen" : "An Kurzwahl anpinnen",
+            items.Add(Item(Loc.Get(entry.IsPinned ? "Menu.Unpin" : "Menu.Pin"),
                 entry.IsPinned ? "\uE77A" : "\uE718", () => Run(() => TogglePinAsync(entry, feedback))));
         if (feedback.NotInterestedToken is { } token)
-            items.Add(Item("Kein Interesse", "\uE733", () => Run(() => NotInterestedAsync(entry, feedback, token))));
+            items.Add(Item(Loc.Get("Menu.NotInterested"), "\uE733", () => Run(() => NotInterestedAsync(entry, feedback, token))));
         Group(menu, items);
         return menu;
     }
@@ -199,7 +199,7 @@ public static class ContextMenus
         }
         entry.IsPinned = pin;
         // Die Kurzwahl ordnet sich erst beim nächsten Laden der Startseite neu
-        ShellPage.Current?.ShowInfo(pin ? "An Kurzwahl angepinnt." : "Aus Kurzwahl entfernt.");
+        ShellPage.Current?.ShowInfo(Loc.Get(pin ? "Info.Pinned" : "Info.Unpinned"));
     }
 
     private static async Task NotInterestedAsync(ShelfItemViewModel entry, ItemFeedback feedback, string token)

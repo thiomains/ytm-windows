@@ -107,6 +107,7 @@
   <data name="Home.Text" xml:space="preserve"><value>Home</value></data>
   <data name="Info.AddedSongsTo" xml:space="preserve"><value>{0} songs added to “{1}”.</value></data>
   <data name="Info.AddedTo" xml:space="preserve"><value>Added to “{0}”.</value></data>
+  <data name="Info.Pinned" xml:space="preserve"><value>Pinned to speed dial.</value></data>
   <data name="Info.PlaylistCreated" xml:space="preserve"><value>Playlist “{0}” created.</value></data>
   <data name="Info.PlaylistCreatedWithSongs" xml:space="preserve"><value>Playlist “{0}” created with {1} songs.</value></data>
   <data name="Info.PlaylistDeleted" xml:space="preserve"><value>Playlist “{0}” deleted.</value></data>
@@ -114,6 +115,7 @@
   <data name="Info.RemovedFromHome" xml:space="preserve"><value>Removed from the home page.</value></data>
   <data name="Info.RemovedFromLibrary" xml:space="preserve"><value>Removed from your library.</value></data>
   <data name="Info.SavedToLibrary" xml:space="preserve"><value>Saved to your library.</value></data>
+  <data name="Info.Unpinned" xml:space="preserve"><value>Removed from speed dial.</value></data>
   <data name="Language.Text" xml:space="preserve"><value>Content language</value></data>
   <data name="LanguageComboBox.AutomationProperties.Name" xml:space="preserve"><value>Content language</value></data>
   <data name="LanguageHint.Text" xml:space="preserve"><value>Language of the titles and headings from YouTube Music. Applies from the next page you open.</value></data>
@@ -137,16 +139,24 @@
   <data name="Menu.AddToQueue" xml:space="preserve"><value>Add to queue</value></data>
   <data name="Menu.Dislike" xml:space="preserve"><value>Dislike</value></data>
   <data name="Menu.Like" xml:space="preserve"><value>Like</value></data>
+  <data name="Menu.NotInterested" xml:space="preserve"><value>Not interested</value></data>
   <data name="Menu.OpenAsList" xml:space="preserve"><value>Open as list</value></data>
+  <data name="Menu.Pin" xml:space="preserve"><value>Pin to speed dial</value></data>
+  <data name="Menu.Play" xml:space="preserve"><value>Play</value></data>
   <data name="Menu.PlayNext" xml:space="preserve"><value>Play next</value></data>
   <data name="Menu.RemoveDislike" xml:space="preserve"><value>Remove “Dislike”</value></data>
+  <data name="Menu.RemoveFromHistory" xml:space="preserve"><value>Remove from history</value></data>
   <data name="Menu.RemoveFromLibrary" xml:space="preserve"><value>Remove from library</value></data>
   <data name="Menu.RemoveFromPlaylist" xml:space="preserve"><value>Remove from playlist</value></data>
   <data name="Menu.RemoveFromQueue" xml:space="preserve"><value>Remove from queue</value></data>
   <data name="Menu.RemoveLike" xml:space="preserve"><value>Remove “Like”</value></data>
   <data name="Menu.SaveToLibrary" xml:space="preserve"><value>Save to library</value></data>
+  <data name="Menu.ShowAlbum" xml:space="preserve"><value>Go to album</value></data>
   <data name="Menu.ShowArtist" xml:space="preserve"><value>Go to artist</value></data>
   <data name="Menu.Shuffle" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="Menu.ShuffleMix" xml:space="preserve"><value>Shuffled mix</value></data>
+  <data name="Menu.StartMix" xml:space="preserve"><value>Start mix</value></data>
+  <data name="Menu.Unpin" xml:space="preserve"><value>Remove from speed dial</value></data>
   <data name="MiniPlayer.Text" xml:space="preserve"><value>Miniplayer</value></data>
   <data name="MiniPlayerOnTop.Header" xml:space="preserve"><value>Keep miniplayer above other windows</value></data>
   <data name="MiniPlayerOnTop.OffContent" xml:space="preserve"><value>Off</value></data>
