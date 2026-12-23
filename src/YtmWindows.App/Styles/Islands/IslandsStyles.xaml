@@ -28,6 +28,13 @@
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{StaticResource YtmRaisedColor}" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{StaticResource YtmRaisedColor}" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{StaticResource YtmSurfaceColor}" />
+            <!-- Keyboard focus: one line in the accent colour instead of a white and a black one -->
+            <StaticResource x:Key="SystemControlFocusVisualPrimaryBrush" ResourceKey="YtmPrimaryBrush" />
+            <StaticResource x:Key="SystemControlFocusVisualSecondaryBrush" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="ListViewItemFocusVisualPrimaryBrush" ResourceKey="YtmPrimaryBrush" />
+            <StaticResource x:Key="ListViewItemFocusVisualSecondaryBrush" ResourceKey="TransparentBrush" />
+            <StaticResource x:Key="GridViewItemFocusVisualPrimaryBrush" ResourceKey="YtmPrimaryBrush" />
+            <StaticResource x:Key="GridViewItemFocusVisualSecondaryBrush" ResourceKey="TransparentBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

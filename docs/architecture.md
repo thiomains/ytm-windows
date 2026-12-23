@@ -254,6 +254,11 @@ Building blocks:
 - `Parent` of a `ScrollViewer`'s content is not reliable. To move an element between hosts, clear every host first.
 - A focused list or slider handles arrow keys (also with Ctrl or Shift) and Space before any `KeyboardAccelerator`
   of the page runs. `ShellPage.Key` therefore also routes these shortcuts through `OnPreviewKeyDown`.
+- A `ListView` marks Enter as handled, so `KeyDown` in XAML never sees it. `Helpers/RowKeys` listens with
+  `handledEventsToo`.
+- XAML also draws the focus frame when a program sets the focus. `Helpers/FocusFrame` keeps it for the keyboard: Tab, arrow
+  and page keys turn it on, a press of a mouse button turns it off. In *Islands* its colours are the
+  `…FocusVisualPrimaryBrush` keys; `ListViewItem` and `GridViewItem` have keys of their own.
 - A `GroupName` of radio buttons reaches over the whole window. `QueuePanel` exists twice, so its tabs have none and
   are grouped by their parent.
 - `AutoSuggestBox` consumes Esc, so clearing it uses `PreviewKeyDown`.

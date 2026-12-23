@@ -31,6 +31,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         ConfigureWindow();
+        FocusFrame.Attach(Root);
         _session.Refresher = () => Services.SilentSignIn.RunAsync(DispatcherQueue, () => Root);
         _session.SignedOut += (_, _) => DispatcherQueue.TryEnqueue(() =>
         {
