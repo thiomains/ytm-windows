@@ -113,6 +113,7 @@
     <!-- Share of the player page for queue and lyrics -->
     <x:Double x:Key="YtmNowPanelShare">0.34</x:Double>
     <Thickness x:Key="YtmRowPadding">0</Thickness>
+    <Thickness x:Key="YtmArtistRowPadding">6,0,8,0</Thickness>
     <Thickness x:Key="YtmTabsMargin">16,4,16,8</Thickness>
     <Thickness x:Key="YtmNowCoverMargin">48,40,48,40</Thickness>
     <Thickness x:Key="YtmMiniButtonsMargin">-8,0,0,-2</Thickness>

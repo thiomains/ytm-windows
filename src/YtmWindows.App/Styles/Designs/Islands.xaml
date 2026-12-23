@@ -13,11 +13,11 @@
     <Color x:Key="YtmSurfaceColor">#FF32344B</Color>
     <Color x:Key="YtmRaisedColor">#FF454869</Color>
     <Color x:Key="YtmToolTipColor">#FF565A82</Color>
-    <Color x:Key="YtmFill5Color">#0DE3E4FF</Color>
-    <Color x:Key="YtmFill8Color">#14E3E4FF</Color>
-    <Color x:Key="YtmFill10Color">#1FE3E4FF</Color>
-    <Color x:Key="YtmFill15Color">#2BE3E4FF</Color>
-    <Color x:Key="YtmFill20Color">#38E3E4FF</Color>
+    <Color x:Key="YtmFill5Color">#0DB9C0FF</Color>
+    <Color x:Key="YtmFill8Color">#14B9C0FF</Color>
+    <Color x:Key="YtmFill10Color">#1FB9C0FF</Color>
+    <Color x:Key="YtmFill15Color">#2BB9C0FF</Color>
+    <Color x:Key="YtmFill20Color">#38B9C0FF</Color>
     <Color x:Key="YtmTextColor">#FFFFFFFF</Color>
     <Color x:Key="YtmTextSecondaryColor">#FFC5C7DF</Color>
     <Color x:Key="YtmTextTertiaryColor">#FF9A9CBA</Color>
@@ -113,6 +113,7 @@
     <!-- Share of the player page for queue and lyrics -->
     <x:Double x:Key="YtmNowPanelShare">0.47</x:Double>
     <Thickness x:Key="YtmRowPadding">8,0,16,0</Thickness>
+    <Thickness x:Key="YtmArtistRowPadding">8,0,16,0</Thickness>
     <Thickness x:Key="YtmTabsMargin">14,14,14,8</Thickness>
     <Thickness x:Key="YtmNowCoverMargin">40,28,52,40</Thickness>
     <Thickness x:Key="YtmMiniButtonsMargin">0,0,0,-2</Thickness>
