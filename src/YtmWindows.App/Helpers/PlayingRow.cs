@@ -23,7 +23,8 @@ public static class PlayingRow
     private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not FrameworkElement row || !Designs.Get<bool>("YtmFillPlayingRow")) return;
-        if (row.IsLoaded) Show(row);
+        // Also before Loaded: a recycled row can change while it is not loaded, and its Loaded event may never come
+        Show(row);
         row.Loaded -= OnLoaded;
         row.Loaded += OnLoaded;
     }
