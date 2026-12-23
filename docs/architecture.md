@@ -95,9 +95,9 @@ back by that long, to look at loading placeholders and fades. `YTM_DEMO_PROBLEM=
 `StreamProblem` (`NoJsRuntime`, `OldJsRuntime`, `Private`, …), to look at the notices. `YTM_DEMO_PAGE=<name>` opens a page
 right after the start: `settings`, `search`, `artist`, `album` or an entry of the side bar.
 
-With `YTM_SNAPSHOT=<file.png>` as well, the app saves its window to that file every two seconds
-(`DevSnapshot`). This works while the display is off or the window is covered; menus and other pop-ups are not
-in the picture.
+With `YTM_SNAPSHOT=<file.png>` as well, the app saves its window to that file every two seconds, with open menus and
+dialogs (`DevSnapshot`). The window opens behind all others and does not take the focus, and the pictures are complete
+while it is covered or the display is off.
 
 ## Look
 
