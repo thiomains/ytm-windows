@@ -43,6 +43,15 @@ public sealed class PlayPauseShape
         static double Number(string text) => double.Parse(text, CultureInfo.InvariantCulture);
     }
 
+    /// <summary>
+    /// To which end the icon goes and how many seconds it waits before that. The player also stops when a song starts, while
+    /// it changes to the next one and while data is missing. The bars stay then, or the icon would twitch each time.
+    /// </summary>
+    /// <param name="wasBusy">It has just finished loading: usually it plays a moment later.</param>
+    /// <param name="progress">Where the icon is now. A song that ends stops shortly before the next one loads.</param>
+    public static (double End, double Wait) Aim(bool playing, bool busy, bool wasBusy, double progress) =>
+        playing ? (1, 0) : busy ? (progress > 0.5 ? 1 : 0, 0) : (0, wasBusy ? 0.2 : 0);
+
     /// <summary>The pieces on the way: 0 is play, 1 is pause.</summary>
     /// <param name="pixel">
     /// Length of a pixel of the screen in the square, 0 for none. The upright edges of both shapes then lie on whole pixels,

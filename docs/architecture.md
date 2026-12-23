@@ -169,7 +169,8 @@ What `Islands` uses, each switched on by a value of the design file:
 - `YtmPlayShape`, `YtmPauseShape`: both ends of the movement on the play button (`Controls/PlayPauseIcon`), `-` for the
   Windows symbols, which change over at once. `Core/PlayPauseShape` builds every step in between as a path of its own,
   with the upright edges of both ends on whole pixels, and `Core/Glide` knows how far it is, also when it is turned round
-  on the way. A storyboard only counts the time, so nothing runs while the icon stands still.
+  on the way. A storyboard only counts the time, so nothing runs while the icon stands still. The bars stay while the
+  player only loads (`PlayPauseShape.Aim`): it stops for a moment at the start of every song.
 
 Corners in `Islands` follow one rule, and all numbers stand in the design file. What lies close to the edge of something round
 runs along it: inner radius = outer radius − distance between the two edges. The panes have 28, so an entry of the side bar 8

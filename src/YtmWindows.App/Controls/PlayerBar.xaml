@@ -30,7 +30,7 @@
             <Grid>
                 <Button x:Uid="PlayPauseTip" Style="{StaticResource PlayerPlayButtonStyle}"
                         Click="PlayPause_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
-                    <c:PlayPauseIcon IsPlaying="{x:Bind Player.IsPlaying, Mode=OneWay}" FontSize="28" />
+                    <c:PlayPauseIcon IsPlaying="{x:Bind Player.IsPlaying, Mode=OneWay}" IsBusy="{x:Bind Player.IsBusy, Mode=OneWay}" FontSize="28" />
                 </Button>
                 <ProgressRing Style="{StaticResource PlayerBusyRingStyle}" IsActive="{x:Bind Player.IsBusy, Mode=OneWay}" IsHitTestVisible="False" />
             </Grid>

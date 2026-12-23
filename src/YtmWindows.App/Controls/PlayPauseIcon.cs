@@ -17,12 +17,22 @@ namespace YtmWindows.App.Controls;
 public sealed partial class PlayPauseIcon : UserControl
 {
     public static readonly DependencyProperty IsPlayingProperty = DependencyProperty.Register(
-        nameof(IsPlaying), typeof(bool), typeof(PlayPauseIcon), new PropertyMetadata(false, (d, _) => ((PlayPauseIcon)d).Turn()));
+        nameof(IsPlaying), typeof(bool), typeof(PlayPauseIcon), new PropertyMetadata(false, (d, _) => ((PlayPauseIcon)d).Turn(wasBusy: false)));
 
     public bool IsPlaying
     {
         get => (bool)GetValue(IsPlayingProperty);
         set => SetValue(IsPlayingProperty, value);
+    }
+
+    public static readonly DependencyProperty IsBusyProperty = DependencyProperty.Register(
+        nameof(IsBusy), typeof(bool), typeof(PlayPauseIcon), new PropertyMetadata(false, (d, e) => ((PlayPauseIcon)d).Turn((bool)e.OldValue)));
+
+    /// <summary>The player loads: the bars stay until it is clear whether it goes on. The Windows symbols do not wait.</summary>
+    public bool IsBusy
+    {
+        get => (bool)GetValue(IsBusyProperty);
+        set => SetValue(IsBusyProperty, value);
     }
 
     /// <summary>Seconds since the last turn. A storyboard moves it on, so nothing runs while the icon stands still.</summary>
@@ -86,24 +96,28 @@ public sealed partial class PlayPauseIcon : UserControl
         Rest();
     }
 
+    private double Elapsed => _moved ? Time : 0;
+
     /// <summary>Goes to the other shape, from wherever the icon is at the moment.</summary>
-    private void Turn()
+    private void Turn(bool wasBusy)
     {
+        var (end, wait) = PlayPauseShape.Aim(IsPlaying, IsBusy, wasBusy, _way.At(Elapsed));
+        if (_shape is not null && end == _way.To) return;
+        _way = _way.Turn(Elapsed, end);
         if (_shape is null || !IsLoaded || !System.AnimationsEnabled)
         {
             Rest();
             return;
         }
-        _way = _way.Turn(_moved ? Time : 0, IsPlaying ? 1 : 0);
         _moved = false;
+        _board.BeginTime = TimeSpan.FromSeconds(wait);
         _board.Begin();
     }
 
-    /// <summary>Stands still in the right shape at once.</summary>
+    /// <summary>Stands still at the end of the way at once.</summary>
     private void Rest()
     {
-        var end = IsPlaying ? 1 : 0;
-        _way = new(end, end);
+        _way = new(_way.To, _way.To);
         _board.Stop();
         Draw();
     }
@@ -132,7 +146,7 @@ public sealed partial class PlayPauseIcon : UserControl
             _scale = _root?.RasterizationScale ?? 1;
             // An even number of pixels, so that the middle lies between two of them as in the button
             icon.Width = icon.Height = 2 * Math.Round(FontSize * SymbolSize * _scale / 2) / _scale;
-            icon.Data = (Geometry)XamlBindingHelper.ConvertValue(typeof(Geometry), _shape!.Path(_way.At(_moved ? Time : 0), icon.Width, 1 / _scale));
+            icon.Data = (Geometry)XamlBindingHelper.ConvertValue(typeof(Geometry), _shape!.Path(_way.At(Elapsed), icon.Width, 1 / _scale));
         }
     }
 }

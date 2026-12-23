@@ -66,7 +66,7 @@
                         </Button>
                         <Button x:Uid="PlayPause" Style="{StaticResource MiniPlayButtonStyle}" FontSize="18" Click="PlayPause_Click"
                                 IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
-                            <c:PlayPauseIcon IsPlaying="{x:Bind Player.IsPlaying, Mode=OneWay}" FontSize="20" />
+                            <c:PlayPauseIcon IsPlaying="{x:Bind Player.IsPlaying, Mode=OneWay}" IsBusy="{x:Bind Player.IsBusy, Mode=OneWay}" FontSize="20" />
                         </Button>
                         <Button x:Uid="Next" Style="{StaticResource MiniButtonStyle}" FontSize="18" Click="Next_Click"
                                 IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">

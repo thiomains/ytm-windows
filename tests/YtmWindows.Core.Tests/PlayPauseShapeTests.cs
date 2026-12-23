@@ -100,6 +100,26 @@ public partial class PlayPauseShapeTests
         Assert.Throws<FormatException>(() => PlayPauseShape.Parse("0,0 1,0,1 1,1,1", "0,0,1 1,0,1 1,1,1"));
     }
 
+    /// <summary>What the player reports, and where the icon goes: 1 to the bars, 0 to the triangle.</summary>
+    [Theory]
+    [InlineData(true, false, false, 0.0, 1)] // it plays
+    [InlineData(true, true, false, 0.3, 1)]
+    [InlineData(false, false, false, 1.0, 0)] // paused by the user
+    [InlineData(false, true, false, 1.0, 1)] // from one song to the next, or data is missing
+    [InlineData(false, true, false, 0.98, 1)] // the song has ended a moment ago, now the next one loads
+    [InlineData(false, true, false, 0.0, 0)] // a song is chosen while nothing plays
+    [InlineData(false, false, true, 1.0, 0)] // loaded, but it does not play
+    public void Bars_stay_while_the_player_only_loads(bool playing, bool busy, bool wasBusy, double progress, double end) =>
+        Assert.Equal(end, PlayPauseShape.Aim(playing, busy, wasBusy, progress).End);
+
+    [Fact]
+    public void Only_after_loading_the_icon_waits()
+    {
+        Assert.Equal(0, PlayPauseShape.Aim(playing: false, busy: false, wasBusy: false, 1).Wait);
+        Assert.Equal(0, PlayPauseShape.Aim(playing: true, busy: false, wasBusy: true, 0).Wait);
+        Assert.InRange(PlayPauseShape.Aim(playing: false, busy: false, wasBusy: true, 1).Wait, 0.1, 0.3);
+    }
+
     [Fact]
     public void A_movement_ends_softly_without_a_swing()
     {
