@@ -82,11 +82,11 @@ public sealed partial class PlayerBar : UserControl
             if (narrow) time.Visibility = Visibility.Collapsed;
             else time.ClearValue(VisibilityProperty); // back to what the style says
         }
-        // A volume box inside the bar ends at the speaker button, five buttons before the right edge; a pane above the
-        // buttons keeps its place
+        // A volume box inside the bar ends 4 after the speaker button, which is the first one; a pane above the buttons keeps
+        // its place. Added up, because the buttons only get their new size in the next layout pass.
         if (VolumePanel.HorizontalAlignment != HorizontalAlignment.Right) return;
-        Options.UpdateLayout();
-        VolumePanel.Margin = new Thickness(0, 0, Options.ActualWidth - Options.Padding.Left - ((FrameworkElement)Options.Children[0]).ActualWidth - 4, 0);
+        var after = Options.Children.Skip(1).Select(Connected.ButtonOf).Sum(b => (b?.Width ?? 0) + Options.Spacing);
+        VolumePanel.Margin = new Thickness(0, 0, Options.Padding.Right + after - 4, 0);
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
