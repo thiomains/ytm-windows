@@ -55,6 +55,7 @@
                 <!-- Weitere Regale werden geladen (Scrollen ans Ende) -->
                 <ProgressRing IsActive="{x:Bind VM.IsLoadingMore, Mode=OneWay}" Width="28" Height="28" Margin="0,24,0,0"
                               Visibility="{x:Bind h:Ui.Visible(VM.IsLoadingMore), Mode=OneWay}" />
+                <c:PlayerSpace />
             </StackPanel>
         </ScrollViewer>
 

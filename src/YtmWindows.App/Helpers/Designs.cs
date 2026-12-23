@@ -34,7 +34,13 @@ public static class Designs
         var theme = Add(new ResourceDictionary { Source = new Uri("ms-appx:///Styles/Theme.xaml") });
         _loaded = [values, theme];
         // Styles and templates of one design only; they replace those with the same key
-        if (design == AppDesign.Islands) _loaded = [.. _loaded, Add(new IslandsStyles())];
+        ResourceDictionary? own = design switch
+        {
+            AppDesign.Islands => new IslandsStyles(),
+            AppDesign.Apple => new AppleStyles(),
+            _ => null,
+        };
+        if (own is not null) _loaded = [.. _loaded, Add(own)];
         // Read last, so that the shared templates find the styles of the design, but behind them in the search order
         var templates = new Templates();
         merged.Insert(merged.IndexOf(theme) + 1, templates);

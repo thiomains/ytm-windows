@@ -19,6 +19,7 @@ namespace YtmWindows.App.Controls;
 /// <remarks>
 /// The colour is one solid fill with a fixed gradient of the page background on top, not a gradient of the colour itself:
 /// a solid brush can blend from any colour to any other, also when the next cover comes in halfway.
+/// In designs with a wash behind the whole window it stays invisible and hands its cover to <see cref="WindowWash"/>.
 /// </remarks>
 public sealed partial class CoverBackdrop : Grid
 {
@@ -36,8 +37,15 @@ public sealed partial class CoverBackdrop : Grid
         IsHitTestVisible = false;
         VerticalAlignment = VerticalAlignment.Top;
         _fill = new SolidColorBrush(_page);
+        _shade = Shade(_page);
+        if (WindowWash.Current is not null)
+        {
+            Opacity = 0;
+            Loaded += (_, _) => Update(); // also when the page comes back from the cache of the frame
+            return;
+        }
         Children.Add(new Rectangle { IsHitTestVisible = false, Fill = _fill });
-        Children.Add(new Rectangle { IsHitTestVisible = false, Fill = _shade = Shade(_page) });
+        Children.Add(new Rectangle { IsHitTestVisible = false, Fill = _shade });
         Loaded += (_, _) => { LivePalette.Changed += OnColorsChanged; if (_page != Designs.Get<Color>("YtmBackgroundColor")) OnColorsChanged(TimeSpan.Zero); };
         Unloaded += (_, _) => LivePalette.Changed -= OnColorsChanged;
     }
@@ -82,6 +90,11 @@ public sealed partial class CoverBackdrop : Grid
 
     private async void Update()
     {
+        if (WindowWash.Current is { } window)
+        {
+            if (IsLoaded) window.ShowPage(Url, Fallback, FadeTime);
+            return;
+        }
         var request = ++_request;
         var url = Url;
         Color? color = Fallback;

@@ -156,6 +156,7 @@
 
                 <TextBlock x:Uid="NothingHere" Margin="48,8,48,0" Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.Visible(VM.IsEmpty), Mode=OneWay}" />
+                <c:PlayerSpace />
             </StackPanel>
         </ScrollViewer>
 

@@ -86,9 +86,11 @@
     <CornerRadius x:Key="YtmPaneRadius">0</CornerRadius>
     <Thickness x:Key="YtmSideBarMargin">0</Thickness>
     <Thickness x:Key="YtmSideBarBorder">0,0,1,0</Thickness>
+    <x:Double x:Key="YtmSideBarWidth">240</x:Double>
     <!-- Folded; with the margin -->
     <x:Double x:Key="YtmSideBarMiniWidth">72</x:Double>
     <Thickness x:Key="YtmPageMargin">0</Thickness>
+    <CornerRadius x:Key="YtmPageRadius">0</CornerRadius>
     <Thickness x:Key="YtmQueueMargin">0</Thickness>
     <Thickness x:Key="YtmQueueBorder">1,0,0,0</Thickness>
     <Thickness x:Key="YtmPlayerBarMargin">0</Thickness>
@@ -97,6 +99,16 @@
     <Thickness x:Key="YtmProgressMargin">-8,-7,-16,0</Thickness>
 
     <!-- Layout -->
+    <!-- Rows of the frame that page, side bar and queue take: 2 lets them reach under the player bar
+         (Controls/PlayerSpace keeps the end of the content clear of it) -->
+    <x:Int32 x:Key="YtmContentRowSpan">1</x:Int32>
+    <!-- Columns of the player bar: over the full width or beside the side bar -->
+    <x:Int32 x:Key="YtmPlayerBarColumn">0</x:Int32>
+    <x:Int32 x:Key="YtmPlayerBarColumnSpan">3</x:Int32>
+    <!-- Windows narrower than this start with the folded side bar -->
+    <x:Double x:Key="YtmNarrowWidth">1000</x:Double>
+    <!-- Colour of the cover behind the whole window instead of at the top of the page (Controls/WindowWash) -->
+    <x:Boolean x:Key="YtmWindowWash">False</x:Boolean>
     <!-- Buttons that belong together form one long button (Helpers/Connected) -->
     <x:Boolean x:Key="YtmConnectedButtons">False</x:Boolean>
     <!-- The playing song fills its row (Helpers/PlayingRow) -->

@@ -67,7 +67,7 @@ public sealed partial class PlayerBar : UserControl
 
     /// <summary>
     /// Designs with wide buttons make them smaller below <c>YtmPlayerNarrowBelow</c>, so the song keeps its room, and
-    /// leave out the times next to the progress line.
+    /// leave out the times.
     /// </summary>
     private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
     {
@@ -77,7 +77,16 @@ public sealed partial class PlayerBar : UserControl
         var factor = narrow ? 0.76 : 1 / 0.76;
         foreach (var button in Transport.Children.Concat(Rating.Children).Concat(Options.Children).Select(Connected.ButtonOf))
             if (button is not null) button.Width = Math.Round(button.Width * factor);
-        TimeStart.Visibility = TimeEnd.Visibility = Ui.Visible(!narrow);
+        foreach (var time in new[] { TimeText, TimeStart, TimeEnd })
+        {
+            if (narrow) time.Visibility = Visibility.Collapsed;
+            else time.ClearValue(VisibilityProperty); // back to what the style says
+        }
+        // A volume box inside the bar ends at the speaker button, five buttons before the right edge; a pane above the
+        // buttons keeps its place
+        if (VolumePanel.HorizontalAlignment != HorizontalAlignment.Right) return;
+        Options.UpdateLayout();
+        VolumePanel.Margin = new Thickness(0, 0, Options.ActualWidth - Options.Padding.Left - ((FrameworkElement)Options.Children[0]).ActualWidth - 4, 0);
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)

@@ -22,6 +22,9 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
+        <!-- Colour behind everything, only in designs with YtmWindowWash -->
+        <c:WindowWash x:Name="Wash" Grid.RowSpan="3" Grid.ColumnSpan="3" />
+
         <!-- Header = title bar: menu and mark over the side bar, back and search, account; window buttons on the right -->
         <Grid x:Name="TopBar" Grid.ColumnSpan="3" Background="Transparent">
             <Grid.ColumnDefinitions>
@@ -142,7 +145,7 @@
         </Grid>
 
         <!-- Side bar: Home, Explore, Library; line; "New playlist"; the playlists with their owner -->
-        <Grid x:Name="Sidebar" Grid.Row="1" BorderBrush="{StaticResource YtmFill10Brush}"
+        <Grid x:Name="Sidebar" Grid.Row="1" Grid.RowSpan="{StaticResource YtmContentRowSpan}" BorderBrush="{StaticResource YtmFill10Brush}"
               BorderThickness="{StaticResource YtmSideBarBorder}" Margin="{StaticResource YtmSideBarMargin}"
               CornerRadius="{StaticResource YtmPaneRadius}" Background="{StaticResource YtmSideBarBrush}">
             <Grid.RenderTransform>
@@ -206,14 +209,14 @@
         </Grid>
 
         <!-- The pane around the page: invisible in the YouTube design, a rounded surface in others -->
-        <Grid x:Name="PagePane" Grid.Row="1" Grid.Column="1" Margin="{StaticResource YtmPageMargin}"
-              CornerRadius="{StaticResource YtmPaneRadius}" Background="{StaticResource YtmPageBrush}">
+        <Grid x:Name="PagePane" Grid.Row="1" Grid.RowSpan="{StaticResource YtmContentRowSpan}" Grid.Column="1"
+              Margin="{StaticResource YtmPageMargin}" CornerRadius="{StaticResource YtmPageRadius}" Background="{StaticResource YtmPageBrush}">
             <Frame x:Name="ContentFrame" Navigated="ContentFrame_Navigated" />
         </Grid>
 
         <!-- Opens on the right and narrows the page instead of covering it -->
-        <c:QueuePanel x:Name="Queue" Grid.Row="1" Grid.Column="2" Width="360" Margin="{StaticResource YtmQueueMargin}"
-                      Visibility="Collapsed" />
+        <c:QueuePanel x:Name="Queue" Grid.Row="1" Grid.RowSpan="{StaticResource YtmContentRowSpan}" Grid.Column="2" Width="360"
+                      Margin="{StaticResource YtmQueueMargin}" Visibility="Collapsed" />
 
         <!-- „Jetzt läuft“ (3A.8): über Seitenleiste und Seite, großes Cover links, Tabs rechts. Die Seite darunter
              bleibt, wie sie war. -->
@@ -225,7 +228,8 @@
             <c:NowPlayingPanel>
                 <!-- Content is the playing song -->
                 <ContentPresenter x:Name="NowCoverView" ContentTemplate="{StaticResource NowCoverTemplate}" />
-                <c:QueuePanel x:Name="NowQueue" Margin="{StaticResource YtmQueueMargin}" Visibility="Collapsed" />
+                <c:QueuePanel x:Name="NowQueue" PaneBackground="{StaticResource NowPanelBrush}" Margin="{StaticResource YtmQueueMargin}"
+                              Visibility="Collapsed" />
             </c:NowPlayingPanel>
         </Grid>
 
@@ -234,7 +238,8 @@
                 Opacity="0" Visibility="Collapsed" PointerPressed="DrawerShade_PointerPressed" />
 
         <!-- Player bar at the bottom over the full width; hidden until something plays, as on the web -->
-        <c:PlayerBar x:Name="Player" Grid.Row="2" Grid.ColumnSpan="3" Canvas.ZIndex="3"
+        <c:PlayerBar x:Name="Player" Grid.Row="2" Grid.Column="{StaticResource YtmPlayerBarColumn}"
+                     Grid.ColumnSpan="{StaticResource YtmPlayerBarColumnSpan}" Canvas.ZIndex="3"
                      Margin="{StaticResource YtmPlayerBarMargin}"
                      Visibility="{x:Bind h:Ui.Visible(Playback.HasTrack), Mode=OneWay}" />
 

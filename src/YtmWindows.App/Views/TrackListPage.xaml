@@ -54,7 +54,10 @@
 
             <!-- While the list loads: grey rows below the head, in the list's own column (6E.1) -->
             <ListView.Footer>
-                <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" h:PageLayout.Centered="False" Padding="0,8,0,0" />
+                <StackPanel>
+                    <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" h:PageLayout.Centered="False" Padding="0,8,0,0" />
+                    <c:PlayerSpace />
+                </StackPanel>
             </ListView.Footer>
 
             <ListView.ItemTemplate>
@@ -124,6 +127,8 @@
 
         <!-- Wide window: the head stands still on the left while the list scrolls (6D.3) -->
         <ScrollViewer x:Name="SideHost" HorizontalAlignment="Left" VerticalScrollBarVisibility="Hidden" Visibility="Collapsed">
+            <StackPanel>
+            <Border x:Name="SideHeadHost">
             <Grid x:Name="HeadPanel" Style="{StaticResource HeadPanelStyle}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -199,6 +204,9 @@
                                   IsActive="{x:Bind VM.IsLoadingMore, Mode=OneWay}" />
                 </StackPanel>
             </Grid>
+            </Border>
+            <c:PlayerSpace />
+            </StackPanel>
         </ScrollViewer>
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="420"

@@ -142,8 +142,8 @@ If a design needs a value that is still fixed in a page, make it a key in every 
 `YtmPlayerBarBrush`, …) takes any kind of brush.
 
 Where values are not enough, a design brings its own styles and templates: a dictionary like
-`Styles/Islands/IslandsStyles.xaml`, which `Designs.Load` puts behind the shared ones, so that it wins (`Templates.xaml` is
-read after it, or the shared templates would keep the styles of `Theme.xaml`). It replaces entries of `Theme.xaml` and
+`Styles/Islands/IslandsStyles.xaml` or `Styles/Apple/AppleStyles.xaml`, which `Designs.Load` puts behind the shared ones, so
+that it wins (`Templates.xaml` is read after it, or the shared templates would keep the styles of `Theme.xaml`). It replaces entries of `Theme.xaml` and
 `Templates.xaml` by using the same key; pages only name the key (`PlayerBarStyle`, `HeadPanelStyle`,
 `SidePlaylistTemplate`, …). Styles in `Theme.xaml` that are based on a replaced one keep the original, so replace those, too.
 Its class derives from `TemplateHandlers`, so its templates can use the shared hover and click handlers.
@@ -174,13 +174,30 @@ block of cards counts as one thing that was cut (`Helpers/Connected`): the ends 
 (`YtmCutRadius`), and a selected or switched-on button gets its full radius on both sides. So give a new element the radius of its
 place or of its height, never a number of its own, and after a change of a padding, check what lies inside.
 
+`Apple` ("Floating" in the settings) is close to Apple Music on the Mac: side bar and player bar float over a colour
+wash taken from the cover, and the content scrolls blurred under the player bar. The blur is a plain in-app
+`AcrylicBrush` in `YtmPlayerBarBrush`; there are no shaders and no imitation of Apple's glass. Windows shows the
+`FallbackColor` instead when its transparency effects are off. Apple's fonts and symbols may not be used here, so the
+text is set in Segoe UI Variable and the thumbs are the app's own (`YtmThumbData`). Its styles are in
+`Styles/Apple/AppleStyles.xaml`. What it uses besides `YtmSeekInSong`:
+
+- `YtmContentRowSpan` 2 lets page, side bar and queue reach under the player bar; `YtmPlayerBarColumn(Span)` puts the bar
+  beside the side bar. `NowPlayingStyle` does the same for the player page, which then needs no drawer.
+- `Controls/PlayerSpace` is an empty element at the end of everything that scrolls. `ShellPage.UpdatePlayerSpace` gives
+  all of them the height that the player bar covers: 0 when the bar has a row of its own or is hidden. A new page needs
+  one as its last element (or in the footer of its list), otherwise its end stays under the bar.
+- `YtmWindowWash`: `Controls/WindowWash` paints two tones of the cover (`CoverTint.Halves`) behind the whole window.
+  `CoverBackdrop` hands its cover over to it instead of painting inside the page.
+
+Below `YtmPlayerNarrowBelow` the player bar makes its buttons smaller and leaves out the times.
+
 Frame (`Views/ShellPage.xaml`): a 64 px header that is also the title bar (menu button, mark, back, search,
 account), the side bar on the left and the player bar (`Controls/PlayerBar.xaml`) at the bottom, hidden until
 something plays. The side bar is a plain button stack and a `ListView` of playlists, not a `NavigationView`;
 `ShellPage.Show(tag)` opens its places and the former library entries (`liked`, `songs`, `history`, …). It folds
-into a 72 px strip (`YtmSideBarMiniWidth`) with the menu button (kept as `SidebarCollapsed` in the settings) and always below 1000 px
-window width. Controls in the header must be listed in `UpdateTitleBar`, or they cannot be clicked. The progress
-line on top of the player bar is a `Slider` with `ProgressLineSliderStyle`.
+into a narrow strip (`YtmSideBarMiniWidth`) with the menu button (kept as `SidebarCollapsed` in the settings) and always
+below a window width of `YtmNarrowWidth`. Controls in the header must be listed in `UpdateTitleBar`, or they cannot be
+clicked. The progress line on top of the player bar is a `Slider` with `ProgressLineSliderStyle`.
 
 Building blocks:
 

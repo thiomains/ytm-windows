@@ -145,10 +145,10 @@ public sealed partial class TrackListPage : Page
     {
         if (_wide == wide) return;
         _wide = wide;
-        // Parent is not reliable for a ScrollViewer's content: detach from both hosts
-        SideHost.Content = null;
+        // Detach from both hosts first
+        SideHeadHost.Child = null;
         ListHeaderHost.Child = null;
-        if (wide) SideHost.Content = HeadPanel;
+        if (wide) SideHeadHost.Child = HeadPanel;
         else ListHeaderHost.Child = HeadPanel;
         SideHost.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
         HeadPanel.MaxWidth = wide || _band ? double.PositiveInfinity : 560;

@@ -33,6 +33,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <c:PlayerSpace />
             </StackPanel>
         </ScrollViewer>
 

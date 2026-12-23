@@ -37,6 +37,9 @@
                     </c:LibraryHeader.Actions>
                 </c:LibraryHeader>
             </GridView.Header>
+            <GridView.Footer>
+                <c:PlayerSpace />
+            </GridView.Footer>
         </GridView>
 
         <!-- Placeholders start below the header, which stays usable while the section loads -->

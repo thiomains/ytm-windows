@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
+using YtmWindows.App.Controls;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
@@ -33,7 +34,7 @@ public sealed partial class ShellPage : Page
     private bool _checkingRuntime;
     private bool _runtimeMissing;
     /// <summary>Below this window width the side bar is the narrow strip unless the menu button opened it.</summary>
-    private const double NarrowWidth = 1000;
+    private readonly double _narrowWidth = Designs.Get<double>("YtmNarrowWidth");
     private bool _narrowOpened;
     private bool _wasNarrow;
 
@@ -46,6 +47,9 @@ public sealed partial class ShellPage : Page
     {
         InitializeComponent();
         Current = this;
+        Player.SizeChanged += (_, _) => UpdatePlayerSpace();
+        Player.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => UpdatePlayerSpace());
+        UpdatePlayerSpace();
         _errorTimer = DispatcherQueue.CreateTimer();
         _errorTimer.Tick += (_, _) => { ErrorBar.IsOpen = false; _errorTimer.Stop(); };
 
@@ -84,6 +88,13 @@ public sealed partial class ShellPage : Page
         };
         KeyboardAccelerators.Add(escape);
         KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+    }
+
+    /// <summary>Room for the player bar at the end of everything that scrolls under it (<see cref="PlayerSpace"/>).</summary>
+    private void UpdatePlayerSpace()
+    {
+        var under = Grid.GetRowSpan(PagePane) > 1 && Player.Visibility == Visibility.Visible;
+        PlayerSpace.Size = under ? Player.Margin.Top + Designs.Get<double>("YtmPlayerBarHeight") + Player.Margin.Bottom : 0;
     }
 
     // ---------- Tastenkürzel (3A.9) ----------
@@ -375,14 +386,14 @@ public sealed partial class ShellPage : Page
             else OpenDrawer();
             return;
         }
-        if (ActualWidth < NarrowWidth) _narrowOpened = !_narrowOpened;
+        if (ActualWidth < _narrowWidth) _narrowOpened = !_narrowOpened;
         else _settings.Update(s => s with { SidebarCollapsed = !s.SidebarCollapsed });
         UpdateSidebar();
     }
 
     private void UpdateSidebar()
     {
-        var narrow = ActualWidth > 0 && ActualWidth < NarrowWidth;
+        var narrow = ActualWidth > 0 && ActualWidth < _narrowWidth;
         if (narrow != _wasNarrow) _narrowOpened = false;
         _wasNarrow = narrow;
         SetSidebarMini(narrow ? !_narrowOpened : _settings.Current.SidebarCollapsed);
@@ -391,7 +402,7 @@ public sealed partial class ShellPage : Page
     /// <summary>Narrow strip as on the web: icon over a small label, no playlists.</summary>
     private void SetSidebarMini(bool mini)
     {
-        SideColumn.Width = new GridLength(mini ? Designs.Get<double>("YtmSideBarMiniWidth") : 240);
+        SideColumn.Width = new GridLength(Designs.Get<double>(mini ? "YtmSideBarMiniWidth" : "YtmSideBarWidth"));
         if (_drawerShown) mini = false; // over the player page it always shows in full
         PlaylistHead.Visibility = PlaylistList.Visibility = mini ? Visibility.Collapsed : Visibility.Visible;
         PlaylistPane.Opacity = mini ? 0 : 1;
@@ -623,6 +634,7 @@ public sealed partial class ShellPage : Page
         UpdateNowCover();
         _nowOpen = true;
         NowPlaying.Visibility = Visibility.Visible;
+        ShowNowWash();
         SlideNowPlaying(open: true);
         NowQueue.IsOpen = true;
         Player.ShowNowPlayingOpen(true);
@@ -636,6 +648,7 @@ public sealed partial class ShellPage : Page
         _drawerOpen = false;
         if (_drawerShown) Fade.To(DrawerShade, 0);
         NowQueue.IsOpen = false;
+        ShowNowWash();
         SlideNowPlaying(open: false);
         Player.ShowNowPlayingOpen(false);
         if (_queueBeforeNowPlaying) SetQueueOpen(true);
@@ -646,7 +659,19 @@ public sealed partial class ShellPage : Page
         if (e.PropertyName != nameof(PlaybackService.Current)) return;
         FollowCover();
         if (_playback.Current is null) CloseNowPlaying();
-        else if (IsNowPlayingOpen) UpdateNowCover();
+        else if (IsNowPlayingOpen)
+        {
+            UpdateNowCover();
+            ShowNowWash();
+        }
+    }
+
+    /// <summary>With a wash behind the window the player page has no fill of its own: the page under it fades away instead.</summary>
+    private void ShowNowWash()
+    {
+        if (WindowWash.Current is not { } wash) return;
+        wash.ShowPlayer(_nowOpen, Thumbnails.Best(_playback.Current?.Thumbnails, 60));
+        Fade.To(PagePane, _nowOpen ? 0 : 1);
     }
 
     private void FollowCover() => _ = Designs.FollowCoverAsync(Thumbnails.Best(_playback.Current?.Thumbnails, 60));

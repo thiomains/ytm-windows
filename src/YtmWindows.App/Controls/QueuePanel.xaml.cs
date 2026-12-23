@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
@@ -69,6 +70,13 @@ public sealed partial class QueuePanel : UserControl
     {
         if (e.PropertyName is nameof(PlaybackService.Autoplay) or nameof(PlaybackService.Repeat)) QueueSync();
         else if (e.PropertyName == nameof(PlaybackService.Current)) ShowTabContent();
+    }
+
+    /// <summary>Fill of the panel; the player page may use another one than the panel next to the page.</summary>
+    public Brush PaneBackground
+    {
+        get => Root.Background;
+        set => Root.Background = value;
     }
 
     public bool IsOpen

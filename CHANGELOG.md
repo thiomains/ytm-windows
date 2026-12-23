@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- *Settings > Appearance > Design* has a third look: *Floating* is close to Apple Music. Side bar and player bar float over
+  the colours of the cover, and the content scrolls blurred under the player bar.
+
 ## [0.4.0] - 2026-12-23
 
 ### Added

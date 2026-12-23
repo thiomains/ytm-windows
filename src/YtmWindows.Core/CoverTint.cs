@@ -51,6 +51,20 @@ public static class CoverTint
         return Tone(r, g, b);
     }
 
+    /// <summary>Gradient colours of the left and the right half of a BGRA picture that is <paramref name="width"/> pixels wide.</summary>
+    public static ((byte R, byte G, byte B) Left, (byte R, byte G, byte B) Right) Halves(ReadOnlySpan<byte> bgra, int width)
+    {
+        int row = width * 4, half = width / 2 * 4, rows = bgra.Length / row;
+        byte[] left = new byte[rows * half], right = new byte[rows * (row - half)];
+        for (var y = 0; y < rows; y++)
+        {
+            var line = bgra.Slice(y * row, row);
+            line[..half].CopyTo(left.AsSpan(y * half));
+            line[half..].CopyTo(right.AsSpan(y * (row - half)));
+        }
+        return (FromPixels(left), FromPixels(right));
+    }
+
     internal static (double H, double S, double L) ToHsl(byte r, byte g, byte b)
     {
         double rf = r / 255.0, gf = g / 255.0, bf = b / 255.0;

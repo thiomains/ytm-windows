@@ -1,0 +1,293 @@
+<s:TemplateHandlers
+    x:Class="YtmWindows.App.Styles.AppleStyles"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:YtmWindows.App.Controls"
+    xmlns:h="using:YtmWindows.App.Helpers"
+    xmlns:m="using:YtmWindows.Core.Models"
+    xmlns:s="using:YtmWindows.App.Styles">
+
+    <!-- What the Apple design does differently from Styles/Theme.xaml and Styles/Templates.xaml, under the same keys -->
+
+    <SolidColorBrush x:Key="ThumbOnBrush" Color="#FFFF5A70" />
+    <StaticResource x:Key="ThumbOnFillBrush" ResourceKey="ThumbOnBrush" />
+    <StaticResource x:Key="CardBrush" ResourceKey="YtmFill8Brush" />
+    <StaticResource x:Key="NowPanelBrush" ResourceKey="TransparentBrush" />
+
+    <!-- Fills instead of outlines -->
+    <SolidColorBrush x:Key="SoftFillBrush" Color="#1CFFFFFF" />
+    <Style x:Key="PillOutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="Background" Value="{StaticResource SoftFillBrush}" />
+    </Style>
+    <Style x:Key="CircleIconButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="{StaticResource SoftFillBrush}" />
+    </Style>
+    <Style x:Key="ShelfArrowStyle" TargetType="Button" BasedOn="{StaticResource CircleIconButtonStyle}">
+    </Style>
+
+    <Style x:Key="AppMarkStyle" TargetType="Border">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="Background" Value="{StaticResource BrandBrush}" />
+    </Style>
+
+    <!-- Player bar: one floating pane with larger buttons, the progress line below the song -->
+    <Style x:Key="PlayerBarStyle" TargetType="Grid">
+        <Setter Property="Height" Value="{StaticResource YtmPlayerBarHeight}" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="ColumnSpacing" Value="16" />
+    </Style>
+    <Style x:Key="PlayerBarFillStyle" TargetType="Border">
+        <Setter Property="Margin" Value="-12,0" />
+        <Setter Property="Background" Value="{StaticResource YtmPlayerBarBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource YtmFill10Brush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmPlayerBarRadius}" />
+    </Style>
+    <Style x:Key="PlayerTransportStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Spacing" Value="6" />
+    </Style>
+    <Style x:Key="PlayerSkipButtonStyle" TargetType="Button" BasedOn="{StaticResource TransportButtonStyle}">
+        <Setter Property="Width" Value="52" />
+        <Setter Property="Height" Value="60" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmPlayRadius}" />
+        <Setter Property="Background" Value="{StaticResource YtmFill8Brush}" />
+    </Style>
+    <Style x:Key="PlayerPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource PlayerSkipButtonStyle}">
+        <Setter Property="Width" Value="72" />
+        <Setter Property="Background" Value="{StaticResource YtmPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource YtmOnPrimaryBrush}" />
+    </Style>
+    <Style x:Key="PlayerBusyRingStyle" TargetType="ProgressRing">
+        <Setter Property="Width" Value="50" />
+        <Setter Property="Height" Value="50" />
+        <Setter Property="Foreground" Value="#99111113" />
+    </Style>
+    <Style x:Key="PlayerSongStyle" TargetType="Grid">
+        <Setter Property="ColumnSpacing" Value="16" />
+    </Style>
+    <Style x:Key="PlayerCoverStyle" TargetType="Grid">
+        <Setter Property="Width" Value="52" />
+        <Setter Property="Height" Value="52" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmPlayerCoverRadius}" />
+        <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+    <Style x:Key="PlayerSeekRowStyle" TargetType="Grid">
+        <Setter Property="Margin" Value="0,-2" />
+    </Style>
+    <!-- The time stands next to the buttons -->
+    <Style x:Key="PlayerSeekTimeStyle" TargetType="TextBlock">
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="PlayerOptionsStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Spacing" Value="2" />
+        <Setter Property="Padding" Value="6,10" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmPlayRadius}" />
+        <Setter Property="Background" Value="#12FFFFFF" />
+    </Style>
+    <!-- Right margin: padding of the group, five buttons after the speaker with their gaps, less the 4 it reaches over -->
+    <Style x:Key="PlayerVolumeStyle" TargetType="Border">
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+        <Setter Property="Width" Value="162" />
+        <Setter Property="Height" Value="48" />
+        <Setter Property="Margin" Value="0,0,212,0" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmCardRadius}" />
+        <Setter Property="Background" Value="{StaticResource YtmRaisedBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+
+    <!-- Progress line: rounded, 4 px, 6 on hover -->
+    <Style x:Key="PlayerSeekSliderStyle" TargetType="Slider">
+        <Setter Property="IsThumbToolTipEnabled" Value="False" />
+        <Setter Property="ManipulationMode" Value="None" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid x:Name="SliderContainer" Background="Transparent">
+                        <Grid x:Name="HorizontalTemplate">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Rectangle x:Name="HorizontalTrackRect" Grid.ColumnSpan="3" Height="4" RadiusX="2" RadiusY="2" VerticalAlignment="Center"
+                                       Fill="{StaticResource YtmFill20Brush}" />
+                            <Rectangle x:Name="HorizontalDecreaseRect" Height="4" RadiusX="2" RadiusY="2" VerticalAlignment="Center"
+                                       Fill="{StaticResource YtmProgressBrush}" />
+                            <Thumb x:Name="HorizontalThumb" Grid.Column="1" Width="0" Height="12" Opacity="0"
+                                   DataContext="{TemplateBinding Value}" AutomationProperties.AccessibilityView="Raw">
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb">
+                                        <Ellipse Width="12" Height="12" Margin="-6,0" Fill="{StaticResource YtmProgressBrush}" />
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HorizontalTrackRect.Height" Value="6" />
+                                        <Setter Target="HorizontalDecreaseRect.Height" Value="6" />
+                                        <Setter Target="HorizontalThumb.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HorizontalTrackRect.Height" Value="6" />
+                                        <Setter Target="HorizontalDecreaseRect.Height" Value="6" />
+                                        <Setter Target="HorizontalThumb.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="HorizontalDecreaseRect.Opacity" Value="0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="FocusEngagementStates">
+                                <VisualState x:Name="FocusDisengaged" />
+                                <VisualState x:Name="FocusEngagedHorizontal">
+                                    <VisualState.Setters>
+                                        <Setter Target="HorizontalThumb.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="FocusEngagedVertical" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Player page: beside the side bar, no fill of its own, the window shows the colours of the cover -->
+    <Style x:Key="NowPlayingStyle" TargetType="Grid">
+        <Setter Property="Grid.RowSpan" Value="2" />
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style x:Key="NowTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource AlbumTitleStyle}">
+    </Style>
+    <Style x:Key="NowNamesStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <!-- As the shared one, but clear of the player bar, which lies over the page -->
+    <DataTemplate x:Key="NowCoverTemplate" x:DataType="m:Track">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Viewbox Margin="48,40,48,40" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">
+                <StackPanel Width="520" Spacing="6">
+                    <Border Width="520" Height="520" CornerRadius="{StaticResource YtmCoverRadius}" Margin="0,0,0,18"
+                            Background="{StaticResource YtmFill10Brush}">
+                        <Grid>
+                            <FontIcon Glyph="&#xEC4F;" FontSize="64" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                            <Image h:Fade.Image="True" Source="{x:Bind h:Ui.LargeCover(Thumbnails, 544)}" Stretch="UniformToFill" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{x:Bind Title}" Style="{StaticResource NowTitleStyle}" />
+                    <TextBlock h:NameLinks.Track="{x:Bind}" Style="{StaticResource NowNamesStyle}" />
+                </StackPanel>
+            </Viewbox>
+            <c:PlayerSpace Grid.Row="1" />
+        </Grid>
+    </DataTemplate>
+
+    <!-- Tabs: a filled track, the selected one a lighter field on it -->
+    <Style x:Key="TabBarStyle" TargetType="Grid">
+        <Setter Property="Padding" Value="3,3,3,4" />
+        <Setter Property="CornerRadius" Value="13" />
+        <Setter Property="Background" Value="{StaticResource YtmFill8Brush}" />
+    </Style>
+    <Style x:Key="LibraryTabBarStyle" TargetType="Grid">
+        <Setter Property="Padding" Value="0,0,0,1" />
+    </Style>
+    <Style x:Key="TabRadioButtonStyle" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Padding" Value="8,8,8,9" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <Border x:Name="Fill" CornerRadius="10" Background="#2BFFFFFF" Opacity="0" />
+                        <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                                          CharacterSpacing="20" TextWrapping="NoWrap"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <!-- No colour change on hover: it would fight with the selected colour of CheckStates -->
+                                <VisualState x:Name="PointerOver" />
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="0.4" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Fill.Opacity" Value="1" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{StaticResource YtmTextBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Indeterminate" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Playlist in the side bar, with its cover -->
+    <DataTemplate x:Key="SidePlaylistTemplate" x:DataType="m:LibraryItem">
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Width="36" Height="36" CornerRadius="{StaticResource YtmCoverSmallRadius}" Background="{StaticResource YtmFill10Brush}">
+                <Image h:Fade.Image="True" Source="{x:Bind h:Ui.PlaylistCover(Thumbnails)}" Stretch="UniformToFill" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{x:Bind Title}" FontSize="14" FontWeight="Medium" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{x:Bind h:Ui.Owner(Subtitle)}" FontSize="12" MaxLines="1" TextTrimming="CharacterEllipsis"
+                           Foreground="{StaticResource YtmTextSecondaryBrush}" Visibility="{x:Bind h:Ui.OwnerVisibility(Subtitle)}" />
+            </StackPanel>
+        </Grid>
+    </DataTemplate>
+</s:TemplateHandlers>

@@ -109,9 +109,10 @@ public static class Ui
         _ => "\uE995",
     };
 
-    /// <summary>Icons that can be on (like, dislike in rows), grey when off.</summary>
-    public static Brush ActiveBrush(bool active) =>
-        AppBrush(active ? "ActiveIconBrush" : "YtmTextSecondaryBrush");
+    /// <summary>Thumbs in rows and, <paramref name="onFill"/>, on the buttons of the player bar.</summary>
+    public static Brush ThumbIcon(bool on, bool onFill) => onFill
+        ? AppBrush(on ? "ThumbOnFillBrush" : "ToggleOffIconBrush")
+        : AppBrush(on ? "ThumbOnBrush" : "YtmTextSecondaryBrush");
 
     /// <summary>Fill of a player bar button that can be on (repeat, shuffle, queue).</summary>
     public static Brush ToggleFill(bool on) => AppBrush(on ? "ToggleOnBrush" : "ToggleOffBrush");

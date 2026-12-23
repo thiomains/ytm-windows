@@ -40,12 +40,13 @@
 
     <StaticResource x:Key="FieldBrush" ResourceKey="YtmBackgroundBrush" />
     <StaticResource x:Key="FieldHoverBrush" ResourceKey="YtmSurfaceBrush" />
-    <StaticResource x:Key="ActiveIconBrush" ResourceKey="YtmPrimaryBrush" />
     <StaticResource x:Key="ToggleOnBrush" ResourceKey="YtmPrimaryBrush" />
     <StaticResource x:Key="ToggleOffBrush" ResourceKey="YtmSurfaceBrush" />
     <StaticResource x:Key="ThumbOffBrush" ResourceKey="YtmRaisedBrush" />
     <StaticResource x:Key="ToggleOnIconBrush" ResourceKey="YtmOnPrimaryBrush" />
     <StaticResource x:Key="ToggleOffIconBrush" ResourceKey="YtmTextBrush" />
+    <StaticResource x:Key="ThumbOnBrush" ResourceKey="YtmPrimaryBrush" />
+    <StaticResource x:Key="ThumbOnFillBrush" ResourceKey="YtmOnPrimaryBrush" />
     <StaticResource x:Key="MenuOpenBrush" ResourceKey="YtmPrimaryBrush" />
     <StaticResource x:Key="MenuOpenIconBrush" ResourceKey="YtmOnPrimaryBrush" />
     <StaticResource x:Key="QueueRowBrush" ResourceKey="YtmSurfaceBrush" />

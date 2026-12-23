@@ -604,7 +604,6 @@
     <!-- Fields and buttons that can be on -->
     <StaticResource x:Key="FieldBrush" ResourceKey="YtmFill10Brush" />
     <StaticResource x:Key="FieldHoverBrush" ResourceKey="YtmFill15Brush" />
-    <StaticResource x:Key="ActiveIconBrush" ResourceKey="YtmTextBrush" />
     <StaticResource x:Key="ToggleOnBrush" ResourceKey="TransparentBrush" />
     <StaticResource x:Key="ToggleOffBrush" ResourceKey="TransparentBrush" />
     <StaticResource x:Key="ThumbOffBrush" ResourceKey="TransparentBrush" />
@@ -617,6 +616,12 @@
     <StaticResource x:Key="QueueHeadingBrush" ResourceKey="TransparentBrush" />
     <StaticResource x:Key="QueueCurrentRowBrush" ResourceKey="YtmFill10Brush" />
     <StaticResource x:Key="HeadButtonBrush" ResourceKey="YtmFill10Brush" />
+    <!-- Chosen thumbs: in rows, on the buttons of the player bar -->
+    <StaticResource x:Key="ThumbOnBrush" ResourceKey="YtmTextBrush" />
+    <StaticResource x:Key="ThumbOnFillBrush" ResourceKey="ToggleOnIconBrush" />
+    <!-- Groups in the settings; queue and lyrics on the player page -->
+    <StaticResource x:Key="CardBrush" ResourceKey="YtmSurfaceBrush" />
+    <StaticResource x:Key="NowPanelBrush" ResourceKey="YtmPaneBrush" />
 
     <Style x:Key="AppNameStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource YtmHeadingFont}" />
@@ -700,6 +705,13 @@
     </Style>
     <Style x:Key="PlayerSeekRowStyle" TargetType="Grid">
         <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+    <!-- Times on both sides of a progress line below the song -->
+    <Style x:Key="PlayerSeekTimeStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
     </Style>
     <Style x:Key="PlayerSeekSliderStyle" TargetType="Slider" BasedOn="{StaticResource ProgressLineSliderStyle}">
     </Style>

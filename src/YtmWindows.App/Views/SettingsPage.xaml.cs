@@ -56,6 +56,7 @@ public sealed partial class SettingsPage : Page
     private readonly (AppDesign Value, string Name, string Hint)[] DesignChoices =
     [
         (AppDesign.YouTube, Loc.Get("Design_YouTube"), Loc.Get("Design_YouTubeHint")),
+        (AppDesign.Apple, Loc.Get("Design_Apple"), Loc.Get("Design_AppleHint")),
         (AppDesign.Islands, Loc.Get("Design_Islands"), Loc.Get("Design_IslandsHint")),
     ];
 

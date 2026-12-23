@@ -10,7 +10,7 @@ public enum AudioQuality { High, Normal, Low }
 public enum StartView { Home, Explore, Playlists, Liked, History }
 
 /// <summary>Look of the app. Each name is a file in Styles/Designs of the app project.</summary>
-public enum AppDesign { YouTube, Islands }
+public enum AppDesign { YouTube, Islands, Apple }
 
 /// <summary>How many of the songs on screen are prepared before anyone clicks them.</summary>
 public enum PreloadLevel { Off, Low, Medium, High }

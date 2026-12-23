@@ -108,6 +108,9 @@
                   CanReorderItems="True" CanDragItems="True" AllowDrop="True"
                   DragItemsStarting="List_DragItemsStarting" DragItemsCompleted="List_DragItemsCompleted"
                   ItemClick="List_ItemClick" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
+            <ListView.Footer>
+                <c:PlayerSpace />
+            </ListView.Footer>
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem" BasedOn="{StaticResource QueueRowStyle}">
                     <Setter Property="Padding" Value="0" />
@@ -171,6 +174,7 @@
         <!-- „Ähnliche Titel“: Regale wie auf der Startseite, Titel als Liste (das Panel ist schmal) -->
         <Grid x:Name="RelatedView" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
             <ScrollViewer x:Name="RelatedScroll" Padding="{StaticResource YtmRelatedPadding}">
+                <StackPanel>
                 <ItemsControl x:Name="RelatedShelves">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -183,6 +187,8 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <c:PlayerSpace />
+                </StackPanel>
             </ScrollViewer>
             <ProgressRing x:Name="RelatedRing" Width="32" Height="32" IsActive="False" />
             <TextBlock x:Name="RelatedMessage" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center"

@@ -38,7 +38,7 @@
                     Click="Next_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="&#xF8AD;" FontSize="18" />
             </Button>
-            <TextBlock Style="{StaticResource PlayerTimeStyle}">
+            <TextBlock x:Name="TimeText" Style="{StaticResource PlayerTimeStyle}">
                 <Run Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" />
                 <Run Text="/" />
                 <Run Text="{x:Bind h:Ui.Time(Player.DurationSeconds), Mode=OneWay}" />
@@ -70,11 +70,11 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="TimeStart" Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" FontSize="12" FontWeight="Medium"
-                               Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{StaticResource YtmTextSecondaryBrush}" />
+                    <TextBlock x:Name="TimeStart" Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" Margin="0,0,10,0"
+                               Style="{StaticResource PlayerSeekTimeStyle}" />
                     <Grid x:Name="SeekHost" Grid.Column="1" />
-                    <TextBlock x:Name="TimeEnd" Grid.Column="2" Text="{x:Bind h:Ui.Time(Player.DurationSeconds), Mode=OneWay}" FontSize="12" FontWeight="Medium"
-                               Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource YtmTextSecondaryBrush}" />
+                    <TextBlock x:Name="TimeEnd" Grid.Column="2" Text="{x:Bind h:Ui.Time(Player.DurationSeconds), Mode=OneWay}" Margin="10,0,0,0"
+                               Style="{StaticResource PlayerSeekTimeStyle}" />
                 </Grid>
             </StackPanel>
             <!-- Rating next to the title: thumbs up left, thumbs down right -->

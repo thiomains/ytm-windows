@@ -38,6 +38,8 @@
   <data name="DataFolder.Text" xml:space="preserve"><value>Data folder</value></data>
   <data name="DeletePlaylist.AutomationProperties.Name" xml:space="preserve"><value>Delete playlist</value></data>
   <data name="DeletePlaylist.ToolTipService.ToolTip" xml:space="preserve"><value>Delete playlist</value></data>
+  <data name="Design_Apple" xml:space="preserve"><value>Floating</value></data>
+  <data name="Design_AppleHint" xml:space="preserve"><value>Close to Apple Music: side bar and player float over the colours of the cover, the content scrolls blurred under the player. Applies right away.</value></data>
   <data name="Design_Islands" xml:space="preserve"><value>Islands</value></data>
   <data name="Design_IslandsHint" xml:space="preserve"><value>Rounded areas in the colours of the playing cover. Applies right away.</value></data>
   <data name="Design.Text" xml:space="preserve"><value>Design</value></data>

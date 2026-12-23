@@ -38,6 +38,8 @@
   <data name="DataFolder.Text" xml:space="preserve"><value>Datenordner</value></data>
   <data name="DeletePlaylist.AutomationProperties.Name" xml:space="preserve"><value>Playlist löschen</value></data>
   <data name="DeletePlaylist.ToolTipService.ToolTip" xml:space="preserve"><value>Playlist löschen</value></data>
+  <data name="Design_Apple" xml:space="preserve"><value>Schwebend</value></data>
+  <data name="Design_AppleHint" xml:space="preserve"><value>Nah an Apple Music: Seitenleiste und Player schweben über den Farben des Covers, der Inhalt läuft weichgezeichnet darunter durch. Gilt sofort.</value></data>
   <data name="Design_Islands" xml:space="preserve"><value>Inseln</value></data>
   <data name="Design_IslandsHint" xml:space="preserve"><value>Runde Flächen in den Farben des laufenden Covers. Gilt sofort.</value></data>
   <data name="Design.Text" xml:space="preserve"><value>Design</value></data>

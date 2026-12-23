@@ -41,7 +41,7 @@ public sealed partial class ThumbIcon : UserControl
     private void Update()
     {
         var icon = Create(Down, IsOn);
-        icon.Foreground = OnFill ? Ui.ToggleIcon(IsOn) : Ui.ActiveBrush(IsOn);
+        icon.Foreground = Ui.ThumbIcon(IsOn, OnFill);
         if (icon is FontIcon font) font.FontSize = FontSize;
         Content = icon is PathIcon ? new Viewbox { Width = FontSize * 1.2, Height = FontSize * 1.2, Child = icon } : icon;
     }

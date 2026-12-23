@@ -56,6 +56,15 @@ public class CoverTintTests
     }
 
     [Fact]
+    public void Halves_takes_each_side_of_the_picture_for_itself()
+    {
+        var px = Pixels((200, 40, 40), (200, 40, 40), (40, 40, 200), (200, 40, 40), (200, 40, 40), (40, 40, 200));
+        var (left, right) = CoverTint.Halves(px, 3); // the middle column of an odd width counts to the right
+        Assert.Equal(CoverTint.Tone(200, 40, 40), left);
+        Assert.Equal(CoverTint.Tone(120, 40, 120), right);
+    }
+
+    [Fact]
     public void Playlist_header_has_description()
     {
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "playlist_liked.json")));
