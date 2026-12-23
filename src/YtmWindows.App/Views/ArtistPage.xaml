@@ -39,21 +39,21 @@
                         <!-- Pills as on the web (6D.8): shuffle and mix white, subscribe outlined, ⋮ -->
                         <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0"
                                     Visibility="{x:Bind h:Ui.Visible(VM.HasHeader), Mode=OneWay}">
-                            <Button Style="{StaticResource PillPrimaryButtonStyle}" Click="Shuffle_Click"
+                            <Button Style="{StaticResource PillPrimaryButtonStyle}" Click="Shuffle_Click" AutomationProperties.LabeledBy="{x:Bind ShuffleLabel}"
                                     Visibility="{x:Bind h:Ui.Visible(VM.HasShuffle), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE8B1;" FontSize="14" />
-                                    <TextBlock x:Uid="ShuffleMix" FontWeight="Medium" />
+                                    <TextBlock x:Name="ShuffleLabel" x:Uid="ShuffleMix" FontWeight="Medium" />
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource PillPrimaryButtonStyle}" Click="Mix_Click"
+                            <Button Style="{StaticResource PillPrimaryButtonStyle}" Click="Mix_Click" AutomationProperties.LabeledBy="{x:Bind MixLabel}"
                                     Visibility="{x:Bind h:Ui.Visible(VM.HasMix), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE93E;" FontSize="14" />
-                                    <TextBlock x:Uid="Mix" FontWeight="Medium" />
+                                    <TextBlock x:Name="MixLabel" x:Uid="Mix" FontWeight="Medium" />
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource PillOutlineButtonStyle}" Click="Subscribe_Click"
+                            <Button Style="{StaticResource PillOutlineButtonStyle}" Click="Subscribe_Click" AutomationProperties.Name="{x:Bind VM.SubscribeText, Mode=OneWay}"
                                     Visibility="{x:Bind h:Ui.Visible(VM.CanSubscribe), Mode=OneWay}">
                                 <TextBlock Text="{x:Bind VM.SubscribeText, Mode=OneWay}" FontWeight="Medium" />
                             </Button>
@@ -70,11 +70,13 @@
                     <Grid Margin="6,0,0,6">
                         <TextBlock Text="{x:Bind VM.TopSongsTitle, Mode=OneWay}" Style="{StaticResource ShelfTitleStyle}" />
                         <Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Style="{StaticResource PillOutlineButtonStyle}" Click="AllSongs_Click"
+                                AutomationProperties.LabeledBy="{x:Bind AllSongsLabel}"
                                 Visibility="{x:Bind h:Ui.Visible(VM.HasMoreSongs), Mode=OneWay}">
-                            <TextBlock x:Uid="ShowAll" />
+                            <TextBlock x:Name="AllSongsLabel" x:Uid="ShowAll" />
                         </Button>
                     </Grid>
                     <ListView ItemsSource="{x:Bind VM.TopSongs}" SelectionMode="None" IsItemClickEnabled="True"
+                              AutomationProperties.Name="{x:Bind VM.TopSongsTitle, Mode=OneWay}"
                               ItemClick="Songs_ItemClick" ContextRequested="Items_ContextRequested"
                               ItemContainerStyle="{StaticResource TrackRowStyle}"
                               ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">

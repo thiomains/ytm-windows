@@ -33,7 +33,7 @@
                                    Style="{StaticResource SecondaryTextStyle}" />
                         <TextBlock Text="{x:Bind VM.CorrectionQuery, Mode=OneWay}" FontWeight="SemiBold" VerticalAlignment="Center"
                                    Visibility="{x:Bind h:Ui.Visible(VM.IsCorrectionApplied), Mode=OneWay}" />
-                        <HyperlinkButton Padding="0" Click="Correction_Click"
+                        <HyperlinkButton Padding="0" Click="Correction_Click" AutomationProperties.Name="{x:Bind VM.CorrectionQuery, Mode=OneWay}"
                                          Visibility="{x:Bind h:Ui.Visible(VM.IsCorrectionSuggested), Mode=OneWay}">
                             <TextBlock Text="{x:Bind VM.CorrectionQuery, Mode=OneWay}" FontWeight="SemiBold" />
                         </HyperlinkButton>
@@ -41,7 +41,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="6"
                                 Visibility="{x:Bind h:Ui.Visible(VM.IsCorrectionApplied), Mode=OneWay}">
                         <TextBlock x:Uid="SearchInstead" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
-                        <HyperlinkButton Padding="0" Click="Correction_Click">
+                        <HyperlinkButton Padding="0" Click="Correction_Click" AutomationProperties.Name="{x:Bind VM.OriginalQuery, Mode=OneWay}">
                             <TextBlock Text="{x:Bind VM.OriginalQuery, Mode=OneWay}" />
                         </HyperlinkButton>
                     </StackPanel>
@@ -60,6 +60,7 @@
                                 Background="{StaticResource YtmFill10Brush}">
                             <StackPanel Spacing="4">
                                 <Button Style="{StaticResource FlatButtonStyle}" Padding="0" Click="TopTarget_Click"
+                                        AutomationProperties.Name="{x:Bind VM.Top.Title, Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind VM.Top.Title, Mode=OneWay}">
                                     <Grid Width="140" Height="140" Background="{StaticResource YtmFill10Brush}"
                                           CornerRadius="{x:Bind h:Ui.CoverRadius(VM.Top.IsArtist, 140), Mode=OneWay}">
@@ -69,6 +70,7 @@
                                     </Grid>
                                 </Button>
                                 <HyperlinkButton Style="{StaticResource HeadingLinkStyle}" Margin="0,12,0,0" Click="TopTarget_Click"
+                                                 AutomationProperties.Name="{x:Bind VM.Top.Title, Mode=OneWay}"
                                                  Foreground="{StaticResource YtmTextBrush}">
                                     <TextBlock Text="{x:Bind VM.Top.Title, Mode=OneWay}" Style="{StaticResource HeadingTextStyle}" FontSize="32"
                                                TextWrapping="Wrap" MaxLines="2" />
@@ -82,7 +84,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:TopResultButtonViewModel">
-                                            <Button Click="TopButton_Click" Style="{x:Bind h:Ui.CardButtonStyle(IsPrimary)}">
+                                            <Button Click="TopButton_Click" Style="{x:Bind h:Ui.CardButtonStyle(IsPrimary)}" AutomationProperties.Name="{x:Bind Text}">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <FontIcon Glyph="{x:Bind Glyph}" FontSize="14" />
                                                     <TextBlock Text="{x:Bind Text}" FontWeight="Medium" />

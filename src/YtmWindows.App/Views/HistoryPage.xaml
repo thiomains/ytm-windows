@@ -85,10 +85,11 @@
     <Grid>
         <ListView x:Name="List" ItemsSource="{x:Bind VM.Rows}" SelectionMode="Single" Padding="0,0,0,24" h:PageLayout.Centered="True"
                   ItemContainerStyleSelector="{StaticResource RowStyles}" ItemTemplateSelector="{StaticResource RowSelector}"
-                  DoubleTapped="List_DoubleTapped" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
+                  DoubleTapped="List_DoubleTapped" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown"
+                  AutomationProperties.LabeledBy="{x:Bind PageTitle}">
             <ListView.Header>
                 <Grid Margin="6,28,6,6">
-                    <TextBlock x:Uid="History" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock x:Name="PageTitle" x:Uid="History" Style="{StaticResource PageTitleStyle}" />
                     <Button x:Uid="Play" HorizontalAlignment="Right" VerticalAlignment="Center"
                             Style="{StaticResource PillPrimaryButtonStyle}" Click="Play_Click"
                             IsEnabled="{x:Bind VM.HasContent, Mode=OneWay}" >

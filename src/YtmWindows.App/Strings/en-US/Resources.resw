@@ -27,6 +27,7 @@
   <data name="BackToApp.AutomationProperties.Name" xml:space="preserve"><value>Back to app</value></data>
   <data name="BackToApp.ToolTipService.ToolTip" xml:space="preserve"><value>Back to app</value></data>
   <data name="CacheHint.Text" xml:space="preserve"><value>Remembered stream addresses, saved beginnings of songs, temporary files and debugging dumps. Your sign-in and settings are kept.</value></data>
+  <data name="CancelSignIn.AutomationProperties.Name" xml:space="preserve"><value>Cancel</value></data>
   <data name="CancelSignIn.ToolTipService.ToolTip" xml:space="preserve"><value>Cancel</value></data>
   <data name="ChooseCountry" xml:space="preserve"><value>Choose country</value></data>
   <data name="Clear.Content" xml:space="preserve"><value>Clear</value></data>
@@ -60,6 +61,7 @@
   <data name="Discord_Listen" xml:space="preserve"><value>Listen on YouTube Music</value></data>
   <data name="Discord_NotFound" xml:space="preserve"><value>Discord was not found. The app keeps looking while a song plays.</value></data>
   <data name="Discord_Waiting" xml:space="preserve"><value>Connects as soon as a song plays</value></data>
+  <data name="Dislike.AutomationProperties.Name" xml:space="preserve"><value>Dislike</value></data>
   <data name="Dislike.ToolTipService.ToolTip" xml:space="preserve"><value>Dislike</value></data>
   <data name="EditPlaylistTip.AutomationProperties.Name" xml:space="preserve"><value>Edit playlist</value></data>
   <data name="EditPlaylistTip.ToolTipService.ToolTip" xml:space="preserve"><value>Change title, description and visibility</value></data>
@@ -121,9 +123,11 @@
   <data name="LanguageHint.Text" xml:space="preserve"><value>Language of the titles and headings from YouTube Music. Applies from the next page you open.</value></data>
   <data name="Like.AutomationProperties.Name" xml:space="preserve"><value>Like</value></data>
   <data name="Like.ToolTipService.ToolTip" xml:space="preserve"><value>Like</value></data>
+  <data name="LikeButton.AutomationProperties.Name" xml:space="preserve"><value>Like</value></data>
   <data name="LikeButton.ToolTipService.ToolTip" xml:space="preserve"><value>Like</value></data>
   <data name="LikedSongs.Content" xml:space="preserve"><value>Liked songs</value></data>
   <data name="ListEmpty.Text" xml:space="preserve"><value>This list is empty.</value></data>
+  <data name="LoadingMore.AutomationProperties.Name" xml:space="preserve"><value>Loading more songs</value></data>
   <data name="LoadingMore.ToolTipService.ToolTip" xml:space="preserve"><value>Loading more songs</value></data>
   <data name="Lyrics_Instrumental" xml:space="preserve"><value>Instrumental</value></data>
   <data name="LyricsScroller.AutomationProperties.Name" xml:space="preserve"><value>Lyrics</value></data>
@@ -167,7 +171,9 @@
   <data name="More.Content" xml:space="preserve"><value>More</value></data>
   <data name="PlayTile.AutomationProperties.Name" xml:space="preserve"><value>Play</value></data>
   <data name="PlayTile.ToolTipService.ToolTip" xml:space="preserve"><value>Play</value></data>
+  <data name="MoreActions.AutomationProperties.Name" xml:space="preserve"><value>More actions</value></data>
   <data name="MoreActions.ToolTipService.ToolTip" xml:space="preserve"><value>More actions</value></data>
+  <data name="MuteTip.AutomationProperties.Name" xml:space="preserve"><value>Mute</value></data>
   <data name="MuteTip.ToolTipService.ToolTip" xml:space="preserve"><value>Mute (M)</value></data>
   <data name="NavExplore.Text" xml:space="preserve"><value>Explore</value></data>
   <data name="NavHome.Text" xml:space="preserve"><value>Home</value></data>
@@ -177,6 +183,7 @@
   <data name="Next.ToolTipService.ToolTip" xml:space="preserve"><value>Next</value></data>
   <data name="NextPage.AutomationProperties.Name" xml:space="preserve"><value>Next</value></data>
   <data name="NextPage.ToolTipService.ToolTip" xml:space="preserve"><value>Next</value></data>
+  <data name="NextTip.AutomationProperties.Name" xml:space="preserve"><value>Next</value></data>
   <data name="NextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Next (Ctrl+→)</value></data>
   <data name="NormalizeSetting.Header" xml:space="preserve"><value>Normalize volume</value></data>
   <data name="NormalizeSetting.OffContent" xml:space="preserve"><value>Off</value></data>
@@ -192,6 +199,7 @@
   <data name="Play.AutomationProperties.Name" xml:space="preserve"><value>Play</value></data>
   <data name="PlayPause.AutomationProperties.Name" xml:space="preserve"><value>Play or pause</value></data>
   <data name="PlayPause.ToolTipService.ToolTip" xml:space="preserve"><value>Play/Pause</value></data>
+  <data name="PlayPauseTip.AutomationProperties.Name" xml:space="preserve"><value>Play or pause</value></data>
   <data name="PlayPauseTip.ToolTipService.ToolTip" xml:space="preserve"><value>Play/Pause (Space)</value></data>
   <data name="PlayTextBlock.Text" xml:space="preserve"><value>Play</value></data>
   <data name="Playback.Text" xml:space="preserve"><value>Playback</value></data>
@@ -221,6 +229,7 @@
   <data name="Previous.ToolTipService.ToolTip" xml:space="preserve"><value>Previous</value></data>
   <data name="PreviousPage.AutomationProperties.Name" xml:space="preserve"><value>Previous</value></data>
   <data name="PreviousPage.ToolTipService.ToolTip" xml:space="preserve"><value>Previous</value></data>
+  <data name="PreviousTip.AutomationProperties.Name" xml:space="preserve"><value>Previous</value></data>
   <data name="PreviousTip.ToolTipService.ToolTip" xml:space="preserve"><value>Previous (Ctrl+←)</value></data>
   <data name="Privacy.Private" xml:space="preserve"><value>Private</value></data>
   <data name="Privacy.PrivateHint" xml:space="preserve"><value>Only you can open it</value></data>
@@ -243,19 +252,24 @@
   <data name="Queue_NoRelated" xml:space="preserve"><value>No related songs found.</value></data>
   <data name="Queue_NothingPlaying" xml:space="preserve"><value>Nothing is playing.</value></data>
   <data name="Queue_RelatedFailed" xml:space="preserve"><value>Related songs could not be loaded. {0}</value></data>
+  <data name="Queue.AutomationProperties.Name" xml:space="preserve"><value>Queue</value></data>
   <data name="Queue.ToolTipService.ToolTip" xml:space="preserve"><value>Queue</value></data>
   <data name="QueueBeforeListHint.Text" xml:space="preserve"><value>On: songs from “Add to queue” play right after the current song and the ones already queued, before the rest of the album, playlist or mix. Off: only after the list ends, before autoplay.</value></data>
   <data name="QueueBeforeListSetting.Header" xml:space="preserve"><value>Play your queue before the rest of the list</value></data>
   <data name="QueueBeforeListSetting.OffContent" xml:space="preserve"><value>Off</value></data>
   <data name="QueueBeforeListSetting.OnContent" xml:space="preserve"><value>On</value></data>
   <data name="QueueEmpty.Text" xml:space="preserve"><value>The queue is empty.</value></data>
+  <data name="Refresh.AutomationProperties.Name" xml:space="preserve"><value>Refresh</value></data>
   <data name="Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>Refresh</value></data>
   <data name="Region.Text" xml:space="preserve"><value>Region</value></data>
   <data name="RegionComboBox.AutomationProperties.Name" xml:space="preserve"><value>Region</value></data>
   <data name="RegionHint.Text" xml:space="preserve"><value>Decides which charts and recommendations you see.</value></data>
   <data name="Related.Content" xml:space="preserve"><value>Related</value></data>
+  <data name="RemoveFromQueue.AutomationProperties.Name" xml:space="preserve"><value>Remove from queue</value></data>
   <data name="RemoveFromQueue.ToolTipService.ToolTip" xml:space="preserve"><value>Remove from queue</value></data>
+  <data name="RemoveFromSearchHistory.AutomationProperties.Name" xml:space="preserve"><value>Remove from search history</value></data>
   <data name="RemoveFromSearchHistory.ToolTipService.ToolTip" xml:space="preserve"><value>Remove from search history</value></data>
+  <data name="RepeatTip.AutomationProperties.Name" xml:space="preserve"><value>Repeat</value></data>
   <data name="RepeatTip.ToolTipService.ToolTip" xml:space="preserve"><value>Repeat (R)</value></data>
   <data name="ReportHint.Text" xml:space="preserve"><value>They then show up in your history and shape your recommendations. Off: the app plays them, YouTube does not hear about it.</value></data>
   <data name="ReportSetting.Header" xml:space="preserve"><value>Report played songs to YouTube</value></data>
@@ -272,6 +286,7 @@
   <data name="Search.PlaceholderText" xml:space="preserve"><value>Search songs, albums, artists, podcasts</value></data>
   <data name="Search_ResultsFor" xml:space="preserve"><value>Results for</value></data>
   <data name="Search_Song" xml:space="preserve"><value>Song</value></data>
+  <data name="Search.AutomationProperties.Name" xml:space="preserve"><value>Search</value></data>
   <data name="Search.ToolTipService.ToolTip" xml:space="preserve"><value>Search (Ctrl+F)</value></data>
   <data name="SearchInstead.Text" xml:space="preserve"><value>Search instead for</value></data>
   <data name="SeekSlider.AutomationProperties.Name" xml:space="preserve"><value>Playback position</value></data>
@@ -311,6 +326,7 @@
   <data name="ShuffleMix.Text" xml:space="preserve"><value>Shuffled mix</value></data>
   <data name="SongCacheComboBox.AutomationProperties.Name" xml:space="preserve"><value>Disk space for song beginnings</value></data>
   <data name="SongCacheSetting.Text" xml:space="preserve"><value>Disk space for song beginnings</value></data>
+  <data name="ShuffleTip.AutomationProperties.Name" xml:space="preserve"><value>Shuffle</value></data>
   <data name="ShuffleTip.ToolTipService.ToolTip" xml:space="preserve"><value>Shuffle (S)</value></data>
   <data name="SideBarToggle.AutomationProperties.Name" xml:space="preserve"><value>Expand or collapse side bar</value></data>
   <data name="SideBarToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Expand or collapse side bar</value></data>

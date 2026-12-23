@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using YtmWindows.App.Helpers;
@@ -63,6 +64,8 @@ public sealed partial class ShelfView : UserControl
         StraplineText.Text = shelf?.Strapline ?? "";
         StraplineText.Visibility = Ui.VisibleIf(shelf?.Strapline);
         MoreText.Text = shelf?.More?.Text ?? "";
+        AutomationProperties.SetName(MoreButton, MoreText.Text);
+        foreach (var named in new FrameworkElement[] { TitleLink, RowView, ListView, WrapView }) AutomationProperties.SetName(named, title);
         MoreButton.Visibility = Ui.Visible(shelf?.More is { } more && ShellPage.CanOpen(more));
 
         var layout = shelf?.Layout ?? ShelfLayout.Carousel;

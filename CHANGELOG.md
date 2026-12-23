@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Headings in the history can no longer be clicked or selected as if they were songs.
-- The arrows next to shelves have a name for screen readers.
+- Screen readers read out a name for every button that only shows an icon, for lists, and for the songs in the queue.
 - Enter plays the selected song in the history, in playlists and on album pages.
 - The frame around the focused control only shows while you use the keyboard and goes with the next click.
 - Some entries of the right-click menus were German in the English app, for example "Mix starten".

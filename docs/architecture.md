@@ -249,6 +249,10 @@ Building blocks:
 - `ListViewItem` ignores its `CornerRadius` (the resource `ListViewItemCornerRadius` counts) and does not redraw a
   `Background` that is set after it was made. See `Helpers/PlayingRow`. `GridViewItem` takes `GridViewItemCornerRadius`, for its
   focus frame, too, and cuts its content with it: keep texts out of its corners.
+- Buttons with an icon have no text a screen reader could read, and neither have buttons whose content is a panel with icon
+  and text. Icon buttons get their name from `Resources.resw` (`<x:Uid>.AutomationProperties.Name`; `StringFilesTests`
+  fails when a tooltip has none), the others point to their text with `AutomationProperties.LabeledBy`. List rows are read
+  with `ToString()` of their item.
 - Everything after the dot of a text in `Resources.resw` is a property of the element with that `x:Uid`. A text
   `Design.Hint` read from code therefore breaks the page with `x:Uid="Design"`; name it `Design_Hint`.
 - `x:Bind` does not call a function again when its argument becomes null. Bind to a bool property instead.

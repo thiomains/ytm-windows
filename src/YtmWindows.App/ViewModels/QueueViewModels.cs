@@ -14,6 +14,9 @@ public sealed partial class AutoplayHeaderViewModel(PlaybackService playback) : 
 
     [ObservableProperty]
     public partial string Hint { get; set; } = "";
+
+    /// <summary>Name of the row for screen readers (the type name otherwise).</summary>
+    public override string ToString() => Loc.Get("Autoplay.Text");
 }
 
 /// <summary>Eine Zeile im Warteschlangen-Panel.</summary>
@@ -25,6 +28,9 @@ public sealed partial class QueueRowViewModel(QueueEntry entry) : HoverViewModel
     public Track Track => Entry.Track;
     public string Title => Track.Title;
     public string? PreloadId => Track.PreloadId();
+
+    /// <summary>Name of the row for screen readers (the type name otherwise).</summary>
+    public override string ToString() => Track.ArtistsText.Length > 0 ? $"{Title}, {Track.ArtistsText}" : Title;
     public string Duration => Ui.Duration(Track.Duration);
     public ImageSource? Cover => _cover ??= Ui.Image(Thumbnails.Best(Track.Thumbnails, 80), 40);
 

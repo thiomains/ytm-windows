@@ -3,6 +3,7 @@ using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using YtmWindows.App.Helpers;
@@ -49,6 +50,7 @@ public sealed partial class QueuePanel : UserControl
         Ui.UpperCaseTabs(Tabs);
         _autoplay = new AutoplayHeaderViewModel(_playback);
         List.ItemsSource = _rows;
+        AutomationProperties.SetName(List, Loc.Get("Queue.AutomationProperties.Name"));
         Loaded += (_, _) =>
         {
             _playback.QueueChanged += QueueSync;

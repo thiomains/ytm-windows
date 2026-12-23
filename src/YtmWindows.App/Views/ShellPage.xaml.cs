@@ -58,6 +58,7 @@ public sealed partial class ShellPage : Page
         Unloaded += OnUnloaded;
         VM.Playlists.CollectionChanged += OnPlaylistsChanged;
         foreach (var button in NavButtons) AutomationProperties.SetName(button, NavText(button).Text);
+        AutomationProperties.SetName(PlaylistList, Loc.Get("SidePlaylists.Text"));
 
         AddShortcuts();
 

@@ -13,6 +13,7 @@
             Padding="0,0,0,24"
             h:PageLayout.Centered="True"
             ItemsSource="{x:Bind VM.Items}"
+            AutomationProperties.Name="{x:Bind VM.Title, Mode=OneWay}"
             ItemTemplateSelector="{StaticResource TileTemplateSelector}"
             SelectionMode="None"
             IsItemClickEnabled="True"
@@ -25,7 +26,7 @@
                     <c:LibraryHeader.Actions>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <DropDownButton x:Name="SortButton" Style="{StaticResource PillDropDownButtonStyle}" Visibility="Collapsed" />
-                            <Button x:Name="NewPlaylistButton" Style="{StaticResource PillButtonStyle}" Visibility="Collapsed"
+                            <Button x:Name="NewPlaylistButton" x:Uid="NewPlaylistTip" Style="{StaticResource PillButtonStyle}" Visibility="Collapsed"
                                     Click="NewPlaylist_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE710;" FontSize="14" />

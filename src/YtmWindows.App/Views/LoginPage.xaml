@@ -38,10 +38,10 @@
 
                 <!-- White pill as on the web (6D.13) -->
                 <Button x:Name="SignInButton" Style="{StaticResource SignInButtonStyle}" HorizontalAlignment="Center"
-                        Click="SignIn_Click" Margin="0,8,0,0">
+                        Click="SignIn_Click" Margin="0,8,0,0" AutomationProperties.LabeledBy="{x:Bind SignInLabel}">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <FontIcon Glyph="&#xE77B;" FontSize="16" />
-                        <TextBlock x:Uid="SignInWithGoogle" FontSize="15" FontWeight="Medium" />
+                        <TextBlock x:Name="SignInLabel" x:Uid="SignInWithGoogle" FontSize="15" FontWeight="Medium" />
                     </StackPanel>
                 </Button>
 
@@ -50,7 +50,7 @@
                 <StackPanel x:Name="AdvancedPanel" Visibility="Collapsed" Spacing="8">
                     <TextBlock x:Uid="CookieHelp" Style="{StaticResource SecondaryTextStyle}" MaxLines="0" TextWrapping="Wrap" FontSize="12"
                                />
-                    <TextBox x:Name="CookieBox" AcceptsReturn="True" TextWrapping="Wrap" Height="96"
+                    <TextBox x:Name="CookieBox" AutomationProperties.LabeledBy="{x:Bind AdvancedToggle}" AcceptsReturn="True" TextWrapping="Wrap" Height="96"
                              PlaceholderText="SID=…; HSID=…; SAPISID=…" FontFamily="Consolas" FontSize="12" />
                     <Button x:Uid="Apply" HorizontalAlignment="Right" Style="{StaticResource PillButtonStyle}" Click="ApplyCookies_Click" />
                 </StackPanel>
