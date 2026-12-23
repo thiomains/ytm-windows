@@ -61,7 +61,7 @@ public static class Ui
 
     /// <summary>Künstlerbilder rund, Cover leicht abgerundet.</summary>
     public static CornerRadius CoverRadius(bool round, double size) =>
-        new(round ? size / 2 : size >= 100 ? 8 : 4);
+        round ? new(size / 2) : (CornerRadius)Application.Current.Resources[size >= 100 ? "YtmCoverRadius" : "YtmCoverSmallRadius"];
 
     /// <summary>Erstes Element vom Typ <typeparamref name="T"/> im visuellen Baum (z. B. ScrollViewer einer GridView).</summary>
     public static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject

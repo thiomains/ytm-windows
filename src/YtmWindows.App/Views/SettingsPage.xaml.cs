@@ -53,6 +53,12 @@ public sealed partial class SettingsPage : Page
         (StartView.History, Loc.Get("History.Text")),
     ];
 
+    private readonly (AppDesign Value, string Name, string Hint)[] DesignChoices =
+    [
+        (AppDesign.YouTube, Loc.Get("Design_YouTube"), Loc.Get("Design_YouTubeHint")),
+        (AppDesign.Islands, Loc.Get("Design_Islands"), Loc.Get("Design_IslandsHint")),
+    ];
+
     // null = follow Windows
     private readonly (string? Tag, string Name)[] UiLanguages =
         [(null, Loc.Get("Settings_FollowWindows")), .. Loc.Supported.Select(s => ((string?)s.Tag, s.Name))];
@@ -71,6 +77,7 @@ public sealed partial class SettingsPage : Page
         foreach (var l in Languages) LanguageBox.Items.Add(l.Name);
         foreach (var r in Regions) RegionBox.Items.Add(r.Name);
         foreach (var s in Starts) StartBox.Items.Add(s.Name);
+        foreach (var d in DesignChoices) DesignBox.Items.Add(d.Name);
         foreach (var u in UiLanguages) UiLanguageBox.Items.Add(u.Name);
         Show(_settings.Current);
         DataPath.Text = App.DataDirectory;
@@ -93,6 +100,8 @@ public sealed partial class SettingsPage : Page
         LanguageBox.SelectedIndex = Math.Max(0, Array.FindIndex(Languages, l => l.Code == s.Language));
         RegionBox.SelectedIndex = Math.Max(0, Array.FindIndex(Regions, r => r.Code == s.Region));
         StartBox.SelectedIndex = Array.FindIndex(Starts, x => x.Value == s.Start);
+        DesignBox.SelectedIndex = Array.FindIndex(DesignChoices, d => d.Value == s.Design);
+        DesignHint.Text = DesignChoices[Math.Max(0, DesignBox.SelectedIndex)].Hint;
         UiLanguageBox.SelectedIndex = Math.Max(0, Array.FindIndex(UiLanguages, u => u.Tag == s.UiLanguage));
         NormalizeSwitch.IsOn = s.NormalizeVolume;
         AutoplaySwitch.IsOn = s.Autoplay;
@@ -191,15 +200,22 @@ public sealed partial class SettingsPage : Page
 
     private void UiLanguage_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (UiLanguageBox.SelectedIndex >= 0) { var u = UiLanguages[UiLanguageBox.SelectedIndex]; Change(s => s with { UiLanguage = u.Tag }); if (!_loading) ReloadUi(u.Tag); }
+        if (UiLanguageBox.SelectedIndex >= 0) { var u = UiLanguages[UiLanguageBox.SelectedIndex]; Change(s => s with { UiLanguage = u.Tag }); if (!_loading) ReloadUi(() => Loc.Apply(u.Tag)); }
     }
 
-    private void ReloadUi(string? tag)
+    private void Design_Changed(object sender, SelectionChangedEventArgs e)
     {
-        Loc.Apply(tag);
-        // Shell neu aufbauen, damit alle Texte (Navigation, Player, Seiten) in der neuen Sprache erscheinen.
+        if (_loading || DesignBox.SelectedIndex < 0) return;
+        var design = DesignChoices[DesignBox.SelectedIndex].Value;
+        Change(s => s with { Design = design });
+        ReloadUi(() => App.MainWindow.ApplyDesign(design));
+    }
+
+    /// <summary>Builds the shell again, so that every text and colour is loaded anew (language, design).</summary>
+    private void ReloadUi(Action change)
+    {
         var account = ShellPage.Current?.VM.Account;
-        DispatcherQueue.TryEnqueue(() => { App.MainWindow.ShowShell(account); ShellPage.Current?.OpenSettings(); });
+        DispatcherQueue.TryEnqueue(() => { change(); App.MainWindow.ShowShell(account); ShellPage.Current?.OpenSettings(); });
     }
 
     private void Start_Changed(object sender, SelectionChangedEventArgs e)

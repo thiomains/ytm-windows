@@ -92,7 +92,8 @@ Use it for screenshots (the README images come from it) and for UI work without 
 explore, charts, an album, a playlist, an artist, a search, the library playlists and saved songs, history, up next,
 lyrics (plain and synced) and related songs. Pages without a demo file show up empty. `YTM_DEMO_DELAY=<ms>` holds every answer
 back by that long, to look at loading placeholders and fades. `YTM_DEMO_PROBLEM=<name>` makes every song fail with that
-`StreamProblem` (`NoJsRuntime`, `OldJsRuntime`, `Private`, …), to look at the notices.
+`StreamProblem` (`NoJsRuntime`, `OldJsRuntime`, `Private`, …), to look at the notices. `YTM_DEMO_PAGE=<name>` opens a page
+right after the start: `settings`, `search`, `artist`, `album` or an entry of the side bar.
 
 With `YTM_SNAPSHOT=<file.png>` as well, the app saves its window to that file every two seconds
 (`DevSnapshot`). This works while the display is off or the window is covered; menus and other pop-ups are not
@@ -101,8 +102,10 @@ in the picture.
 ## Look
 
 The app follows the look of music.youtube.com so that it is easy to recognise, without copying its logo or its
-font. The design values live in `src/YtmWindows.App/Styles/Theme.xaml` as `Ytm*` resources; use them instead of
-literal colours.
+font. This is the default; the user can choose another design in the settings (`AppSettings.Design`).
+
+The design values are `Ytm*` resources in `src/YtmWindows.App/Styles/Designs/`, one file per design; use them instead
+of literal colours. The values below are those of `YouTube.xaml`.
 
 | Resource | Value | Used for |
 |---|---|---|
@@ -110,13 +113,32 @@ literal colours.
 | `YtmSurface` | `#212121` | Player bar, menus, dialogs |
 | `YtmFill10` / `YtmFill20` | white 10 % / 20 % | Chips, hover, selected item / outlines |
 | `YtmTextSecondary` | white 70 % | Subtitles, metadata |
-| `YtmRed` | `#FF0000` | Progress line only |
-| `YtmBlue` | `#3EA6FF` | Switches and check boxes that are on |
+| `YtmPrimary` | `#F1F1F1` | Primary buttons, selected chips |
+| `YtmProgress` | `#FF0000` | Progress line only |
+| `YtmSwitch` | `#3EA6FF` | Switches and check boxes that are on |
 
 Fonts: Roboto for text and Outfit for headings, both in `Assets/Fonts` under the SIL Open Font License
 (`YtmTextFont`, `YtmHeadingFont`).
 
 Shapes: covers 8 px corner radius (4 px in rows), chips 8 px, pill buttons fully round, arrow buttons are circles.
+
+### Designs
+
+`Helpers/Designs.Load` puts three dictionaries into the app resources, in this order: the design file (colours, corners,
+fonts, measures of the frame), `Styles/Theme.xaml` (control styles made from these values) and `Styles/Templates.xaml`.
+Pages and styles are the same for all designs. They read their values while XAML loads, so a change in the settings
+swaps the dictionaries and builds the shell again (`MainWindow.ApplyDesign`, then `ShowShell`); playback goes on.
+
+To add a design:
+
+1. Add a name to `AppDesign` in `Core/Settings/AppSettings.cs`.
+2. Copy `Styles/Designs/YouTube.xaml` to `<Name>.xaml` and change the values. `DesignFilesTests` fails when a key is
+   missing.
+3. Add it to `DesignChoices` in `Views/SettingsPage.xaml.cs`, with a name and a hint in both `Resources.resw`.
+
+If a design needs a value that is still fixed in a page, make it a key in every design file and keep the old value in
+`YouTube.xaml`. Do not ask for the design in pages (`if (design == …)`). The frame (`YtmFrameBrush`, `YtmPageBrush`,
+`YtmPlayerBarBrush`, …) takes any kind of brush. `Islands` is a preview: its values are set, its layout is not done yet.
 
 Frame (`Views/ShellPage.xaml`): a 64 px header that is also the title bar (menu button, mark, back, search,
 account), the side bar on the left and the player bar (`Controls/PlayerBar.xaml`) at the bottom, hidden until
@@ -173,6 +195,8 @@ Building blocks:
   and fades are storyboards.
 
 - `ShelfView` inside an `ItemsRepeater` causes an endless layout loop. Use an `ItemsControl`.
+- Everything after the dot of a text in `Resources.resw` is a property of the element with that `x:Uid`. A text
+  `Design.Hint` read from code therefore breaks the page with `x:Uid="Design"`; name it `Design_Hint`.
 - `x:Bind` does not call a function again when its argument becomes null. Bind to a bool property instead.
 - Two visual state groups that set the same property (for example the foreground on hover and when checked) fight
   each other when one state ends. Give each property to one group only.

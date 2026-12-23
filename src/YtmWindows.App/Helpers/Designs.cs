@@ -1,0 +1,52 @@
+using Microsoft.UI;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Windows.UI;
+using YtmWindows.App.Styles;
+using YtmWindows.Core.Settings;
+
+namespace YtmWindows.App.Helpers;
+
+/// <summary>
+/// Loads the chosen design into the app resources. A design is one file in Styles/Designs with colours, corners, fonts
+/// and the measures of the frame; Styles/Theme.xaml and Styles/Templates.xaml build the control styles from it.
+/// </summary>
+public static class Designs
+{
+    private static ResourceDictionary[] _loaded = [];
+
+    /// <summary>
+    /// Everything in here is resolved while XAML loads, so elements that already exist keep the old look: after a change
+    /// the shell has to be built again (<see cref="MainWindow.ApplyDesign"/>).
+    /// </summary>
+    public static void Load(AppDesign design)
+    {
+        var merged = Application.Current.Resources.MergedDictionaries;
+        foreach (var old in _loaded) merged.Remove(old);
+        // One after the other: each file looks up its StaticResources in the ones that are already there
+        var values = Add(new ResourceDictionary { Source = new Uri($"ms-appx:///Styles/Designs/{design}.xaml") });
+        var theme = Add(new ResourceDictionary { Source = new Uri("ms-appx:///Styles/Theme.xaml") });
+        _loaded = [values, theme, Add(new Templates())];
+
+        ResourceDictionary Add(ResourceDictionary dictionary)
+        {
+            merged.Add(dictionary);
+            return dictionary;
+        }
+    }
+
+    public static T Get<T>(string key) => (T)Application.Current.Resources[key];
+
+    /// <summary>Colours of the window buttons, which Windows draws itself.</summary>
+    public static void ColorCaptionButtons(AppWindowTitleBar bar)
+    {
+        var text = Get<Color>("YtmTextColor");
+        bar.ButtonBackgroundColor = Colors.Transparent;
+        bar.ButtonInactiveBackgroundColor = Colors.Transparent;
+        bar.ButtonForegroundColor = text;
+        bar.ButtonInactiveForegroundColor = Color.FromArgb(0x99, text.R, text.G, text.B);
+        bar.ButtonHoverBackgroundColor = Get<Color>("YtmFill10Color");
+        bar.ButtonHoverForegroundColor = text;
+        bar.ButtonPressedBackgroundColor = Get<Color>("YtmFill8Color");
+    }
+}

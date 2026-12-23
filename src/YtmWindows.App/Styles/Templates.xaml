@@ -9,7 +9,7 @@
     <!-- Albums and playlists: square covers with radius 8. Hover darkens the cover and shows play and menu. -->
     <DataTemplate x:Key="TileSquareTemplate" x:DataType="vm:TileViewModel">
         <StackPanel h:Preload.Song="{x:Bind PreloadId}" Width="200" Margin="6,6,6,14">
-            <Grid Width="200" Height="200" CornerRadius="8" Background="{StaticResource YtmFill10Brush}"
+            <Grid Width="200" Height="200" CornerRadius="{StaticResource YtmCoverRadius}" Background="{StaticResource YtmFill10Brush}"
                   PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
                 <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
@@ -56,7 +56,7 @@
 
     <!-- Quick picks: the title sits inside the cover, bottom left, on a shadow; "›" marks albums and playlists -->
     <DataTemplate x:Key="TileCompactTemplate" x:DataType="vm:ShelfItemViewModel">
-        <Grid h:Preload.Song="{x:Bind PreloadId}" Width="168" Height="168" Margin="6" CornerRadius="8"
+        <Grid h:Preload.Song="{x:Bind PreloadId}" Width="168" Height="168" Margin="6" CornerRadius="{StaticResource YtmCoverRadius}"
               Background="{StaticResource YtmFill10Brush}"
               PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
             <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
@@ -82,7 +82,7 @@
     -->
     <DataTemplate x:Key="ShelfRowTemplate" x:DataType="vm:ShelfItemViewModel">
         <!-- No column spacing: the chart place is collapsed outside charts and must not leave a gap -->
-        <Grid h:Preload.Song="{x:Bind PreloadId}" Height="64" Padding="0,0,4,0" CornerRadius="4"
+        <Grid h:Preload.Song="{x:Bind PreloadId}" Height="64" Padding="0,0,4,0" CornerRadius="{StaticResource YtmRowRadius}"
               Background="{x:Bind h:Ui.HoverFill(IsHovered), Mode=OneWay}"
               PointerEntered="Row_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
             <Grid.BackgroundTransition>
@@ -137,7 +137,7 @@
 
     <!-- Stimmungen, Genres und Einstiege von Entdecken: Knopf mit farbigem Streifen links -->
     <DataTemplate x:Key="GenreTemplate" x:DataType="vm:ShelfItemViewModel">
-        <Grid Width="210" Height="52" Margin="6" CornerRadius="8" Background="{StaticResource YtmFill10Brush}">
+        <Grid Width="210" Height="52" Margin="6" CornerRadius="{StaticResource YtmCardRadius}" Background="{StaticResource YtmFill10Brush}">
             <Border Width="6" HorizontalAlignment="Left" Background="{x:Bind GenreBrush}" />
             <TextBlock Text="{x:Bind Title}" Margin="22,0,12,0" VerticalAlignment="Center" FontWeight="SemiBold"
                        TextTrimming="CharacterEllipsis" MaxLines="1" />
@@ -146,7 +146,7 @@
 
     <!-- Entries at the top of Explore (New releases, Charts, Moods & genres): large light tiles, symbol top left, text bottom left -->
     <DataTemplate x:Key="EntryTemplate" x:DataType="vm:ShelfItemViewModel">
-        <Grid Width="300" Height="104" Margin="6" Padding="18,16" CornerRadius="8" Background="{StaticResource YtmFill10Brush}">
+        <Grid Width="300" Height="104" Margin="6" Padding="18,16" CornerRadius="{StaticResource YtmCardRadius}" Background="{StaticResource YtmFill10Brush}">
             <FontIcon Glyph="{x:Bind EntryGlyph}" FontSize="22" HorizontalAlignment="Left" VerticalAlignment="Top"
                       Foreground="{StaticResource YtmTextBrush}" />
             <TextBlock Text="{x:Bind Title}" FontSize="16" FontWeight="Medium" VerticalAlignment="Bottom"

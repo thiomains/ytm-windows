@@ -15,7 +15,7 @@
         <Grid x:Name="DragArea" Background="Transparent">
             <StackPanel Orientation="Horizontal" Spacing="10" Margin="18,0" VerticalAlignment="Center">
                 <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource BrandBrush}">
-                    <FontIcon Glyph="&#xF5B0;" FontSize="9" Foreground="White" Margin="1,0,0,0" />
+                    <FontIcon Glyph="&#xF5B0;" FontSize="9" Foreground="{StaticResource OnBrandBrush}" Margin="1,0,0,0" />
                 </Border>
                 <TextBlock Text="Music" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
                            FontFamily="{StaticResource YtmHeadingFont}" />
@@ -26,7 +26,7 @@
         <ScrollViewer x:Name="Welcome" Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel MaxWidth="440" Margin="32" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
                 <Border Width="88" Height="88" CornerRadius="44" Background="{StaticResource BrandBrush}" HorizontalAlignment="Center">
-                    <FontIcon Glyph="&#xF5B0;" FontSize="34" Foreground="White" Margin="5,0,0,0" />
+                    <FontIcon Glyph="&#xF5B0;" FontSize="34" Foreground="{StaticResource OnBrandBrush}" Margin="5,0,0,0" />
                 </Border>
                 <TextBlock x:Uid="AppTitle" Style="{StaticResource HeadingTextStyle}" FontSize="32"
                            HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" />
@@ -58,7 +58,7 @@
 
         <!-- Google-Anmeldung im eingebetteten Edge (WebView2) -->
         <Grid x:Name="WebHost" Grid.Row="1" Visibility="Collapsed" Margin="16,0,16,16"
-              CornerRadius="8" Background="{StaticResource YtmSurfaceBrush}">
+              CornerRadius="{StaticResource YtmCardRadius}" Background="{StaticResource YtmSurfaceBrush}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />

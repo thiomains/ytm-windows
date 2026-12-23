@@ -68,7 +68,7 @@
                             <ColumnDefinition Width="48" />
                         </Grid.ColumnDefinitions>
                         <!-- Transparent background: the whole cell takes the click, not just the glyph -->
-                        <Grid Width="48" Height="48" CornerRadius="4" Background="Transparent"
+                        <Grid Width="48" Height="48" CornerRadius="{StaticResource YtmCoverSmallRadius}" Background="Transparent"
                               Tapped="Cover_Tapped" DoubleTapped="Like_DoubleTapped">
                             <Grid Background="{StaticResource YtmFill10Brush}" Visibility="{x:Bind h:Ui.Visible(ShowCover)}">
                                 <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
@@ -122,7 +122,7 @@
         <!-- Wide window: the head stands still on the left while the list scrolls (6D.3) -->
         <ScrollViewer x:Name="SideHost" HorizontalAlignment="Left" VerticalScrollBarVisibility="Hidden" Visibility="Collapsed">
             <StackPanel x:Name="HeadPanel" Spacing="4" Padding="0,28,0,24">
-                <Grid x:Name="CoverBox" Width="264" Height="264" CornerRadius="8" HorizontalAlignment="Center" Margin="0,0,0,20"
+                <Grid x:Name="CoverBox" Width="264" Height="264" CornerRadius="{StaticResource YtmCoverRadius}" HorizontalAlignment="Center" Margin="0,0,0,20"
                       Background="{StaticResource YtmFill10Brush}">
                     <FontIcon Glyph="&#xE8D6;" FontSize="56" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                     <Image h:Fade.Image="True" Source="{x:Bind VM.Cover, Mode=OneWay}" Stretch="UniformToFill" />

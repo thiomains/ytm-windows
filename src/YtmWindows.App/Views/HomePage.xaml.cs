@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using YtmWindows.App.Helpers;
 using YtmWindows.App.ViewModels;
 using YtmWindows.Core.Models;
 
@@ -26,7 +27,7 @@ public sealed partial class HomePage : Page
         InitializeComponent();
         // Eine Instanz je Shell: Zurück und erneuter Klick in der Seitenleiste laden nicht neu
         NavigationCacheMode = NavigationCacheMode.Required;
-        Backdrop.Fallback = Windows.UI.Color.FromArgb(255, 70, 36, 30);
+        Backdrop.Fallback = Designs.Get<Windows.UI.Color>("YtmHomeWashColor");
         VM.Shelves.CollectionChanged += (_, _) =>
         {
             // Shelves added while scrolling leave the colour alone, only a new feed starts over

@@ -3,8 +3,8 @@ using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Windows.Graphics;
-using Windows.UI;
 using YtmWindows.App.Controls;
+using YtmWindows.App.Helpers;
 using YtmWindows.Core.Settings;
 
 namespace YtmWindows.App;
@@ -72,14 +72,7 @@ public sealed class MiniPlayerWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(_view.TitleBarArea);
 
-        var tb = AppWindow.TitleBar;
-        tb.ButtonBackgroundColor = Colors.Transparent;
-        tb.ButtonInactiveBackgroundColor = Colors.Transparent;
-        tb.ButtonForegroundColor = Colors.White;
-        tb.ButtonInactiveForegroundColor = Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF);
-        tb.ButtonHoverBackgroundColor = Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF);
-        tb.ButtonHoverForegroundColor = Colors.White;
-        tb.ButtonPressedBackgroundColor = Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF);
+        Designs.ColorCaptionButtons(AppWindow.TitleBar);
 
         var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
         if (File.Exists(icon)) AppWindow.SetIcon(icon);

@@ -1,0 +1,87 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Rounded panes with gaps between them on a coloured window. Work in progress: the values are set, the pages
+         still have the layout of the YouTube design. -->
+
+    <!-- Palette -->
+    <Color x:Key="YtmBackgroundColor">#FF242534</Color>
+    <Color x:Key="YtmSurfaceColor">#FF32344B</Color>
+    <Color x:Key="YtmRaisedColor">#FF454869</Color>
+    <Color x:Key="YtmToolTipColor">#FF565A82</Color>
+    <Color x:Key="YtmFill5Color">#0DE3E4FF</Color>
+    <Color x:Key="YtmFill8Color">#14E3E4FF</Color>
+    <Color x:Key="YtmFill10Color">#1FE3E4FF</Color>
+    <Color x:Key="YtmFill15Color">#2BE3E4FF</Color>
+    <Color x:Key="YtmFill20Color">#38E3E4FF</Color>
+    <Color x:Key="YtmTextColor">#FFFFFFFF</Color>
+    <Color x:Key="YtmTextSecondaryColor">#FFC5C7DF</Color>
+    <Color x:Key="YtmTextTertiaryColor">#FF9A9CBA</Color>
+    <Color x:Key="YtmTextDisabledColor">#FF7B7D9C</Color>
+
+    <!-- Primary buttons and selected chips -->
+    <Color x:Key="YtmPrimaryColor">#FFFFB4A6</Color>
+    <Color x:Key="YtmOnPrimaryColor">#FF561C12</Color>
+
+    <!-- Switches, check boxes and radio buttons that are on -->
+    <Color x:Key="YtmSwitchColor">#FFFFB4A6</Color>
+    <Color x:Key="YtmSwitchHoverColor">#FFFFC8BD</Color>
+    <Color x:Key="YtmSwitchPressedColor">#FFE89B8C</Color>
+    <Color x:Key="YtmSwitchKnobColor">#FF561C12</Color>
+
+    <!-- Progress line, mark of the app, colour at the top of the home page without a cover -->
+    <Color x:Key="YtmProgressColor">#FFFFB4A6</Color>
+    <Color x:Key="YtmBrandColor">#FFFFB4A6</Color>
+    <Color x:Key="YtmOnBrandColor">#FF561C12</Color>
+    <Color x:Key="YtmHomeWashColor">#FF4B4F8C</Color>
+
+    <!-- Accent of Windows controls: focus, selection, progress rings -->
+    <Color x:Key="SystemAccentColor">#FFFFB4A6</Color>
+    <Color x:Key="SystemAccentColorLight1">#FFFFC8BD</Color>
+    <Color x:Key="SystemAccentColorLight2">#FFFFC8BD</Color>
+    <Color x:Key="SystemAccentColorLight3">#FFFFDAD3</Color>
+    <Color x:Key="SystemAccentColorDark1">#FFE89B8C</Color>
+    <Color x:Key="SystemAccentColorDark2">#FFD08374</Color>
+    <Color x:Key="SystemAccentColorDark3">#FFB56C5E</Color>
+
+    <!-- Corners -->
+    <CornerRadius x:Key="YtmButtonRadius">14</CornerRadius>
+    <CornerRadius x:Key="YtmIconButtonRadius">14</CornerRadius>
+    <CornerRadius x:Key="YtmBigPlayRadius">20</CornerRadius>
+    <CornerRadius x:Key="YtmPlayRadius">18</CornerRadius>
+    <CornerRadius x:Key="YtmNavRadius">18</CornerRadius>
+    <CornerRadius x:Key="YtmChipRadius">12</CornerRadius>
+    <CornerRadius x:Key="YtmFieldRadius">18</CornerRadius>
+    <CornerRadius x:Key="YtmSuggestionsRadius">0,0,18,18</CornerRadius>
+    <CornerRadius x:Key="YtmCardRadius">14</CornerRadius>
+    <CornerRadius x:Key="YtmRowRadius">12</CornerRadius>
+    <CornerRadius x:Key="YtmDialogRadius">28</CornerRadius>
+    <CornerRadius x:Key="YtmCoverRadius">18</CornerRadius>
+    <CornerRadius x:Key="YtmCoverSmallRadius">10</CornerRadius>
+    <CornerRadius x:Key="YtmPlayerCoverRadius">10</CornerRadius>
+
+    <!-- Frame: the window behind everything, side bar, page, queue and player bar. Brushes, so that a design may also
+         use other kinds than plain colours -->
+    <SolidColorBrush x:Key="YtmFrameBrush" Color="#FF2F325E" />
+    <SolidColorBrush x:Key="YtmSideBarBrush" Color="{StaticResource YtmBackgroundColor}" />
+    <SolidColorBrush x:Key="YtmDrawerBrush" Color="{StaticResource YtmBackgroundColor}" />
+    <SolidColorBrush x:Key="YtmPageBrush" Color="{StaticResource YtmBackgroundColor}" />
+    <SolidColorBrush x:Key="YtmPaneBrush" Color="{StaticResource YtmBackgroundColor}" />
+    <SolidColorBrush x:Key="YtmPlayerBarBrush" Color="{StaticResource YtmBackgroundColor}" />
+    <CornerRadius x:Key="YtmPaneRadius">28</CornerRadius>
+    <Thickness x:Key="YtmSideBarMargin">12,0,0,12</Thickness>
+    <Thickness x:Key="YtmSideBarBorder">0</Thickness>
+    <Thickness x:Key="YtmPageMargin">12,0,12,12</Thickness>
+    <Thickness x:Key="YtmQueueMargin">0,0,12,12</Thickness>
+    <Thickness x:Key="YtmQueueBorder">0</Thickness>
+    <Thickness x:Key="YtmPlayerBarMargin">12,0,12,12</Thickness>
+    <CornerRadius x:Key="YtmPlayerBarRadius">28</CornerRadius>
+    <x:Double x:Key="YtmPlayerBarHeight">88</x:Double>
+    <Thickness x:Key="YtmProgressMargin">20,-7,12,0</Thickness>
+
+    <!-- Fonts (Assets/Fonts, SIL OFL 1.1): Roboto for text; Outfit for headings -->
+    <FontFamily x:Key="YtmTextFont">ms-appx:///Assets/Fonts/Roboto.ttf#Roboto</FontFamily>
+    <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/Roboto.ttf#Roboto</FontFamily>
+    <FontFamily x:Key="YtmHeadingFont">ms-appx:///Assets/Fonts/Outfit.ttf#Outfit</FontFamily>
+</ResourceDictionary>

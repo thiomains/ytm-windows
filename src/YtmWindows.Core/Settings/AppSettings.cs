@@ -9,6 +9,9 @@ public enum AudioQuality { High, Normal, Low }
 /// <summary>Seite, die nach der Anmeldung zuerst erscheint.</summary>
 public enum StartView { Home, Explore, Playlists, Liked, History }
 
+/// <summary>Look of the app. Each name is a file in Styles/Designs of the app project.</summary>
+public enum AppDesign { YouTube, Islands }
+
 /// <summary>How many of the songs on screen are prepared before anyone clicks them.</summary>
 public enum PreloadLevel { Off, Low, Medium, High }
 
@@ -48,6 +51,7 @@ public sealed record AppSettings
     /// <summary>Sprache der Oberfläche als BCP-47-Tag ("en-US", "de-DE"). Null heißt: die von Windows, sonst Englisch.</summary>
     public string? UiLanguage { get; init; }
     public StartView Start { get; init; } = StartView.Home;
+    public AppDesign Design { get; init; } = AppDesign.YouTube;
     /// <summary>Lautstärke der Titel angleichen: laute Titel leiser stellen (wie im Web, nie lauter).</summary>
     public bool NormalizeVolume { get; init; } = true;
     /// <summary>Gehörte Titel an YouTube melden (Verlauf, Empfehlungen).</summary>
@@ -84,6 +88,7 @@ public sealed record AppSettings
     {
         Quality = Enum.IsDefined(Quality) ? Quality : AudioQuality.High,
         Start = Enum.IsDefined(Start) ? Start : StartView.Home,
+        Design = Enum.IsDefined(Design) ? Design : AppDesign.YouTube,
         Preload = PrefetchHome == false ? PreloadLevel.Off : Enum.IsDefined(Preload) ? Preload : PreloadLevel.Medium,
         PrefetchHome = null,
         SongCacheMegabytes = Math.Clamp(SongCacheMegabytes, CacheSizes[0], CacheSizes[^1]),

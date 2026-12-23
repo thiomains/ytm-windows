@@ -29,8 +29,8 @@
     </UserControl.Resources>
 
     <!-- Black with a thin line on the left (6D.7); the same control serves the player page tab -->
-    <Grid x:Name="Root" BorderThickness="1,0,0,0" BorderBrush="{StaticResource YtmFill10Brush}"
-          Background="{StaticResource YtmBackgroundBrush}">
+    <Grid x:Name="Root" BorderThickness="{StaticResource YtmQueueBorder}" BorderBrush="{StaticResource YtmFill10Brush}"
+          CornerRadius="{StaticResource YtmPaneRadius}" Background="{StaticResource YtmPaneBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -118,7 +118,7 @@
                     <c:QueueTemplateSelector.Row>
                 <DataTemplate x:DataType="vm:QueueRowViewModel">
                     <!-- The playing row has the light fill (6D.6) -->
-                    <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="10" Padding="8,0" CornerRadius="4" Background="{x:Bind h:Ui.HoverFill(IsCurrent), Mode=OneWay}"
+                    <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="10" Padding="8,0" CornerRadius="{StaticResource YtmRowRadius}" Background="{x:Bind h:Ui.HoverFill(IsCurrent), Mode=OneWay}"
                           PointerEntered="Row_PointerEntered"
                           PointerExited="Row_PointerExited" PointerCanceled="Row_PointerExited">
                         <Grid.BackgroundTransition>
@@ -129,7 +129,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="40" Height="40" CornerRadius="4" VerticalAlignment="Center" Background="{StaticResource YtmFill10Brush}">
+                        <Grid Width="40" Height="40" CornerRadius="{StaticResource YtmCoverSmallRadius}" VerticalAlignment="Center" Background="{StaticResource YtmFill10Brush}">
                             <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                             <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(IsCurrent), Mode=OneWay}">
                                 <c:PlayingBars IsActive="{x:Bind IsCurrent, Mode=OneWay}" />

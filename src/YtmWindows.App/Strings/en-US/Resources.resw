@@ -8,6 +8,7 @@
   <data name="Action.Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="Album.Text" xml:space="preserve"><value>Album</value></data>
   <data name="Albums.Content" xml:space="preserve"><value>Albums</value></data>
+  <data name="Appearance.Text" xml:space="preserve"><value>Appearance</value></data>
   <data name="AppTitle.Text" xml:space="preserve"><value>YouTube Music for Windows</value></data>
   <data name="Apply.Content" xml:space="preserve"><value>Apply</value></data>
   <data name="Artist.Less" xml:space="preserve"><value>Less</value></data>
@@ -36,6 +37,12 @@
   <data name="DataFolder.Text" xml:space="preserve"><value>Data folder</value></data>
   <data name="DeletePlaylist.AutomationProperties.Name" xml:space="preserve"><value>Delete playlist</value></data>
   <data name="DeletePlaylist.ToolTipService.ToolTip" xml:space="preserve"><value>Delete playlist</value></data>
+  <data name="Design_Islands" xml:space="preserve"><value>Islands (preview)</value></data>
+  <data name="Design_IslandsHint" xml:space="preserve"><value>Rounded areas with gaps between them. Still being worked on. Applies right away.</value></data>
+  <data name="Design.Text" xml:space="preserve"><value>Design</value></data>
+  <data name="Design_YouTube" xml:space="preserve"><value>YouTube Music</value></data>
+  <data name="Design_YouTubeHint" xml:space="preserve"><value>Close to music.youtube.com. Applies right away.</value></data>
+  <data name="DesignComboBox.AutomationProperties.Name" xml:space="preserve"><value>Design</value></data>
   <data name="Dialog.AddAnyway" xml:space="preserve"><value>Add anyway</value></data>
   <data name="Dialog.AlreadyInPlaylist" xml:space="preserve"><value>This song is already in the playlist.</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Cancel</value></data>

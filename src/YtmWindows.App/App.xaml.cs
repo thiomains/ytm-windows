@@ -60,7 +60,9 @@ public partial class App : Application
         Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", Path.Combine(DataDirectory, "WebView2"));
 
         Services = ConfigureServices();
-        Loc.Apply(Services.GetRequiredService<SettingsStore>().Load().UiLanguage);
+        var settings = Services.GetRequiredService<SettingsStore>().Load();
+        Loc.Apply(settings.UiLanguage);
+        Designs.Load(settings.Design);
         MainWindow = new MainWindow();
         MainWindow.Activate();
         _ = MainWindow.StartAsync();

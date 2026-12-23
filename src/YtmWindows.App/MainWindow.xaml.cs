@@ -4,10 +4,10 @@ using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Foundation;
 using Windows.Graphics;
-using Windows.UI;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
 using YtmWindows.App.Views;
@@ -15,6 +15,7 @@ using YtmWindows.Core;
 using YtmWindows.Core.Auth;
 using YtmWindows.Core.Demo;
 using YtmWindows.Core.Models;
+using YtmWindows.Core.Settings;
 using YtmWindows.Core.Streams;
 using YtmWindows.Core.Updates;
 
@@ -73,15 +74,8 @@ public sealed partial class MainWindow : Window
     private void ConfigureWindow()
     {
         ExtendsContentIntoTitleBar = true;
-        var tb = AppWindow.TitleBar;
-        tb.PreferredHeightOption = TitleBarHeightOption.Tall;
-        tb.ButtonBackgroundColor = Colors.Transparent;
-        tb.ButtonInactiveBackgroundColor = Colors.Transparent;
-        tb.ButtonForegroundColor = Colors.White;
-        tb.ButtonInactiveForegroundColor = Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF);
-        tb.ButtonHoverBackgroundColor = Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF);
-        tb.ButtonHoverForegroundColor = Colors.White;
-        tb.ButtonPressedBackgroundColor = Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF);
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        Designs.ColorCaptionButtons(AppWindow.TitleBar);
 
         var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
         if (File.Exists(icon)) AppWindow.SetIcon(icon);
@@ -147,6 +141,16 @@ public sealed partial class MainWindow : Window
         Splash.Visibility = Visibility.Collapsed;
         RootFrame.Navigate(typeof(ShellPage), account, new DrillInNavigationTransitionInfo());
         RootFrame.BackStack.Clear();
+    }
+
+    /// <summary>Switches to another design. The caller builds the shell again afterwards, see <see cref="Designs.Load"/>.</summary>
+    public void ApplyDesign(AppDesign design)
+    {
+        MiniPlayerWindow.CloseMini(); // its window would keep the old look
+        Designs.Load(design);
+        Root.Background = Designs.Get<Brush>("YtmFrameBrush");
+        RootFrame.FontFamily = Designs.Get<FontFamily>("YtmTextFont");
+        Designs.ColorCaptionButtons(AppWindow.TitleBar);
     }
 
     private static async Task WarmUpAsync()

@@ -12,6 +12,7 @@ using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
+using YtmWindows.Core.Demo;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
 using YtmWindows.Core.Settings;
@@ -222,6 +223,19 @@ public sealed partial class ShellPage : Page
             StartView.History => "history",
             _ => "home",
         });
+        if (DemoMode.IsOn && DemoMode.Page is { } page) OpenDemoPage(page);
+    }
+
+    private void OpenDemoPage(string page)
+    {
+        switch (page)
+        {
+            case "settings": OpenSettings(); break;
+            case "search": OpenSearch(new SearchArgs("midnight")); break;
+            case "artist": OpenArtist("UCdemo"); break;
+            case "album": OpenTrackList(new TrackListArgs("MPREdemo")); break;
+            default: Show(page); break;
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -400,6 +414,8 @@ public sealed partial class ShellPage : Page
     private bool _drawerShown; // still true while it slides out
     private Storyboard? _drawerSlide;
 
+    private double DrawerHidden => -240 - Sidebar.Margin.Left;
+
     private void OpenDrawer()
     {
         _drawerOpen = true;
@@ -410,11 +426,11 @@ public sealed partial class ShellPage : Page
             Grid.SetColumnSpan(Sidebar, 3);
             Sidebar.HorizontalAlignment = HorizontalAlignment.Left;
             Sidebar.Width = 240;
-            Sidebar.Background = Ui.AppBrush("YtmBackgroundBrush");
+            Sidebar.Background = Ui.AppBrush("YtmDrawerBrush");
             Canvas.SetZIndex(Sidebar, 2);
             UpdateSidebar();
             DrawerShade.Visibility = Visibility.Visible;
-            SideSlide.X = -240;
+            SideSlide.X = DrawerHidden;
         }
         SlideDrawer(0);
         Fade.To(DrawerShade, 1);
@@ -424,7 +440,7 @@ public sealed partial class ShellPage : Page
     {
         if (!_drawerOpen) return;
         _drawerOpen = false;
-        SlideDrawer(-240);
+        SlideDrawer(DrawerHidden);
         Fade.To(DrawerShade, 0);
     }
 
@@ -440,7 +456,7 @@ public sealed partial class ShellPage : Page
         Grid.SetColumnSpan(Sidebar, 1);
         Sidebar.HorizontalAlignment = HorizontalAlignment.Stretch;
         Sidebar.Width = double.NaN;
-        Sidebar.Background = null;
+        Sidebar.Background = Ui.AppBrush("YtmSideBarBrush");
         Canvas.SetZIndex(Sidebar, 0);
         DrawerShade.Visibility = Visibility.Collapsed;
         UpdateSidebar();
@@ -520,7 +536,7 @@ public sealed partial class ShellPage : Page
     private void AlignSearch()
     {
         if (ContentFrame.ActualWidth <= 0) return;
-        var contentLeft = SideColumn.Width.Value + PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset;
+        var contentLeft = SideColumn.Width.Value + PagePane.Margin.Left + PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset;
         var areaLeft = TopBar.ColumnDefinitions[0].ActualWidth;
         var before = SearchArea.ColumnSpacing + (BackButton.Visibility == Visibility.Visible ? BackButton.Width : 0);
         var margin = new Thickness(Math.Max(4, contentLeft - areaLeft - before), 0, 16, 0);

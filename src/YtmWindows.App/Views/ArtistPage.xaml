@@ -92,7 +92,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="54" />
                                     </Grid.ColumnDefinitions>
-                                    <Grid Width="48" Height="48" CornerRadius="4" VerticalAlignment="Center"
+                                    <Grid Width="48" Height="48" CornerRadius="{StaticResource YtmCoverSmallRadius}" VerticalAlignment="Center"
                                           Background="{StaticResource YtmFill10Brush}">
                                         <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                                         <Grid Background="#99000000" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}">
