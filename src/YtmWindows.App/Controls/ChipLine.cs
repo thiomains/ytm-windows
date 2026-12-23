@@ -10,13 +10,15 @@ namespace YtmWindows.App.Controls;
 /// <summary>
 /// The chips on top of a page. <c>ChipLineStyle</c> says how they lie: wrapped into several lines, or in one line that
 /// scrolls sideways when the window has no room for it. That one needs a template with the parts <c>Scroller</c>,
-/// <c>Track</c> (its content) and <c>BackEnd</c>/<c>OnEnd</c>, which cover the ends of the line as long as chips are hidden
-/// there and hold the arrows <c>BackButton</c>/<c>OnButton</c>.
+/// <c>Track</c> (its content), <c>BackButton</c> and <c>OnButton</c>. The arrows are either in <c>BackEnd</c> and <c>OnEnd</c>, which
+/// cover the ends of the line as long as chips are hidden there, or both in <c>Arrows</c> next to the line, which shows while
+/// there is no room for all chips.
 /// </summary>
 public sealed partial class ChipLine : ItemsControl
 {
     private ScrollViewer? _scroller;
-    private FrameworkElement? _backEnd, _onEnd;
+    private FrameworkElement? _backEnd, _onEnd, _arrows;
+    private Button? _back, _on;
 
     /// <summary>Where the line is going, while it is still moving.</summary>
     private double? _target;
@@ -28,14 +30,18 @@ public sealed partial class ChipLine : ItemsControl
         _scroller = GetTemplateChild("Scroller") as ScrollViewer;
         if (_scroller is null) return; // the chips wrap
         var track = (FrameworkElement)GetTemplateChild("Track");
-        _backEnd = (FrameworkElement)GetTemplateChild("BackEnd");
-        _onEnd = (FrameworkElement)GetTemplateChild("OnEnd");
-        var back = (Button)GetTemplateChild("BackButton");
-        var on = (Button)GetTemplateChild("OnButton");
-        Connected.Shape(back, true, false);
-        Connected.Shape(on, false, true);
-        back.Click += (_, _) => Page(-1);
-        on.Click += (_, _) => Page(+1);
+        _backEnd = GetTemplateChild("BackEnd") as FrameworkElement;
+        _onEnd = GetTemplateChild("OnEnd") as FrameworkElement;
+        _arrows = GetTemplateChild("Arrows") as FrameworkElement;
+        _back = (Button)GetTemplateChild("BackButton");
+        _on = (Button)GetTemplateChild("OnButton");
+        if (Designs.Get<bool>("YtmConnectedButtons"))
+        {
+            Connected.Shape(_back, true, false);
+            Connected.Shape(_on, false, true);
+        }
+        _back.Click += (_, _) => Page(-1);
+        _on.Click += (_, _) => Page(+1);
 
         _scroller.ViewChanged += (_, e) =>
         {
@@ -50,7 +56,8 @@ public sealed partial class ChipLine : ItemsControl
             if (e.OriginalSource is Control { FocusState: not FocusState.Pointer } chip) Show(chip);
         };
         track.BringIntoViewRequested += Track_BringIntoViewRequested;
-        foreach (var part in new[] { track, _backEnd, _onEnd }) part.PointerWheelChanged += Line_PointerWheelChanged;
+        foreach (var part in new[] { track, _backEnd, _onEnd, _arrows })
+            if (part is not null) part.PointerWheelChanged += Line_PointerWheelChanged;
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -73,19 +80,25 @@ public sealed partial class ChipLine : ItemsControl
     {
         LayoutUpdated -= OnLayoutUpdated;
         _showSelected = false;
-        if (ItemsPanelRoot is ConnectedRow row
+        if (_scroller is not null && ItemsPanelRoot is { } row
             && row.Children.FirstOrDefault(c => Connected.ButtonOf(c) is { } button && Connected.GetIsSelected(button)) is { } chip) Show(chip);
     }
 
     private void UpdateEnds()
     {
-        if (_scroller is not { } s || _backEnd is null || _onEnd is null) return;
-        _backEnd.Visibility = Ui.Visible(s.HorizontalOffset > 1);
-        _onEnd.Visibility = Ui.Visible(s.HorizontalOffset < s.ScrollableWidth - 1);
+        if (_scroller is not { } s) return;
+        bool back = s.HorizontalOffset > 1, on = s.HorizontalOffset < s.ScrollableWidth - 1;
+        if (_backEnd is not null) _backEnd.Visibility = Ui.Visible(back);
+        if (_onEnd is not null) _onEnd.Visibility = Ui.Visible(on);
+        if (_arrows is null || _back is null || _on is null) return;
+        // Measured against the whole width: the arrows themselves take room from the line
+        _arrows.Visibility = Ui.Visible(s.ExtentWidth > ActualWidth - s.Margin.Left - s.Margin.Right + 1);
+        _back.IsEnabled = back;
+        _on.IsEnabled = on;
     }
 
-    /// <summary>Width at each end where a chip is not clearly visible.</summary>
-    private double Covered => _onEnd?.Width ?? 0;
+    /// <summary>Width at each end where a chip is not clearly visible; without anything on top the room for its focus frame.</summary>
+    private double Covered => _onEnd?.Width ?? 4;
 
     private void ScrollTo(double target, bool jump = false)
     {

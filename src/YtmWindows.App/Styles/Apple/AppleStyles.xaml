@@ -9,6 +9,14 @@
 
     <!-- What the Apple design does differently from Styles/Theme.xaml and Styles/Templates.xaml, under the same keys -->
 
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <!-- Fields, selection boxes and dialog buttons; menus, whose entries lie 4 inside: 12 - 4 -->
+            <StaticResource x:Key="ControlCornerRadius" ResourceKey="YtmControlRadius" />
+            <StaticResource x:Key="OverlayCornerRadius" ResourceKey="YtmButtonRadius" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
     <SolidColorBrush x:Key="ThumbOnBrush" Color="#FFFF5A70" />
     <StaticResource x:Key="ThumbOnFillBrush" ResourceKey="ThumbOnBrush" />
     <StaticResource x:Key="CardBrush" ResourceKey="YtmFill8Brush" />
@@ -27,6 +35,48 @@
         <Setter Property="Background" Value="{StaticResource SoftFillBrush}" />
     </Style>
     <Style x:Key="ShelfArrowStyle" TargetType="Button" BasedOn="{StaticResource CircleIconButtonStyle}">
+    </Style>
+
+    <!-- Chips on top of a page: always one line. If there is no room for all of them, arrows on its right lead on; nothing may
+         cover the ends of the line, as the colours of the window show through the page -->
+    <Style x:Key="ChipLineStyle" TargetType="c:ChipLine">
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="8" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:ChipLine">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <!-- 4 larger on every side, or it would cut off the focus frame of the chips -->
+                        <ScrollViewer x:Name="Scroller" Margin="-4" ZoomMode="Disabled"
+                                      HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden"
+                                      VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                            <Grid x:Name="Track" Padding="4" Background="Transparent">
+                                <ItemsPresenter />
+                            </Grid>
+                        </ScrollViewer>
+                        <StackPanel x:Name="Arrows" Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal" Spacing="8" Visibility="Collapsed">
+                            <Button x:Name="BackButton" x:Uid="PreviousPage" Width="32" Height="32" IsTabStop="False"
+                                    CornerRadius="{StaticResource YtmChipRadius}" Style="{StaticResource CircleIconButtonStyle}">
+                                <FontIcon Glyph="&#xE76B;" FontSize="12" />
+                            </Button>
+                            <Button x:Name="OnButton" x:Uid="NextPage" Width="32" Height="32" IsTabStop="False"
+                                    CornerRadius="{StaticResource YtmChipRadius}" Style="{StaticResource CircleIconButtonStyle}">
+                                <FontIcon Glyph="&#xE76C;" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="AppMarkStyle" TargetType="Border">

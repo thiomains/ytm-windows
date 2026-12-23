@@ -146,7 +146,8 @@ Where values are not enough, a design brings its own styles and templates: a dic
 that it wins (`Templates.xaml` is read after it, or the shared templates would keep the styles of `Theme.xaml`). It replaces entries of `Theme.xaml` and
 `Templates.xaml` by using the same key; pages only name the key (`PlayerBarStyle`, `HeadPanelStyle`,
 `SidePlaylistTemplate`, …). Styles in `Theme.xaml` that are based on a replaced one keep the original, so replace those, too.
-Its class derives from `TemplateHandlers`, so its templates can use the shared hover and click handlers.
+Its class derives from `TemplateHandlers`, so its templates can use the shared hover and click handlers. When you move a
+setting from a page into a style, add it to every design that replaces the style: nothing warns about a missing one.
 
 What `Islands` uses, each switched on by a value of the design file:
 
@@ -189,7 +190,11 @@ text is set in Segoe UI Variable and the thumbs are the app's own (`YtmThumbData
 - `YtmWindowWash`: `Controls/WindowWash` paints two tones of the cover (`CoverTint.Halves`) behind the whole window.
   `CoverBackdrop` hands its cover over to it instead of painting inside the page.
 
-Below `YtmPlayerNarrowBelow` the player bar makes its buttons smaller and leaves out the times.
+- `NowCoverTemplate` and `ChipLineStyle` of its own: the cover on the player page keeps clear of the bar, and the arrows for the
+  chips stand next to the line, as nothing may cover its ends (the colours of the window show through the page).
+
+Below `YtmPlayerNarrowBelow` the player bar makes its buttons smaller and leaves out the times. Its corners follow the rule of
+`Islands` with 22 for the panes and 26 for the player bar.
 
 Frame (`Views/ShellPage.xaml`): a 64 px header that is also the title bar (menu button, mark, back, search,
 account), the side bar on the left and the player bar (`Controls/PlayerBar.xaml`) at the bottom, hidden until

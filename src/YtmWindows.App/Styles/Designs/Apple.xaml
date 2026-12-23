@@ -57,8 +57,9 @@
     <CornerRadius x:Key="YtmIconButtonRadius">13</CornerRadius>
     <CornerRadius x:Key="YtmBigPlayRadius">18</CornerRadius>
     <CornerRadius x:Key="YtmPlayRadius">14</CornerRadius>
-    <CornerRadius x:Key="YtmNavRadius">11</CornerRadius>
-    <CornerRadius x:Key="YtmNavMiniRadius">11</CornerRadius>
+    <!-- Side bar: 8 inside its pane, 22 - 8; folded 4 inside, 22 - 4 -->
+    <CornerRadius x:Key="YtmNavRadius">14</CornerRadius>
+    <CornerRadius x:Key="YtmNavMiniRadius">18</CornerRadius>
     <CornerRadius x:Key="YtmSideItemRadius">11</CornerRadius>
     <CornerRadius x:Key="YtmChipRadius">10</CornerRadius>
     <CornerRadius x:Key="YtmFieldRadius">12</CornerRadius>
@@ -121,7 +122,7 @@
     <!-- Quick picks as one row of covers of different widths -->
     <x:Boolean x:Key="YtmHeroPicks">False</x:Boolean>
     <!-- Nothing stays behind a cover once its picture is there (Helpers/Fade) -->
-    <x:Boolean x:Key="YtmBareCovers">False</x:Boolean>
+    <x:Boolean x:Key="YtmBareCovers">True</x:Boolean>
     <!-- Album head as a coloured band above the songs instead of a column beside them -->
     <x:Boolean x:Key="YtmHeadBand">False</x:Boolean>
     <!-- Pages hand the colour of a cover on (Controls/CoverBackdrop), here to the wash behind the window -->
@@ -141,7 +142,7 @@
     <Thickness x:Key="YtmArtistRowPadding">6,0,8,0</Thickness>
     <!-- Cards of the settings, one below the other -->
     <Thickness x:Key="YtmCardMargin">0,0,0,2</Thickness>
-    <Thickness x:Key="YtmTabsMargin">16,4,16,8</Thickness>
+    <Thickness x:Key="YtmTabsMargin">16,16,16,8</Thickness>
     <!-- Related songs in the queue: the right side leaves room for the scroll bar -->
     <Thickness x:Key="YtmRelatedPadding">10,6,10,24</Thickness>
     <!-- The same for lists and texts that scroll in a dialog; there the bar moves into the padding of the dialog -->
