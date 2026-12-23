@@ -35,6 +35,8 @@
     <StaticResource x:Key="ToggleOnIconBrush" ResourceKey="YtmOnPrimaryBrush" />
     <StaticResource x:Key="ToggleOffIconBrush" ResourceKey="YtmTextBrush" />
     <StaticResource x:Key="QueueRowBrush" ResourceKey="YtmSurfaceBrush" />
+    <!-- Autoplay heading: covers the hover and selection fill of its list row, which is for songs -->
+    <StaticResource x:Key="QueueHeadingBrush" ResourceKey="YtmPaneBrush" />
     <StaticResource x:Key="QueueCurrentRowBrush" ResourceKey="YtmContainerBrush" />
     <StaticResource x:Key="ChipBrush" ResourceKey="YtmRaisedBrush" />
     <SolidColorBrush x:Key="HeadButtonBrush" Color="#3D000000" />
@@ -187,6 +189,34 @@
     </Style>
     <Style x:Key="ShelfTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
         <Setter Property="FontSize" Value="28" />
+    </Style>
+    <!-- A heading stays text, also when it leads to a page: no box around it, only a little dimmer while pressed -->
+    <Style x:Key="HeadingLinkStyle" TargetType="HyperlinkButton" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-8,-4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HyperlinkButton">
+                    <!-- Transparent instead of no background: the gaps between the letters take the click, too -->
+                    <ContentPresenter x:Name="ContentPresenter" Background="Transparent" Content="{TemplateBinding Content}"
+                                      Padding="{TemplateBinding Padding}" AutomationProperties.AccessibilityView="Raw">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver" />
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Opacity"
+                                                         To="0.7" Duration="0:0:0.1" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style x:Key="DisplayTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
         <Setter Property="FontSize" Value="58" />
@@ -454,7 +484,11 @@
         <Setter Property="Background" Value="{StaticResource YtmSurfaceBrush}" />
     </Style>
     <Style x:Key="ListHeadingStyle" TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Background" Value="Transparent" />
+        <!-- In line with the page title -->
+        <Setter Property="Padding" Value="6,0" />
     </Style>
     <Style x:Key="QueueRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
         <Setter Property="Background" Value="Transparent" />

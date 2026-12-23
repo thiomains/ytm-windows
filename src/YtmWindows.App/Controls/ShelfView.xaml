@@ -57,7 +57,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Bottom">
                 <TextBlock x:Name="StraplineText" Style="{StaticResource StraplineStyle}" />
-                <HyperlinkButton x:Name="TitleLink" Padding="0" Click="TitleLink_Click"
+                <HyperlinkButton x:Name="TitleLink" Style="{StaticResource HeadingLinkStyle}" Click="TitleLink_Click"
                                  Foreground="{ThemeResource TextFillColorPrimaryBrush}">
                     <TextBlock x:Name="TitleLinkText" Style="{StaticResource ShelfTitleStyle}" />
                 </HyperlinkButton>

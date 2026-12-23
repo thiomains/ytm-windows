@@ -426,6 +426,11 @@
         <Setter Property="FontSize" Value="30" />
     </Style>
 
+    <!-- Shelf title or other heading that leads to a page -->
+    <Style x:Key="HeadingLinkStyle" TargetType="HyperlinkButton" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}">
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
     <!-- Artist name over the header image -->
     <Style x:Key="DisplayTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
         <Setter Property="FontSize" Value="52" />
@@ -597,6 +602,7 @@
     <StaticResource x:Key="ToggleOnIconBrush" ResourceKey="YtmTextBrush" />
     <StaticResource x:Key="ToggleOffIconBrush" ResourceKey="YtmTextSecondaryBrush" />
     <StaticResource x:Key="QueueRowBrush" ResourceKey="TransparentBrush" />
+    <StaticResource x:Key="QueueHeadingBrush" ResourceKey="TransparentBrush" />
     <StaticResource x:Key="QueueCurrentRowBrush" ResourceKey="YtmFill10Brush" />
     <StaticResource x:Key="HeadButtonBrush" ResourceKey="YtmFill10Brush" />
 
@@ -749,8 +755,10 @@
     </Style>
     <Style x:Key="LibraryTabBarStyle" TargetType="Grid" BasedOn="{StaticResource TabBarStyle}">
     </Style>
-    <!-- Heading between the songs of a list -->
+    <!-- Heading between the songs of a list: only text, so no hover, no click, and the arrow keys go past it -->
     <Style x:Key="ListHeadingStyle" TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
     </Style>
     <Style x:Key="QueueRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
     </Style>

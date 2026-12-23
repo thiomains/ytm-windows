@@ -68,7 +68,7 @@
                                         <Image h:Fade.Image="True" Source="{x:Bind VM.Top.Cover, Mode=OneWay}" Stretch="UniformToFill" />
                                     </Grid>
                                 </Button>
-                                <HyperlinkButton Padding="0" Margin="0,12,0,0" Click="TopTarget_Click"
+                                <HyperlinkButton Style="{StaticResource HeadingLinkStyle}" Margin="0,12,0,0" Click="TopTarget_Click"
                                                  Foreground="{StaticResource YtmTextBrush}">
                                     <TextBlock Text="{x:Bind VM.Top.Title, Mode=OneWay}" Style="{StaticResource HeadingTextStyle}" FontSize="32"
                                                TextWrapping="Wrap" MaxLines="2" />

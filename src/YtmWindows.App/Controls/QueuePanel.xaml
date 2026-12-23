@@ -11,7 +11,7 @@
     <UserControl.Resources>
         <!-- Abgesetzt wie im Web: was darunter steht, hängt Autoplay an -->
         <DataTemplate x:Key="AutoplayTemplate" x:DataType="vm:AutoplayHeaderViewModel">
-            <Grid ColumnSpacing="10" Padding="0,14,0,8" Background="Transparent"
+            <Grid ColumnSpacing="10" Padding="0,14,0,8" Background="{StaticResource QueueHeadingBrush}"
                   BorderThickness="0,1,0,0" BorderBrush="{StaticResource YtmFill10Brush}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
