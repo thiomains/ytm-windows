@@ -29,6 +29,9 @@ public static class DemoMode
     /// </summary>
     public static string? Page { get; } = Environment.GetEnvironmentVariable("YTM_DEMO_PAGE") is { Length: > 0 } page ? page : null;
 
+    /// <summary><c>YTM_DEMO_STILL=1</c> behaves as if the animation effects of Windows were off, without changing them for everybody.</summary>
+    public static bool IsStill { get; } = IsOn && Environment.GetEnvironmentVariable("YTM_DEMO_STILL") == "1";
+
     /// <summary><c>YTM_DEMO_PROBLEM=&lt;name&gt;</c> (a <see cref="StreamProblem"/>) makes every song fail, to see the notices.</summary>
     public static StreamProblem? Problem { get; } =
         Enum.TryParse<StreamProblem>(Environment.GetEnvironmentVariable("YTM_DEMO_PROBLEM"), ignoreCase: true, out var problem) ? problem : null;

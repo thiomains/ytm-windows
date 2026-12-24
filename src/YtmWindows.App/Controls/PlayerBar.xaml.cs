@@ -238,6 +238,14 @@ public sealed partial class PlayerBar : UserControl
         // Out of the speaker: the box beside it from the right, the pane above the buttons from below
         if (open && VolumePanel.Opacity == 0) Motion.Arrive(VolumePanel, x: VolumeBeside ? 12 : 0, y: VolumeBeside ? 0 : 12);
         Fade.To(VolumePanel, open ? 1 : 0);
+        // Buttons left of the speaker lie where the box opens and above it: they make way, or they would cover the slider and
+        // take its clicks
+        if (!VolumeBeside) return;
+        foreach (var covered in Options.Children.TakeWhile(part => part != Speaker))
+        {
+            covered.IsHitTestVisible = !open;
+            Fade.To(covered, open ? 0 : 1);
+        }
     }
 
     private void PlayPause_Click(object sender, RoutedEventArgs e) => Player.TogglePlayPause();

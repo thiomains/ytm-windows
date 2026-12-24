@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.UI.ViewManagement;
 using YtmWindows.Core;
+using YtmWindows.Core.Demo;
 
 namespace YtmWindows.App.Helpers;
 
@@ -15,7 +16,7 @@ public static class Motion
 {
     private static readonly UISettings System = new();
 
-    public static bool IsOn => System.AnimationsEnabled;
+    public static bool IsOn => !DemoMode.IsStill && System.AnimationsEnabled;
 
     /// <param name="swings">Large things must not swing beyond their end: a gap would open at the edge of the window.</param>
     public static Spring Way(double from, double to, bool swings = true) =>
