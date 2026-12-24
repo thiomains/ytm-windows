@@ -4,11 +4,11 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:h="using:YtmWindows.App.Helpers"
-    Background="{StaticResource YtmBackgroundBrush}">
+    Background="Transparent">
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="64" />
+            <RowDefinition Height="{StaticResource YtmTopBarHeight}" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -30,7 +30,7 @@
                     <FontIcon Glyph="&#xF5B0;" FontSize="34" Foreground="{StaticResource OnBrandBrush}" Margin="5,0,0,0" />
                 </Border>
                 <TextBlock x:Uid="AppTitle" Style="{StaticResource HeadingTextStyle}" FontSize="32"
-                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" />
+                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxLines="0" Margin="0,8,0,0" />
                 <TextBlock x:Uid="LoginIntro" Style="{StaticResource SecondaryTextStyle}" MaxLines="0" TextWrapping="Wrap" TextAlignment="Center"
                            />
 

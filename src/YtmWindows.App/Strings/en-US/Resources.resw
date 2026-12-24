@@ -9,7 +9,7 @@
   <data name="Album.Text" xml:space="preserve"><value>Album</value></data>
   <data name="Albums.Content" xml:space="preserve"><value>Albums</value></data>
   <data name="Appearance.Text" xml:space="preserve"><value>Appearance</value></data>
-  <data name="AppTitle.Text" xml:space="preserve"><value>YouTube Music for Windows</value></data>
+  <data name="AppTitle.Text" xml:space="preserve"><value>YTM for Windows</value></data>
   <data name="Apply.Content" xml:space="preserve"><value>Apply</value></data>
   <data name="Artist.Less" xml:space="preserve"><value>Less</value></data>
   <data name="ArtistPage.AutomationProperties.Name" xml:space="preserve"><value>Artist page</value></data>

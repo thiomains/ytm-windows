@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Covers no longer flash up for a moment before they fade in.
 - While a page loads, its first placeholder no longer lies behind the chips on the home page and in the search, or behind the
   title of the history.
+- The title of the sign-in page was cut off in the *Islands* design. It also calls the app by its name now, YTM for Windows.
 
 ## [0.5.0] - 2026-12-23
 
