@@ -52,7 +52,7 @@ public sealed partial class MiniPlayer : UserControl
 
     private void UpdateTrack()
     {
-        Cover.Source = Ui.Image(Thumbnails.Best(Player.Current?.Thumbnails, 192), 96);
+        Cover.Source = Ui.SquareCover(Player.Current?.Thumbnails, 96);
         UpdateRating();
     }
 

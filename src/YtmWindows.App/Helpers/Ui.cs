@@ -130,6 +130,17 @@ public static class Ui
     /// <summary>Large cover of the player page, <paramref name="size"/> wide.</summary>
     public static ImageSource? LargeCover(IReadOnlyList<Thumbnail>? thumbnails, int size) => Image(Thumbnails.Best(thumbnails, size), size);
 
+    /// <summary>
+    /// Cover that fills a square of <paramref name="size"/>. Pictures of videos are wider than high and lose both sides there,
+    /// so they are loaded wide enough for their height.
+    /// </summary>
+    public static ImageSource? SquareCover(IReadOnlyList<Thumbnail>? thumbnails, double size)
+    {
+        var shape = thumbnails is [.., { Height: > 0 } last] ? Math.Max(1, (double)last.Width / last.Height) : 1;
+        var width = (int)Math.Ceiling(size * shape);
+        return Image(Thumbnails.Best(thumbnails, 2 * width), width);
+    }
+
     /// <summary>For the note symbol that should not flash between two songs with a cover.</summary>
     public static Visibility VisibleWithoutCover(IReadOnlyList<Thumbnail>? thumbnails) => Visible(thumbnails is not { Count: > 0 });
 

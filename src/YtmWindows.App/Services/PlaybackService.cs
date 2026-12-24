@@ -187,7 +187,6 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     }
 
     [ObservableProperty] public partial Track? Current { get; private set; }
-    [ObservableProperty] public partial ImageSource? Cover { get; private set; }
     [ObservableProperty] public partial bool IsPlaying { get; private set; }
     [ObservableProperty] public partial bool IsBuffering { get; private set; }
     [ObservableProperty] public partial bool IsResolving { get; private set; }
@@ -519,7 +518,6 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         Log.Info($"Track {track.VideoId} \"{track.Title}\" ({_queue.Index + 1}/{_queue.Entries.Count}, autoplay left: {_queue.AutoplayCount})");
         _listen.Begin(track.VideoId, track.Duration?.TotalSeconds);
         // _gain stays until the new song starts: the old one is still heard for a moment and would jump to the full volume
-        Cover = Ui.Image(Thumbnails.Best(track.Thumbnails, 120), 60);
         PositionSeconds = 0;
         DurationSeconds = track.Duration?.TotalSeconds ?? 0;
         IsResolving = true;

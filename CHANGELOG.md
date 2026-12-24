@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The minimize, maximize and close buttons sit on one line with the account picture and light up as circles, like the
   other buttons in the header. The snap layouts of Windows 11 still open on the maximize button.
 
+### Fixed
+
+- The cover in the player bar was blurred in *Islands*, and pictures of videos were in every design. They are also cut from the
+  middle now instead of the left.
+
 ## [0.5.0] - 2026-12-23
 
 ### Added
