@@ -72,6 +72,9 @@ public sealed partial class WavyLine : Panel
         set => SetValue(MaximumProperty, value);
     }
 
+    /// <summary>Space left free on the right, for the handle.</summary>
+    public double Gap { get; set; }
+
     private readonly PlaybackService _playback = App.Services.GetRequiredService<PlaybackService>();
     private readonly Polyline _line = new() { StrokeThickness = Thickness, StrokeLineJoin = PenLineJoin.Round };
     private readonly Canvas _window = new() { Clip = new RectangleGeometry() };
@@ -205,7 +208,7 @@ public sealed partial class WavyLine : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var (width, top) = (finalSize.Width, (finalSize.Height - Thickness) / 2);
+        var (width, top) = (Math.Max(0, finalSize.Width - Gap), (finalSize.Height - Thickness) / 2);
         _window.Arrange(new Rect(0, finalSize.Height / 2, width, 0));
         _start.Arrange(new Rect(0, top, Thickness, Thickness));
         _end.Arrange(new Rect(0, top, Thickness, Thickness));

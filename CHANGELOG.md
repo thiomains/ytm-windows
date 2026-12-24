@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - *Islands* is rounder, closer to the current apps of Google: buttons, chips, tabs and the search box are fully round, and
   covers, cards and panes have larger corners.
 - The wave of the progress line in *Islands* follows Material 3: it moves slowly while a song plays, lies down when it is
-  paused, and keeps more distance to the names above it.
+  paused, and keeps more distance to the names above it. A small handle marks the position and grows under the mouse.
 - The minimize, maximize and close buttons sit on one line with the account picture and light up as circles, like the
   other buttons in the header. The snap layouts of Windows 11 still open on the maximize button.
 
