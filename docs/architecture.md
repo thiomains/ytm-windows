@@ -105,7 +105,9 @@ right after the start: `settings`, `search`, `artist`, `album`, `onboarding`, `l
 
 With `YTM_SNAPSHOT=<file.png>` as well, the app saves its window to that file every two seconds, with open menus and
 dialogs (`DevSnapshot`). The window opens behind all others and does not take the focus, and the pictures are complete
-while it is covered or the display is off.
+while it is covered or the display is off. `YTM_SNAPSHOT=-` only keeps the window in the
+background: saving a picture holds up the UI thread, which would show in films of animations. `YTM_DEMO_STILL=1` behaves as if the
+animation effects of Windows were off.
 
 ## Look
 
@@ -278,15 +280,37 @@ Building blocks:
 - Menus of rows and tiles open through `ContextMenus` (`ShowAtButton`, `Handle`). While one is open, `IsMenuOpen` of the
   view model (`HoverViewModel`) keeps the buttons of the row visible, and `h:MenuButton.IsOpen` fills the three dots with
   `MenuOpenBrush` of the design.
-- Motion (`Helpers/Fade`): `h:Fade.Toggle="True"` on an element whose Visibility changes on hover fades it in
-  in 100 ms; `h:Fade.Image="True"` on an `Image` fades the picture in once it has loaded. Until then it is invisible,
-  because WinUI draws a picture before it raises `ImageOpened`: a fade that only starts there lets it flash up first.
-  A picture that is loaded already shows at once. `ShellPage` fades every new page in (pages navigate with
-  `SuppressNavigationTransitionInfo`). Row hover fills blend with a `BrushTransition`. All of it uses storyboards (see
-  the pitfall on `OpacityTransition` below).
 - Loading: `Controls/LoadingSkeleton` (kinds `Shelves`, `Tiles`, `Rows`) shows grey pulsing shapes while
   `IsActive`; pages bind it to `VM.IsLoading` instead of a `ProgressRing`. It centres itself like the page
   content; inside a list's footer set `h:PageLayout.Centered="False"`.
+
+### Motion
+
+Things move to show where something comes from, where it went or that a click arrived, never only to look nice. Nothing waits for a
+movement: what was clicked is there at once, a click on the way turns it round, and everything stands still after about a third of
+a second. With "Animation effects" of Windows off (`Motion.IsOn`) nothing moves or fades; look at that with `YTM_DEMO_STILL=1`.
+
+- **What changes its place** (`Helpers/Motion`) moves like a weight on a spring (`Core/Spring`), which keeps its speed when it is turned
+  round. The design sets the spring: `YtmMoveStiffness`, `YtmMoveDamping`. YouTube is quick and plain. Islands takes the numbers
+  of Material 3 Expressive from Google's source (`ExpressiveMotionTokens`: 380 / 0.8, small things 800 / 0.6, `Motion.Quick`).
+  Floating is calm. Large things do not swing, or a gap would open at the edge of the window.
+  - `SlideMove` and `Motion.Arrive` move a transform and cost nothing. Use them whenever the layout stays the same.
+  - `LayoutMove` calls back before every frame, for what has to be laid out anew. Side bar and queue use it.
+- **What comes and goes in its place** fades (`Helpers/Fade`): `h:Fade.Shown` instead of `Visibility` for what depends on the pointer,
+  `h:Fade.Seen` if it keeps its room, `h:Fade.Loading` for content that takes the place of the skeleton, `h:Fade.Image` for pictures.
+  Until a picture has loaded it is invisible, because WinUI draws it before it raises `ImageOpened`; one that is loaded already shows
+  at once. `h:Fade.KeepLast` keeps the last picture below until then, `h:Fade.Late` holds back the symbol that stands in for it.
+- **What is chosen** (`Helpers/Marks`): `h:Marks.Slides` on the mark of a tab, `h:Marks.Fill` behind a button that can be on. In Islands the
+  places of the side bar open from the middle (`h:Marks.Grows`) and connected buttons turn their corners (`Helpers/Connected`).
+- **Side bar and queue** (`ShellPage.MoveFrame`): the page gets its layout for the new width at once and then glides as a whole.
+  Bit by bit its chips would break into other lines and its covers change their number on the way. Only lists of songs, the history
+  and the settings get wider bit by bit, as long as their layout is the same in both widths. `Controls/NavEntry` takes the symbol of
+  an entry from its place in the strip to the one in the wide side bar, as the navigation rail of Material does.
+- **Pages** fade in; `YtmPageShift` lets them come from the right when they lead on and from the left on the way back. The places
+  of the side bar only fade, they stand beside each other. `Theme.xaml` takes the entrance movement of Windows away from lists: it
+  would run for more than half a second on top of that.
+- **Player page**: `YtmPlayerPageRise` 0 slides it up over the full height. Where the colours of the window show through it
+  (Floating) the page below makes way first, and it only rises a little.
 
 ## WinUI pitfalls
 
@@ -297,6 +321,13 @@ Building blocks:
   UI Automation tests did not catch it). Button states now use storyboards with a generated `VisualTransition`,
   and fades are storyboards.
 
+- A `BrushTransition` keeps the colour a brush had when it began. If that brush changes its colour (`LivePalette`), the old one stays
+  until the blend is over and then jumps. Lay two fills on top of each other and fade them (`h:Marks.Fill`, the rows of the queue).
+- A `VisualTransition` also holds back the setters of the state it leads to until it is over, for example the colour of a text.
+- A `TransitionCollection` in a resource dictionary fails with E_FAIL as soon as somebody goes through the dictionary; write it into the
+  style. `ListView` and `GridView` have no named default style, so a style for them has no `BasedOn`; the rest still comes from Windows.
+- Never wait for a lock in an event that is raised during a layout (`EffectiveViewportChanged`, `SizeChanged`): the UI thread handles
+  messages while it waits, and one that leads back into XAML ends the app (0xC000027B). See `Preload.Tell`.
 - A `CornerRadius` cuts every layer inside on its own. In the half covered pixels of the curve the lower layer shines through
   the upper one: a gradient or shade over a light cover leaves a bright rim. `CompositeMode`, `CacheMode` and a group opacity
   do not help. Lay nothing over or under a picture that reaches its round corners.

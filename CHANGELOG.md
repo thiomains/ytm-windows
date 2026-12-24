@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The side bar folds and unfolds in one movement, and the queue comes in from the edge of the window. The player bar rises when the
+  first song starts.
+- The mark of what is chosen moves along: the line below the tabs in *YouTube Music*, the field in *Floating*, and in *Islands* the
+  place in the side bar opens from the middle, with the movements of Material 3.
+- In *Islands* and *Floating*, pages that lead on come from the right and the way back leads to the left.
+- A thumbs up answers the click with a small jump, and messages come in from the edge of the window.
+
+### Changed
+
+- Pages stand still about twice as fast: lists no longer rise for more than half a second after the page has appeared.
+- The player page has its cover at once and keeps the queue while it closes. In *Floating* it no longer shows through the page below.
+- Between two songs the last cover stays until the next one has loaded.
+- Buttons on covers and in rows fade out as well, now also in the history and on artist pages.
+- If the animation effects are turned off in Windows, the app does without all of its movements, too.
+
+### Fixed
+
+- The app could close by itself while songs came into view, for example when the queue opened.
+- *Floating*: the buttons beside the speaker covered the volume slider and took its clicks.
+- *Islands*: the playing song in the queue follows the colours of the cover at the same time as everything else.
+
 ## [0.6.1] - 2026-12-24
 
 ### Fixed
