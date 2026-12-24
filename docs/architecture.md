@@ -312,13 +312,22 @@ a second. With "Animation effects" of Windows off (`Motion.IsOn`) nothing moves 
 - **What comes and goes in its place** fades (`Helpers/Fade`): `h:Fade.Shown` instead of `Visibility` for what depends on the pointer,
   `h:Fade.Seen` if it keeps its room, `h:Fade.Loading` for content that takes the place of the skeleton, `h:Fade.Image` for pictures.
   Until a picture has loaded it is invisible, because WinUI draws it before it raises `ImageOpened`; one that is loaded already shows
-  at once. `h:Fade.KeepLast` keeps the last picture below until then, `h:Fade.Late` holds back the symbol that stands in for it.
+  at once. `h:Fade.KeepLast` keeps the last picture below until then, `h:Fade.Late` holds back the symbol that stands in for it and
+  takes it away below a finished picture, or it would shine through while the page fades.
 - **What is chosen** (`Helpers/Marks`): `h:Marks.Slides` on the mark of a tab, `h:Marks.Fill` behind a button that can be on. In Islands the
   places of the side bar open from the middle (`h:Marks.Grows`) and connected buttons turn their corners (`Helpers/Connected`).
-- **Side bar and queue** (`ShellPage.MoveFrame`): the page gets its layout for the new width at once and then glides as a whole.
-  Bit by bit its chips would break into other lines and its covers change their number on the way. Only lists of songs, the history
-  and the settings get wider bit by bit, as long as their layout is the same in both widths. `Controls/NavEntry` takes the symbol of
-  an entry from its place in the strip to the one in the wide side bar, as the navigation rail of Material does.
+- **Side bar and queue** (`ShellPage.MoveFrame`): the page gets its new width frame by frame, and nothing on it may jump, least of all
+  in the first frame. Most of it simply follows. What has another layout at another width is an `IReflows` (`Helpers/Reflow`): it
+  remembers how it looks, knows how it is going to look, and mixes the two by `Reflow.Way`.
+  - Sizes and margins go from one to the other: the row of large covers (`HeroPanel`), connected chips, the side margin
+    (`PageLayout.MarginNow`, which jumps at 1100 otherwise), the head of an album.
+  - What changes its line fades over in place, because it would fly across everything else: chips (`WrapPanel`), tiles
+    (`h:Reflow.Tiles`), the title of an album. The same goes for an album page between one column and two.
+  - A new control whose layout jumps at a certain width needs an `IReflows` as well. Compare the first two frames of the movement.
+  - Shelves out of sight keep their width until the end (`ShelfView.Rests`), or a frame would take longer the more shelves there are.
+  - `Controls/NavEntry` takes the symbol of an entry from its place in the strip to the one in the wide side bar, as the navigation
+    rail of Material does.
+- **Player bar**: when it comes in, the panes above it give up their room with it (`ShellPage.PlaceBar`).
 - **Pages** fade in; `YtmPageShift` lets them come from the right when they lead on and from the left on the way back. The places
   of the side bar only fade, they stand beside each other. `Theme.xaml` takes the entrance movement of Windows away from lists: it
   would run for more than half a second on top of that.
@@ -386,6 +395,10 @@ a second. With "Animation effects" of Windows off (`Motion.IsOn`) nothing moves 
   of `MainWindow` therefore stops every timer; add new ones there.
 - A collapsed element in an `Auto` column still gets the grid's `ColumnSpacing`. For optional columns (the chart
   place in song rows) set the gaps with margins instead.
+- **A member called `Content` in the code of a page** hides `Page.Content`, and the XAML compiler only says `WMC9999: XamlType cannot be
+  cast to DirectUIXamlType`, without a file name.
+- **An element whose content is higher than its `Height`** is laid out as high as the content and then cut off, round corners
+  included. Limit the content (`MaxHeight`) as well when a height is animated.
 
 ## Test fixtures
 

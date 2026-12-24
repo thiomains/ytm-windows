@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - The side bar folds and unfolds in one movement, and the queue comes in from the edge of the window. The player bar rises when the
-  first song starts.
+  first song starts. The page goes along: covers, chips and margins change their size bit by bit and never jump.
 - The mark of what is chosen moves along: the line below the tabs in *YouTube Music*, the field in *Floating*, and in *Islands* the
   place in the side bar opens from the middle, with the movements of Material 3.
 - In *Islands* and *Floating*, pages that lead on come from the right and the way back leads to the left.
@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The app could close by itself while songs came into view, for example when the queue opened.
 - *Floating*: the buttons beside the speaker covered the volume slider and took its clicks.
+- The arrows of a shelf no longer look switched off, and a cover that is cut off no longer keeps its title, after the window got
+  another size while a different page was open.
 - *Islands*: the playing song in the queue follows the colours of the cover at the same time as everything else.
 
 ## [0.6.1] - 2026-12-24
