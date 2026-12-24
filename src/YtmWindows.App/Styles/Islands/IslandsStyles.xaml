@@ -493,7 +493,8 @@
     </Style>
 
     <!-- Progress line of Material 3: the played part is a wave, the rest a line of the same strength (4) with a gap of 4 before
-         it and a dot at its end. The slider sets the width of the rectangle, and the wave takes the same column. -->
+         it. The dot that Material puts at its end is left out on purpose. The slider sets the width of the rectangle, and the
+         wave takes the same column. -->
     <Style x:Key="PlayerSeekSliderStyle" TargetType="Slider">
         <Setter Property="IsThumbToolTipEnabled" Value="False" />
         <Setter Property="ManipulationMode" Value="None" />
@@ -513,8 +514,6 @@
                             <Rectangle x:Name="HorizontalTrackRect" Grid.ColumnSpan="3" Height="16" Fill="Transparent" />
                             <Rectangle Grid.Column="2" Height="4" RadiusX="2" RadiusY="2" Margin="4,0,0,0" VerticalAlignment="Center"
                                        Fill="{StaticResource YtmRaisedBrush}" />
-                            <Ellipse x:Name="End" Grid.Column="2" Width="4" Height="4" Margin="4,0,0,0" HorizontalAlignment="Right"
-                                     Fill="{StaticResource YtmProgressBrush}" />
                             <Rectangle x:Name="HorizontalDecreaseRect" Height="4" Fill="Transparent" />
                             <c:WavyLine x:Name="Wave" Stroke="{StaticResource YtmProgressBrush}" Value="{TemplateBinding Value}"
                                         Maximum="{TemplateBinding Maximum}" />
@@ -543,7 +542,6 @@
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
                                         <Setter Target="Wave.Opacity" Value="0" />
-                                        <Setter Target="End.Opacity" Value="0" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
