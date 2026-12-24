@@ -171,7 +171,7 @@
     <Thickness x:Key="YtmDialogScrollPadding">0</Thickness>
     <Thickness x:Key="YtmDialogScrollMargin">0</Thickness>
     <Thickness x:Key="YtmQueueChipsMargin">20,0,20,10</Thickness>
-    <Thickness x:Key="YtmMiniButtonsMargin">-8,0,0,-2</Thickness>
+    <Thickness x:Key="YtmMiniButtonsMargin">-9,0,0,-9</Thickness>
     <!-- Thumbs up as a 24 × 24 path; - for the symbols of Windows -->
     <x:String x:Key="YtmThumbData">-</x:String>
     <!-- Play and pause in a square of 24 with the corners of each piece as x,y,radius; - for the symbols of Windows. The

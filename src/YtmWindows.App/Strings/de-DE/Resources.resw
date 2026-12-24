@@ -167,7 +167,6 @@
   <data name="Menu.ShuffleMix" xml:space="preserve"><value>Zufallsmix</value></data>
   <data name="Menu.StartMix" xml:space="preserve"><value>Mix starten</value></data>
   <data name="Menu.Unpin" xml:space="preserve"><value>Aus Kurzwahl entfernen</value></data>
-  <data name="MiniPlayer.Text" xml:space="preserve"><value>Miniplayer</value></data>
   <data name="MiniPlayerOnTop.Header" xml:space="preserve"><value>Miniplayer über anderen Fenstern</value></data>
   <data name="MiniPlayerOnTop.OffContent" xml:space="preserve"><value>Aus</value></data>
   <data name="MiniPlayerOnTop.OnContent" xml:space="preserve"><value>An</value></data>

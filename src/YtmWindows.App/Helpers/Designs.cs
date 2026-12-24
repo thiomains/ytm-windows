@@ -1,7 +1,4 @@
-using Microsoft.UI;
-using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Windows.UI;
 using YtmWindows.App.Styles;
 using YtmWindows.Core;
 using YtmWindows.Core.Settings;
@@ -74,17 +71,4 @@ public static class Designs
     public static void KeepColors() => _coverRequest++;
 
     public static T Get<T>(string key) => (T)Application.Current.Resources[key];
-
-    /// <summary>Colours of the window buttons Windows draws itself. The main window has its own, see <see cref="Controls.CaptionButtons"/>.</summary>
-    public static void ColorCaptionButtons(AppWindowTitleBar bar)
-    {
-        var text = Get<Color>("YtmTextColor");
-        bar.ButtonBackgroundColor = Colors.Transparent;
-        bar.ButtonInactiveBackgroundColor = Colors.Transparent;
-        bar.ButtonForegroundColor = text;
-        bar.ButtonInactiveForegroundColor = Color.FromArgb(0x99, text.R, text.G, text.B);
-        bar.ButtonHoverBackgroundColor = Get<Color>("YtmFill10Color");
-        bar.ButtonHoverForegroundColor = text;
-        bar.ButtonPressedBackgroundColor = Get<Color>("YtmFill8Color");
-    }
 }

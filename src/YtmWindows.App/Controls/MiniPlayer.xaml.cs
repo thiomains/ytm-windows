@@ -11,16 +11,23 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.App.Controls;
 
-/// <summary>Inhalt des Miniplayer-Fensters: Cover, Titel, Steuerung, Position. Nutzt denselben <see cref="PlaybackService"/>.</summary>
+/// <summary>
+/// Content of the miniplayer window: cover, song and progress; buttons and time only while <see cref="ShowControls"/> says so.
+/// Uses the same <see cref="PlaybackService"/> as the main window.
+/// </summary>
 public sealed partial class MiniPlayer : UserControl
 {
     private bool _updatingSlider;
     private bool _dragging;
+    private bool _controls;
 
     public PlaybackService Player { get; } = App.Services.GetRequiredService<PlaybackService>();
     private readonly LikeService _likes = App.Services.GetRequiredService<LikeService>();
 
     public FrameworkElement TitleBarArea => DragArea;
+
+    /// <summary>What takes the pointer itself; everywhere else it moves the window.</summary>
+    public FrameworkElement[] Clickable => [Buttons, CloseButton, SeekSlider];
 
     public MiniPlayer()
     {
@@ -39,6 +46,22 @@ public sealed partial class MiniPlayer : UserControl
             Player.PropertyChanged -= OnPlayerChanged;
             _likes.Changed -= OnLikeChanged;
         };
+    }
+
+    /// <summary>
+    /// Fades buttons and time in or out; a change on the way turns it round. They take clicks from the first moment, hidden ones take none:
+    /// a tap would hit something nobody saw.
+    /// </summary>
+    public void ShowControls(bool show)
+    {
+        if (show == _controls) return;
+        _controls = show;
+        foreach (var part in (UIElement[])[Controls, CloseButton])
+        {
+            part.IsHitTestVisible = show;
+            if (IsLoaded) Fade.To(part, show ? 1 : 0, TimeSpan.FromMilliseconds(show ? 120 : 180));
+            else part.Opacity = show ? 1 : 0;
+        }
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
@@ -60,6 +83,7 @@ public sealed partial class MiniPlayer : UserControl
     {
         var status = Player.Current is { } t ? _likes.Get(t.VideoId) : null;
         LikeIcon.IsOn = status == LikeStatus.Like;
+        DislikeIcon.IsOn = status == LikeStatus.Dislike;
     }
 
     private void OnLikeChanged(object? sender, LikeChangedEventArgs e)
@@ -89,5 +113,14 @@ public sealed partial class MiniPlayer : UserControl
         if (Player.Current is { } t) _ = _likes.ToggleLikeAsync(t.VideoId);
     }
 
-    private void Expand_Click(object sender, RoutedEventArgs e) => MiniPlayerWindow.CloseMini();
+    // As in the player bar: on to the next song, unless the click takes the thumbs down back
+    private void Dislike_Click(object sender, RoutedEventArgs e)
+    {
+        if (Player.Current is not { } t) return;
+        var wasDisliked = _likes.Get(t.VideoId) == LikeStatus.Dislike;
+        _ = _likes.ToggleDislikeAsync(t.VideoId);
+        if (!wasDisliked) Player.Next();
+    }
+
+    private void Close_Click(object sender, RoutedEventArgs e) => MiniPlayerWindow.CloseMini();
 }

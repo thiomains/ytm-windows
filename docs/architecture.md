@@ -297,6 +297,19 @@ Building blocks:
   `IsActive`; pages bind it to `VM.IsLoading` instead of a `ProgressRing`. It centres itself like the page
   content; inside a list's footer set `h:PageLayout.Centered="False"`.
 
+### Miniplayer
+
+`MiniPlayerWindow` has no title bar to be seen: `MiniPlayer.DragArea` lies below everything and is the title bar, so Windows moves the
+window from any place, and `Passthrough` takes out what can be clicked (`MiniPlayer.Clickable`; put new buttons there). XAML gets no pointer
+events on the rest, so the way in comes from `InputNonClientPointerSource` as well as from XAML, and a timer that only runs while the pointer
+is there notices when it has left. `MiniPlayer.ShowControls` shows buttons and time while the window has the pointer or the focus. They fade in
+their place, nothing moves, and at rest they take no clicks.
+
+Everything in it goes by the edges of the cover: title 8 below the top with the close button at its middle, buttons and time at
+the bottom, and from left to right the cover, the text with the first button, and the right margin. Add nothing that needs a line
+of its own. What counts is what can be seen: capitals and feet of the letters (`TextLineBounds="Tight"`), and the symbol of a
+button without a fill (`YtmMiniButtonsMargin`).
+
 ### Motion
 
 Things move to show where something comes from, where it went or that a click arrived, never only to look nice. Nothing waits for a

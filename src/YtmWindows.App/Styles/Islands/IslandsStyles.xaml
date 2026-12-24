@@ -797,7 +797,13 @@
         </Setter>
     </Style>
 
-    <!-- Mini player -->
+    <!-- Mini player: the colours of the head of an album page -->
+    <Style x:Key="MiniPlayerStyle" TargetType="Grid">
+        <Setter Property="Background" Value="{StaticResource YtmContainerBrush}" />
+    </Style>
+    <Style x:Key="MiniTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource YtmOnContainerBrush}" />
+    </Style>
     <Style x:Key="MiniButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Width" Value="38" />
         <Setter Property="Height" Value="40" />
@@ -805,7 +811,7 @@
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="FontSize" Value="16" />
-        <Setter Property="Background" Value="{StaticResource YtmRaisedBrush}" />
+        <Setter Property="Background" Value="{StaticResource HeadButtonBrush}" />
     </Style>
     <Style x:Key="MiniPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource MiniButtonStyle}">
         <Setter Property="Width" Value="54" />

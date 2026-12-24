@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The miniplayer has a thumbs down. As in the player bar, it also skips the song.
+
+### Changed
+
+- The miniplayer is calmer: at rest it shows only cover, title, artist and progress. Buttons and time fade in while the pointer is
+  over it or its window has the focus, and take clicks at once.
+- In *Islands* the miniplayer has the colour of the cover, like the head of an album page.
+- The miniplayer has lost its title bar and is smaller for it. It moves by any place that is not a button. The button that led back
+  to the app is gone; closing does the same.
+
+### Fixed
+
+- *Islands* goes back to the colours of the open page when the miniplayer is closed with Alt+F4 or from the taskbar.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

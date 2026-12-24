@@ -7,26 +7,19 @@
     xmlns:h="using:YtmWindows.App.Helpers"
     FontFamily="{StaticResource YtmTextFont}">
 
-    <Grid Background="{StaticResource YtmBackgroundBrush}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="36" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <Grid Style="{StaticResource MiniPlayerStyle}">
+        <!-- Title bar over the whole window: it moves wherever nothing can be clicked (MiniPlayerWindow) -->
+        <Border x:Name="DragArea" Background="Transparent" />
 
-        <!-- Zieh-Fläche der Titelleiste; Schließen-Knopf des Fensters liegt rechts darüber -->
-        <Grid x:Name="DragArea" Background="Transparent">
-            <StackPanel Orientation="Horizontal" Spacing="8" Margin="14,0,0,0" VerticalAlignment="Center">
-                <Border Width="16" Height="16" CornerRadius="{x:Bind h:Ui.MarkRadius(16)}" Background="{StaticResource BrandBrush}">
-                    <FontIcon Glyph="&#xF5B0;" FontSize="7" Foreground="{StaticResource OnBrandBrush}" Margin="1,0,0,0" />
-                </Border>
-                <TextBlock x:Uid="MiniPlayer" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
-            </StackPanel>
-        </Grid>
-
-        <!-- Cover and text column have the same height: title and artist at the top, the buttons on the cover's
-             bottom edge, the time at the right end of the button row. All buttons share one size. -->
-        <Grid Grid.Row="1" Margin="14,0,14,4" ColumnSpacing="14" VerticalAlignment="Center">
+        <!--
+            At rest only cover, song and progress; buttons and time fade in where they are (ShowControls), nothing moves.
+            Everything stands on the edges of the cover and on three lines from top to bottom:
+              left:   cover | text and first button | right: close button and time, as far from the edge as the cover
+              top:    cover; 8 below it capitals of the title, level with the cover they looked too high; the close button goes by their middle
+              bottom: cover, buttons, foot of the time
+            Tight line bounds end at the capitals and at the foot of the letters, so the fonts of the designs need no numbers of their own.
+        -->
+        <Grid Margin="14,0" Height="96" ColumnSpacing="14" VerticalAlignment="Center">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -37,62 +30,68 @@
                 <Image h:Fade.Image="True" h:Fade.KeepLast="True" x:Name="Cover" Stretch="UniformToFill" />
             </Grid>
 
-            <Grid Grid.Column="1" Height="96">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <TextBlock Text="{x:Bind Player.Current.Title, Mode=OneWay}" FontSize="15" FontWeight="Medium"
-                           Margin="0,-3,0,0" TextTrimming="CharacterEllipsis" MaxLines="1"
+            <StackPanel Grid.Column="1" Spacing="10" Margin="0,8,0,0" VerticalAlignment="Top">
+                <!-- Right margin: the close button, 10 and a gap of 14 -->
+                <TextBlock Text="{x:Bind Player.Current.Title, Mode=OneWay}" FontSize="20" FontWeight="Medium" Margin="0,0,24,0"
+                           TextLineBounds="Tight" TextTrimming="CharacterEllipsis" MaxLines="1"
                            Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}" />
-                <TextBlock Grid.Row="1" Text="{x:Bind Player.Current.ArtistsText, Mode=OneWay}" FontSize="13"
-                           TextTrimming="CharacterEllipsis" MaxLines="1" Style="{StaticResource SecondaryTextStyle}"
+                <TextBlock Text="{x:Bind Player.Current.ArtistsText, Mode=OneWay}" FontSize="15"
+                           TextLineBounds="Tight" TextTrimming="CharacterEllipsis" MaxLines="1" Style="{StaticResource MiniTextStyle}"
                            Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}" />
-                <TextBlock x:Uid="NothingPlaying" Style="{StaticResource SecondaryTextStyle}"
+                <TextBlock x:Uid="NothingPlaying" TextLineBounds="Tight" Style="{StaticResource MiniTextStyle}"
                            Visibility="{x:Bind h:Ui.Collapsed(Player.HasTrack), Mode=OneWay}" />
+            </StackPanel>
 
-                <!-- Margin -8: the first glyph lines up with the text above (button 36, glyph 20) -->
-                <Grid Grid.Row="3" Margin="{StaticResource YtmMiniButtonsMargin}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" Spacing="2" h:Connected.Buttons="True">
-                        <Button x:Uid="Previous" Style="{StaticResource MiniButtonStyle}" FontSize="18" Click="Previous_Click"
-                                IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
-                            <FontIcon Glyph="&#xF8AC;" />
-                        </Button>
-                        <Button x:Uid="PlayPause" Style="{StaticResource MiniPlayButtonStyle}" FontSize="18" Click="PlayPause_Click"
-                                IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
-                            <c:PlayPauseIcon IsPlaying="{x:Bind Player.IsPlaying, Mode=OneWay}" IsBusy="{x:Bind Player.IsBusy, Mode=OneWay}" FontSize="20" />
-                        </Button>
-                        <Button x:Uid="Next" Style="{StaticResource MiniButtonStyle}" FontSize="18" Click="Next_Click"
-                                IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
-                            <FontIcon Glyph="&#xF8AD;" />
-                        </Button>
-                        <Button x:Uid="Like" Style="{StaticResource MiniButtonStyle}" FontSize="18" Click="Like_Click"
-                                IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
-                            <c:ThumbIcon x:Name="LikeIcon" FontSize="18" />
-                        </Button>
-                        <Button x:Uid="BackToApp" Style="{StaticResource MiniButtonStyle}" FontSize="18" Click="Expand_Click">
-                            <FontIcon Glyph="&#xE740;" />
-                        </Button>
-                    </StackPanel>
-                    <TextBlock Grid.Column="1" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"
-                               Style="{StaticResource SecondaryTextStyle}"
-                               Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}">
-                        <Run Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" />
-                        <Run Text="/" />
-                        <Run Text="{x:Bind h:Ui.Time(Player.DurationSeconds), Mode=OneWay}" />
-                    </TextBlock>
-                </Grid>
+            <Grid x:Name="Controls" Grid.Column="1" VerticalAlignment="Bottom" Opacity="0" IsHitTestVisible="False">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!-- Without a fill the symbol stands on the lines, not the button around it: 36, the symbol 18, so -9 -->
+                <StackPanel x:Name="Buttons" Orientation="Horizontal" Spacing="2" Margin="{StaticResource YtmMiniButtonsMargin}"
+                            h:Connected.Buttons="True">
+                    <Button x:Uid="Previous" Style="{StaticResource MiniButtonStyle}" FontSize="18" Click="Previous_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+                        <FontIcon Glyph="&#xF8AC;" />
+                    </Button>
+                    <Button x:Uid="PlayPause" Style="{StaticResource MiniPlayButtonStyle}" FontSize="18" Click="PlayPause_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+                        <c:PlayPauseIcon IsPlaying="{x:Bind Player.IsPlaying, Mode=OneWay}" IsBusy="{x:Bind Player.IsBusy, Mode=OneWay}" FontSize="20" />
+                    </Button>
+                    <Button x:Uid="Next" Style="{StaticResource MiniButtonStyle}" FontSize="18" Click="Next_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+                        <FontIcon Glyph="&#xF8AD;" />
+                    </Button>
+                    <Button x:Uid="Like" Style="{StaticResource MiniButtonStyle}" FontSize="18" Click="Like_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+                        <c:ThumbIcon x:Name="LikeIcon" FontSize="18" />
+                    </Button>
+                    <Button x:Uid="Dislike" Style="{StaticResource MiniButtonStyle}" FontSize="18" Click="Dislike_Click"
+                            IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
+                        <c:ThumbIcon x:Name="DislikeIcon" Down="True" FontSize="18" />
+                    </Button>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" TextLineBounds="Tight"
+                           Style="{StaticResource MiniTextStyle}"
+                           Visibility="{x:Bind h:Ui.Visible(Player.HasTrack), Mode=OneWay}">
+                    <Run Text="{x:Bind h:Ui.Time(Player.PositionSeconds), Mode=OneWay}" />
+                    <Run Text="/" />
+                    <Run Text="{x:Bind h:Ui.Time(Player.DurationSeconds), Mode=OneWay}" />
+                </TextBlock>
             </Grid>
+
+            <!-- Closing brings the main window back, so the button is called that. 32, the cross 10: 11 less than the
+                 margins of the cross, 0 at the right and 10 at the top, the middle of the capitals beside it (8 to 22) -->
+            <Button x:Name="CloseButton" x:Uid="BackToApp" Grid.Column="1" Style="{StaticResource IconButtonStyle}" Width="32" Height="32"
+                    Margin="0,-1,-11,0" HorizontalAlignment="Right" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False"
+                    Click="Close_Click">
+                <FontIcon Glyph="&#xE8BB;" FontSize="10" />
+            </Button>
         </Grid>
 
         <!-- Red progress line along the bottom edge, edge to edge (6D.14); 12 high to hit, the line sits at the bottom -->
-        <Slider x:Uid="Position" x:Name="SeekSlider" Grid.Row="2" Style="{StaticResource ProgressLineSliderStyle}"
+        <Slider x:Uid="Position" x:Name="SeekSlider" Style="{StaticResource ProgressLineSliderStyle}" VerticalAlignment="Bottom"
                 Height="12" Margin="0,0,0,-5" Minimum="0" StepFrequency="1" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}"
                 Maximum="{x:Bind Player.DurationSeconds, Mode=OneWay}" ValueChanged="Seek_ValueChanged" />
     </Grid>

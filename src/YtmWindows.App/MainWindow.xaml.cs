@@ -1,12 +1,10 @@
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI;
-using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
-using Windows.Foundation;
 using Windows.Graphics;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
@@ -191,20 +189,7 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>Bereiche innerhalb der Titelleiste, die Klicks bekommen sollen (Knöpfe, Regler).</summary>
-    public void SetPassthrough(FrameworkElement[] elements)
-    {
-        var scale = Scale;
-        var rects = elements
-            .Where(e => e.Visibility == Visibility.Visible && e.ActualWidth > 0 && e.XamlRoot is not null)
-            .Select(e =>
-            {
-                var b = e.TransformToVisual(null).TransformBounds(new Rect(0, 0, e.ActualWidth, e.ActualHeight));
-                return new RectInt32((int)Math.Round(b.X * scale), (int)Math.Round(b.Y * scale),
-                    (int)Math.Round(b.Width * scale), (int)Math.Round(b.Height * scale));
-            })
-            .ToArray();
-        InputNonClientPointerSource.GetForWindowId(AppWindow.Id).SetRegionRects(NonClientRegionKind.Passthrough, rects);
-    }
+    public void SetPassthrough(FrameworkElement[] elements) => Passthrough.Set(AppWindow, Scale, elements);
 
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hwnd);

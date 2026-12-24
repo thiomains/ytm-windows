@@ -843,6 +843,12 @@
     </Style>
 
     <!-- Mini player -->
+    <Style x:Key="MiniPlayerStyle" TargetType="Grid">
+        <Setter Property="Background" Value="{StaticResource YtmBackgroundBrush}" />
+    </Style>
+    <!-- Artist and time -->
+    <Style x:Key="MiniTextStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+    </Style>
     <Style x:Key="MiniButtonStyle" TargetType="Button" BasedOn="{StaticResource TransportButtonStyle}">
     </Style>
     <Style x:Key="MiniPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource TransportButtonStyle}">
