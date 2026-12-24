@@ -59,8 +59,8 @@ public sealed partial class ThumbIcon : UserControl
             RenderTransformOrigin = new(0.5, 0.5);
             RenderTransform = size = new ScaleTransform();
         }
-        new SlideMove(size, nameof(size.ScaleX), spring: Motion.Quick).Go(0.6, 1, rest: 0.01);
-        new SlideMove(size, nameof(size.ScaleY), spring: Motion.Quick).Go(0.6, 1, rest: 0.01);
+        Motion.Start(size, nameof(size.ScaleX), 0.6, 1, rest: 0.01, Motion.Quick);
+        Motion.Start(size, nameof(size.ScaleY), 0.6, 1, rest: 0.01, Motion.Quick);
     }
 
     private void Update()

@@ -33,8 +33,22 @@ public static class Motion
     {
         if (!IsOn || x == 0 && y == 0) return;
         if (element.RenderTransform is not TranslateTransform move) element.RenderTransform = move = new TranslateTransform();
-        if (x != 0) new SlideMove(move, nameof(TranslateTransform.X)).Go(x, 0);
-        if (y != 0) new SlideMove(move, nameof(TranslateTransform.Y)).Go(y, 0);
+        if (x != 0) Start(move, nameof(move.X), x, 0);
+        if (y != 0) Start(move, nameof(move.Y), y, 0);
+    }
+
+    private static readonly DependencyProperty MovesProperty = DependencyProperty.RegisterAttached(
+        "Moves", typeof(object), typeof(Motion), new PropertyMetadata(null));
+
+    /// <summary>
+    /// Starts anew from <paramref name="from"/>. A movement of the same property that still runs ends: two at a time would take
+    /// the value away from each other.
+    /// </summary>
+    public static void Start(Transform target, string property, double from, double to, double rest = 0.4, Func<double, double, Spring>? spring = null)
+    {
+        if (target.GetValue(MovesProperty) is not Dictionary<string, SlideMove> moves) target.SetValue(MovesProperty, moves = []);
+        if (moves.TryGetValue(property, out var running)) running.Set(to);
+        (moves[property] = new SlideMove(target, property, spring: spring)).Go(from, to, rest: rest);
     }
 }
 

@@ -116,7 +116,7 @@ public static class Marks
         // From wherever the last one is, also when that is still on its way
         var from = last.TransformToVisual((UIElement)mark.Parent).TransformBounds(new(0, 0, last.ActualWidth, last.ActualHeight));
         if (mark.RenderTransform is not CompositeTransform move) mark.RenderTransform = move = new CompositeTransform();
-        new SlideMove(move, nameof(move.TranslateX)).Go(from.X, 0);
-        new SlideMove(move, nameof(move.ScaleX)).Go(from.Width / mark.ActualWidth, 1, rest: 0.002);
+        Motion.Start(move, nameof(move.TranslateX), from.X, 0);
+        Motion.Start(move, nameof(move.ScaleX), from.Width / mark.ActualWidth, 1, rest: 0.002);
     }
 }
