@@ -946,7 +946,7 @@
          its place when it is hidden, and its lines do not wrap, so all covers of the row have the same height. -->
     <DataTemplate x:Key="TileHeroTemplate" x:DataType="vm:ShelfItemViewModel">
         <StackPanel h:Preload.Song="{x:Bind PreloadId}" ToolTipService.ToolTip="{x:Bind Title}" SizeChanged="Hero_SizeChanged">
-            <Grid Height="220" CornerRadius="{StaticResource YtmCoverRadius}" Background="{StaticResource YtmSurfaceBrush}"
+            <Grid x:Name="Cover" CornerRadius="{StaticResource YtmCoverRadius}" Background="{StaticResource YtmSurfaceBrush}"
                   PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
                 <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <!-- A bit larger than its box: the layout cuts a centred picture at half pixels, which must not show -->

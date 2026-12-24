@@ -162,7 +162,7 @@ What `Islands` uses, each switched on by a value of the design file:
 - `YtmConnectedButtons`: `h:Connected.Buttons` on a panel shapes its buttons as pieces of one long button, `h:Connected.Rows`
   menu entries and cards as slices of one block (see corners below).
 - `YtmSeekInSong`, `YtmHeadBand`, `YtmFillPlayingRow`, `YtmHeroPicks`: progress line in the song area, album head as a band,
-  coloured playing row, quick picks in a `HeroPanel` (covers of one size and a piece of the next one, where the row goes on).
+  coloured playing row, quick picks in a `HeroPanel` (square covers of one size and a piece of the next one, where the row goes on).
 - `YtmBareCovers`: `Helpers/Fade` takes the fill behind a cover away once the picture is there (see the pitfall on round
   corners below).
 - `YtmThumbData`: shape of the thumbs (`Controls/ThumbIcon`), `-` for the Windows symbols.

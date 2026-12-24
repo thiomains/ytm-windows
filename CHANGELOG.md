@@ -16,8 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   covers, cards and panes have larger corners.
 - The wave of the progress line in *Islands* follows Material 3: it moves slowly while a song plays, lies down when it is
   paused, and keeps more distance to the names above it. A small handle marks the position and grows under the mouse.
-- The covers of the speed dial in *Islands* all have the same size now. Only the last one is narrower, on the side where the
-  row goes on.
+- The covers of the speed dial in *Islands* are square and all of the same size now, so nothing of them is cut off. Only the
+  last one is narrower, on the side where the row goes on.
 - The minimize, maximize and close buttons sit on one line with the account picture and light up as circles, like the
   other buttons in the header. The snap layouts of Windows 11 still open on the maximize button.
 

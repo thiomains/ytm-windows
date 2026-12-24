@@ -6,16 +6,16 @@ using Windows.Foundation;
 namespace YtmWindows.App.Controls;
 
 /// <summary>
-/// One row of covers of the same size that fills the width. What is left over shows a piece of the next cover, so there is
-/// one narrow cover at most, on the side where the row goes on: right, and left once the end is reached.
+/// One row of square covers of the same size that fills the width. What is left over shows a piece of the next cover, so there
+/// is one narrow cover at most, on the side where the row goes on: right, and left once the end is reached. The template of
+/// the entries calls its picture <c>Cover</c>; the panel sets the height of that, so that nothing of a cover is cut off.
 /// </summary>
 public sealed partial class HeroPanel : Panel
 {
-    // The covers are 220 high; within these limits they still look square
-    private const double Gap = 8, Usual = 220, Narrowest = 200, Widest = 250;
+    private const double Gap = 8, Usual = 220, Smallest = 190, Largest = 250;
 
-    /// <summary>The piece of the next cover: as it should be, and the least that can be recognized.</summary>
-    private const double Piece = 88, LeastPiece = 48;
+    /// <summary>The piece of the next cover: enough to recognize it, but clearly narrower than a whole one.</summary>
+    private const double NarrowestPiece = 56, WidestPiece = 130;
 
     public static readonly DependencyProperty OffsetProperty = DependencyProperty.Register(
         nameof(Offset), typeof(double), typeof(HeroPanel), new PropertyMetadata(0.0, (d, _) => ((HeroPanel)d).InvalidateMeasure()));
@@ -79,7 +79,14 @@ public sealed partial class HeroPanel : Panel
         double height = 0;
         foreach (var (child, _, childWidth) in Places())
         {
-            child.Measure(new Size(childWidth, double.PositiveInfinity));
+            var room = new Size(childWidth, double.PositiveInfinity);
+            child.Measure(room); // makes the content of a new entry
+            if (child is ContentControl { ContentTemplateRoot: FrameworkElement tile }
+                && tile.FindName("Cover") is FrameworkElement cover && cover.Height != _cover)
+            {
+                cover.Height = _cover;
+                child.Measure(room);
+            }
             height = Math.Max(height, child.DesiredSize.Height);
         }
         return new Size(width, height);
@@ -109,22 +116,29 @@ public sealed partial class HeroPanel : Panel
         }
     }
 
-    /// <summary>How many covers have room, and how wide they and the piece of the next one are.</summary>
+    /// <summary>How many covers have room, and how large they and the piece of the next one are.</summary>
     private void Fit(double width, int count)
     {
-        var full = Math.Max(1, (int)Math.Round((width - Piece) / (Usual + Gap)));
-        if (full > 1 && Rest(full) < LeastPiece) full--;
-        if (count > full)
+        var all = (width - Gap * (count - 1)) / Math.Max(1, count);
+        if (count <= 1 || all >= Smallest)
         {
-            (_full, _cover, _piece) = (full, Cover(full), Math.Clamp(Rest(full), 0, Cover(full)));
+            // All of them have room: nothing to go on to, so no narrow one either
+            (_full, _cover, _piece) = (Math.Max(1, count), OnPixels(Math.Min(all, Largest)), 0);
             return;
         }
-        // All of them have room: nothing to go on to, so no narrow one either
-        count = Math.Max(1, count);
-        (_full, _cover, _piece) = (count, Math.Min(Widest, (width - Gap * (count - 1)) / count), 0);
+        // The piece takes what is left over; beyond its limits the covers get a little larger or smaller
+        _full = Enumerable.Range(1, count - 1).MinBy(covers => Math.Abs(Cover(covers) - Usual));
+        _cover = OnPixels(Math.Max(1, Cover(_full)));
+        _piece = Math.Max(0, width - _full * (_cover + Gap));
 
-        double Cover(int covers) => Math.Min(Math.Clamp((width - Piece) / covers - Gap, Narrowest, Widest), width);
-        double Rest(int covers) => width - covers * (Cover(covers) + Gap);
+        double Cover(int covers) =>
+            (width - Math.Clamp(width - covers * (Usual + Gap), NarrowestPiece, WidestPiece)) / covers - Gap;
+
+        double OnPixels(double size)
+        {
+            var scale = XamlRoot?.RasterizationScale ?? 1;
+            return Math.Floor(size * scale) / scale;
+        }
     }
 
     private double WidthOf(int index)
