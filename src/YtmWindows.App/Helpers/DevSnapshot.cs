@@ -13,6 +13,7 @@ namespace YtmWindows.App.Helpers;
 /// UI work without a screen: in demo mode, <c>YTM_SNAPSHOT=&lt;file.png&gt;</c> makes the app save its window
 /// content every two seconds, with open menus, flyouts and dialogs. It works while the display is off or the window is
 /// covered, where a screen capture only shows black. The window opens behind all others and never takes the focus.
+/// <c>YTM_SNAPSHOT=-</c> does only that: saving holds up the UI thread, which would show in films of animations.
 /// </summary>
 public static class DevSnapshot
 {
@@ -20,7 +21,7 @@ public static class DevSnapshot
     private static DispatcherQueueTimer? _timer;
 
     private static string? FilePath { get; } =
-        DemoMode.IsOn && Environment.GetEnvironmentVariable("YTM_SNAPSHOT") is { Length: > 0 } path ? Path.GetFullPath(path) : null;
+        DemoMode.IsOn && Environment.GetEnvironmentVariable("YTM_SNAPSHOT") is { Length: > 0 } path ? path == "-" ? path : Path.GetFullPath(path) : null;
 
     /// <summary>Shows a window; for pictures behind all others, so that nobody working at the computer notices it.</summary>
     public static void Show(Window window)
@@ -36,7 +37,7 @@ public static class DevSnapshot
 
     public static void Start(Window window)
     {
-        if (FilePath is not { } path) return;
+        if (FilePath is not { } path || path == "-") return;
 
         var timer = _timer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         timer.Interval = TimeSpan.FromSeconds(2);
