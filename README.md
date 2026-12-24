@@ -71,13 +71,22 @@ It uses its own logo mark and no YouTube logos or brand fonts.
 
 Download `ytm-windows-win-x64-Setup.exe` (or `win-arm64` for ARM devices) from the
 [latest release](https://github.com/thiomains/ytm-windows/releases/latest) and run it. It installs
-for your user only, without administrator rights, adds shortcuts to the Start menu and the desktop
-and starts the app. The download contains the .NET runtime and the Windows App SDK; you only need
-the runtime requirements below.
+for your user only, without administrator rights, and adds shortcuts to the Start menu and the desktop.
+Under **Options** you can choose another folder or leave out the desktop shortcut. The download contains
+the .NET runtime and the Windows App SDK; you only need the runtime requirements below.
+
+On the first start you pick a design and a few settings, then you sign in.
+
+<p align="center">
+  <img src="docs/images/setup.png" alt="Installer with a preview of the app" width="720">
+</p>
 
 The installed app keeps itself up to date: it looks for a new release in the background and
 installs it when you restart or close the app. You can turn this off or check by hand under
 **Settings → Updates**.
+
+For scripts, `ytm-windows-win-x64-Setup.exe --silent` installs without a window, and `--installto <folder>` chooses
+the folder. Without the window nobody asks before that folder is replaced, so give it a new or empty one.
 
 Prefer no installer? `ytm-windows-win-x64-Portable.zip` runs from any folder, but does not update
 itself.
@@ -90,8 +99,8 @@ and click **Run anyway**. This happens only once: updates install without a warn
 zip the warning appears when you first start `YtmWindows.exe`. Signed builds are on the
 [roadmap](#roadmap).
 
-To uninstall, use **Settings → Apps → Installed apps** in Windows. You are asked whether to delete
-your data in `%LOCALAPPDATA%\YtmWindows` (sign-in, settings, yt-dlp) as well; by default it is kept.
+To uninstall, use **Settings → Apps → Installed apps** in Windows. A check box lets you delete your data in
+`%LOCALAPPDATA%\YtmWindows` (sign-in, settings, yt-dlp) as well; by default it is kept.
 
 ## Requirements
 

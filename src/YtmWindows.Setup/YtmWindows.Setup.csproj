@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The installer people download: a window around the Setup.exe that Velopack builds, in one file. It runs on the
+    .NET Framework 4.8, which every supported Windows brings along, so it adds only a few hundred KB.
+    tools/pack.ps1 builds it with the values below; without a payload it is only good for looking at the window.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>YtmWindows.Setup</RootNamespace>
+    <AssemblyName>YtmWindowsSetup</AssemblyName>
+    <AssemblyTitle>YTM for Windows Setup</AssemblyTitle>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\YtmWindows.App\Assets\AppIcon.ico</ApplicationIcon>
+    <Prefer32Bit>false</Prefer32Bit>
+    <!-- One file: no .config, no symbols beside it -->
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+
+    <PackId Condition="'$(PackId)' == ''">ytm-windows</PackId>
+    <PackTitle Condition="'$(PackTitle)' == ''">YTM for Windows</PackTitle>
+    <UnpackedBytes Condition="'$(UnpackedBytes)' == ''">0</UnpackedBytes>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="PackId" Value="$(PackId)" />
+    <AssemblyMetadata Include="PackTitle" Value="$(PackTitle)" />
+    <AssemblyMetadata Include="UnpackedBytes" Value="$(UnpackedBytes)" />
+    <EmbeddedResource Include="$(Payload)" LogicalName="payload" Condition="'$(Payload)' != ''" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\Outfit-Bold.ttf" />
+    <Resource Include="Assets\Outfit-OFL.txt" />
+    <Resource Include="..\YtmWindows.App\Assets\Designs\*.jpg" Link="Designs\%(Filename)%(Extension)" />
+    <Resource Include="..\YtmWindows.App\Assets\AppIcon.ico" Link="Assets\AppIcon.ico" />
+  </ItemGroup>
+</Project>

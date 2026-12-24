@@ -16,11 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: x64
-            rid: win-x64
-          - platform: ARM64
-            rid: win-arm64
+        rid: [win-x64, win-arm64]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -38,21 +34,8 @@ jobs:
           }
 
       - name: Test
-        if: matrix.platform == 'x64'
+        if: matrix.rid == 'win-x64'
         run: dotnet test tests/YtmWindows.Core.Tests -c Release
-
-      - name: Publish
-        run: >
-          dotnet publish src/YtmWindows.App/YtmWindows.App.csproj -c Release
-          -r ${{ matrix.rid }} -p:Platform=${{ matrix.platform }} --self-contained true
-          -o publish
-
-      - name: Add license notices
-        shell: pwsh
-        run: |
-          Copy-Item LICENSE, THIRD-PARTY-NOTICES.md publish/
-          $sdk = Get-ChildItem "$env:USERPROFILE/.nuget/packages/microsoft.windowsappsdk" -Directory | Select-Object -First 1
-          Copy-Item "$($sdk.FullName)/license.txt" publish/LICENSE-WindowsAppSDK.txt
 
       - name: Install vpk
         shell: pwsh
@@ -71,21 +54,12 @@ jobs:
           vpk download github --repoUrl "${{ github.server_url }}/${{ github.repository }}"
           --channel ${{ matrix.rid }} --token $env:GH_TOKEN -o releases
 
-      # Velopack builds Setup.exe, the portable zip, the update packages and the release feed of the channel.
-      # The channel is the runtime, so an installed app only ever updates to its own architecture.
-      - name: Package with Velopack
+      # Publishes the app and builds the installer, the portable zip, the update packages and the release feed
+      - name: Package
         shell: pwsh
         run: |
           $version = "${{ github.ref_name }}".TrimStart('v')
-          $output = vpk pack --packId ytm-windows --packVersion $version --packDir publish `
-            --mainExe YtmWindows.exe --packTitle "YTM for Windows" --packAuthors thiomains `
-            --icon src/YtmWindows.App/Assets/AppIcon.ico --channel ${{ matrix.rid }} --runtime ${{ matrix.rid }} -o releases 2>&1
-          $output | ForEach-Object { Write-Host $_ }
-          if ($LASTEXITCODE -ne 0) {
-            # Annotations are visible without signing in, unlike the log.
-            $output | Select-Object -Last 8 | ForEach-Object { Write-Host "::error::$_" }
-            exit $LASTEXITCODE
-          }
+          ./tools/pack.ps1 -Version $version -Runtime ${{ matrix.rid }} -Output releases
 
       - name: Keep only this version and add checksums
         shell: pwsh

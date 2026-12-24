@@ -4,6 +4,7 @@
       <Platform Solution="*|Any CPU" Project="x64" />
     </Project>
     <Project Path="src/YtmWindows.Core/YtmWindows.Core.csproj" />
+    <Project Path="src/YtmWindows.Setup/YtmWindows.Setup.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/YtmWindows.Core.Tests/YtmWindows.Core.Tests.csproj" />

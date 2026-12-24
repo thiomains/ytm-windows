@@ -342,14 +342,6 @@
   <data name="Settings_SongCache" xml:space="preserve"><value>Die ersten Sekunden der Titel bleiben gespeichert, damit sie auch Tage später sofort starten. Belegt: {0:0} MB.</value></data>
   <data name="Settings_Version" xml:space="preserve"><value>YTM for Windows {0}</value></data>
   <data name="SourceLink.Content" xml:space="preserve"><value>Quellcode und Fehlermeldungen auf GitHub</value></data>
-  <data name="Uninstall_Title" xml:space="preserve"><value>YTM for Windows deinstallieren</value></data>
-  <data name="Uninstall_DeleteData" xml:space="preserve"><value>Auch deine Daten löschen?
-
-Dabei werden Anmeldung, Einstellungen und das heruntergeladene yt-dlp in
-{0}
-entfernt.
-
-Wähle Nein, um sie für eine spätere Installation zu behalten.</value></data>
   <data name="Updates.Text" xml:space="preserve"><value>Updates</value></data>
   <data name="AutoUpdateSetting.Header" xml:space="preserve"><value>Automatisch aktualisieren</value></data>
   <data name="AutoUpdateSetting.OnContent" xml:space="preserve"><value>An</value></data>

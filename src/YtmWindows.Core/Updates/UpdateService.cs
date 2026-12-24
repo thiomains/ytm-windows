@@ -27,10 +27,12 @@ public sealed class VelopackUpdateClient : IUpdateClient
 {
     public const string RepositoryUrl = "https://github.com/thiomains/ytm-windows";
 
-    private readonly UpdateManager _manager = new(Environment.GetEnvironmentVariable("YTM_UPDATE_SOURCE") is { Length: > 0 } local
+    private readonly UpdateManager _manager = CreateManager();
+    private UpdateInfo? _downloaded;
+
+    private static UpdateManager CreateManager() => new(Environment.GetEnvironmentVariable("YTM_UPDATE_SOURCE") is { Length: > 0 } local
         ? new SimpleFileSource(new DirectoryInfo(local))
         : new GithubSource(RepositoryUrl, accessToken: null, prerelease: false));
-    private UpdateInfo? _downloaded;
 
     public bool IsInstalled => _manager.IsInstalled && !_manager.IsPortable;
 
@@ -43,9 +45,32 @@ public sealed class VelopackUpdateClient : IUpdateClient
         return update.TargetFullRelease.Version.ToString();
     }
 
+    /// <summary>
+    /// Installs a release that was downloaded earlier but not installed, for example because Windows was shut down. If it
+    /// returns true, the app has to exit at once; it is started again afterwards.
+    /// </summary>
+    public static bool ApplyWaiting()
+    {
+        try
+        {
+            var manager = CreateManager();
+            if (!manager.IsInstalled || manager.IsPortable || manager.UpdatePendingRestart is not { } waiting) return false;
+            manager.WaitExitThenApplyUpdates(waiting, silent: true, restart: true);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Could not install the waiting update", ex);
+            return false; // the app itself still works
+        }
+    }
+
+    // Like ApplyUpdatesAndRestart, but without the progress window of Velopack: it takes about two seconds
     public void ApplyAndRestart()
     {
-        if (_downloaded is not null) _manager.ApplyUpdatesAndRestart(_downloaded.TargetFullRelease);
+        if (_downloaded is null) return;
+        _manager.WaitExitThenApplyUpdates(_downloaded.TargetFullRelease, silent: true, restart: true);
+        Environment.Exit(0);
     }
 
     public void ApplyOnExit()

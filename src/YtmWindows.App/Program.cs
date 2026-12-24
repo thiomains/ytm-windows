@@ -2,9 +2,9 @@ using System.Runtime.InteropServices;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Velopack;
-using YtmWindows.App.Helpers;
-using YtmWindows.Core;
-using YtmWindows.Core.Settings;
+using Velopack.Locators;
+using YtmWindows.Core.Updates;
+using YtmWindows.Setup;
 
 namespace YtmWindows.App;
 
@@ -17,9 +17,18 @@ public static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        // Windows would show a box of its own when a program like yt-dlp cannot be started; the app has its own notices
+        const uint SEM_FAILCRITICALERRORS = 1;
+        SetErrorMode(SEM_FAILCRITICALERRORS);
+
+        var restarted = false;
         VelopackApp.Build()
-            .OnBeforeUninstallFastCallback(_ => AskToDeleteData())
+            .OnAfterUpdateFastCallback(_ => UninstallEntry.Register(VelopackLocator.Current.RootAppDir!, VelopackLocator.Current.AppId!))
+            .OnRestarted(_ => restarted = true)
+            .SetAutoApplyOnStartup(false) // shows a window of Velopack
             .Run();
+        // Not twice in a row: if the update fails, the old version has to start
+        if (!restarted && VelopackUpdateClient.ApplyWaiting()) return;
 
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(p =>
@@ -30,33 +39,6 @@ public static class Program
         });
     }
 
-    /// <summary>
-    /// Velopack removes only the install folder. The data folder (sign-in, settings, yt-dlp) is separate, so an
-    /// uninstall keeps it unless the user agrees to delete it. The default button keeps it.
-    /// </summary>
-    private static void AskToDeleteData()
-    {
-        if (!Directory.Exists(App.DataDirectory)) return;
-        try
-        {
-            var settings = new SettingsStore(Path.Combine(App.DataDirectory, "settings.json")).Load();
-            Loc.Apply(settings.UiLanguage);
-        }
-        catch (Exception) { Loc.Apply(null); }
-
-        const uint MB_YESNO = 0x4, MB_ICONQUESTION = 0x20, MB_DEFBUTTON2 = 0x100, MB_SETFOREGROUND = 0x10000;
-        const int IDYES = 6;
-        var answer = MessageBoxW(IntPtr.Zero, Loc.Get("Uninstall_DeleteData", App.DataDirectory), Loc.Get("Uninstall_Title"),
-            MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2 | MB_SETFOREGROUND);
-        if (answer != IDYES) return;
-
-        try { Directory.Delete(App.DataDirectory, recursive: true); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("Could not delete the data folder during uninstall", e);
-        }
-    }
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int MessageBoxW(IntPtr hWnd, string text, string caption, uint type);
+    [DllImport("kernel32.dll")]
+    private static extern uint SetErrorMode(uint mode);
 }

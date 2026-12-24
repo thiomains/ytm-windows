@@ -9,8 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The installer has a window of its own. It shows the app in its three designs, lets you choose the folder and whether you
+  want a shortcut on the desktop, and shows how far it is. If the app is already installed, it offers to update or repair it.
 - On the first start the app asks which design you like and changes to it at once, followed by the language, the audio
   quality, synced lyrics and Discord. This also works with the portable zip. If you already use the app, you are not asked.
+- Uninstalling has a window in the look of the app, too, with a check box for deleting your data as well.
 
 ### Changed
 
@@ -33,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Text fields and buttons in the dialogs of *Islands* are higher.
 - The minimize, maximize and close buttons sit on one line with the account picture and light up as circles, like the
   other buttons in the header. The snap layouts of Windows 11 still open on the maximize button.
+- **Restart now** installs an update without the system window that used to show up in between.
 
 ### Fixed
 
@@ -41,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Covers no longer flash up for a moment before they fade in.
 - While a page loads, its first placeholder no longer lies behind the chips on the home page and in the search, or behind the
   title of the history.
+- Uninstalling silently, for example with a script, no longer stops at a question.
 - The title of the sign-in page was cut off in the *Islands* design. It also calls the app by its name now, YTM for Windows.
 
 ## [0.5.0] - 2026-12-23

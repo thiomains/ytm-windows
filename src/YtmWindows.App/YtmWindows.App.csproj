@@ -30,6 +30,10 @@
     <ProjectReference Include="..\YtmWindows.Core\YtmWindows.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The entry for uninstalling has to be renewed after every update, which only the app can do -->
+    <Compile Include="..\YtmWindows.Setup\UninstallEntry.cs" Link="Setup\UninstallEntry.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

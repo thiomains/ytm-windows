@@ -112,12 +112,13 @@ Maintainers release like this:
 
 The release workflow checks that the tag matches the version, runs the tests, builds self-contained x64 and ARM64 packages with [Velopack](https://velopack.io/) (installer, portable zip, full and delta update packages, one channel per architecture) and publishes a GitHub release with the changelog section as notes. Installed apps pick the new version up from there.
 
-To try the installer and the update path locally, install the [`vpk`](https://docs.velopack.io/) tool, pack an older and a newer version into one folder and start the installed app with `YTM_UPDATE_SOURCE` set to that folder:
+`tools/pack.ps1` builds the packages; the release workflow runs the same script. To try the installer, install the [`vpk`](https://docs.velopack.io/) tool and give the package another name, so that it does not replace the app you use. Set `YTM_DATA_DIR` to an empty folder before you start the installer, then the test copy also has settings of its own and begins with the first start:
 
 ```powershell
-dotnet publish src/YtmWindows.App/YtmWindows.App.csproj -c Release -r win-x64 -p:Platform=x64 --self-contained true -p:Version=0.0.1 -o publish
-vpk pack --packId ytm-windows --packVersion 0.0.1 --packDir publish --mainExe YtmWindows.exe --channel win-x64 -o releases
+./tools/pack.ps1 -Version 0.0.1 -PackId ytm-windows-test -PackTitle "YTM Test"
 ```
+
+For the update path, pack an older and a newer version into one folder (`-Output`) and start the installed app with `YTM_UPDATE_SOURCE` set to that folder.
 
 ## Pull request checklist
 

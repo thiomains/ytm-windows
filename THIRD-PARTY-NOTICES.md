@@ -12,7 +12,7 @@ the following third-party components, each under its own license.
 | [Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime) | MIT |
 | [System.Security.Cryptography.ProtectedData](https://github.com/dotnet/runtime) | MIT |
 | [Roboto](https://github.com/googlefonts/roboto-classic) font | SIL Open Font License 1.1, shipped as `Assets/Fonts/Roboto-OFL.txt` |
-| [Outfit](https://github.com/Outfitio/Outfit-Fonts) font | SIL Open Font License 1.1, shipped as `Assets/Fonts/Outfit-OFL.txt` |
+| [Outfit](https://github.com/Outfitio/Outfit-Fonts) font | SIL Open Font License 1.1, shipped as `Assets/Fonts/Outfit-OFL.txt`; the installer contains its bold cut |
 | [Roboto Flex](https://github.com/TypeNetwork/Roboto-Flex) font | SIL Open Font License 1.1, shipped as `Assets/Fonts/RobotoFlex-OFL.txt` |
 
 Not included, downloaded at runtime from its official releases:
