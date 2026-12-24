@@ -70,6 +70,7 @@
 - The uninstall hook is a Velopack fast callback, which must not run long. The question defaults to keeping the data, so a hook that is cut short deletes nothing.
 - `UpdateService` (Core) checks 30 seconds after start and then every six hours; `VelopackUpdateClient` reads the GitHub releases of the channel the app was installed from (`win-x64` or `win-arm64`). Developer builds and the portable zip do not update.
 - `YTM_UPDATE_SOURCE=<folder>` makes the updater read packages made by `vpk pack` from a local folder (see CONTRIBUTING.md).
+- The first start: `App.OnLaunched` sets `AppSettings.Onboarding` when there are neither settings nor a sign-in, and `OnboardingPage` asks until `MainWindow.FinishOnboarding` clears it. Existing users never have the entry. Choosing a design loads it for the whole app and builds the page again, as in the settings. The pictures in `Assets/Designs` come from `tools/Demo/design_pictures.ps1`. Look at the page with `YTM_DEMO_PAGE=onboarding`.
 
 ## Discord presence
 
@@ -93,7 +94,7 @@ explore, charts, an album, a playlist, an artist, a search, the library playlist
 lyrics (plain and synced) and related songs. Pages without a demo file show up empty. `YTM_DEMO_DELAY=<ms>` holds every answer
 back by that long, to look at loading placeholders and fades. `YTM_DEMO_PROBLEM=<name>` makes every song fail with that
 `StreamProblem` (`NoJsRuntime`, `OldJsRuntime`, `Private`, …), to look at the notices. `YTM_DEMO_PAGE=<name>` opens a page
-right after the start: `settings`, `search`, `artist`, `album` or an entry of the side bar.
+right after the start: `settings`, `search`, `artist`, `album`, `onboarding`, `login` or an entry of the side bar.
 
 With `YTM_SNAPSHOT=<file.png>` as well, the app saves its window to that file every two seconds, with open menus and
 dialogs (`DevSnapshot`). The window opens behind all others and does not take the focus, and the pictures are complete
@@ -135,7 +136,8 @@ To add a design:
 1. Add a name to `AppDesign` in `Core/Settings/AppSettings.cs`.
 2. Copy `Styles/Designs/YouTube.xaml` to `<Name>.xaml` and change the values. `DesignFilesTests` fails when a key is
    missing.
-3. Add it to `DesignChoices` in `Views/SettingsPage.xaml.cs`, with a name and a hint in both `Resources.resw`.
+3. Add it to `Choices.Designs` in `Helpers/Choices.cs`, with a name and a hint in both `Resources.resw`.
+4. Take its picture for the first start with `tools/Demo/design_pictures.ps1`.
 
 If a design needs a value that is still fixed in a page, make it a key in every design file and keep the old value in
 `YouTube.xaml`. Do not ask for the design in pages (`if (design == …)`). The frame (`YtmFrameBrush`, `YtmPageBrush`,

@@ -26,6 +26,7 @@ public sealed partial class MainWindow : Window
     private readonly SessionService _session = App.Services.GetRequiredService<SessionService>();
     private readonly TaskbarButtons? _taskbarButtons;
     private readonly YouTubeMusicApi _api = App.Services.GetRequiredService<YouTubeMusicApi>();
+    private readonly SettingsStore _settings = App.Services.GetRequiredService<SettingsStore>();
 
     public MainWindow()
     {
@@ -94,8 +95,27 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    public async Task StartAsync()
+    public Task StartAsync()
     {
+        if (!_settings.Current.Onboarding && DemoMode.Page != "onboarding") return OpenAsync();
+        ShowOnboarding(new OnboardingArgs());
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The questions of the first start are answered: on to the sign-in.</summary>
+    public void FinishOnboarding()
+    {
+        _settings.Update(s => s with { Onboarding = false });
+        _ = OpenAsync();
+    }
+
+    private async Task OpenAsync()
+    {
+        if (DemoMode.Page == "login")
+        {
+            ShowLogin();
+            return;
+        }
         var session = _session.Load();
         if (session is { HasAuthCookies: true })
         {
@@ -127,6 +147,15 @@ public sealed partial class MainWindow : Window
             }
         }
         ShowLogin();
+    }
+
+    public void ShowOnboarding(OnboardingArgs args)
+    {
+        Splash.Visibility = Visibility.Collapsed;
+        SetPassthrough([]);
+        RootFrame.Navigate(typeof(OnboardingPage), args,
+            args.IsReload ? new SuppressNavigationTransitionInfo() : new DrillInNavigationTransitionInfo());
+        RootFrame.BackStack.Clear();
     }
 
     public void ShowLogin(string? message = null)

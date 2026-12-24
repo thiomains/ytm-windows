@@ -24,7 +24,8 @@ public static class DemoMode
 
     /// <summary>
     /// <c>YTM_DEMO_PAGE=&lt;name&gt;</c> opens this page after the start: <c>settings</c>, <c>search</c>, <c>artist</c>,
-    /// <c>album</c> or an entry of the side bar. For pictures of pages that need a click otherwise.
+    /// <c>album</c>, <c>onboarding</c>, <c>login</c> or an entry of the side bar. For pictures of pages that need a click
+    /// otherwise.
     /// </summary>
     public static string? Page { get; } = Environment.GetEnvironmentVariable("YTM_DEMO_PAGE") is { Length: > 0 } page ? page : null;
 

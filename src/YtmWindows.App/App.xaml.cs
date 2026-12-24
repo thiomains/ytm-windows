@@ -60,7 +60,11 @@ public partial class App : Application
         Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", Path.Combine(DataDirectory, "WebView2"));
 
         Services = ConfigureServices();
-        var settings = Services.GetRequiredService<SettingsStore>().Load();
+        var store = Services.GetRequiredService<SettingsStore>();
+        store.Load();
+        // Kept in the file, so that closing the app halfway through does not skip the rest
+        if (store.IsNew && Services.GetRequiredService<SessionService>().Load() is null) store.Update(s => s with { Onboarding = true });
+        var settings = store.Current;
         Loc.Apply(settings.UiLanguage);
         Designs.Load(settings.Design);
         MainWindow = new MainWindow();

@@ -82,6 +82,8 @@ public sealed record AppSettings
     public bool DiscordPresence { get; init; }
     /// <summary>Side bar shown as the narrow strip (icons over text) in wide windows; narrow windows always use it.</summary>
     public bool SidebarCollapsed { get; init; }
+    /// <summary>The questions of the first start are still open. Set by the app itself, so an existing user never sees them.</summary>
+    public bool Onboarding { get; init; }
 
     /// <summary>Ungültige Werte (z. B. aus einer von Hand bearbeiteten Datei) auf Standard zurücksetzen.</summary>
     public AppSettings Sanitized() => this with
@@ -115,14 +117,18 @@ public sealed class SettingsStore(string path)
 
     public AppSettings Current { get; private set; } = new();
 
+    /// <summary>There was no file when <see cref="Load"/> ran: a new installation, or nothing was ever changed.</summary>
+    public bool IsNew { get; private set; }
+
     /// <summary>Nach jeder Änderung (im Kontext des Aufrufers von <see cref="Update"/>).</summary>
     public event Action<AppSettings>? Changed;
 
     public AppSettings Load()
     {
+        IsNew = !File.Exists(path);
         try
         {
-            if (File.Exists(path))
+            if (!IsNew)
                 Current = (JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), Json) ?? new()).Sanitized();
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)

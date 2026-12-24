@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="YtmWindows.App.Views.OnboardingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:YtmWindows.App.Helpers"
+    Background="Transparent">
+
+    <Page.Resources>
+        <!-- A design to choose: picture, name and one sentence; the chosen one has a frame (and a tick, from code) -->
+        <Style x:Key="DesignCardStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="{StaticResource CardBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
+            <Setter Property="CornerRadius" Value="{StaticResource YtmCardRadius}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="UseSystemFocusVisuals" Value="True" />
+            <Setter Property="FocusVisualMargin" Value="-6" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                            <Border x:Name="Hover" Background="{StaticResource YtmFill8Brush}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" />
+                            <ContentPresenter Content="{TemplateBinding Content}" Margin="10" HorizontalContentAlignment="Stretch"
+                                              VerticalContentAlignment="Stretch" />
+                            <Border x:Name="Chosen" BorderBrush="{StaticResource YtmPrimaryBrush}" BorderThickness="2"
+                                    CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False" />
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualStateGroup.Transitions>
+                                        <VisualTransition GeneratedDuration="0:0:0.1" />
+                                    </VisualStateGroup.Transitions>
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0.6" Duration="0" />
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled" />
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="CheckStates">
+                                    <VisualState x:Name="Checked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Chosen" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Unchecked" />
+                                    <VisualState x:Name="Indeterminate" />
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- As on the settings page -->
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBrush}" />
+            <Setter Property="CornerRadius" Value="{StaticResource YtmCardRadius}" />
+            <Setter Property="Padding" Value="20,14" />
+            <Setter Property="Margin" Value="{StaticResource YtmCardMargin}" />
+        </Style>
+        <Style x:Key="HintStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="MaxLines" Value="0" />
+        </Style>
+        <!-- The big button of the sign-in that comes next, and the same in plain -->
+        <Style x:Key="BackButtonStyle" TargetType="Button" BasedOn="{StaticResource SignInButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
+            <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
+        </Style>
+        <StaticResource x:Key="ComboBoxBackground" ResourceKey="YtmFill10Brush" />
+        <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="YtmFill15Brush" />
+        <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="YtmFill20Brush" />
+        <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
+    </Page.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="{StaticResource YtmTopBarHeight}" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="DragArea" Background="Transparent">
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="18,0" VerticalAlignment="Center">
+                <Border Width="22" Height="22" CornerRadius="{x:Bind h:Ui.MarkRadius(22)}" Background="{StaticResource BrandBrush}">
+                    <FontIcon Glyph="&#xF5B0;" FontSize="9" Foreground="{StaticResource OnBrandBrush}" Margin="1,0,0,0" />
+                </Border>
+                <TextBlock Text="Music" Style="{StaticResource AppNameStyle}" />
+            </StackPanel>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid Padding="48,16,48,32">
+                <!-- 1: the look -->
+                <StackPanel x:Name="LookStep" MaxWidth="1160" VerticalAlignment="Center">
+                    <TextBlock x:Name="LookTitle" Style="{StaticResource HeadingTextStyle}" FontSize="36" TextWrapping="Wrap" MaxLines="0"
+                               TextAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
+                    <TextBlock x:Uid="OnboardingLookHint" Style="{StaticResource SecondaryTextStyle}" FontSize="15" TextWrapping="Wrap" MaxLines="0"
+                               TextAlignment="Center" Margin="0,8,0,32" />
+                    <Grid x:Name="Cards" ColumnSpacing="20" />
+                    <Button x:Uid="OnboardingNext" x:Name="NextButton" Style="{StaticResource SignInButtonStyle}" MinWidth="180"
+                            HorizontalAlignment="Center" Margin="0,32,0,0" Click="Next_Click" />
+                </StackPanel>
+
+                <!-- 2: what is worth a question before the first song -->
+                <StackPanel x:Name="SettingsStep" MaxWidth="640" VerticalAlignment="Center" Visibility="Collapsed" h:Connected.Rows="True">
+                    <TextBlock x:Name="SettingsTitle" Style="{StaticResource HeadingTextStyle}" FontSize="36" TextWrapping="Wrap" MaxLines="0"
+                               TextAlignment="Center" AutomationProperties.HeadingLevel="Level1" />
+                    <TextBlock x:Uid="OnboardingSettingsHint" Style="{StaticResource SecondaryTextStyle}" FontSize="15" TextWrapping="Wrap" MaxLines="0"
+                               TextAlignment="Center" Margin="0,8,0,32" />
+                    <Border Style="{StaticResource CardStyle}">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Uid="UiLanguage" VerticalAlignment="Center" />
+                            <ComboBox x:Uid="UiLanguageComboBox" x:Name="UiLanguageBox" Grid.Column="1" Width="200" SelectionChanged="UiLanguage_Changed" />
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock x:Uid="AudioQuality" />
+                                <TextBlock x:Name="QualityHint" Style="{StaticResource HintStyle}" />
+                            </StackPanel>
+                            <ComboBox x:Uid="AudioQualityComboBox" x:Name="QualityBox" Grid.Column="1" Width="200" SelectionChanged="Quality_Changed" />
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}">
+                        <Grid ColumnSpacing="24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock x:Name="SyncedLyricsLabel" />
+                                <TextBlock x:Uid="SyncedLyricsHint" Style="{StaticResource HintStyle}" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="SyncedLyricsSwitch" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="SyncedLyrics_Toggled"
+                                          AutomationProperties.LabeledBy="{x:Bind SyncedLyricsLabel}" />
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}">
+                        <Grid ColumnSpacing="24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock x:Name="DiscordLabel" />
+                                <TextBlock x:Uid="DiscordHint" Style="{StaticResource HintStyle}" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="DiscordSwitch" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="Discord_Toggled"
+                                          AutomationProperties.LabeledBy="{x:Bind DiscordLabel}" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Margin="0,32,0,0">
+                        <Button x:Uid="OnboardingBack" x:Name="BackButton" Style="{StaticResource BackButtonStyle}" Click="Back_Click" />
+                        <Button x:Uid="OnboardingSignIn" x:Name="SignInButton" Style="{StaticResource SignInButtonStyle}" Click="SignIn_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Page>

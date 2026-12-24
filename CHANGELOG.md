@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- On the first start the app asks which design you like and changes to it at once, followed by the language, the audio
+  quality, synced lyrics and Discord. This also works with the portable zip. If you already use the app, you are not asked.
+
 ### Changed
 
 - *Floating* is reworked and much closer to Apple Music. The side bar is flat, reaches over the whole height and has the account

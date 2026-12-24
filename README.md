@@ -59,7 +59,8 @@ The app follows the dark look of the YouTube Music website, built with native Wi
 - Roboto for text and Outfit for headings, Roboto Flex in the Islands design, all under the SIL Open Font License and shipped with
   the app (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md))
 
-If you want something else, there are two more looks under **Settings → Appearance → Design**:
+If you want something else, there are two more looks. The app asks on the first start, and you can switch at any time
+under **Settings → Appearance → Design**:
 
 - *Islands*: rounded panes, large buttons and colours taken from the cover of the album, playlist or artist you look at
 - *Floating*: close to Apple Music, with large titles, a slim floating player bar, and albums that colour the whole window

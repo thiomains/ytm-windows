@@ -50,6 +50,20 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void The_first_start_is_known_until_something_is_saved()
+    {
+        var store = new SettingsStore(FilePath);
+        store.Load();
+        Assert.True(store.IsNew);
+        Assert.False(store.Current.Onboarding); // existing users without the entry are never asked
+        store.Update(s => s with { Onboarding = true });
+
+        var again = new SettingsStore(FilePath);
+        Assert.True(again.Load().Onboarding); // closed halfway through: the questions come again
+        Assert.False(again.IsNew);
+    }
+
+    [Fact]
     public void Unchanged_update_does_not_raise_changed()
     {
         var store = new SettingsStore(FilePath);

@@ -43,12 +43,12 @@
   <data name="DeletePlaylist.AutomationProperties.Name" xml:space="preserve"><value>Delete playlist</value></data>
   <data name="DeletePlaylist.ToolTipService.ToolTip" xml:space="preserve"><value>Delete playlist</value></data>
   <data name="Design_Apple" xml:space="preserve"><value>Floating</value></data>
-  <data name="Design_AppleHint" xml:space="preserve"><value>Close to Apple Music: side bar and player float over the colours of the cover, the content scrolls blurred under the player. Applies right away.</value></data>
+  <data name="Design_AppleHint" xml:space="preserve"><value>Close to Apple Music: large titles, a slim floating player and albums that colour the whole window.</value></data>
   <data name="Design_Islands" xml:space="preserve"><value>Islands</value></data>
-  <data name="Design_IslandsHint" xml:space="preserve"><value>Rounded areas in the colours of the cover on the open page. Applies right away.</value></data>
+  <data name="Design_IslandsHint" xml:space="preserve"><value>Rounded areas in the colours of the cover on the open page.</value></data>
   <data name="Design.Text" xml:space="preserve"><value>Design</value></data>
   <data name="Design_YouTube" xml:space="preserve"><value>YouTube Music</value></data>
-  <data name="Design_YouTubeHint" xml:space="preserve"><value>Close to music.youtube.com. Applies right away.</value></data>
+  <data name="Design_YouTubeHint" xml:space="preserve"><value>Close to music.youtube.com.</value></data>
   <data name="DesignComboBox.AutomationProperties.Name" xml:space="preserve"><value>Design</value></data>
   <data name="Dialog.AddAnyway" xml:space="preserve"><value>Add anyway</value></data>
   <data name="Dialog.AlreadyInPlaylist" xml:space="preserve"><value>This song is already in the playlist.</value></data>
@@ -418,4 +418,11 @@ Then come back to this window. The app checks again by itself, a restart is not 
   <data name="Problem_Unavailable" xml:space="preserve"><value>YouTube does not offer this song, perhaps only in your country.</value></data>
   <data name="Problem_TimedOut" xml:space="preserve"><value>YouTube took too long to answer. Try again.</value></data>
   <data name="Problem_Other" xml:space="preserve"><value>YouTube did not deliver any audio that can be played. Try again later.</value></data>
+  <data name="Onboarding_Title" xml:space="preserve"><value>Welcome! Pick a look</value></data>
+  <data name="OnboardingLookHint.Text" xml:space="preserve"><value>Click through them, the app changes right away. You can switch at any time in the settings.</value></data>
+  <data name="Onboarding_SettingsTitle" xml:space="preserve"><value>A few things up front</value></data>
+  <data name="OnboardingSettingsHint.Text" xml:space="preserve"><value>These are good defaults. Everything here and more is in the settings.</value></data>
+  <data name="OnboardingNext.Content" xml:space="preserve"><value>Continue</value></data>
+  <data name="OnboardingBack.Content" xml:space="preserve"><value>Back</value></data>
+  <data name="OnboardingSignIn.Content" xml:space="preserve"><value>Continue to sign-in</value></data>
 </root>

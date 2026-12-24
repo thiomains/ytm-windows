@@ -31,12 +31,7 @@ public sealed partial class SettingsPage : Page
     private readonly (string? Code, string Name)[] Regions =
         [.. RegionCodes.Select(c => (c, c is null ? Loc.Get("Settings_FollowWindows") : new RegionInfo(c).DisplayName))];
 
-    private readonly (AudioQuality Value, string Name, string Hint)[] Qualities =
-    [
-        (AudioQuality.High, Loc.Get("Quality.High"), Loc.Get("Quality.HighHint")),
-        (AudioQuality.Normal, Loc.Get("Quality.Normal"), Loc.Get("Quality.NormalHint")),
-        (AudioQuality.Low, Loc.Get("Quality.Low"), Loc.Get("Quality.LowHint")),
-    ];
+    private readonly (AudioQuality Value, string Name, string Hint)[] Qualities = Choices.Qualities();
 
     private readonly (PreloadLevel Value, string Name, string Hint)[] Preloads =
     [
@@ -53,16 +48,8 @@ public sealed partial class SettingsPage : Page
         (StartView.History, Loc.Get("History.Text")),
     ];
 
-    private readonly (AppDesign Value, string Name, string Hint)[] DesignChoices =
-    [
-        (AppDesign.YouTube, Loc.Get("Design_YouTube"), Loc.Get("Design_YouTubeHint")),
-        (AppDesign.Apple, Loc.Get("Design_Apple"), Loc.Get("Design_AppleHint")),
-        (AppDesign.Islands, Loc.Get("Design_Islands"), Loc.Get("Design_IslandsHint")),
-    ];
-
-    // null = follow Windows
-    private readonly (string? Tag, string Name)[] UiLanguages =
-        [(null, Loc.Get("Settings_FollowWindows")), .. Loc.Supported.Select(s => ((string?)s.Tag, s.Name))];
+    private readonly (AppDesign Value, string Name, string Hint)[] DesignChoices = Choices.Designs();
+    private readonly (string? Tag, string Name)[] UiLanguages = Choices.UiLanguages();
 
     private readonly SettingsStore _settings = App.Services.GetRequiredService<SettingsStore>();
     private readonly DiscordPresenceService _discord = App.Services.GetRequiredService<DiscordPresenceService>();
