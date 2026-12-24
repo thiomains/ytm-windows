@@ -2,10 +2,10 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Rounded panes with gaps between them, in the colours of the playing cover. The styles that go with it are in
-         Styles/Islands. The colours here are the ones before the first song. -->
+    <!-- Rounded panes with gaps between them, in the colours of the cover on the page. The styles that go with it are in
+         Styles/Islands. The colours here are the ones of pages without a cover. -->
 
-    <!-- Palette. With YtmColorsFromCover the colours below only last until a song plays (Helpers/LivePalette); the same
+    <!-- Palette. With YtmColorsFromCover those of a cover take the place of the ones below (Helpers/LivePalette); the same
          value must then always mean the same role. -->
     <x:Boolean x:Key="YtmColorsFromCover">True</x:Boolean>
     <Color x:Key="YtmFrameColor">#FF30334B</Color>

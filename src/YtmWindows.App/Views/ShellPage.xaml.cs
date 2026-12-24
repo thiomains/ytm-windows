@@ -1,4 +1,5 @@
 ﻿using System.Collections.Specialized;
+using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -635,6 +636,7 @@ public sealed partial class ShellPage : Page
         _nowOpen = true;
         NowPlaying.Visibility = Visibility.Visible;
         ShowNowWash();
+        FollowCover();
         SlideNowPlaying(open: true);
         NowQueue.IsOpen = true;
         Player.ShowNowPlayingOpen(true);
@@ -649,6 +651,7 @@ public sealed partial class ShellPage : Page
         if (_drawerShown) Fade.To(DrawerShade, 0);
         NowQueue.IsOpen = false;
         ShowNowWash();
+        FollowCover();
         SlideNowPlaying(open: false);
         Player.ShowNowPlayingOpen(false);
         if (_queueBeforeNowPlaying) SetQueueOpen(true);
@@ -657,7 +660,7 @@ public sealed partial class ShellPage : Page
     private void OnPlaybackChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(PlaybackService.Current)) return;
-        FollowCover();
+        if (ShowsSong) FollowCover();
         if (_playback.Current is null) CloseNowPlaying();
         else if (IsNowPlayingOpen)
         {
@@ -674,7 +677,38 @@ public sealed partial class ShellPage : Page
         Fade.To(PagePane, _nowOpen ? 0 : 1);
     }
 
-    private void FollowCover() => _ = Designs.FollowCoverAsync(Thumbnails.Best(_playback.Current?.Thumbnails, 60));
+    /// <summary>The song has the screen to itself: on the player page, or in the miniplayer while this window rests.</summary>
+    private bool ShowsSong => _nowOpen || MiniPlayerWindow.IsOpen;
+
+    private INotifyPropertyChanged? _coverPage; // the view model of the open page, if it has a cover
+    private bool _coverQueued;
+
+    /// <summary>
+    /// Colours the app after the cover of the open page, or of the song where that is all there is to see. Pages without a
+    /// cover have the colours of the design.
+    /// </summary>
+    public void FollowCover()
+    {
+        // Afterwards: a page that starts to load takes its old cover away first and only then says that it is loading
+        if (_coverQueued) return;
+        _coverQueued = DispatcherQueue.TryEnqueue(() =>
+        {
+            _coverQueued = false;
+            var (url, loading) = ShowsSong ? (Thumbnails.Best(_playback.Current?.Thumbnails, 60), false) : _coverPage switch
+            {
+                TrackListViewModel list => (list.CoverUrl, list.IsLoading),
+                ArtistViewModel artist => (artist.CoverUrl, artist.IsLoading),
+                _ => (null, false),
+            };
+            if (url is null && loading) Designs.KeepColors();
+            else _ = Designs.FollowCoverAsync(url);
+        });
+    }
+
+    private void OnPageCoverChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(TrackListViewModel.CoverUrl) or nameof(TrackListViewModel.IsLoading)) FollowCover();
+    }
 
     // Only while the view is open, so that its large covers are not loaded for nothing
     private void UpdateNowCover() => NowCoverView.Content = _playback.Current;
@@ -1215,6 +1249,10 @@ public sealed partial class ShellPage : Page
         SearchBox.Text = e.Parameter is SearchArgs search ? search.Query : "";
         UpdateBackButton();
         MarkSidebar();
+        if (_coverPage is not null) _coverPage.PropertyChanged -= OnPageCoverChanged;
+        _coverPage = e.Content switch { TrackListPage list => list.VM, ArtistPage artist => artist.VM, _ => null };
+        if (_coverPage is not null) _coverPage.PropertyChanged += OnPageCoverChanged;
+        FollowCover();
     }
 
     /// <summary>

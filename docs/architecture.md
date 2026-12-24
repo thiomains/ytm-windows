@@ -151,11 +151,12 @@ setting from a page into a style, add it to every design that replaces the style
 
 What `Islands` uses, each switched on by a value of the design file:
 
-- `YtmColorsFromCover`: `Core/CoverPalette` makes a palette from the playing cover (OKLCH, so text stays readable in every
+- `YtmColorsFromCover`: `Core/CoverPalette` makes a palette from a cover (OKLCH, so text stays readable in every
   hue), and `Helpers/LivePalette` changes the shared brushes, which recolours everything on screen. There is only this one
-  palette: a page never takes a colour from a cover of its own, or two covers fight each other. Hues that look dirty as
+  palette, or two covers would fight each other. `ShellPage.FollowCover` picks the cover: the one of the open album, playlist
+  or artist, and the one of the song while the player page or the miniplayer is open. Hues that look dirty as
   dark surfaces (brown, olive, swamp green) go to the light buttons, and the surfaces take another colour of the cover or
-  stay almost grey. The colours in the design file, for the time before the first song, are
+  stay almost grey. The colours in the design file, for pages without a cover, are
   `CoverPalette.From(278, 0.07, 28, 0.085)`. Use the shared brushes
   (`{StaticResource Ytm…Brush}`), not new ones made from a `Ytm…Color`: those would keep the old colour. Within such a
   design, one colour value must always mean the same role.

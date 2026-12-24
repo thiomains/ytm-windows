@@ -59,18 +59,19 @@ public static class Designs
         }
     }
 
-    /// <summary>Colours the app after the playing cover, if the design wants that. Without a cover it keeps its colours.</summary>
+    /// <summary>Colours the app after a cover, if the design wants that. Without one it shows the colours of the design.</summary>
     public static async Task FollowCoverAsync(string? url)
     {
         var request = ++_coverRequest;
-        if (_palette is not { } palette || string.IsNullOrEmpty(url)) return;
-        try
-        {
-            var pixels = await CoverPixels.LoadAsync(url);
-            if (pixels is not null && request == _coverRequest) palette.Show(CoverPalette.FromPixels(pixels));
-        }
+        if (_palette is not { } palette) return;
+        byte[]? pixels = null;
+        try { if (!string.IsNullOrEmpty(url)) pixels = await CoverPixels.LoadAsync(url); }
         catch (Exception ex) { Log.Error("Cover colours not available", ex); }
+        if (request == _coverRequest) palette.Show(pixels is null ? null : CoverPalette.FromPixels(pixels));
     }
+
+    /// <summary>The colours on screen stay until the next cover is known; one that is still loading comes too late.</summary>
+    public static void KeepColors() => _coverRequest++;
 
     public static T Get<T>(string key) => (T)Application.Current.Resources[key];
 

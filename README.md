@@ -61,7 +61,7 @@ The app follows the dark look of the YouTube Music website, built with native Wi
 
 If you want something else, there are two more looks under **Settings → Appearance → Design**:
 
-- *Islands*: rounded panes, large buttons and colours taken from the cover of the playing song
+- *Islands*: rounded panes, large buttons and colours taken from the cover of the album, playlist or artist you look at
 - *Floating*: close to Apple Music, with a side bar and a player bar that float over the colours of the cover
 
 It uses its own logo mark and no YouTube logos or brand fonts.

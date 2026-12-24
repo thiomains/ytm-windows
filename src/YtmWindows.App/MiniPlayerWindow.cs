@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Windows.Graphics;
 using YtmWindows.App.Controls;
 using YtmWindows.App.Helpers;
+using YtmWindows.App.Views;
 using YtmWindows.Core.Settings;
 
 namespace YtmWindows.App;
@@ -37,6 +38,7 @@ public sealed class MiniPlayerWindow : Window
         _instance = new MiniPlayerWindow();
         DevSnapshot.Show(_instance);
         App.MainWindow.MinimizeForMiniPlayer();
+        ShellPage.Current?.FollowCover();
     }
 
     public static void CloseMini()
@@ -46,6 +48,7 @@ public sealed class MiniPlayerWindow : Window
         if (window is null) return;
         window.Shutdown(saveRect: true);
         App.MainWindow.RestoreFromMiniPlayer();
+        ShellPage.Current?.FollowCover();
     }
 
     /// <summary>Hauptfenster wird beendet: Miniplayer mitnehmen, ohne das Hauptfenster zurückzuholen.</summary>

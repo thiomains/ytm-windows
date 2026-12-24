@@ -38,6 +38,8 @@ public sealed partial class ArtistViewModel(YouTubeMusicApi api, PlaybackService
     [ObservableProperty] public partial string Description { get; set; } = "";
     [ObservableProperty] public partial ImageSource? Avatar { get; set; }
     [ObservableProperty] public partial string? BannerUrl { get; set; }
+    /// <summary>Small version of the picture in the head, for the colours of the page.</summary>
+    [ObservableProperty] public partial string? CoverUrl { get; set; }
     [ObservableProperty] public partial bool ShowAvatar { get; set; }
     [ObservableProperty] public partial bool HasMonthlyListeners { get; set; }
     [ObservableProperty] public partial bool HasDescription { get; set; }
@@ -90,6 +92,8 @@ public sealed partial class ArtistViewModel(YouTubeMusicApi api, PlaybackService
         Description = header?.Description ?? "";
         // Banner sind breit: die URL nicht über Thumbnails.Best auf ein Quadrat umschreiben
         BannerUrl = header?.Banner.OrderByDescending(t => t.Width).FirstOrDefault()?.Url;
+        var small = header?.Banner.OrderBy(t => t.Width).FirstOrDefault()?.Url ?? Thumbnails.Best(header?.Avatar, 60);
+        CoverUrl = small?.StartsWith("//") == true ? "https:" + small : small;
         ShowAvatar = header is not null && header.Banner.Count == 0;
         Avatar = header is null ? null : Ui.Image(Thumbnails.Best(header.Avatar, 240), 120);
         HasHeader = header is not null;

@@ -7,7 +7,7 @@ using YtmWindows.Core;
 namespace YtmWindows.App.Helpers;
 
 /// <summary>
-/// Recolours a design while the app runs, for designs that take their colours from the playing cover
+/// Recolours a design while the app runs, for designs that take their colours from a cover
 /// (<c>YtmColorsFromCover</c>). Every element that got a brush from the design shares that one brush, so changing its
 /// colour changes them all, without building anything again.
 /// </summary>
@@ -23,6 +23,7 @@ public sealed class LivePalette
     public ResourceDictionary Values { get; } = [];
 
     private readonly List<(SolidColorBrush Brush, string Key)> _brushes = [];
+    private readonly Dictionary<string, Color> _own = []; // the colours of the design file
     private Storyboard? _running;
 
     /// <param name="values">The design file, which holds the colours.</param>
@@ -30,7 +31,11 @@ public sealed class LivePalette
     public LivePalette(ResourceDictionary values, IEnumerable<ResourceDictionary> dictionaries)
     {
         var keys = new Dictionary<Color, string>();
-        foreach (var key in Colors(CoverPalette.From(0, 0, 0, 0)).Keys) keys.TryAdd((Color)values[key], key);
+        foreach (var key in Colors(CoverPalette.From(0, 0, 0, 0)).Keys)
+        {
+            _own[key] = (Color)values[key];
+            keys.TryAdd(_own[key], key);
+        }
         var seen = new HashSet<SolidColorBrush>(); // one brush can have several names, but only one animation
         foreach (var dictionary in dictionaries)
         {
@@ -48,9 +53,10 @@ public sealed class LivePalette
     /// <summary>Raised when new colours start to blend in; the design's colour resources already have the new values.</summary>
     public static event Action<TimeSpan>? Changed;
 
-    public void Show(CoverPalette palette)
+    /// <param name="palette">null goes back to the colours of the design file.</param>
+    public void Show(CoverPalette? palette)
     {
-        var colors = Colors(palette);
+        var colors = palette is null ? _own : Colors(palette);
         // For everything that is built from now on
         foreach (var (key, color) in colors) Values[key] = color;
 
