@@ -95,17 +95,8 @@ public sealed partial class LyricsMark : Grid
         _clip.TopLeftRadius = _clip.TopRightRadius = _clip.BottomLeftRadius = _clip.BottomRightRadius = new Vector2((float)radius);
     }
 
-    /// <summary>Transparent towards the upper and lower edge of the view, like the lines.</summary>
-    /// <param name="edge">The fade as an expression with <c>view</c>, <c>clip</c> and <c>top</c>, where this element begins in the view.</param>
-    public void Fade(string edge, CompositionPropertySet view, double top)
-    {
-        var visual = ElementCompositionPreview.GetElementVisual(this);
-        var fade = visual.Compositor.CreateExpressionAnimation(edge);
-        fade.SetReferenceParameter("view", view);
-        fade.SetReferenceParameter("clip", _clip);
-        fade.SetScalarParameter("top", (float)top);
-        visual.StartAnimation("Opacity", fade);
-    }
+    /// <summary>Where the shape is, for animations that depend on it.</summary>
+    public CompositionObject Shape => _clip;
 
     /// <summary>Fades in with the lines when the lyrics have just come.</summary>
     public void Appear(TimeSpan duration, TimeSpan delay, CompositionEasingFunction ease)

@@ -66,6 +66,8 @@
     `RectangleClip` shows only a rounded part. So the text changes its colour exactly at the edge while the clip moves on. During
     an instrumental part the shape is the loading indicator of Material 3 Expressive (`Core/LoadingShapes`, with the
     corners, springs and times of Google's source code). Only then the UI thread draws, at most 75 times a second.
+    Towards the upper and lower edge the lines get flatter and move closer together (`Squeeze`, expressions on the scroll position).
+    The transform of a line comes before the scale of its visual, so the point it is squeezed around has to go along with it.
   - `Depth` (Floating): the other lines are blurred, more so the further away they are, and all are sharp while the reader scrolls. The
     lines below follow the view one after the other (`Trail`). `Controls/LyricsDots` fill up during an instrumental part.
 - `Controls/LyricsPanel` gives every line its place at rest, in the size it is sung in (`Core/LyricsRows`). Smaller lines and the

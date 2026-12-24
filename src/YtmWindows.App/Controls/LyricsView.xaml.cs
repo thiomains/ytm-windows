@@ -460,13 +460,63 @@ public sealed partial class LyricsView : UserControl
             if (_look != Look.Plain) edge.SetReferenceParameter("room", _room);
             _lines[i].Moves.StartAnimation("Opacity", edge);
         }
-        const string middle = "(top + (clip.Top + clip.Bottom) / 2)";
-        if (_look == Look.Mark) Mark.Fade(Fade(middle, middle), view, Synced.ActualOffset.Y);
+        if (_look == Look.Mark) Squeeze(view);
         if (_look == Look.Depth) foreach (var line in _lines) MakeHaze(line);
         _measured = _scrollPending = true;
         _glide = TimeSpan.Zero; // another size: everything moves along at once
         if (_entered) Place(glides: false);
         Follow();
+    }
+
+    /// <summary>Height of a line at the very edge, as a share of its own.</summary>
+    private const double Flattest = 0.68;
+
+    /// <summary>
+    /// Islands: towards the upper and lower edge the lines get flatter and move closer together, as if they rolled over it. What
+    /// would lie just outside of the view comes in that way, so the last lines are squeezed instead of cut off.
+    /// </summary>
+    private void Squeeze(CompositionPropertySet view)
+    {
+        // Over this length of the text its height goes down evenly to Flattest. It takes less room then, so this begins less far from
+        // the edge, and the last line keeps a little away from it
+        var length = 4 * _size;
+        var zone = length * (1 + Flattest) / 2 + 0.25 * _size;
+        FormattableString Upper(string y) => $"Clamp({zone:0.0} - {y} + view.Position.Y, 0, {length:0.0})";
+        FormattableString Lower(string y) => $"Clamp({zone:0.0} - view.Viewport.Y + {PlayerSpace.Size:0.0} + {y} - view.Position.Y, 0, {length:0.0})";
+        for (var i = 0; i < _lines.Count; i++)
+        {
+            var place = Synced.ActualOffset.Y + Lines.Rows.RestCenter(i);
+            Start(_lines[i].Moves, Upper("y"), Lower("(y + room.Down)"), "half", "room.Down", edge =>
+            {
+                edge.SetScalarParameter("y", (float)place);
+                edge.SetScalarParameter("half", _lines[i].Button.ActualSize.Y / 2);
+                edge.SetReferenceParameter("room", _room);
+            });
+        }
+        const string middle = "(clip.Top + clip.Bottom) / 2";
+        Start(ElementCompositionPreview.GetElementVisual(Mark), Upper($"(top + {middle})"), Lower($"(top + {middle})"), middle, "0", edge =>
+        {
+            edge.SetScalarParameter("top", Synced.ActualOffset.Y);
+            edge.SetReferenceParameter("clip", Mark.Shape);
+        });
+
+        void Start(Visual visual, FormattableString upper, FormattableString lower, string center, string moved, Action<ExpressionAnimation> set)
+        {
+            var (up, down) = (FormattableString.Invariant(upper), FormattableString.Invariant(lower));
+            Run("Opacity", FormattableString.Invariant($"Clamp(2 - 2 * ({up} + {down}) / {length:0.0}, 0, 1)"));
+            Run("Scale", FormattableString.Invariant($"Vector3(1, 1 - {1 - Flattest:0.00} * ({up} + {down}) / {length:0.0}, 1)"));
+            // Around a point further inside than its middle: that is what moves the line there. The lines below have already been
+            // moved by their transform when this scale comes
+            Run("CenterPoint", $"Vector3(0, {center} + ({down} > 0 ? {moved} : 0) + ({up} - {down}) / 2, 0)");
+
+            void Run(string property, string expression)
+            {
+                var edge = _compositor.CreateExpressionAnimation(expression);
+                edge.SetReferenceParameter("view", view);
+                set(edge);
+                visual.StartAnimation(property, edge);
+            }
+        }
     }
 
     /// <summary>Lays the blurred line over the sharp one; <see cref="Dim"/> decides how much of both there is.</summary>
