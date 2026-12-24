@@ -50,7 +50,7 @@ public sealed partial class OnboardingPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         var args = (OnboardingArgs)e.Parameter;
-        _pictures = args.Pictures ?? [.. _designs.Select(d => Picture(d.Value))];
+        _pictures = args.Pictures ?? _designs.Select(d => Picture(d.Value)).ToArray();
         for (var i = 0; i < _designs.Length; i++) AddCard(i);
         if (args.AtSettings) Show(settings: true);
         _loading = false;
