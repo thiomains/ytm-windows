@@ -38,6 +38,8 @@
                     </Button>
                 </Grid>
 
+                <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Shelves" h:PageLayout.Centered="False" Padding="0" />
+
                 <!-- Regale, wie music.youtube.com sie liefert (kein ItemsRepeater: verschieden hohe Regale ließen ihn endlos neu messen) -->
                 <ItemsControl ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
                     <ItemsControl.ItemsPanel>
@@ -58,8 +60,6 @@
                 <c:PlayerSpace />
             </StackPanel>
         </ScrollViewer>
-
-        <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Shelves" />
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="420"
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">

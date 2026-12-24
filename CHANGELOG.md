@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The cover in the player bar was blurred in *Islands*, and pictures of videos were in every design. They are also cut from the
   middle now instead of the left.
+- While a page loads, its first placeholder no longer lies behind the chips on the home page and in the search, or behind the
+  title of the history.
 
 ## [0.5.0] - 2026-12-23
 

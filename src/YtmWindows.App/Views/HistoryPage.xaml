@@ -101,11 +101,12 @@
                 </Grid>
             </ListView.Header>
             <ListView.Footer>
-                <c:PlayerSpace />
+                <StackPanel>
+                    <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" h:PageLayout.Centered="False" Padding="0,24,0,0" />
+                    <c:PlayerSpace />
+                </StackPanel>
             </ListView.Footer>
         </ListView>
-
-        <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" />
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="420"
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">

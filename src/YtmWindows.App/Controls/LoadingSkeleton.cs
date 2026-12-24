@@ -11,6 +11,8 @@ public enum SkeletonKind { Shelves, Tiles, Rows }
 /// <summary>
 /// Grey, pulsing stand-ins for the content of a page while it loads (6E.1), as on music.youtube.com, instead of a
 /// spinning ring: shelves of tiles, a grid of tiles or a list of rows. Shows only while <see cref="IsActive"/>.
+/// It belongs into the content that scrolls, where the real one will appear, with <c>h:PageLayout.Centered="False"</c>.
+/// Laid over a page, it takes the side margins itself and must be moved below everything that stays while it loads.
 /// </summary>
 public sealed partial class LoadingSkeleton : Grid
 {

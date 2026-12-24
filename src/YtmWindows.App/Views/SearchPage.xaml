@@ -47,6 +47,8 @@
                     </StackPanel>
                 </StackPanel>
 
+                <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" h:PageLayout.Centered="False" Padding="0" />
+
                 <!-- Top-Ergebnis: Karte links, Einträge (Top-Songs, „Mehr von YouTube“) rechts -->
                 <StackPanel Spacing="10" Margin="0,0,0,30" Visibility="{x:Bind h:Ui.Visible(VM.HasTop), Mode=OneWay}">
                     <TextBlock x:Uid="TopResult" Style="{StaticResource ShelfTitleStyle}" Margin="6,0,0,0" />
@@ -120,8 +122,6 @@
                 <c:PlayerSpace />
             </StackPanel>
         </ScrollViewer>
-
-        <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" />
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="420"
                     Visibility="{x:Bind h:Ui.VisibleIf(VM.Error), Mode=OneWay}">
