@@ -19,7 +19,7 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="SideColumn" Width="240" />
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition x:Name="QueueColumn" Width="0" />
         </Grid.ColumnDefinitions>
 
         <!-- Colour behind everything, only in designs with YtmWindowWash -->
@@ -162,22 +162,22 @@
             <Border x:Name="PlaylistPane" Grid.Row="1" Grid.RowSpan="2" Style="{StaticResource SidePlaylistsPaneStyle}" />
             <StackPanel x:Name="MainNav" Style="{StaticResource SideNavPaneStyle}" Padding="8" Spacing="4">
                 <Button x:Name="NavHome" Tag="home" Style="{StaticResource SideNavButtonStyle}" Click="NavButton_Click">
-                    <StackPanel Orientation="Horizontal" Spacing="20">
+                    <c:NavEntry>
                         <FontIcon Glyph="&#xE80F;" FontSize="20" />
                         <TextBlock x:Uid="NavHome" />
-                    </StackPanel>
+                    </c:NavEntry>
                 </Button>
                 <Button x:Name="NavExplore" Tag="explore" Style="{StaticResource SideNavButtonStyle}" Click="NavButton_Click">
-                    <StackPanel Orientation="Horizontal" Spacing="20">
+                    <c:NavEntry>
                         <FontIcon Glyph="&#xE774;" FontSize="20" />
                         <TextBlock x:Uid="NavExplore" />
-                    </StackPanel>
+                    </c:NavEntry>
                 </Button>
                 <Button x:Name="NavLibrary" Tag="library" Style="{StaticResource SideNavButtonStyle}" Click="NavButton_Click">
-                    <StackPanel Orientation="Horizontal" Spacing="20">
+                    <c:NavEntry>
                         <FontIcon Glyph="&#xE8F1;" FontSize="20" />
                         <TextBlock x:Uid="NavLibrary" />
-                    </StackPanel>
+                    </c:NavEntry>
                 </Button>
             </StackPanel>
             <Grid x:Name="PlaylistHead" Grid.Row="1">
@@ -213,9 +213,10 @@
                     Background="{StaticResource YtmBackgroundBrush}" />
         </Grid>
 
-        <!-- Opens on the right and narrows the page instead of covering it -->
+        <!-- Opens on the right and narrows the page instead of covering it. It keeps its width while its column grows, so that it
+             comes in from the edge of the window -->
         <c:QueuePanel x:Name="Queue" Grid.Row="1" Grid.RowSpan="{StaticResource YtmContentRowSpan}" Grid.Column="2" Width="360"
-                      Margin="{StaticResource YtmQueueMargin}" Visibility="Collapsed" />
+                      HorizontalAlignment="Left" Margin="{StaticResource YtmQueueMargin}" Visibility="Collapsed" />
 
         <!-- „Jetzt läuft“ (3A.8): über Seitenleiste und Seite, großes Cover links, Tabs rechts. Die Seite darunter
              bleibt, wie sie war. -->

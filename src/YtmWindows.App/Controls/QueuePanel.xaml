@@ -32,7 +32,7 @@
     </UserControl.Resources>
 
     <!-- Black with a thin line on the left (6D.7); the same control serves the player page tab -->
-    <Grid x:Name="Root" BorderThickness="{StaticResource YtmQueueBorder}" BorderBrush="{StaticResource YtmFill10Brush}"
+    <Grid x:Name="Root" BackgroundSizing="OuterBorderEdge" BorderThickness="{StaticResource YtmQueueBorder}" BorderBrush="{StaticResource YtmFill10Brush}"
           CornerRadius="{StaticResource YtmPaneRadius}" Background="{StaticResource YtmPaneBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

@@ -48,6 +48,20 @@ public sealed partial class ShellPage : Page
     {
         InitializeComponent();
         Current = this;
+        _sideMove = new LayoutMove(1, PlaceSidebar, OnFrameRests);
+        _queueMove = new LayoutMove(0, PlaceQueue, OnFrameRests);
+        foreach (var button in NavButtons)
+        {
+            var entry = EntryOf(button);
+            entry.WideHeight = button.MinHeight;
+            entry.StripWidth = Designs.Get<double>("YtmSideBarMiniWidth") - Sidebar.Margin.Left - Sidebar.Margin.Right
+                - Sidebar.BorderThickness.Left - Sidebar.BorderThickness.Right - 2 * StripPadding;
+            button.Padding = default; // the entry brings its own
+            button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            button.VerticalContentAlignment = VerticalAlignment.Stretch;
+            entry.Text.FontSize = Designs.Get<double>("YtmNavFontSize");
+            if (entry.Icon is FontIcon icon) icon.FontSize = Designs.Get<double>("YtmNavIconSize");
+        }
         if (_tall) UseTallSideBar();
         Player.SizeChanged += (_, _) => UpdatePlayerSpace();
         Player.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => UpdatePlayerSpace());
@@ -63,7 +77,7 @@ public sealed partial class ShellPage : Page
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         VM.Playlists.CollectionChanged += OnPlaylistsChanged;
-        foreach (var button in NavButtons) AutomationProperties.SetName(button, NavText(button).Text);
+        foreach (var button in NavButtons) AutomationProperties.SetName(button, EntryOf(button).Text.Text);
         AutomationProperties.SetName(PlaylistList, Loc.Get("SidePlaylists.Text"));
 
         AddShortcuts();
@@ -118,6 +132,7 @@ public sealed partial class ShellPage : Page
         MenuIcon.Glyph = "\uE90C";
         MenuIcon.FontSize = 16;
         MenuButton.VerticalAlignment = VerticalAlignment.Center;
+        MenuButton.HorizontalAlignment = HorizontalAlignment.Right;
         TopBar.Children.Add(MenuButton);
 
         SearchArea.ColumnDefinitions[1].MaxWidth = double.PositiveInfinity;
@@ -157,14 +172,14 @@ public sealed partial class ShellPage : Page
     /// <summary>The symbols have the colour of the app, on the colours of a cover they are white.</summary>
     private void ColorNavIcons(bool tinted)
     {
-        foreach (var button in NavButtons) ((FontIcon)NavStack(button).Children[0]).Foreground = Ui.AppBrush(tinted ? "YtmTextBrush" : "BrandBrush");
+        foreach (var button in NavButtons) EntryOf(button).Icon.Foreground = Ui.AppBrush(tinted ? "YtmTextBrush" : "BrandBrush");
     }
 
     /// <summary>The picture of an artist begins at the upper edge of the window, other pages below the header.</summary>
     private void PlacePage()
     {
         ShadeHead(ContentFrame.Content as ArtistPage);
-        if (_tall) ContentFrame.Margin = new Thickness(0, ContentFrame.Content is ArtistPage ? 0 : LayoutRoot.RowDefinitions[0].Height.Value - 8, 0, 0);
+        if (_tall) ContentFrame.Margin = new Thickness(ContentFrame.Margin.Left, ContentFrame.Content is ArtistPage ? 0 : LayoutRoot.RowDefinitions[0].Height.Value - 8, 0, 0);
     }
 
     /// <summary>Room for the player bar at the end of everything that scrolls under it (<see cref="PlayerSpace"/>).</summary>
@@ -331,7 +346,7 @@ public sealed partial class ShellPage : Page
         TopBar.SizeChanged += (_, _) => UpdateTitleBar();
         SizeChanged += (_, _) => UpdateSidebar();
         ContentFrame.SizeChanged += (_, _) => AlignSearch();
-        UpdateSidebar();
+        UpdateSidebar(glide: false);
         AlignSearch(); // the frame has its first size before Loaded, so no SizeChanged follows
         _playback.Error += OnPlaybackError;
         _playback.PropertyChanged += OnPlaybackChanged;
@@ -415,6 +430,8 @@ public sealed partial class ShellPage : Page
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        _sideMove.Stop();
+        _queueMove.Stop();
         App.MainWindow.Activated -= OnWindowActivated;
         _playback.Error -= OnPlaybackError;
         _playback.PropertyChanged -= OnPlaybackChanged;
@@ -428,6 +445,8 @@ public sealed partial class ShellPage : Page
     public void StopTimers()
     {
         _errorTimer.Stop();
+        _sideMove.Stop();
+        _queueMove.Stop();
         Player.StopTimers();
         Queue.StopTimers();
         NowQueue.StopTimers();
@@ -448,8 +467,10 @@ public sealed partial class ShellPage : Page
 
     private Button[] NavButtons => [NavHome, NavExplore, NavLibrary];
 
-    private static StackPanel NavStack(Button button) => (StackPanel)button.Content;
-    private static TextBlock NavText(Button button) => (TextBlock)NavStack(button).Children[1];
+    private static NavEntry EntryOf(Button button) => (NavEntry)button.Content;
+
+    /// <summary>1 while the side bar is wide, 0 while it is the narrow strip.</summary>
+    private readonly LayoutMove _sideMove;
 
     /// <summary>
     /// The menu button folds the side bar into the narrow strip and back. In wide windows the choice is kept in the
@@ -469,45 +490,134 @@ public sealed partial class ShellPage : Page
         UpdateSidebar();
     }
 
-    private void UpdateSidebar()
+    /// <param name="glide">The user asked for it, or the window got too narrow while it is on screen; otherwise it is just there.</param>
+    private void UpdateSidebar(bool glide = true)
     {
         var narrow = ActualWidth > 0 && ActualWidth < _narrowWidth;
         if (narrow != _wasNarrow) _narrowOpened = false;
         _wasNarrow = narrow;
-        SetSidebarMini(narrow ? !_narrowOpened : _settings.Current.SidebarCollapsed);
+        var open = (narrow ? _narrowOpened : !_settings.Current.SidebarCollapsed) ? 1 : 0;
+        if (glide) MoveFrame(_sideMove, open);
+        else _sideMove.Set(open);
     }
 
-    /// <summary>Narrow strip as on the web: icon over a small label, no playlists.</summary>
-    private void SetSidebarMini(bool mini)
+    private const double StripPadding = 4;
+
+    /// <summary>
+    /// Between the narrow strip of the web (0: icon over a small label, no playlists) and the wide side bar (1). The playlists
+    /// keep their width on the way and are only covered up, so that their names do not get cut anew in every frame.
+    /// </summary>
+    private void PlaceSidebar(double open)
     {
-        SideColumn.Width = new GridLength(Designs.Get<double>(mini ? "YtmSideBarMiniWidth" : "YtmSideBarWidth"));
-        if (_drawerShown) mini = false; // over the player page it always shows in full
-        PlaylistHead.Visibility = PlaylistList.Visibility = mini ? Visibility.Collapsed : Visibility.Visible;
-        PlaylistPane.Opacity = mini ? 0 : 1;
-        MainNav.Padding = new Thickness(mini ? 4 : 8);
+        double wide = Designs.Get<double>("YtmSideBarWidth"), strip = Designs.Get<double>("YtmSideBarMiniWidth");
+        SideColumn.Width = new GridLength(SideWidth(open));
+        if (_drawerShown) open = 1; // over the player page it always shows in full
+        var seen = open < 0.5 ? 0 : NavEntry.Seen(open);
+        PlaylistHead.Visibility = PlaylistList.Visibility = Ui.Visible(open > 0);
+        PlaylistHead.Opacity = PlaylistList.Opacity = PlaylistPane.Opacity = seen;
+        foreach (var part in new FrameworkElement[] { PlaylistHead, PlaylistList })
+        {
+            var moves = open is not (0 or 1);
+            part.HorizontalAlignment = moves ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+            part.Width = moves ? wide - Sidebar.Margin.Left - Sidebar.Margin.Right - Sidebar.BorderThickness.Left - Sidebar.BorderThickness.Right : double.NaN;
+        }
+        MainNav.Padding = new Thickness(Between(StripPadding, 8));
+        double corner = Designs.Get<CornerRadius>("YtmNavRadius").TopLeft, stripCorner = Designs.Get<CornerRadius>("YtmNavMiniRadius").TopLeft;
         foreach (var button in NavButtons)
         {
-            var stack = NavStack(button);
-            stack.Orientation = mini ? Orientation.Vertical : Orientation.Horizontal;
-            stack.Spacing = mini ? 6 : Designs.Get<double>("YtmNavSpacing");
-            ((FontIcon)stack.Children[0]).FontSize = Designs.Get<double>("YtmNavIconSize");
-            var text = NavText(button);
-            text.FontSize = mini ? 10 : Designs.Get<double>("YtmNavFontSize");
-            text.HorizontalAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-            button.Padding = mini ? new Thickness(0, 14, 0, 12) : Designs.Get<Thickness>("YtmNavPadding");
-            button.HorizontalContentAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-            button.CornerRadius = Designs.Get<CornerRadius>(mini ? "YtmNavMiniRadius" : "YtmNavRadius");
+            EntryOf(button).Open = open;
+            button.CornerRadius = new CornerRadius(Between(stripCorner, corner));
         }
-        if (!_tall) return;
-        TopBar.ColumnDefinitions[0].Width = SideColumn.Width;
-        BrandArea.Visibility = Ui.Visible(!mini);
-        MenuButton.HorizontalAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-        MenuButton.Margin = new Thickness(0, 0, mini ? 0 : 8, 0);
-        AccountButton.HorizontalContentAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        AccountButton.Padding = mini ? default : Designs.Get<Thickness>("YtmNavPadding");
-        if (_accountText is not null) _accountText.Visibility = Ui.Visible(!mini);
+        if (_tall)
+        {
+            TopBar.ColumnDefinitions[0].Width = SideColumn.Width;
+            BrandArea.Visibility = Ui.Visible(open > 0);
+            BrandArea.Opacity = seen;
+            MenuButton.Margin = new Thickness(0, 0, Between((strip - MenuButton.Width) / 2, 8), 0);
+            var picture = (strip - AccountButton.Margin.Left - AccountButton.Margin.Right - AccountPicture.Width) / 2;
+            AccountButton.Padding = new Thickness(Between(picture, Designs.Get<Thickness>("YtmNavPadding").Left), 0, 0, 0);
+            if (_accountText is not null)
+            {
+                _accountText.Visibility = Ui.Visible(open > 0);
+                _accountText.Opacity = seen;
+            }
+        }
+        ShiftPage();
+        AlignSearch();
+
+        double Between(double atStrip, double atWide) => atStrip + (atWide - atStrip) * open;
+    }
+
+    // ---------- The page while side bar or queue move ----------
+
+    private bool FrameMoves => _sideMove.IsMoving || _queueMove.IsMoving;
+
+    private LayoutMove? _shiftedBy;
+    private double _shift, _shiftFrom;
+
+    /// <summary>
+    /// Side bar or queue take room from the page or give it back. The page gets its new layout at once and then glides as a
+    /// whole, or its rows would break anew and its covers change their number on the way. Only lists get wider bit by bit.
+    /// </summary>
+    private void MoveFrame(LayoutMove move, double to)
+    {
+        if (to == move.Target) return;
+        if (Motion.IsOn && ContentFrame.ActualWidth > 0)
+        {
+            var from = ContentFrame.ActualWidth;
+            var width = LayoutRoot.ActualWidth - PagePane.Margin.Left - PagePane.Margin.Right
+                - SideWidth(move == _sideMove ? to : _sideMove.Target) - QueueWidth(move == _queueMove ? to : _queueMove.Target);
+            var stretches = ContentFrame.Content switch
+            {
+                TrackListPage list => list.Stretches(from, width),
+                HistoryPage or SettingsPage => PageLayout.Stretches(from, width),
+                _ => false,
+            };
+            if (stretches) ReleasePage();
+            else if (width > 0)
+            {
+                // The content starts from where it is, also if the new width puts it to another place in the page
+                (_shiftedBy, _shiftFrom) = (move, move.Value);
+                _shift = ContentFrame.Margin.Left + ContentLeft(from) - ContentLeft(width);
+                ContentFrame.HorizontalAlignment = HorizontalAlignment.Left;
+                ContentFrame.Width = width;
+            }
+        }
+        move.Go(to);
+    }
+
+    private double ContentLeft(double width) => ContentFrame.Content is TrackListPage list ? list.ContentLeft(width) : PageLayout.SideMargin(width);
+
+    private void ShiftPage()
+    {
+        if (_shiftedBy is not { } move) return;
+        var left = move.Target == _shiftFrom ? 0 : _shift * (move.Target - move.Value) / (move.Target - _shiftFrom);
+        ContentFrame.Margin = new Thickness(left, ContentFrame.Margin.Top, 0, 0);
+    }
+
+    private void ReleasePage()
+    {
+        _shiftedBy = null;
+        ContentFrame.HorizontalAlignment = HorizontalAlignment.Stretch;
+        ContentFrame.Width = double.NaN;
+        ContentFrame.Margin = new Thickness(0, ContentFrame.Margin.Top, 0, 0);
+    }
+
+    /// <summary>Side bar and queue stand still again: now the clickable areas of the header are where they stay.</summary>
+    private void OnFrameRests()
+    {
+        if (FrameMoves) return;
+        ReleasePage();
         AlignSearch();
     }
+
+    private static double SideWidth(double open)
+    {
+        double wide = Designs.Get<double>("YtmSideBarWidth"), strip = Designs.Get<double>("YtmSideBarMiniWidth");
+        return strip + (wide - strip) * open;
+    }
+
+    private double QueueWidth(double open) => Math.Max(0, open * (Queue.Width + Queue.Margin.Left + Queue.Margin.Right));
 
     // ---------- Side bar over the player page ----------
 
@@ -529,7 +639,7 @@ public sealed partial class ShellPage : Page
             Sidebar.Width = 240;
             Sidebar.Background = Ui.AppBrush("YtmDrawerBrush");
             Canvas.SetZIndex(Sidebar, 2);
-            UpdateSidebar();
+            PlaceSidebar(_sideMove.Value);
             DrawerShade.Visibility = Visibility.Visible;
             SideSlide.X = DrawerHidden;
         }
@@ -560,7 +670,7 @@ public sealed partial class ShellPage : Page
         Sidebar.Background = Ui.AppBrush("YtmSideBarBrush");
         Canvas.SetZIndex(Sidebar, 0);
         DrawerShade.Visibility = Visibility.Collapsed;
-        UpdateSidebar();
+        PlaceSidebar(_sideMove.Value);
     }
 
     private void SlideDrawer(double to)
@@ -640,21 +750,20 @@ public sealed partial class ShellPage : Page
         if (_tall)
         {
             // The back button over the edge of the content, the search at the right end, clear of the queue
-            var queue = Queue.IsOpen ? Queue.Width - CaptionColumn.Width.Value - HeadActions.ActualWidth : 0;
-            SearchArea.Margin = new Thickness(PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset, 0, Math.Max(0, queue) + 12, 0);
+            var queue = QueueColumn.Width.Value - CaptionColumn.Width.Value - HeadActions.ActualWidth;
+            SearchArea.Margin = new Thickness(ContentFrame.Margin.Left + PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset, 0, Math.Max(0, queue) + 12, 0);
+            if (FrameMoves) return;
             SearchArea.UpdateLayout();
             UpdateTitleBar();
             return;
         }
-        var contentLeft = SideColumn.Width.Value + PagePane.Margin.Left + PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset;
+        var contentLeft = SideColumn.Width.Value + PagePane.Margin.Left + ContentFrame.Margin.Left + PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset;
         var areaLeft = TopBar.ColumnDefinitions[0].ActualWidth;
         var before = SearchArea.ColumnSpacing + (BackButton.Visibility == Visibility.Visible ? BackButton.Width : 0);
         var margin = new Thickness(Math.Max(4, contentLeft - areaLeft - before), 0, 16, 0);
-        if (margin != SearchArea.Margin)
-        {
-            SearchArea.Margin = margin;
-            SearchArea.UpdateLayout();
-        }
+        if (margin != SearchArea.Margin) SearchArea.Margin = margin;
+        if (FrameMoves) return;
+        SearchArea.UpdateLayout();
         UpdateTitleBar(); // the clickable areas moved
     }
 
@@ -667,15 +776,29 @@ public sealed partial class ShellPage : Page
         if (IsNowPlayingOpen)
         {
             CloseNowPlaying();
-            if (Queue.IsOpen) return;
+            if (IsQueueOpen) return;
         }
-        SetQueueOpen(!Queue.IsOpen);
+        SetQueueOpen(!IsQueueOpen);
     }
 
-    private void SetQueueOpen(bool open)
+    private bool IsQueueOpen => _queueMove.Target > 0;
+
+    /// <summary>1 while the queue is open beside the page, 0 while it is closed.</summary>
+    private readonly LayoutMove _queueMove;
+
+    private void SetQueueOpen(bool open, bool glide = true)
     {
-        Queue.IsOpen = open;
         Player.ShowQueueOpen(open);
+        if (open && !Queue.IsOpen) Queue.IsOpen = true;
+        if (glide) MoveFrame(_queueMove, open ? 1 : 0);
+        else _queueMove.Set(open ? 1 : 0);
+    }
+
+    private void PlaceQueue(double open)
+    {
+        QueueColumn.Width = new GridLength(QueueWidth(open));
+        if (open == 0 && !IsQueueOpen) Queue.IsOpen = false;
+        ShiftPage();
         if (_tall) AlignSearch();
     }
 
@@ -726,8 +849,8 @@ public sealed partial class ShellPage : Page
     {
         if (_playback.Current is null) return;
         // Nur ein Panel auf einmal: das neben der Seite ruht, solange die Ansicht offen ist
-        _queueBeforeNowPlaying = Queue.IsOpen;
-        if (Queue.IsOpen) SetQueueOpen(false);
+        _queueBeforeNowPlaying = IsQueueOpen;
+        if (IsQueueOpen) SetQueueOpen(false, glide: false);
         ResetDrawer();
         UpdateNowCover();
         _nowOpen = true;
@@ -751,7 +874,7 @@ public sealed partial class ShellPage : Page
         FollowCover();
         SlideNowPlaying(open: false);
         Player.ShowNowPlayingOpen(false);
-        if (_queueBeforeNowPlaying) SetQueueOpen(true);
+        if (_queueBeforeNowPlaying) SetQueueOpen(true, glide: false);
     }
 
     private void OnPlaybackChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

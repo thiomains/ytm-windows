@@ -30,6 +30,9 @@ public static class PageLayout
         return Math.Max(margin, (width - MaxWidth) / 2);
     }
 
+    /// <summary>Whether a page can get wider or narrower bit by bit between the two widths, without a jump of its margin.</summary>
+    public static bool Stretches(double from, double to) => from >= WideFrom == to >= WideFrom;
+
     private static void OnCenteredChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not FrameworkElement element) return;

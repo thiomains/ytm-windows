@@ -1,0 +1,152 @@
+using System.Diagnostics;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
+using Windows.UI.ViewManagement;
+using YtmWindows.Core;
+
+namespace YtmWindows.App.Helpers;
+
+/// <summary>
+/// How things move that change their place. The character comes from the design (<c>YtmMoveStiffness</c>,
+/// <c>YtmMoveDamping</c>, see <see cref="Spring"/>), the setting "Animation effects" of Windows turns all of it off.
+/// </summary>
+public static class Motion
+{
+    private static readonly UISettings System = new();
+
+    public static bool IsOn => System.AnimationsEnabled;
+
+    public static Spring Way(double from, double to) =>
+        new(from, to, Designs.Get<double>("YtmMoveStiffness"), Designs.Get<double>("YtmMoveDamping"));
+}
+
+/// <summary>
+/// Moves a measure of the layout: calls back with the next value before every frame, and nothing runs while it stands still.
+/// Only for things that have to be laid out anew on the way, like the width of the side bar; what only changes its place
+/// is moved by a <see cref="SlideMove"/>, which costs nothing.
+/// </summary>
+public sealed class LayoutMove(double value, Action<double> step, Action? done = null)
+{
+    private const double Rest = 0.002;
+    // A frame that comes late (a page is being built) must not make the movement jump
+    private const double LongestFrame = 1 / 30.0;
+
+    private Spring _way;
+    private double _time, _over;
+    private TimeSpan? _last;
+
+    public double Value { get; private set; } = value;
+    public double Target { get; private set; } = value;
+    public bool IsMoving { get; private set; }
+
+    /// <summary>Goes to <paramref name="to"/>, from wherever it is at the moment.</summary>
+    public void Go(double to)
+    {
+        if (to == Target) return;
+        if (!Motion.IsOn)
+        {
+            Set(to);
+            return;
+        }
+        _way = IsMoving ? _way.Turn(_time, to) : Motion.Way(Value, to);
+        Target = to;
+        _time = 0;
+        _over = _way.Duration(Rest);
+        _last = null;
+        if (IsMoving) return;
+        IsMoving = true;
+        CompositionTarget.Rendering += OnRendering;
+    }
+
+    /// <summary>Is there at once.</summary>
+    public void Set(double to)
+    {
+        Stop();
+        Target = Value = to;
+        step(to);
+        done?.Invoke();
+    }
+
+    /// <summary>Stands still wherever it is, for closing the app.</summary>
+    public void Stop()
+    {
+        if (!IsMoving) return;
+        IsMoving = false;
+        CompositionTarget.Rendering -= OnRendering;
+    }
+
+    private void OnRendering(object? sender, object e)
+    {
+        var now = ((RenderingEventArgs)e).RenderingTime;
+        _time += Math.Clamp((now - (_last ?? now)).TotalSeconds, 0, LongestFrame);
+        _last = now;
+        if (_time >= _over)
+        {
+            Set(Target);
+            return;
+        }
+        Value = _way.At(_time);
+        step(Value);
+    }
+}
+
+/// <summary>Moves something without a new layout, in the compositor: a property of a transform.</summary>
+public sealed class SlideMove(Transform target, string property)
+{
+    private const double Step = 1 / 60.0;
+
+    private readonly Stopwatch _clock = new();
+    private Spring _way;
+    private Storyboard? _board;
+
+    /// <param name="rest">So close to the end nobody sees that it still moves; in the unit of the property.</param>
+    public void Go(double from, double to, Action? done = null, double rest = 0.4)
+    {
+        if (!Motion.IsOn)
+        {
+            Set(to);
+            done?.Invoke();
+            return;
+        }
+        // On the way already: keeps its place and speed
+        _way = _board is null ? Motion.Way(from, to) : _way.Turn(_clock.Elapsed.TotalSeconds, to);
+        _board?.Stop();
+        SetValue(to); // the value that stays when the animation is over
+
+        var frames = new DoubleAnimationUsingKeyFrames { FillBehavior = FillBehavior.Stop };
+        var over = _way.Duration(rest);
+        for (var time = 0.0; time < over; time += Step)
+            frames.KeyFrames.Add(new LinearDoubleKeyFrame { KeyTime = TimeSpan.FromSeconds(time), Value = _way.At(time) });
+        frames.KeyFrames.Add(new LinearDoubleKeyFrame { KeyTime = TimeSpan.FromSeconds(over), Value = to });
+        Storyboard.SetTarget(frames, target);
+        Storyboard.SetTargetProperty(frames, property);
+        var board = _board = new Storyboard();
+        board.Children.Add(frames);
+        board.Completed += (_, _) =>
+        {
+            if (board != _board) return;
+            _board = null;
+            done?.Invoke();
+        };
+        _clock.Restart();
+        board.Begin();
+    }
+
+    public void Set(double value)
+    {
+        _board?.Stop();
+        _board = null;
+        SetValue(value);
+    }
+
+    private void SetValue(double value)
+    {
+        switch (target, property)
+        {
+            case (TranslateTransform move, nameof(TranslateTransform.X)): move.X = value; break;
+            case (TranslateTransform move, nameof(TranslateTransform.Y)): move.Y = value; break;
+            default: throw new NotSupportedException(property);
+        }
+    }
+}

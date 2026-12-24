@@ -178,6 +178,10 @@
     <x:String x:Key="YtmPlayShape">-</x:String>
     <x:String x:Key="YtmPauseShape">-</x:String>
 
+    <!-- Motion: the spring that moves the parts of the frame (Helpers/Motion). YouTube Music on the web is quick and plain: no swinging -->
+    <x:Double x:Key="YtmMoveStiffness">676</x:Double>
+    <x:Double x:Key="YtmMoveDamping">1</x:Double>
+
     <!-- Fonts (Assets/Fonts, SIL OFL 1.1): Roboto for text as on music.youtube.com; Outfit for headings, a free
          font close to the heavy, round headings there (their own font is not free) -->
     <FontFamily x:Key="YtmTextFont">ms-appx:///Assets/Fonts/Roboto.ttf#Roboto</FontFamily>

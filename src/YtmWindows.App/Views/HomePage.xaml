@@ -10,7 +10,8 @@
 
     <Grid>
         <!-- Colour wash from the first cover, then from the entry under the pointer; dark red-brown until the feed is there (6D.2) -->
-        <c:CoverBackdrop x:Name="Backdrop" x:Load="False" Height="520" FadeTime="0:0:1.8" />
+        <!-- It reaches over the right end of the page, or it would end too early while the queue or the side bar open -->
+        <c:CoverBackdrop x:Name="Backdrop" x:Load="False" Height="520" Margin="0,0,-400,0" FadeTime="0:0:1.8" />
 
         <ScrollViewer x:Name="Scroller" ViewChanged="Scroller_ViewChanged">
             <StackPanel Padding="0,0,0,32" h:PageLayout.Centered="True" SizeChanged="Content_SizeChanged">

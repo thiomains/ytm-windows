@@ -109,6 +109,16 @@ public sealed partial class TrackListPage : Page
 
     private void Root_SizeChanged(object sender, SizeChangedEventArgs e) => Arrange(e.NewSize.Width);
 
+    private bool IsWide(double width) => !_library && !_band && width >= TwoColumnsFrom;
+
+    /// <summary>The same layout in both widths and in all between them, so the page can get wider bit by bit.</summary>
+    public bool Stretches(double from, double to) => IsWide(from) == IsWide(to) && PageLayout.Stretches(from, to);
+
+    /// <summary>Where the content begins in a page of the given width.</summary>
+    public double ContentLeft(double width) => IsWide(width) ? (width - BlockWidth(width)) / 2 : PageLayout.SideMargin(width);
+
+    private static double BlockWidth(double width) => Math.Min(BlockMaxWidth, width * 0.8);
+
     /// <summary>
     /// Wide: a centred block like the web (80 % of the page, at most 1310), the head on the left (312–365 wide) and
     /// the list on its right. Narrow: the head above the list, both with the usual page margins.
@@ -137,11 +147,11 @@ public sealed partial class TrackListPage : Page
             FitHead(width);
             return;
         }
-        var wide = width >= TwoColumnsFrom;
+        var wide = IsWide(width);
         Place(wide);
         if (wide)
         {
-            var block = Math.Min(BlockMaxWidth, width * 0.8);
+            var block = BlockWidth(width);
             var left = (width - block) / 2;
             var side = Math.Clamp(312 + (block - 882) * 0.124, 290, 365);
             SideHost.Margin = new Thickness(left, 0, 0, 0);
