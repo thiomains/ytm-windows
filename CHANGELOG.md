@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- After an update, the window opens in front again instead of behind the other windows.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added

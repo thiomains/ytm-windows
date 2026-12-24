@@ -14,6 +14,9 @@ namespace YtmWindows.App;
 /// </summary>
 public static class Program
 {
+    /// <summary>The app was started again by the updater, not by the user.</summary>
+    public static bool Restarted { get; private set; }
+
     [STAThread]
     private static void Main(string[] args)
     {
@@ -21,14 +24,13 @@ public static class Program
         const uint SEM_FAILCRITICALERRORS = 1;
         SetErrorMode(SEM_FAILCRITICALERRORS);
 
-        var restarted = false;
         VelopackApp.Build()
             .OnAfterUpdateFastCallback(_ => UninstallEntry.Register(VelopackLocator.Current.RootAppDir!, VelopackLocator.Current.AppId!))
-            .OnRestarted(_ => restarted = true)
+            .OnRestarted(_ => Restarted = true)
             .SetAutoApplyOnStartup(false) // shows a window of Velopack
             .Run();
         // Not twice in a row: if the update fails, the old version has to start
-        if (!restarted && VelopackUpdateClient.ApplyWaiting()) return;
+        if (!Restarted && VelopackUpdateClient.ApplyWaiting()) return;
 
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(p =>

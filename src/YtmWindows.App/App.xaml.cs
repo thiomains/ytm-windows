@@ -69,6 +69,7 @@ public partial class App : Application
         Designs.Load(settings.Design);
         MainWindow = new MainWindow();
         DevSnapshot.Show(MainWindow);
+        if (Program.Restarted) Foreground.Take(MainWindow);
         _ = MainWindow.StartAsync();
         Services.GetRequiredService<DiscordPresenceService>().Start();
         _ = Services.GetRequiredService<UpdateService>().RunAsync(CancellationToken.None);
