@@ -999,7 +999,7 @@
     <!-- Quick picks: text below the cover as in the other shelves, only where the cover is wide enough for it. It keeps
          its place when it is hidden, and its lines do not wrap, so all covers of the row have the same height. -->
     <DataTemplate x:Key="TileHeroTemplate" x:DataType="vm:ShelfItemViewModel">
-        <StackPanel h:Preload.Song="{x:Bind PreloadId}" ToolTipService.ToolTip="{x:Bind Title}" SizeChanged="Hero_SizeChanged">
+        <StackPanel h:Preload.Song="{x:Bind PreloadId}" ToolTipService.ToolTip="{x:Bind Title}" Loaded="Hero_Loaded" SizeChanged="Hero_SizeChanged">
             <Grid x:Name="Cover" CornerRadius="{StaticResource YtmCoverRadius}" Background="{StaticResource YtmSurfaceBrush}"
                   PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
                 <FontIcon h:Fade.Late="True" Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
@@ -1018,7 +1018,7 @@
                     </Button>
                 </Grid>
             </Grid>
-            <StackPanel x:Name="Caption" Margin="0,10,0,14" Spacing="2" Opacity="0">
+            <StackPanel x:Name="Caption" Margin="0,10,0,14" Spacing="2" h:Fade.Seen="False">
                 <TextBlock Text="{x:Bind Title}" FontSize="16" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 <TextBlock Text="{x:Bind Subtitle}" FontSize="14" Style="{StaticResource SecondaryTextStyle}"
                            Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />

@@ -25,14 +25,16 @@ public partial class TemplateHandlers : ResourceDictionary
     private const double CaptionFrom = 160, ButtonMargins = 24;
 
     // The caption leaves while its cover is too narrow for a title, and the buttons shrink with the narrowest covers
-    protected void Hero_SizeChanged(object sender, SizeChangedEventArgs e)
+    protected void Hero_SizeChanged(object sender, SizeChangedEventArgs e) => FitHero((FrameworkElement)sender, e.NewSize.Width);
+
+    // SizeChanged does not come for a page that leaves the screen in the same moment
+    protected void Hero_Loaded(object sender, RoutedEventArgs e) => FitHero((FrameworkElement)sender, ((FrameworkElement)sender).ActualWidth);
+
+    private static void FitHero(FrameworkElement tile, double width)
     {
-        var tile = (FrameworkElement)sender;
-        var (before, now) = (e.PreviousSize.Width, e.NewSize.Width);
-        if (before >= CaptionFrom != now >= CaptionFrom && tile.FindName("Caption") is UIElement caption)
-            Fade.To(caption, now >= CaptionFrom ? 1 : 0);
+        if (tile.FindName("Caption") is UIElement caption) Fade.SetSeen(caption, width >= CaptionFrom);
         if (tile.FindName("Buttons") is not Panel buttons) return;
-        foreach (var button in buttons.Children.OfType<Button>()) button.MaxWidth = Math.Max(0, now - ButtonMargins);
+        foreach (var button in buttons.Children.OfType<Button>()) button.MaxWidth = Math.Max(0, width - ButtonMargins);
     }
 
     // Hover on a cover or row shows its play button and menu (6C.3, 6C.5)

@@ -491,7 +491,7 @@
 
     <!-- Large cover of the quick picks, as many as fill the width; see Controls/HeroPanel -->
     <DataTemplate x:Key="TileHeroTemplate" x:DataType="vm:ShelfItemViewModel">
-        <StackPanel h:Preload.Song="{x:Bind PreloadId}" ToolTipService.ToolTip="{x:Bind Title}" SizeChanged="Hero_SizeChanged">
+        <StackPanel h:Preload.Song="{x:Bind PreloadId}" ToolTipService.ToolTip="{x:Bind Title}" Loaded="Hero_Loaded" SizeChanged="Hero_SizeChanged">
             <Grid x:Name="Cover" CornerRadius="{StaticResource YtmCoverRadius}" Background="{StaticResource YtmFill10Brush}"
                   PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
                 <FontIcon h:Fade.Late="True" Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
@@ -511,7 +511,7 @@
                     </Button>
                 </Grid>
             </Grid>
-            <StackPanel x:Name="Caption" Margin="0,8,0,12" Opacity="0">
+            <StackPanel x:Name="Caption" Margin="0,8,0,12" h:Fade.Seen="False">
                 <TextBlock Text="{x:Bind Title}" Style="{StaticResource TileTitleStyle}" />
                 <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource TileNamesStyle}" Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />
             </StackPanel>
