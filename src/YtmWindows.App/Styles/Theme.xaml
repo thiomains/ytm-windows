@@ -411,6 +411,11 @@
         <Setter Property="FontWeight" Value="Normal" />
     </Style>
 
+    <!-- Fields and buttons in dialogs, the measures of Windows (set in PlaylistDialogs.ApplyLook) -->
+    <x:Double x:Key="DialogFieldHeight">32</x:Double>
+    <Thickness x:Key="DialogFieldPadding">10,5,6,6</Thickness>
+    <x:Double x:Key="DialogButtonHeight">0</x:Double> <!-- at least -->
+
     <!-- Dialogs: rounder corners than menus, as on music.youtube.com (set in PlaylistDialogs.ApplyLook) -->
     <Style x:Key="YtmContentDialogStyle" TargetType="ContentDialog" BasedOn="{StaticResource DefaultContentDialogStyle}">
         <Setter Property="CornerRadius" Value="{StaticResource YtmDialogRadius}" />

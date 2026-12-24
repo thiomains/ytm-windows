@@ -85,6 +85,17 @@ public static class Ui
         return null;
     }
 
+    /// <summary>Everything of this type in the visual tree below <paramref name="root"/>.</summary>
+    public static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) yield return match;
+            foreach (var deeper in Descendants<T>(child)) yield return deeper;
+        }
+    }
+
     public static string Time(double seconds)
     {
         if (double.IsNaN(seconds) || seconds < 0) seconds = 0;

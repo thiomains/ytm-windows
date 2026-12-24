@@ -19,7 +19,6 @@
             <!-- Text fields and dialog buttons; pop-ups that have no style in IslandsMenus.xaml -->
             <StaticResource x:Key="ControlCornerRadius" ResourceKey="YtmControlRadius" />
             <StaticResource x:Key="OverlayCornerRadius" ResourceKey="YtmButtonRadius" />
-            <Thickness x:Key="TextControlThemePadding">14,5,14,6</Thickness>
             <!-- The list items take their corners from here and not from their CornerRadius -->
             <StaticResource x:Key="ListViewItemCornerRadius" ResourceKey="YtmRowRadius" />
             <StaticResource x:Key="GridViewItemCornerRadius" ResourceKey="YtmCoverRadius" />
@@ -200,6 +199,11 @@
         <Setter Property="CornerRadius" Value="2" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
+
+    <!-- Fields and buttons in dialogs: 40 high like the drop-down lists, so that their round ends do not squeeze the text -->
+    <x:Double x:Key="DialogFieldHeight">40</x:Double>
+    <Thickness x:Key="DialogFieldPadding">14,10,14,9</Thickness>
+    <x:Double x:Key="DialogButtonHeight">40</x:Double>
 
     <!-- Search box, 48 high -->
     <Style x:Key="SearchTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource AutoSuggestBoxTextBoxStyle}">

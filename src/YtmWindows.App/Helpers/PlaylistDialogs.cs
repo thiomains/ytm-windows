@@ -49,6 +49,14 @@ public static class PlaylistDialogs
         dialog.Resources["ScrollBarTopGap"] = dialog.Resources["ScrollBarBottomGap"] = 4.0;
         // Its fields and buttons
         dialog.Resources["ControlCornerRadius"] = Designs.Get<CornerRadius>("YtmControlRadius");
+        dialog.Resources["TextControlThemeMinHeight"] = Designs.Get<double>("DialogFieldHeight");
+        dialog.Resources["TextControlThemePadding"] = Designs.Get<Thickness>("DialogFieldPadding");
+        // Set on the buttons themselves: the default one gets another style from the template
+        dialog.Loaded += (_, _) =>
+        {
+            foreach (var button in Ui.Descendants<Button>(dialog))
+                if (button.Name is "PrimaryButton" or "SecondaryButton" or "CloseButton") button.MinHeight = Designs.Get<double>("DialogButtonHeight");
+        };
         // Fields in the dialog: light fill without the Fluent bottom line, a thin white edge while typing (6D.13)
         var fill = (Brush)Application.Current.Resources["YtmFill10Brush"];
         var none = new SolidColorBrush(Colors.Transparent);
@@ -75,7 +83,7 @@ public static class PlaylistDialogs
             Text = initial?.Description ?? "",
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
-            Height = 96,
+            Height = 64 + Designs.Get<double>("DialogFieldHeight"), // its label and one line more than the title
             MaxLength = 5000,
         };
         var privacy = new ComboBox { Header = Loc.Get("Dialog_Visibility"), HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -150,7 +158,7 @@ public static class PlaylistDialogs
             }
         };
 
-        var create = new Button { HorizontalAlignment = HorizontalAlignment.Left };
+        var create = new Button { HorizontalAlignment = HorizontalAlignment.Left, MinHeight = Designs.Get<double>("DialogButtonHeight") };
         AutomationProperties.SetName(create, Loc.Get("NewPlaylist.Text"));
         create.Content = new StackPanel
         {

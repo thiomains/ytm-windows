@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   paused, and keeps more distance to the names above it. A small handle marks the position and grows under the mouse.
 - The covers of the speed dial in *Islands* are square and all of the same size now, so nothing of them is cut off. Only the
   last one is narrower, on the side where the row goes on.
+- Text fields and buttons in the dialogs of *Islands* are higher.
 - The minimize, maximize and close buttons sit on one line with the account picture and light up as circles, like the
   other buttons in the header. The snap layouts of Windows 11 still open on the maximize button.
 
