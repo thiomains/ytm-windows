@@ -493,7 +493,12 @@
         <Setter Property="MaxLines" Value="1" />
     </Style>
 
-    <!-- Lyrics without times; "Save" above the queue -->
+    <!-- Lines of lyrics that follow the song, and lyrics without times; "Save" above the queue -->
+    <Style x:Key="LyricsLineTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
     <Style x:Key="LyricsPlainStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="18" />
         <Setter Property="LineHeight" Value="30" />

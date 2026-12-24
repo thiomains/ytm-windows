@@ -224,6 +224,14 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         <Setter Property="MaxLines" Value="1" />
     </Style>
+    <!-- Lyrics that follow the song have the cut of the headings -->
+    <Style x:Key="LyricsLineTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource YtmOnContainerBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource YtmHeadingFont}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontStretch" Value="Expanded" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
     <Style x:Key="PageTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
         <Setter Property="FontSize" Value="36" />
     </Style>

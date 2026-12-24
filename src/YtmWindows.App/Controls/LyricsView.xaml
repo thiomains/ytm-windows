@@ -11,7 +11,6 @@
         <Style x:Key="LyricsLineStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="Padding" Value="20,9,24,9" />
             <Setter Property="UseSystemFocusVisuals" Value="True" />
             <Setter Property="FocusVisualMargin" Value="12,0,16,0" />
             <Setter Property="CornerRadius" Value="{StaticResource YtmCardRadius}" />
@@ -20,7 +19,8 @@
                     <ControlTemplate TargetType="Button">
                         <ContentPresenter Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
                                           CornerRadius="{TemplateBinding CornerRadius}"
-                                          HorizontalContentAlignment="Left" Content="{TemplateBinding Content}" />
+                                          HorizontalContentAlignment="Left" VerticalContentAlignment="Center"
+                                          Content="{TemplateBinding Content}" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -31,12 +31,15 @@
         <ScrollView x:Name="Scroller" x:Uid="LyricsScroller" ContentOrientation="Vertical"
                     HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden" ZoomMode="Disabled">
             <StackPanel>
-                <!-- One tab stop, arrow keys move between the lines -->
-                <StackPanel x:Name="Lines" TabFocusNavigation="Once" XYFocusKeyboardNavigation="Enabled" />
+                <Grid x:Name="Synced">
+                    <!-- One tab stop, arrow keys move between the lines -->
+                    <c:LyricsPanel x:Name="Lines" TabFocusNavigation="Once" XYFocusKeyboardNavigation="Enabled" />
+                    <c:LyricsMark x:Name="Mark" Visibility="Collapsed" />
+                </Grid>
                 <TextBlock x:Name="PlainText" Margin="20,6,20,0" Style="{StaticResource LyricsPlainStyle}"
                            Foreground="{StaticResource YtmTextBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                 <TextBlock x:Name="Source" FontSize="12" Style="{StaticResource SecondaryTextStyle}" />
-                <c:PlayerSpace />
+                <c:PlayerSpace x:Name="Below" />
             </StackPanel>
         </ScrollView>
 

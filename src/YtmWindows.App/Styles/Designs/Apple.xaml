@@ -130,7 +130,9 @@
     <!-- Songs of an album name its artist again -->
     <x:Boolean x:Key="YtmRepeatAlbumArtist">False</x:Boolean>
     <x:Double x:Key="YtmHeroGap">16</x:Double>
-    <x:Double x:Key="YtmLyricsLargest">40</x:Double>
+    <!-- How the line being sung stands out (Controls/LyricsView, Look): Plain, Mark or Depth; size of its text in a wide view -->
+    <x:String x:Key="YtmLyricsLook">Depth</x:String>
+    <x:Double x:Key="YtmLyricsLargest">37</x:Double>
     <!-- Buttons that belong together form one long button (Helpers/Connected) -->
     <x:Boolean x:Key="YtmConnectedButtons">False</x:Boolean>
     <!-- The playing song fills its row (Helpers/PlayingRow) -->

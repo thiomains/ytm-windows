@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -35,6 +36,18 @@ public static class Motion
         if (element.RenderTransform is not TranslateTransform move) element.RenderTransform = move = new TranslateTransform();
         if (x != 0) Start(move, nameof(move.X), x, 0);
         if (y != 0) Start(move, nameof(move.Y), y, 0);
+    }
+
+    /// <summary>The way of a spring as key frames of the compositor, with their place in the time from 0 to 1.</summary>
+    /// <param name="rest">So close to the end nobody sees that it still moves.</param>
+    /// <returns>Seconds until it rests.</returns>
+    public static double Frames(Spring way, double rest, Action<float, float> add)
+    {
+        const double step = 1 / 60.0;
+        var over = Math.Max(step, way.Duration(rest));
+        for (var time = 0.0; time < over - step / 2; time += step) add((float)(time / over), (float)way.At(time));
+        add(1, (float)way.To);
+        return over;
     }
 
     private static readonly DependencyProperty MovesProperty = DependencyProperty.RegisterAttached(
@@ -181,10 +194,63 @@ public sealed class SlideMove(Transform target, string property, bool swings = t
             case (TranslateTransform move, nameof(TranslateTransform.X)): move.X = value; break;
             case (TranslateTransform move, nameof(TranslateTransform.Y)): move.Y = value; break;
             case (CompositeTransform move, nameof(CompositeTransform.TranslateX)): move.TranslateX = value; break;
+            case (CompositeTransform move, nameof(CompositeTransform.TranslateY)): move.TranslateY = value; break;
             case (CompositeTransform move, nameof(CompositeTransform.ScaleX)): move.ScaleX = value; break;
+            case (CompositeTransform move, nameof(CompositeTransform.ScaleY)): move.ScaleY = value; break;
             case (ScaleTransform scale, nameof(ScaleTransform.ScaleX)): scale.ScaleX = value; break;
             case (ScaleTransform scale, nameof(ScaleTransform.ScaleY)): scale.ScaleY = value; break;
             default: throw new NotSupportedException(property);
         }
+    }
+}
+
+/// <summary>
+/// Moves a number of the compositor, such as the edge of a clip. The layout knows nothing about it; what has to go along on the UI
+/// thread reads <see cref="Value"/>.
+/// </summary>
+public sealed class ValueMove(CompositionObject target, string property)
+{
+    private readonly Stopwatch _clock = new();
+    private Spring _way;
+    private double _wait, _over;
+
+    public double Target { get; private set; }
+    public bool IsMoving => _clock.IsRunning && _clock.Elapsed.TotalSeconds < _over;
+    public double Value => IsMoving ? _way.At(Time) : Target;
+
+    private double Time => Math.Max(0, _clock.Elapsed.TotalSeconds - _wait);
+
+    /// <param name="spring">Its stiffness and damping count; it starts wherever the number is, with the speed it has there.</param>
+    /// <param name="wait">Seconds until it starts.</param>
+    public void Go(double to, Spring spring, double wait = 0)
+    {
+        if (to == Target) return;
+        if (!Motion.IsOn)
+        {
+            Set(to);
+            return;
+        }
+        var (from, speed) = (Value, IsMoving && wait == 0 ? _way.SpeedAt(Time) : 0);
+        _way = spring with { From = from, To = to, Speed = speed };
+        (Target, _wait) = (to, wait);
+        var frames = target.Compositor.CreateScalarKeyFrameAnimation();
+        var over = Motion.Frames(_way, 0.2, (time, value) => frames.InsertKeyFrame(time, value, target.Compositor.CreateLinearEasingFunction()));
+        frames.Duration = TimeSpan.FromSeconds(over);
+        frames.DelayTime = TimeSpan.FromSeconds(wait);
+        frames.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
+        _over = wait + over;
+        _clock.Restart();
+        target.StartAnimation(property, frames);
+    }
+
+    public void Set(double to)
+    {
+        Target = to;
+        _clock.Reset();
+        // Shorter than any frame: a plain value would have to wait for an animation that still runs
+        var jump = target.Compositor.CreateScalarKeyFrameAnimation();
+        jump.InsertKeyFrame(1, (float)to);
+        jump.Duration = TimeSpan.FromMilliseconds(1);
+        target.StartAnimation(property, jump);
     }
 }

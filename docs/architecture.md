@@ -56,9 +56,20 @@
   a live or video version would run out of step.
 - LRCLIB answers are kept in memory for the last 20 songs only, never on disk.
 - A pause of at least four seconds, also before the first line, is a line with an empty text (`LrcParser`).
-- `Controls/LyricsView` shows both kinds. Everything that moves there is a composition animation, so it stays smooth
+- `Controls/LyricsView` shows both kinds. Everything that moves there runs in the compositor, so it stays smooth
   while the UI thread is busy: line opacity, the fade towards the edges (an expression on the scroll
-  position) and the scrolling itself (`ScrollAnimationStarting`).
+  position), the scrolling itself (`ScrollAnimationStarting`) and the size of the lines.
+- `YtmLyricsLook` of a design says how the line being sung stands out; the text style is `LyricsLineTextStyle`.
+  - `Plain` (YouTube): it is brighter, all lines have one size.
+  - `Mark` (Islands): it is larger and lies in a shape in the accent colour, `Controls/LyricsMark`. That is a layer over the
+    lines with the accent as its fill and every line once more in the dark colour that goes with it, of which a
+    `RectangleClip` shows only a rounded part. So the text changes its colour exactly at the edge while the clip moves on. During
+    an instrumental part the shape is the loading indicator of Material 3 Expressive (`Core/LoadingShapes`, with the
+    corners, springs and times of Google's source code). Only then the UI thread draws, at most 75 times a second.
+  - `Depth` (Floating): the other lines are blurred, more so the further away they are, and all are sharp while the reader scrolls. The
+    lines below follow the view one after the other (`Trail`). `Controls/LyricsDots` fill up during an instrumental part.
+- `Controls/LyricsPanel` gives every line its place at rest, in the size it is sung in (`Core/LyricsRows`). Smaller lines and the
+  room around the line being sung are transforms, so following the song needs no new layout, and clicks still meet the right line.
   Lines have a template without visual states or transitions (see the first pitfall below).
 - It follows `PlaybackService.PositionSeconds` (four times a second) plus a one-shot timer that fires exactly when the
   next line starts. Lines light up 0.2 seconds early. Quick lines shorten all animations (`_glide`).
@@ -331,6 +342,9 @@ a second. With "Animation effects" of Windows off (`Motion.IsOn`) nothing moves 
 - A `CornerRadius` cuts every layer inside on its own. In the half covered pixels of the curve the lower layer shines through
   the upper one: a gradient or shade over a light cover leaves a bright rim. `CompositeMode`, `CacheMode` and a group opacity
   do not help. Lay nothing over or under a picture that reaches its round corners.
+- The corners of a `RectangleClip` cannot be animated ("property was not found"), its edges can.
+- There is no blur for text without Win2D, but shadows are blurred: a `DropShadow` with `TextBlock.GetAlphaMask()` on a visual
+  that draws nothing itself is the blurred text, and `BlurRadius` can be animated (`LyricsView.MakeHaze`).
 - `ShelfView` inside an `ItemsRepeater` causes an endless layout loop. Use an `ItemsControl`.
 - A `ResourceDictionary` with a `Source` cannot be changed from code (0x800F1000). Values that change go into a dictionary
   of their own that is merged after it (`LivePalette.Values`).
