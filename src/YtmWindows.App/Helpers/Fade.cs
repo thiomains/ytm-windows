@@ -9,7 +9,7 @@ namespace YtmWindows.App.Helpers;
 /// <summary>
 /// Soft transitions of the YouTube Music look (6E.1):
 /// <c>h:Fade.Toggle="True"</c> fades an element in when it becomes visible (hover overlays, 100 ms);
-/// <c>h:Fade.Image="True"</c> fades a picture in once it has loaded instead of letting it pop up;
+/// <c>h:Fade.Image="True"</c> keeps a picture invisible while it loads and fades it in then, instead of letting it pop up;
 /// <see cref="In"/> fades a freshly shown page in; <see cref="To"/> fades an element that stays in the tree in or out.
 /// </summary>
 /// <remarks>
@@ -48,19 +48,39 @@ public static class Fade
     private static void OnImageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not Image image || e.NewValue is not true) return;
-        if (!Designs.Get<bool>("YtmBareCovers"))
-        {
-            image.ImageOpened += (_, _) => Run(image, 0, ImageIn);
-            return;
-        }
-        image.ImageOpened += (_, _) =>
-        {
-            var source = image.Source;
-            // Lists reuse their rows: by now the image may be waiting for the next picture
-            Run(image, 0, ImageIn, done: () => { if (image.Source == source) TakeFill(image); });
-        };
-        image.RegisterPropertyChangedCallback(Image.SourceProperty, (_, _) => GiveFillBack(image));
+        var bare = Designs.Get<bool>("YtmBareCovers");
+        image.RegisterPropertyChangedCallback(Image.SourceProperty, (_, _) => Prepare(image, bare));
+        image.ImageOpened += (_, _) => Reveal(image, bare);
+        Prepare(image, bare);
     }
+
+    // The picture is on screen before ImageOpened comes: a new one has to be invisible from the start, or it flashes up
+    // before it fades in. One that is loaded already shows at once.
+    private static void Prepare(Image image, bool bare)
+    {
+        if (bare) GiveFillBack(image);
+        (image.GetValue(FadeInProperty) as Storyboard)?.Stop();
+        image.ClearValue(FadeInProperty);
+        var loaded = image.Source is not (null or BitmapImage { PixelWidth: 0 });
+        image.Opacity = loaded ? 1 : 0;
+        if (loaded && bare) TakeFill(image);
+    }
+
+    private static void Reveal(Image image, bool bare)
+    {
+        // Comes again for a picture that is shown already, for example when its page is back on screen
+        if (image.Opacity > 0 || image.GetValue(FadeInProperty) is Storyboard) return;
+        var source = image.Source;
+        image.SetValue(FadeInProperty, Run(image, 0, ImageIn, done: () =>
+        {
+            // Lists reuse their rows: by now the image may be waiting for the next picture
+            if (bare && image.Source == source) TakeFill(image);
+        }));
+    }
+
+    // The fade of an image. It holds the opacity at its last value until it is stopped.
+    private static readonly DependencyProperty FadeInProperty = DependencyProperty.RegisterAttached(
+        "FadeIn", typeof(Storyboard), typeof(Fade), new PropertyMetadata(null));
 
     // The fill of the box around an image stands in for the picture while it loads. Behind the finished picture it would
     // shine through at round corners: WinUI cuts every layer on its own, so pixels on the curve show a bit of each.
@@ -100,7 +120,7 @@ public static class Fade
     /// <summary>Fades from the current opacity, so it can turn round halfway.</summary>
     public static void To(UIElement element, double opacity) => Run(element, element.Opacity, PageIn, opacity);
 
-    private static void Run(UIElement element, double from, TimeSpan duration, double to = 1, Action? done = null)
+    private static Storyboard Run(UIElement element, double from, TimeSpan duration, double to = 1, Action? done = null)
     {
         var animation = new DoubleAnimation { From = from, To = to, Duration = duration };
         Storyboard.SetTarget(animation, element);
@@ -109,5 +129,6 @@ public static class Fade
         board.Children.Add(animation);
         if (done is not null) board.Completed += (_, _) => done();
         board.Begin();
+        return board;
     }
 }

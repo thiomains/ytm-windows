@@ -259,9 +259,11 @@ Building blocks:
   view model (`HoverViewModel`) keeps the buttons of the row visible, and `h:MenuButton.IsOpen` fills the three dots with
   `MenuOpenBrush` of the design.
 - Motion (`Helpers/Fade`): `h:Fade.Toggle="True"` on an element whose Visibility changes on hover fades it in
-  in 100 ms; `h:Fade.Image="True"` on an `Image` fades the picture in once it has loaded; `ShellPage` fades every
-  new page in (pages navigate with `SuppressNavigationTransitionInfo`). Row hover fills blend with a
-  `BrushTransition`. All of it uses storyboards (see the pitfall on `OpacityTransition` below).
+  in 100 ms; `h:Fade.Image="True"` on an `Image` fades the picture in once it has loaded. Until then it is invisible,
+  because WinUI draws a picture before it raises `ImageOpened`: a fade that only starts there lets it flash up first.
+  A picture that is loaded already shows at once. `ShellPage` fades every new page in (pages navigate with
+  `SuppressNavigationTransitionInfo`). Row hover fills blend with a `BrushTransition`. All of it uses storyboards (see
+  the pitfall on `OpacityTransition` below).
 - Loading: `Controls/LoadingSkeleton` (kinds `Shelves`, `Tiles`, `Rows`) shows grey pulsing shapes while
   `IsActive`; pages bind it to `VM.IsLoading` instead of a `ProgressRing`. It centres itself like the page
   content; inside a list's footer set `h:PageLayout.Centered="False"`.
