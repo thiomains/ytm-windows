@@ -112,6 +112,7 @@
         <!-- Kachelraster über die ganze Breite -->
         <GridView
             x:Name="WrapView"
+            h:Reflow.Tiles="True"
             SelectionMode="None"
             IsItemClickEnabled="True"
             ItemClick="Items_ItemClick"

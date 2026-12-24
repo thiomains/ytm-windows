@@ -50,6 +50,10 @@ public sealed partial class ShellPage : Page
         Current = this;
         _sideMove = new LayoutMove(1, PlaceSidebar, OnFrameRests);
         _queueMove = new LayoutMove(0, PlaceQueue, OnFrameRests);
+        _barMove = new LayoutMove(1, PlaceBar);
+        Player.RenderTransform = _barSlide;
+        SearchField.RenderTransform = _searchSlide;
+        _searchMove = new SlideMove(_searchSlide, nameof(TranslateTransform.X), swings: false);
         _drawerSlide = new SlideMove(SideSlide, nameof(TranslateTransform.X), swings: false);
         _nowSlide = new SlideMove(NowSlide, nameof(TranslateTransform.Y), swings: false);
         foreach (var button in NavButtons)
@@ -70,8 +74,9 @@ public sealed partial class ShellPage : Page
         {
             UpdatePlayerSpace();
             // From below the edge of the window, when the first song starts
-            if (Player.Visibility == Visibility.Visible && IsLoaded)
-                Motion.Arrive(Player, y: Player.Margin.Top + Designs.Get<double>("YtmPlayerBarHeight") + Player.Margin.Bottom);
+            var comes = Player.Visibility == Visibility.Visible && IsLoaded;
+            _barMove.Set(comes ? 0 : 1);
+            if (comes) _barMove.Go(1);
         });
         UpdatePlayerSpace();
         _errorTimer = DispatcherQueue.CreateTimer();
@@ -191,14 +196,33 @@ public sealed partial class ShellPage : Page
     private void PlacePage()
     {
         ShadeHead(ContentFrame.Content as ArtistPage);
-        if (_tall) ContentFrame.Margin = new Thickness(ContentFrame.Margin.Left, ContentFrame.Content is ArtistPage ? 0 : LayoutRoot.RowDefinitions[0].Height.Value - 8, 0, 0);
+        if (_tall) ContentFrame.Margin = new Thickness(0, ContentFrame.Content is ArtistPage ? 0 : LayoutRoot.RowDefinitions[0].Height.Value - 8, 0, 0);
     }
 
     /// <summary>Room for the player bar at the end of everything that scrolls under it (<see cref="PlayerSpace"/>).</summary>
     private void UpdatePlayerSpace()
     {
         var under = Grid.GetRowSpan(PagePane) > 1 && Player.Visibility == Visibility.Visible;
-        PlayerSpace.Size = under ? Player.Margin.Top + Designs.Get<double>("YtmPlayerBarHeight") + Player.Margin.Bottom : 0;
+        PlayerSpace.Size = under ? BarRoom : 0;
+    }
+
+    private double BarRoom => Player.Margin.Top + Designs.Get<double>("YtmPlayerBarHeight") + Player.Margin.Bottom;
+
+    /// <summary>1 while the player bar stands in its place, 0 while it is still below the window.</summary>
+    private readonly LayoutMove _barMove;
+    private readonly TranslateTransform _barSlide = new();
+
+    /// <summary>What stands above the bar gives up its room as the bar comes in, not before.</summary>
+    private void PlaceBar(double there)
+    {
+        var hidden = BarRoom * (1 - there);
+        _barSlide.Y = hidden;
+        foreach (var (pane, margin) in new[] { (Sidebar, "YtmSideBarMargin"), (PagePane, "YtmPageMargin"), ((FrameworkElement)Queue, "YtmQueueMargin") })
+        {
+            if (Grid.GetRowSpan(pane) > 1) continue; // the bar floats over it
+            var rests = Designs.Get<Thickness>(margin);
+            pane.Margin = new Thickness(rests.Left, rests.Top, rests.Right, rests.Bottom - hidden);
+        }
     }
 
     // ---------- Tastenkürzel (3A.9) ----------
@@ -356,7 +380,12 @@ public sealed partial class ShellPage : Page
     {
         App.MainWindow.SetTitleBar(TopBar);
         TopBar.SizeChanged += (_, _) => UpdateTitleBar();
-        SizeChanged += (_, _) => UpdateSidebar();
+        SizeChanged += (_, _) =>
+        {
+            Reflow.End(); // it was on the way to a width that is no longer right
+            // Afterwards: this is in the middle of a layout
+            DispatcherQueue.TryEnqueue(() => { if (IsLoaded) UpdateSidebar(); });
+        };
         ContentFrame.SizeChanged += (_, _) => AlignSearch();
         UpdateSidebar(glide: false);
         AlignSearch(); // the frame has its first size before Loaded, so no SizeChanged follows
@@ -460,6 +489,7 @@ public sealed partial class ShellPage : Page
     {
         _sideMove.Stop();
         _queueMove.Stop();
+        _barMove.Stop();
         App.MainWindow.Activated -= OnWindowActivated;
         _playback.Error -= OnPlaybackError;
         _playback.PropertyChanged -= OnPlaybackChanged;
@@ -475,6 +505,7 @@ public sealed partial class ShellPage : Page
         _errorTimer.Stop();
         _sideMove.Stop();
         _queueMove.Stop();
+        _barMove.Stop();
         Player.StopTimers();
         Queue.StopTimers();
         NowQueue.StopTimers();
@@ -570,7 +601,7 @@ public sealed partial class ShellPage : Page
                 _accountText.Opacity = seen;
             }
         }
-        ShiftPage();
+        StepPage();
         AlignSearch();
 
         double Between(double atStrip, double atWide) => atStrip + (atWide - atStrip) * open;
@@ -580,62 +611,37 @@ public sealed partial class ShellPage : Page
 
     private bool FrameMoves => _sideMove.IsMoving || _queueMove.IsMoving;
 
-    private LayoutMove? _shiftedBy;
-    private double _shift, _shiftFrom;
-
     /// <summary>
-    /// Side bar or queue take room from the page or give it back. The page gets its new layout at once and then glides as a
-    /// whole, or its rows would break anew and its covers change their number on the way. Only lists get wider bit by bit.
+    /// Side bar or queue take room from the page or give it back. The page gets narrower or wider with them; what would jump on the
+    /// way goes to its new place (<see cref="Reflow"/>).
     /// </summary>
     private void MoveFrame(LayoutMove move, double to)
     {
         if (to == move.Target) return;
         if (Motion.IsOn && ContentFrame.ActualWidth > 0)
         {
-            var from = ContentFrame.ActualWidth;
-            var width = LayoutRoot.ActualWidth - PagePane.Margin.Left - PagePane.Margin.Right
-                - SideWidth(move == _sideMove ? to : _sideMove.Target) - QueueWidth(move == _queueMove ? to : _queueMove.Target);
-            var stretches = ContentFrame.Content switch
-            {
-                TrackListPage list => list.Stretches(from, width),
-                HistoryPage or SettingsPage => PageLayout.Stretches(from, width),
-                _ => false,
-            };
-            if (stretches) ReleasePage();
-            else if (width > 0)
-            {
-                // The content starts from where it is, also if the new width puts it to another place in the page
-                (_shiftedBy, _shiftFrom) = (move, move.Value);
-                _shift = ContentFrame.Margin.Left + ContentLeft(from) - ContentLeft(width);
-                ContentFrame.HorizontalAlignment = HorizontalAlignment.Left;
-                ContentFrame.Width = width;
-            }
+            var width = PageWidth(move == _sideMove ? to : _sideMove.Target, move == _queueMove ? to : _queueMove.Target);
+            if (width > 0) Reflow.Begin(ContentFrame, PageWidth(_sideMove.Value, _queueMove.Value), width);
         }
         move.Go(to);
     }
 
-    private double ContentLeft(double width) => ContentFrame.Content is TrackListPage list ? list.ContentLeft(width) : PageLayout.SideMargin(width);
+    private double PageWidth(double side, double queue) =>
+        LayoutRoot.ActualWidth - PagePane.Margin.Left - PagePane.Margin.Right - SideWidth(side) - QueueWidth(queue);
 
-    private void ShiftPage()
+    private void StepPage()
     {
-        if (_shiftedBy is not { } move) return;
-        var left = move.Target == _shiftFrom ? 0 : _shift * (move.Target - move.Value) / (move.Target - _shiftFrom);
-        ContentFrame.Margin = new Thickness(left, ContentFrame.Margin.Top, 0, 0);
-    }
-
-    private void ReleasePage()
-    {
-        _shiftedBy = null;
-        ContentFrame.HorizontalAlignment = HorizontalAlignment.Stretch;
-        ContentFrame.Width = double.NaN;
-        ContentFrame.Margin = new Thickness(0, ContentFrame.Margin.Top, 0, 0);
+        if (!Reflow.IsOn) return;
+        // One of the two was put to another place meanwhile, without a movement
+        if (Math.Abs(PageWidth(_sideMove.Target, _queueMove.Target) - Reflow.To) > 1) Reflow.End();
+        else Reflow.Step(PageWidth(_sideMove.Value, _queueMove.Value));
     }
 
     /// <summary>Side bar and queue stand still again: now the clickable areas of the header are where they stay.</summary>
     private void OnFrameRests()
     {
         if (FrameMoves) return;
-        ReleasePage();
+        Reflow.End();
         AlignSearch();
     }
 
@@ -756,14 +762,14 @@ public sealed partial class ShellPage : Page
         if (_tall)
         {
             // The back button over the edge of the content, the search at the right end, clear of the queue
-            var queue = QueueColumn.Width.Value - CaptionColumn.Width.Value - HeadActions.ActualWidth;
-            SearchArea.Margin = new Thickness(ContentFrame.Margin.Left + PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset, 0, Math.Max(0, queue) + 12, 0);
+            var queue = (_nowOpen ? 0 : QueueColumn.Width.Value) - CaptionColumn.Width.Value - HeadActions.ActualWidth; // the player page covers it
+            SearchArea.Margin = new Thickness(PageLayout.MarginNow(ContentFrame.ActualWidth) + PageLayout.ItemInset, 0, Math.Max(0, queue) + 12, 0);
             if (FrameMoves) return;
             SearchArea.UpdateLayout();
             UpdateTitleBar();
             return;
         }
-        var contentLeft = SideColumn.Width.Value + PagePane.Margin.Left + ContentFrame.Margin.Left + PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset;
+        var contentLeft = SideColumn.Width.Value + PagePane.Margin.Left + PageLayout.MarginNow(ContentFrame.ActualWidth) + PageLayout.ItemInset;
         var areaLeft = TopBar.ColumnDefinitions[0].ActualWidth;
         var before = SearchArea.ColumnSpacing + (BackButton.Visibility == Visibility.Visible ? BackButton.Width : 0);
         var margin = new Thickness(Math.Max(4, contentLeft - areaLeft - before), 0, 16, 0);
@@ -771,6 +777,30 @@ public sealed partial class ShellPage : Page
         if (FrameMoves) return;
         SearchArea.UpdateLayout();
         UpdateTitleBar(); // the clickable areas moved
+    }
+
+    private readonly TranslateTransform _searchSlide = new();
+    private readonly SlideMove _searchMove;
+
+    /// <summary>
+    /// Between the page with the queue beside it and the player page the search box has another place. There is no movement that it
+    /// could go along with, so it goes on its own.
+    /// </summary>
+    private void GlideSearch(Action change)
+    {
+        if (!_tall)
+        {
+            change();
+            return;
+        }
+        var before = Left();
+        change();
+        AlignSearch();
+        _searchMove.Set(0);
+        var way = before - Left();
+        if (Math.Abs(way) > 1) _searchMove.Go(way, 0, UpdateTitleBar);
+
+        double Left() => SearchField.TransformToVisual(LayoutRoot).TransformPoint(default).X;
     }
 
     /// <summary>
@@ -804,7 +834,7 @@ public sealed partial class ShellPage : Page
     {
         QueueColumn.Width = new GridLength(QueueWidth(open));
         if (open == 0 && !IsQueueOpen) Queue.IsOpen = false;
-        ShiftPage();
+        StepPage();
         if (_tall) AlignSearch();
     }
 
@@ -826,9 +856,11 @@ public sealed partial class ShellPage : Page
         var height = _nowRise > 0 ? _nowRise : NowPlaying.ActualHeight > 0 ? NowPlaying.ActualHeight : ContentFrame.ActualHeight;
         _nowSlide.Go(open ? height : NowSlide.Y, open ? 0 : height, NowPlayingRests);
         if (_nowRise == 0) return;
-        var (gone, there) = open ? (PagePane, NowPlaying) : (NowPlaying, PagePane);
-        Fade.To(gone, 0, TimeSpan.FromMilliseconds(90));
-        Fade.To(there, 1, TimeSpan.FromMilliseconds(180), TimeSpan.FromMilliseconds(60));
+        foreach (var pane in new UIElement[] { PagePane, Queue, NowPlaying })
+        {
+            if (pane == NowPlaying == open) Fade.To(pane, 1, TimeSpan.FromMilliseconds(180), TimeSpan.FromMilliseconds(60));
+            else Fade.To(pane, 0, TimeSpan.FromMilliseconds(90));
+        }
     }
 
     private void NowPlayingRests()
@@ -856,15 +888,10 @@ public sealed partial class ShellPage : Page
         if (_playback.Current is null) return;
         // Nur ein Panel auf einmal: das neben der Seite ruht, solange die Ansicht offen ist
         _queueBeforeNowPlaying = IsQueueOpen;
-        if (IsQueueOpen)
-        {
-            Player.ShowQueueOpen(false);
-            // Beside a page that covers everything it goes unseen afterwards, so nothing jumps while that slides up
-            if (_nowRise > 0) _queueMove.Set(0);
-        }
+        if (IsQueueOpen) Player.ShowQueueOpen(false); // it goes unseen afterwards, so nothing jumps while the page comes
         ResetDrawer();
         UpdateNowCover();
-        _nowOpen = true;
+        GlideSearch(() => _nowOpen = true);
         if (_nowRise > 0 && NowPlaying.Visibility == Visibility.Collapsed) NowPlaying.Opacity = 0;
         NowPlaying.Visibility = Visibility.Visible;
         ShowNowWash();
@@ -877,7 +904,11 @@ public sealed partial class ShellPage : Page
     public void CloseNowPlaying()
     {
         if (!IsNowPlayingOpen) return;
-        _nowOpen = false;
+        GlideSearch(() =>
+        {
+            _nowOpen = false;
+            if (_queueBeforeNowPlaying) SetQueueOpen(true, glide: false);
+        });
         // The side bar stays until the page has slid away, then goes back into its column
         _drawerOpen = false;
         if (_drawerShown) Fade.To(DrawerShade, 0);
@@ -885,7 +916,6 @@ public sealed partial class ShellPage : Page
         FollowCover();
         SlideNowPlaying(open: false);
         Player.ShowNowPlayingOpen(false);
-        if (_queueBeforeNowPlaying) SetQueueOpen(true, glide: false);
     }
 
     private void OnPlaybackChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

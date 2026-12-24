@@ -13,6 +13,7 @@
             h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}"
             Padding="0,0,0,24"
             h:PageLayout.Centered="True"
+            h:Reflow.Tiles="True"
             ItemsSource="{x:Bind VM.Items}"
             AutomationProperties.Name="{x:Bind VM.Title, Mode=OneWay}"
             ItemTemplateSelector="{StaticResource TileTemplateSelector}"

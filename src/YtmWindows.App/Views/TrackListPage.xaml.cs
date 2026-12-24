@@ -11,7 +11,7 @@ using YtmWindows.Core;
 
 namespace YtmWindows.App.Views;
 
-public sealed partial class TrackListPage : Page
+public sealed partial class TrackListPage : Page, IReflows
 {
     private TrackListArgs? _args;
     public TrackListViewModel VM { get; } = App.Services.GetRequiredService<TrackListViewModel>();
@@ -34,6 +34,9 @@ public sealed partial class TrackListPage : Page
             MoreRing.VerticalAlignment = VerticalAlignment.Top;
         }
         Place(wide: false);
+        _titleSize = HeadTitle.FontSize;
+        _titleLine = HeadTitle.LineHeight;
+        Reflow.Follow(Root, this);
     }
 
     // ---------- Head as a band over the full width (YtmHeadBand) ----------
@@ -46,11 +49,43 @@ public sealed partial class TrackListPage : Page
     // Below this width (small window with the queue open) cover, title and buttons of the band get smaller
     private const double SmallBandBelow = 660;
 
-    private void FitHead(double width)
+    private double _small, _smallFrom; // 1 in a small band, in between while the page changes its width
+    private readonly double _titleSize, _titleLine;
+
+    /// <param name="widthTo">Its width once the page stands still again.</param>
+    private void FitHead(double width, double widthTo)
     {
-        var small = width < SmallBandBelow;
-        CoverBox.Width = CoverBox.Height = small ? Math.Round(_bandCover * 0.7) : _bandCover;
+        double smallTo = widthTo < SmallBandBelow ? 1 : 0;
+        _small = Reflow.IsOn ? Math.Clamp(Reflow.Mix(_smallFrom, smallTo), 0, 1) : smallTo;
+        SizeCover(_small);
+        if (Reflow.IsOn && _headTo > 0) HeadPanel.Height = Math.Max(0, Reflow.Mix(_headFrom, _headTo));
+        if (!_textFades) FitText(TextWidth(width, _small), _small);
+        else
+        {
+            // Half the way it keeps its old lines, then it has the new ones
+            var room = TextWidth(widthTo, smallTo);
+            if (Reflow.Way >= 0.5) FitText(room, smallTo);
+            HeadText.Width = Reflow.Way >= 0.5 ? room : _textFrom;
+            // With text that is higher than the band, that would be laid out higher too and lose its round corners
+            HeadText.MaxHeight = Math.Max(0, HeadPanel.Height - HeadPanel.Padding.Top - HeadPanel.Padding.Bottom);
+            HeadText.Opacity = Math.Min(1, Math.Abs(1 - 2 * Reflow.Way));
+        }
+    }
+
+    private double CoverSize(double small) => Math.Round(_bandCover * (1 - 0.3 * small));
+
+    private void SizeCover(double small)
+    {
+        CoverBox.Width = CoverBox.Height = CoverSize(small);
         HeadPanel.MinHeight = CoverBox.Height + HeadPanel.Padding.Top + HeadPanel.Padding.Bottom;
+    }
+
+    private double TextWidth(double width, double small) =>
+        Math.Max(0, width - HeadPanel.Padding.Left - HeadPanel.Padding.Right - CoverSize(small) - HeadPanel.ColumnSpacing);
+
+    /// <summary>Title and buttons of the band.</summary>
+    private void FitText(double room, double small)
+    {
         if (!_bandToEdge)
         {
             // Round buttons, only the one of play names itself
@@ -58,18 +93,65 @@ public sealed partial class TrackListPage : Page
                 if (button.Content is StackPanel { Children: [_, TextBlock name] }) name.Visibility = Visibility.Collapsed;
             return;
         }
-        if (small)
+        if (small > 0)
         {
-            HeadTitle.FontSize = 32;
-            HeadTitle.LineHeight = 36;
+            HeadTitle.FontSize = _titleSize + (32 - _titleSize) * small;
+            HeadTitle.LineHeight = _titleLine + (36 - _titleLine) * small;
         }
         else
         {
             HeadTitle.ClearValue(TextBlock.FontSizeProperty);
             HeadTitle.ClearValue(TextBlock.LineHeightProperty);
         }
-        FitHeadButtons(width - HeadPanel.Padding.Left - HeadPanel.Padding.Right - CoverBox.Width - HeadPanel.ColumnSpacing);
+        FitHeadButtons(room);
     }
+
+    // While the page changes its width the band gets higher or lower bit by bit, and if its text breaks into other lines or its
+    // buttons lose their names, the text fades over
+    private double _headFrom, _headTo, _textFrom;
+    private bool _textFades;
+
+    private void BeginHead()
+    {
+        (_headFrom, _textFrom, _smallFrom) = (HeadPanel.ActualHeight, HeadText.ActualWidth, _small);
+        var before = TextForm();
+        // How it is going to look
+        var width = HeadWidth(Reflow.To, PageLayout.SideMargin(Reflow.To));
+        double small = width < SmallBandBelow ? 1 : 0;
+        SizeCover(small);
+        HeadPanel.Height = HeadText.Width = double.NaN;
+        HeadText.ClearValue(MaxHeightProperty);
+        var margin = HeadPanel.Margin;
+        FitText(TextWidth(width, small), small);
+        HeadPanel.Measure(new Windows.Foundation.Size(width + margin.Left + margin.Right, double.PositiveInfinity));
+        _headTo = HeadPanel.DesiredSize.Height - margin.Top - margin.Bottom;
+        var faded = _textFades;
+        _textFades = before != TextForm();
+        if (_textFades)
+        {
+            Fade.Halt(HeadText);
+            HeadText.HorizontalAlignment = HorizontalAlignment.Left;
+            FitText(_textFrom, _smallFrom); // as before
+        }
+        else if (faded) RestText();
+        HeadPanel.InvalidateMeasure();
+    }
+
+    private void RestText()
+    {
+        _textFades = false;
+        HeadText.Width = double.NaN;
+        HeadText.ClearValue(HorizontalAlignmentProperty);
+        HeadText.ClearValue(MaxHeightProperty);
+        Fade.To(HeadText, 1);
+    }
+
+    private double HeadWidth(double page, double margin) => _bandToEdge ? page : page - 2 * (margin + PageLayout.ItemInset);
+
+    /// <summary>The lines of the title and which buttons show their names.</summary>
+    private (double Lines, int Names) TextForm() => (
+        Math.Round(HeadTitle.DesiredSize.Height / (HeadTitle.LineHeight > 0 ? HeadTitle.LineHeight : HeadTitle.FontSize * 1.33)),
+        HeadButtons.Children.OfType<Button>().Count(b => b.Content is StackPanel { Children: [_, TextBlock { Visibility: Visibility.Visible }] }));
 
     /// <summary>
     /// Every button has to stay in sight. Without room first the names go, except the one of play, then that one too, and at
@@ -111,11 +193,60 @@ public sealed partial class TrackListPage : Page
 
     private bool IsWide(double width) => !_library && !_band && width >= TwoColumnsFrom;
 
-    /// <summary>The same layout in both widths and in all between them, so the page can get wider bit by bit.</summary>
-    public bool Stretches(double from, double to) => IsWide(from) == IsWide(to) && PageLayout.Stretches(from, to);
+    // ---------- While the page changes its width ----------
 
-    /// <summary>Where the content begins in a page of the given width.</summary>
-    public double ContentLeft(double width) => IsWide(width) ? (width - BlockWidth(width)) / 2 : PageLayout.SideMargin(width);
+    private bool _leaves;
+
+    private IEnumerable<UIElement> Layers => Root.Children.Where(part => part != Wash);
+
+    /// <summary>
+    /// Between one column and two there is nothing halfway: the old layout fades away, and the new one takes its place.
+    /// </summary>
+    void IReflows.Begin(double grows)
+    {
+        if (_library || VM.IsLoading) return;
+        if (_band)
+        {
+            BeginHead();
+            return;
+        }
+        var changes = _wide != IsWide(Reflow.To);
+        if (changes == _leaves) return;
+        _leaves = changes;
+        if (!changes) FadeContent(1, 150); // turned round before the new layout was there
+        else FadeContent(0, 70, () => { if (_leaves) TakePlace(); });
+    }
+
+    void IReflows.Step() => Arrange(Reflow.Width);
+
+    void IReflows.End()
+    {
+        if (_leaves)
+        {
+            TakePlace();
+            return;
+        }
+        _headTo = 0;
+        HeadPanel.Height = double.NaN;
+        if (_textFades) RestText();
+        Arrange(Reflow.To);
+    }
+
+    private void TakePlace()
+    {
+        _leaves = false;
+        Arrange(Reflow.IsOn ? Reflow.Width : Reflow.To);
+        FadeContent(1, 150);
+    }
+
+    private void FadeContent(double opacity, double milliseconds, Action? done = null)
+    {
+        foreach (var part in Layers)
+        {
+            Fade.To(part, opacity, TimeSpan.FromMilliseconds(milliseconds), done: done);
+            done = null; // once is enough
+        }
+    }
 
     private static double BlockWidth(double width) => Math.Min(BlockMaxWidth, width * 0.8);
 
@@ -125,9 +256,11 @@ public sealed partial class TrackListPage : Page
     /// </summary>
     private void Arrange(double width)
     {
+        if (_leaves) return;
+        var widthTo = Reflow.IsOn ? Reflow.To : width;
         if (_library)
         {
-            var side = PageLayout.SideMargin(width);
+            var side = PageLayout.MarginNow(width);
             List.Padding = new Thickness(side, 0, side, 24);
             return;
         }
@@ -136,18 +269,18 @@ public sealed partial class TrackListPage : Page
             Place(wide: false);
             if (!_bandToEdge)
             {
-                var margin = PageLayout.SideMargin(width) + PageLayout.ItemInset;
+                var margin = PageLayout.MarginNow(width) + PageLayout.ItemInset;
                 HeadPanel.Margin = default;
                 List.Padding = new Thickness(margin, 0, margin, 24);
-                FitHead(width - 2 * margin);
+                FitHead(width - 2 * margin, HeadWidth(widthTo, PageLayout.SideMargin(widthTo)));
                 return;
             }
             HeadPanel.Margin = new Thickness(-BandRowMargin, 0, -BandRowMargin, BandRowMargin);
             List.Padding = new Thickness(BandRowMargin, 0, BandRowMargin, BandRowMargin);
-            FitHead(width);
+            FitHead(width, widthTo);
             return;
         }
-        var wide = IsWide(width);
+        var wide = IsWide(widthTo);
         Place(wide);
         if (wide)
         {
@@ -161,7 +294,7 @@ public sealed partial class TrackListPage : Page
         }
         else
         {
-            var margin = PageLayout.SideMargin(width);
+            var margin = PageLayout.MarginNow(width);
             CoverBox.Width = CoverBox.Height = Math.Min(264, Math.Max(160, width - 2 * margin - 48));
             List.Padding = new Thickness(margin, 0, margin, 24);
         }

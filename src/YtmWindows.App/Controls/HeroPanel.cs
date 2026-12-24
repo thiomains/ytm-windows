@@ -9,7 +9,7 @@ namespace YtmWindows.App.Controls;
 /// is one narrow cover at most, on the side where the row goes on: right, and left once the end is reached. The template of
 /// the entries calls its picture <c>Cover</c>; the panel sets the height of that, so that nothing of a cover is cut off.
 /// </summary>
-public sealed partial class HeroPanel : Panel
+public sealed partial class HeroPanel : Panel, Helpers.IReflows
 {
     private readonly double _gap = Helpers.Designs.Get<double>("YtmHeroGap");
     private const double Usual = 220, Smallest = 190, Largest = 250;
@@ -30,6 +30,32 @@ public sealed partial class HeroPanel : Panel
         // It answers a click, so it is quick at once, and another click takes it on from where it is
         _move = new Helpers.LayoutMove(0, offset => Offset = offset, spring: (from, to) => Helpers.Motion.Way(from, to, swings: false));
         Unloaded += (_, _) => _move.Set(_target);
+        Helpers.Reflow.Follow(this, this);
+    }
+
+    // ---------- While the page changes its width ----------
+
+    // Each cover goes from the width it has to the one it is going to have, so none of them jumps when another number has room
+    private double[] _widths = [], _gaps = []; // of the last layout
+    private double[] _widthsFrom = [], _gapsFrom = [];
+    private double _coverNow = Usual, _coverFrom, _below, _width, _widthTo;
+    private bool _reflows;
+
+    void Helpers.IReflows.Begin(double grows)
+    {
+        if (_widths.Length == 0) return;
+        // Turned round halfway the end is where it came from, whatever width it has at the moment
+        (_widthsFrom, _gapsFrom, _coverFrom, _widthTo) = (_widths, _gaps, _coverNow, _width + grows);
+        _reflows = true;
+        InvalidateMeasure();
+    }
+
+    void Helpers.IReflows.Step() => InvalidateMeasure();
+
+    void Helpers.IReflows.End()
+    {
+        _reflows = false;
+        InvalidateMeasure();
     }
 
     /// <summary>Number of covers in full size that have left on the left side; in between while it moves.</summary>
@@ -59,27 +85,31 @@ public sealed partial class HeroPanel : Panel
     {
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 1000;
         var (full, count) = (_full, Children.Count);
-        Fit(width, count);
+        _width = width;
+        Fit(_reflows ? _widthTo : width, count);
         if (full != _full || count != _count)
         {
             _count = count;
             if (_target > Last) { _target = Last; _move.Set(_target); }
             DispatcherQueue.TryEnqueue(() => Changed?.Invoke());
         }
+        Spread();
         // The height comes from all covers, also from those out of sight, so it stays the same while the row moves
-        double height = 0;
+        double height = _reflows ? _coverNow + _below : 0;
         foreach (var (child, _, childWidth) in Places())
         {
+            if (_reflows && childWidth == 0) continue; // gets its size at the end
             var room = new Size(childWidth, double.PositiveInfinity);
             child.Measure(room); // makes the content of a new entry
             if (child is ContentControl { ContentTemplateRoot: FrameworkElement tile }
-                && tile.FindName("Cover") is FrameworkElement cover && cover.Height != _cover)
+                && tile.FindName("Cover") is FrameworkElement cover && cover.Height != _coverNow)
             {
-                cover.Height = _cover;
+                cover.Height = _coverNow;
                 child.Measure(room);
             }
-            height = Math.Max(height, child.DesiredSize.Height);
+            if (!_reflows) height = Math.Max(height, child.DesiredSize.Height);
         }
+        if (!_reflows) _below = height - _coverNow;
         return new Size(width, height);
     }
 
@@ -93,17 +123,33 @@ public sealed partial class HeroPanel : Panel
         return finalSize;
     }
 
+    /// <summary>The width of every cover and the gap after it.</summary>
+    private void Spread()
+    {
+        double[] widths = new double[Children.Count], gaps = new double[Children.Count];
+        for (var i = 0; i < widths.Length; i++)
+        {
+            widths[i] = WidthOf(i);
+            gaps[i] = widths[i] > 0 ? _gap * Math.Min(1, widths[i] / Math.Max(1, _piece)) : 0;
+            if (!_reflows || i >= _widthsFrom.Length) continue;
+            widths[i] = Math.Max(0, Helpers.Reflow.Mix(_widthsFrom[i], widths[i]));
+            gaps[i] = Math.Max(0, Helpers.Reflow.Mix(_gapsFrom[i], gaps[i]));
+        }
+        (_widths, _gaps) = (widths, gaps);
+        _coverNow = _reflows ? OnPixels(Helpers.Reflow.Mix(_coverFrom, _cover)) : _cover;
+    }
+
     // Both edges on whole pixels, otherwise a cover ends in a pale column
     private IEnumerable<(UIElement Child, double Left, double Width)> Places()
     {
         var scale = XamlRoot?.RasterizationScale ?? 1;
         double x = 0;
-        for (var i = 0; i < Children.Count; i++)
+        for (var i = 0; i < _widths.Length; i++)
         {
-            var width = WidthOf(i);
+            var width = _widths[i];
             var left = Math.Round(x * scale) / scale;
             yield return (Children[i], left, Math.Round((x + width) * scale) / scale - left);
-            if (width > 0) x += width + _gap * Math.Min(1, width / Math.Max(1, _piece));
+            x += width + _gaps[i];
         }
     }
 
@@ -124,12 +170,12 @@ public sealed partial class HeroPanel : Panel
 
         double Cover(int covers) =>
             (width - Math.Clamp(width - covers * (Usual + _gap), NarrowestPiece, WidestPiece)) / covers - _gap;
+    }
 
-        double OnPixels(double size)
-        {
-            var scale = XamlRoot?.RasterizationScale ?? 1;
-            return Math.Floor(size * scale) / scale;
-        }
+    private double OnPixels(double size)
+    {
+        var scale = XamlRoot?.RasterizationScale ?? 1;
+        return Math.Floor(size * scale) / scale;
     }
 
     private double WidthOf(int index)

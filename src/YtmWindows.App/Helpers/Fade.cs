@@ -65,7 +65,7 @@ public static class Fade
         {
             if (d is not FrameworkElement element || e.NewValue is not true) return;
             element.Opacity = 0;
-            element.Loaded += (_, _) => { if (element.Opacity == 0) Run(element, 0, ImageIn, delay: LateBy); };
+            element.Loaded += (_, _) => { if (element.Opacity == 0 && !HasPicture(element)) Run(element, 0, ImageIn, delay: LateBy); };
         }));
 
     public static bool GetLate(UIElement element) => (bool)element.GetValue(LateProperty);
@@ -82,6 +82,27 @@ public static class Fade
 
     public static bool GetSeen(UIElement element) => (bool)element.GetValue(SeenProperty);
     public static void SetSeen(UIElement element, bool value) => element.SetValue(SeenProperty, value);
+
+    // Below a picture that is there the symbol goes: it would shine through while the page with both of them fades
+    private static void ShowStandIn(Image image, bool show)
+    {
+        if (image.Parent is not Panel panel) return;
+        foreach (var symbol in panel.Children)
+        {
+            if (!GetLate(symbol)) continue;
+            if (!show)
+            {
+                Stop(symbol);
+                symbol.Opacity = 0;
+            }
+            else if (symbol.Opacity == 0) Run(symbol, 0, ImageIn, delay: LateBy);
+        }
+    }
+
+    private static bool HasPicture(FrameworkElement symbol) =>
+        symbol.Parent is Panel panel && panel.Children.OfType<Image>().Any(image => GetImage(image) && image.Opacity > 0 && IsThere(image));
+
+    private static bool IsThere(Image image) => image.Source is not (null or BitmapImage { PixelWidth: 0 });
 
     private static void OnShownChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -143,8 +164,9 @@ public static class Fade
     {
         if (bare) GiveFillBack(image);
         Stop(image);
-        var loaded = image.Source is not (null or BitmapImage { PixelWidth: 0 });
+        var loaded = IsThere(image);
         image.Opacity = loaded ? 1 : 0;
+        ShowStandIn(image, !loaded);
         if (loaded && bare) TakeFill(image);
     }
 
@@ -158,6 +180,7 @@ public static class Fade
             // Lists reuse their rows: by now the image may be waiting for the next picture
             if (image.Source != source) return;
             if (bare) TakeFill(image);
+            ShowStandIn(image, false);
             DropLast(image);
         });
     }
@@ -250,6 +273,9 @@ public static class Fade
         element.ClearValue(RunningProperty);
         running.Stop();
     }
+
+    /// <summary>Ends a fade that runs, for somebody who sets the opacity frame by frame.</summary>
+    public static void Halt(UIElement element) => Stop(element);
 
     private static void Run(UIElement element, double from, TimeSpan duration, double to = 1, Action? done = null, TimeSpan delay = default)
     {

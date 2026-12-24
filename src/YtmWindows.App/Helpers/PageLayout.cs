@@ -30,8 +30,8 @@ public static class PageLayout
         return Math.Max(margin, (width - MaxWidth) / 2);
     }
 
-    /// <summary>Whether a page can get wider or narrower bit by bit between the two widths, without a jump of its margin.</summary>
-    public static bool Stretches(double from, double to) => from >= WideFrom == to >= WideFrom;
+    /// <summary>The same, but without the jump at <see cref="WideFrom"/> while the page is changing its width.</summary>
+    public static double MarginNow(double width) => Reflow.IsOn ? Reflow.Margin : SideMargin(width);
 
     private static void OnCenteredChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -39,7 +39,16 @@ public static class PageLayout
         element.SizeChanged -= OnSizeChanged;
         if (e.NewValue is not true) return;
         element.SizeChanged += OnSizeChanged;
+        Reflow.Follow(element, new Centred(element));
         Apply(element, element.ActualWidth);
+    }
+
+    // Sets the margin before the layout of a frame; from SizeChanged alone every frame would need a second one
+    private sealed class Centred(FrameworkElement element) : IReflows
+    {
+        public void Begin(double grows) { }
+        public void Step() => Pad(element, Reflow.Margin);
+        public void End() => Pad(element, SideMargin(Reflow.To));
     }
 
     private static void OnSizeChanged(object sender, SizeChangedEventArgs e)
@@ -49,8 +58,11 @@ public static class PageLayout
 
     private static void Apply(FrameworkElement element, double width)
     {
-        if (width <= 0) return;
-        var side = SideMargin(width);
+        if (width > 0) Pad(element, MarginNow(width));
+    }
+
+    private static void Pad(FrameworkElement element, double side)
+    {
         switch (element)
         {
             case Control control:

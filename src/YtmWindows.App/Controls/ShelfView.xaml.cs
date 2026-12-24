@@ -23,7 +23,11 @@ public sealed partial class ShelfView : UserControl
     private ScrollViewer? _rowScroller;
     private INotifyCollectionChanged? _observedItems;
 
-    public ShelfView() => InitializeComponent();
+    public ShelfView()
+    {
+        InitializeComponent();
+        Reflow.Follow(this, new Rests(this));
+    }
 
     public Shelf? Shelf
     {
@@ -115,7 +119,7 @@ public sealed partial class ShelfView : UserControl
         {
             RowView.ItemsSource = Items;
             _rowScroller?.ChangeView(0, null, null, true);
-            DispatcherQueue.TryEnqueue(UpdateArrows);
+            UpdateArrowsLater();
         }
     }
 
@@ -159,6 +163,33 @@ public sealed partial class ShelfView : UserControl
         _hero = null;
     }
 
+    /// <summary>
+    /// Many shelves are out of sight. Those keep their width until the page stands still, or every frame would take longer the more
+    /// there are. Not one above whose height depends on the width: what can be seen has to move along with it.
+    /// </summary>
+    private sealed class Rests(ShelfView shelf) : IReflows
+    {
+        public void Begin(double grows)
+        {
+            var side = Reflow.Side(shelf);
+            if (side == 0 || side < 0 && (shelf.Hero is not null || shelf.WrapView.Visibility == Visibility.Visible)) End();
+            else
+            {
+                shelf.HorizontalAlignment = HorizontalAlignment.Left;
+                shelf.Width = shelf.ActualWidth;
+            }
+        }
+
+        public void Step() { }
+
+        public void End()
+        {
+            shelf.ClearValue(WidthProperty);
+            shelf.ClearValue(HorizontalAlignmentProperty);
+            shelf.UpdateArrowsLater();
+        }
+    }
+
     private HeroPanel? _hero;
 
     /// <summary>The row of quick picks, once the list has made its panel.</summary>
@@ -169,7 +200,7 @@ public sealed partial class ShelfView : UserControl
             if (_hero is null && RowView.ItemsPanelRoot is HeroPanel panel)
             {
                 _hero = panel;
-                panel.Changed += UpdateArrows;
+                panel.Changed += UpdateArrowsLater;
             }
             return _hero;
         }
@@ -177,12 +208,35 @@ public sealed partial class ShelfView : UserControl
 
     private void RowView_Loaded(object sender, RoutedEventArgs e)
     {
+        // Also when the page is back on screen: meanwhile the window may have another width
+        _returns = true;
+        UpdateArrowsLater();
         if (_rowScroller is not null) return;
         _rowScroller = Ui.FindDescendant<ScrollViewer>(RowView);
         if (_rowScroller is null) return;
         _rowScroller.ViewChanged += (_, _) => UpdateArrows();
-        _rowScroller.SizeChanged += (_, _) => UpdateArrows();
-        UpdateArrows();
+        _rowScroller.SizeChanged += (_, _) => UpdateArrowsLater();
+    }
+
+    private bool _arrowsQueued, _returns;
+
+    /// <summary>After the layout; only then it is known how far the row can go.</summary>
+    private void UpdateArrowsLater()
+    {
+        if (_arrowsQueued) return;
+        _arrowsQueued = DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            _arrowsQueued = false;
+            UpdateArrows();
+            if (!_returns) return;
+            // Off the screen a button changes, but not its look. It takes the state again only if it had another one.
+            _returns = false;
+            foreach (var arrow in new[] { PrevButton, NextButton })
+            {
+                VisualStateManager.GoToState(arrow, arrow.IsEnabled ? "Disabled" : "Normal", false);
+                VisualStateManager.GoToState(arrow, arrow.IsEnabled ? "Normal" : "Disabled", false);
+            }
+        });
     }
 
     private void UpdateArrows()
