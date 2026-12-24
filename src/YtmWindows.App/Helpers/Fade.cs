@@ -237,6 +237,9 @@ public static class Fade
     public static void To(UIElement element, double opacity, TimeSpan? duration = null, TimeSpan delay = default, Action? done = null) =>
         Run(element, element.Opacity, duration ?? PageIn, opacity, done, delay);
 
+    /// <summary>From one opacity to another, whatever it has at the moment.</summary>
+    public static void From(UIElement element, double from, double to, TimeSpan duration, Action? done = null) => Run(element, from, duration, to, done);
+
     // The fade that runs on an element; a new one takes its place
     private static readonly DependencyProperty RunningProperty = DependencyProperty.RegisterAttached(
         "Running", typeof(Storyboard), typeof(Fade), new PropertyMetadata(null));

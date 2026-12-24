@@ -21,6 +21,12 @@ public static class Motion
     public static Spring Way(double from, double to, bool swings = true) =>
         new(from, to, Designs.Get<double>("YtmMoveStiffness"), swings ? Designs.Get<double>("YtmMoveDamping") : 1);
 
+    /// <summary>
+    /// Small things that answer a click: SpringFastSpatial of Material 3 Expressive (ExpressiveMotionTokens), as for the shape of a
+    /// toggle button.
+    /// </summary>
+    public static Spring Quick(double from, double to) => new(from, to, 800, 0.6);
+
     /// <summary>Lets something that appears come from a few pixels away, without a new layout.</summary>
     public static void Arrive(UIElement element, double x = 0, double y = 0)
     {
@@ -36,7 +42,8 @@ public static class Motion
 /// Only for things that have to be laid out anew on the way, like the width of the side bar; what only changes its place
 /// is moved by a <see cref="SlideMove"/>, which costs nothing.
 /// </summary>
-public sealed class LayoutMove(double value, Action<double> step, Action? done = null)
+/// <param name="spring">The spring for a way; that of the design if there is none.</param>
+public sealed class LayoutMove(double value, Action<double> step, Action? done = null, Func<double, double, Spring>? spring = null)
 {
     private const double Rest = 0.002;
     // A frame that comes late (a page is being built) must not make the movement jump
@@ -59,7 +66,7 @@ public sealed class LayoutMove(double value, Action<double> step, Action? done =
             Set(to);
             return;
         }
-        _way = IsMoving ? _way.Turn(_time, to) : Motion.Way(Value, to);
+        _way = IsMoving ? _way.Turn(_time, to) : (spring ?? Way)(Value, to);
         Target = to;
         _time = 0;
         _over = _way.Duration(Rest);
@@ -68,6 +75,8 @@ public sealed class LayoutMove(double value, Action<double> step, Action? done =
         IsMoving = true;
         CompositionTarget.Rendering += OnRendering;
     }
+
+    private static Spring Way(double from, double to) => Motion.Way(from, to);
 
     /// <summary>Is there at once.</summary>
     public void Set(double to)
@@ -102,7 +111,7 @@ public sealed class LayoutMove(double value, Action<double> step, Action? done =
 }
 
 /// <summary>Moves something without a new layout, in the compositor: a property of a transform.</summary>
-public sealed class SlideMove(Transform target, string property, bool swings = true)
+public sealed class SlideMove(Transform target, string property, bool swings = true, Func<double, double, Spring>? spring = null)
 {
     private const double Step = 1 / 60.0;
 
@@ -120,7 +129,7 @@ public sealed class SlideMove(Transform target, string property, bool swings = t
             return;
         }
         // On the way already: keeps its place and speed
-        _way = _board is null ? Motion.Way(from, to, swings) : _way.Turn(_clock.Elapsed.TotalSeconds, to);
+        _way = _board is null ? spring?.Invoke(from, to) ?? Motion.Way(from, to, swings) : _way.Turn(_clock.Elapsed.TotalSeconds, to);
         _board?.Stop();
         SetValue(to); // the value that stays when the animation is over
 
@@ -156,6 +165,10 @@ public sealed class SlideMove(Transform target, string property, bool swings = t
         {
             case (TranslateTransform move, nameof(TranslateTransform.X)): move.X = value; break;
             case (TranslateTransform move, nameof(TranslateTransform.Y)): move.Y = value; break;
+            case (CompositeTransform move, nameof(CompositeTransform.TranslateX)): move.TranslateX = value; break;
+            case (CompositeTransform move, nameof(CompositeTransform.ScaleX)): move.ScaleX = value; break;
+            case (ScaleTransform scale, nameof(ScaleTransform.ScaleX)): scale.ScaleX = value; break;
+            case (ScaleTransform scale, nameof(ScaleTransform.ScaleY)): scale.ScaleY = value; break;
             default: throw new NotSupportedException(property);
         }
     }

@@ -123,7 +123,7 @@ public sealed partial class PlayerBar : UserControl
         }
         // A volume box inside the bar ends 4 after the speaker button; a pane above the buttons keeps
         // its place. Added up, because the buttons only get their new size in the next layout pass.
-        if (VolumePanel.HorizontalAlignment != HorizontalAlignment.Right) return;
+        if (!VolumeBeside) return;
         var after = Options.Children.Skip(Options.Children.IndexOf(Speaker) + 1).Select(Connected.ButtonOf).Sum(b => (b?.Width ?? 0) + Options.Spacing);
         VolumePanel.Margin = new Thickness(0, 0, Options.Padding.Right + after - 4, 0);
     }
@@ -186,6 +186,9 @@ public sealed partial class PlayerBar : UserControl
 
     // ---------- Volume panel ----------
 
+    /// <summary>A box beside the speaker and not a pane above the buttons.</summary>
+    private bool VolumeBeside => VolumePanel.HorizontalAlignment == HorizontalAlignment.Right;
+
     private bool _overVolume;
     private bool _volumeDragging;
     private bool _volumeOpen;
@@ -232,6 +235,8 @@ public sealed partial class PlayerBar : UserControl
         if (_volumeOpen == open) return;
         _volumeOpen = open;
         VolumePanel.IsHitTestVisible = open;
+        // Out of the speaker: the box beside it from the right, the pane above the buttons from below
+        if (open && VolumePanel.Opacity == 0) Motion.Arrive(VolumePanel, x: VolumeBeside ? 12 : 0, y: VolumeBeside ? 0 : 12);
         Fade.To(VolumePanel, open ? 1 : 0);
     }
 

@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Foundation;
 
 namespace YtmWindows.App.Controls;
@@ -23,8 +22,15 @@ public sealed partial class HeroPanel : Panel
 
     private int _full = 1; // number of covers in full size
     private double _cover = Usual, _piece;
-    private Storyboard? _move;
+    private readonly Helpers.LayoutMove _move;
     private int _target, _count = -1;
+
+    public HeroPanel()
+    {
+        // It answers a click, so it is quick at once, and another click takes it on from where it is
+        _move = new Helpers.LayoutMove(0, offset => Offset = offset, spring: (from, to) => Helpers.Motion.Way(from, to, swings: false));
+        Unloaded += (_, _) => _move.Set(_target);
+    }
 
     /// <summary>Number of covers in full size that have left on the left side; in between while it moves.</summary>
     public double Offset
@@ -45,23 +51,7 @@ public sealed partial class HeroPanel : Panel
     public void Move(int direction)
     {
         _target = Math.Clamp(_target + _full * direction, 0, Last);
-        var from = Offset;
-        _move?.Stop();
-        Offset = _target;
-        var animation = new DoubleAnimation
-        {
-            From = from,
-            To = _target,
-            Duration = TimeSpan.FromMilliseconds(450),
-            EnableDependentAnimation = true,
-            FillBehavior = FillBehavior.Stop,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
-        };
-        Storyboard.SetTarget(animation, this);
-        Storyboard.SetTargetProperty(animation, nameof(Offset));
-        _move = new Storyboard();
-        _move.Children.Add(animation);
-        _move.Begin();
+        _move.Go(_target);
         Changed?.Invoke();
     }
 
@@ -73,7 +63,7 @@ public sealed partial class HeroPanel : Panel
         if (full != _full || count != _count)
         {
             _count = count;
-            if (_target > Last) { _move?.Stop(); _target = Last; Offset = _target; }
+            if (_target > Last) { _target = Last; _move.Set(_target); }
             DispatcherQueue.TryEnqueue(() => Changed?.Invoke());
         }
         // The height comes from all covers, also from those out of sight, so it stays the same while the row moves

@@ -118,7 +118,7 @@ public sealed partial class CoverBackdrop : Grid
         {
             From = from,
             To = color ?? _page,
-            Duration = FadeTime,
+            Duration = Motion.IsOn ? FadeTime : TimeSpan.Zero,
             EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
         };
         Storyboard.SetTarget(blend, _fill);

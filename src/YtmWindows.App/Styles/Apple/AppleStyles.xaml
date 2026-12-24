@@ -317,10 +317,18 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Rectangle x:Name="HorizontalTrackRect" Grid.ColumnSpan="3" Height="4" RadiusX="2" RadiusY="2" VerticalAlignment="Center"
-                                       Fill="{StaticResource YtmFill20Brush}" />
-                            <Rectangle x:Name="HorizontalDecreaseRect" Height="4" RadiusX="2" RadiusY="2" VerticalAlignment="Center"
-                                       Fill="{StaticResource YtmProgressBrush}" />
+                            <Rectangle x:Name="HorizontalTrackRect" RenderTransformOrigin="0.5,0.5" Grid.ColumnSpan="3" Height="4" RadiusX="2" RadiusY="2" VerticalAlignment="Center"
+                                       Fill="{StaticResource YtmFill20Brush}">
+                                <Rectangle.RenderTransform>
+                                    <ScaleTransform x:Name="TrackSize" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                            <Rectangle x:Name="HorizontalDecreaseRect" RenderTransformOrigin="0.5,0.5" Height="4" RadiusX="2" RadiusY="2" VerticalAlignment="Center"
+                                       Fill="{StaticResource YtmProgressBrush}">
+                                <Rectangle.RenderTransform>
+                                    <ScaleTransform x:Name="PlayedSize" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
                             <Thumb x:Name="HorizontalThumb" Grid.Column="1" Width="0" Height="12" Opacity="0"
                                    DataContext="{TemplateBinding Value}" AutomationProperties.AccessibilityView="Raw">
                                 <Thumb.Template>
@@ -332,20 +340,23 @@
                         </Grid>
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0:0:0.1" />
+                                </VisualStateGroup.Transitions>
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">
-                                    <VisualState.Setters>
-                                        <Setter Target="HorizontalTrackRect.Height" Value="6" />
-                                        <Setter Target="HorizontalDecreaseRect.Height" Value="6" />
-                                        <Setter Target="HorizontalThumb.Opacity" Value="1" />
-                                    </VisualState.Setters>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="TrackSize" Storyboard.TargetProperty="ScaleY" To="1.5" Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PlayedSize" Storyboard.TargetProperty="ScaleY" To="1.5" Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="HorizontalThumb" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                    </Storyboard>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
-                                    <VisualState.Setters>
-                                        <Setter Target="HorizontalTrackRect.Height" Value="6" />
-                                        <Setter Target="HorizontalDecreaseRect.Height" Value="6" />
-                                        <Setter Target="HorizontalThumb.Opacity" Value="1" />
-                                    </VisualState.Setters>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="TrackSize" Storyboard.TargetProperty="ScaleY" To="1.5" Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PlayedSize" Storyboard.TargetProperty="ScaleY" To="1.5" Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="HorizontalThumb" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                    </Storyboard>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
@@ -539,7 +550,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Grid x:Name="Root" Background="Transparent">
-                        <Border x:Name="Fill" CornerRadius="13" Background="#2BFFFFFF" Opacity="0" />
+                        <Border x:Name="Fill" h:Marks.Slides="True" CornerRadius="13" Background="#2BFFFFFF" Opacity="0" />
                         <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"

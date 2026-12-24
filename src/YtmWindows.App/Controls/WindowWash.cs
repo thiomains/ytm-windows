@@ -152,7 +152,7 @@ public sealed partial class WindowWash : Grid
             {
                 From = from,
                 To = target,
-                Duration = fade,
+                Duration = Motion.IsOn ? fade : TimeSpan.Zero,
                 EnableDependentAnimation = true,
                 EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
             };

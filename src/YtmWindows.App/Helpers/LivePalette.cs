@@ -68,11 +68,11 @@ public sealed class LivePalette
             var (brush, key) = _brushes[i];
             if (from[i] == colors[key]) continue;
             brush.Color = colors[key]; // stays when the animation is over
-            board.Children.Add(Animation(brush, from[i], colors[key], Blend));
+            if (Motion.IsOn) board.Children.Add(Animation(brush, from[i], colors[key], Blend));
         }
         _running = board;
         board.Begin();
-        Changed?.Invoke(Blend);
+        Changed?.Invoke(Motion.IsOn ? Blend : TimeSpan.Zero);
     }
 
     /// <summary>For a brush or gradient stop whose colour is already set to <paramref name="to"/>.</summary>

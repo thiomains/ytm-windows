@@ -52,7 +52,7 @@ public sealed partial class LoadingSkeleton : Grid
     private void Update()
     {
         Visibility = IsActive ? Visibility.Visible : Visibility.Collapsed;
-        if (IsActive) _pulse.Begin(); else _pulse.Stop();
+        if (IsActive && Motion.IsOn) _pulse.Begin(); else _pulse.Stop();
     }
 
     private void Build()

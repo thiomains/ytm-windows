@@ -29,7 +29,7 @@ public static class Connected
 
     /// <summary>A selected button, or the main one of its row, stands out: it has the corners of its style on both sides.</summary>
     public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.RegisterAttached(
-        "IsSelected", typeof(bool), typeof(Connected), new PropertyMetadata(false, (d, _) => Shape((Control)d)));
+        "IsSelected", typeof(bool), typeof(Connected), new PropertyMetadata(false, (d, _) => Shape((Control)d, chosen: true)));
 
     public static bool GetIsSelected(Control button) => (bool)button.GetValue(IsSelectedProperty);
     public static void SetIsSelected(Control button, bool value) => button.SetValue(IsSelectedProperty, value);
@@ -87,7 +87,8 @@ public static class Connected
         Shape(button);
     }
 
-    private static void Shape(Control button)
+    /// <param name="chosen">It was just chosen or left: the corners take a moment, as those of a toggle button in Material 3.</param>
+    private static void Shape(Control button, bool chosen = false)
     {
         var ends = (int)button.GetValue(EndsProperty);
         if (ends < 0) return; // not in a row, or not yet
@@ -98,7 +99,29 @@ public static class Connected
         var cut = GetIsSelected(button) ? own
             : Math.Max(Cut(own), Math.Min(own, Math.Round(Math.Min(button.ActualHeight / 4, button.ActualWidth / 3))));
         double left = (ends & First) != 0 ? own : cut, right = (ends & Last) != 0 ? own : cut;
-        SetCorners(button, new CornerRadius(left, right, right, left));
+        Turn(button, new CornerRadius(left, right, right, left), chosen);
+    }
+
+    private static readonly DependencyProperty TurnProperty = DependencyProperty.RegisterAttached(
+        "Turn", typeof(LayoutMove), typeof(Connected), new PropertyMetadata(null));
+
+    private static void Turn(Control button, CornerRadius to, bool chosen)
+    {
+        // A new width on the way, or the next click, starts from the corners it has
+        (button.GetValue(TurnProperty) as LayoutMove)?.Stop();
+        var from = button.CornerRadius;
+        if (!chosen || from == to || !button.IsLoaded || !Motion.IsOn)
+        {
+            SetCorners(button, to);
+            return;
+        }
+        var turn = new LayoutMove(0, way => SetCorners(button, new CornerRadius(
+            At(from.TopLeft, to.TopLeft, way), At(from.TopRight, to.TopRight, way),
+            At(from.BottomRight, to.BottomRight, way), At(from.BottomLeft, to.BottomLeft, way))), spring: Motion.Quick);
+        button.SetValue(TurnProperty, turn);
+        turn.Go(1);
+
+        static double At(double start, double end, double way) => Math.Max(0, start + (end - start) * way);
     }
 
     private static double Cut(double own) => Math.Min(own, Designs.Get<double>("YtmCutRadius"));

@@ -111,6 +111,12 @@ public sealed partial class QueuePanel : UserControl
         EmptyText.Visibility = Ui.Visible(queue && _rows.Count == 0);
         Lyrics.IsActive = _open && tab == "lyrics";
         RelatedView.Visibility = Ui.Visible(tab == "related");
+        if (tab == "related") Fade.In(RelatedView);
+        else if (queue)
+        {
+            Fade.In(QueueHead);
+            Fade.In(List);
+        }
         if (queue)
         {
             _shownCurrent = null; // zurück zum laufenden Titel
@@ -156,8 +162,12 @@ public sealed partial class QueuePanel : UserControl
         }
         else if (page is not { Shelves.Count: > 0 }) ShowMessage(RelatedRing, RelatedMessage, Loc.Get("Queue_NoRelated"));
         // Song-Raster brauchen mehrere Spalten; im schmalen Panel stehen die Titel untereinander
-        else RelatedShelves.ItemsSource = page.Shelves
-            .Select(s => s.Layout == ShelfLayout.SongGrid ? s with { Layout = ShelfLayout.List } : s).ToList();
+        else
+        {
+            RelatedShelves.ItemsSource = page.Shelves
+                .Select(s => s.Layout == ShelfLayout.SongGrid ? s with { Layout = ShelfLayout.List } : s).ToList();
+            Fade.In(RelatedShelves);
+        }
     }
 
     private static void ShowMessage(ProgressRing ring, TextBlock message, string text)

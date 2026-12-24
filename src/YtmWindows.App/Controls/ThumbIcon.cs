@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using YtmWindows.App.Helpers;
@@ -13,7 +14,7 @@ namespace YtmWindows.App.Controls;
 public sealed partial class ThumbIcon : UserControl
 {
     public static readonly DependencyProperty IsOnProperty = DependencyProperty.Register(
-        nameof(IsOn), typeof(bool), typeof(ThumbIcon), new PropertyMetadata(false, (d, _) => ((ThumbIcon)d).Update()));
+        nameof(IsOn), typeof(bool), typeof(ThumbIcon), new PropertyMetadata(false, (d, _) => { ((ThumbIcon)d)._changed = Environment.TickCount64; ((ThumbIcon)d).Update(); }));
 
     /// <summary>Liked or disliked.</summary>
     public bool IsOn
@@ -35,7 +36,31 @@ public sealed partial class ThumbIcon : UserControl
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Center;
         FontSize = 16;
-        Loaded += (_, _) => Update();
+        Loaded += (_, _) =>
+        {
+            Update();
+            if (_button is not null) return;
+            DependencyObject? above = this;
+            while (above is not (null or ButtonBase)) above = VisualTreeHelper.GetParent(above);
+            _button = above as ButtonBase;
+            if (_button is not null) _button.Click += (_, _) => { if (IsOn && Environment.TickCount64 - _changed < 100) Pop(); };
+        };
+    }
+
+    private ButtonBase? _button;
+    private long _changed;
+
+    /// <summary>The answer to a click that turned it on. Not when only the song changes.</summary>
+    private void Pop()
+    {
+        if (!Motion.IsOn) return;
+        if (RenderTransform is not ScaleTransform size)
+        {
+            RenderTransformOrigin = new(0.5, 0.5);
+            RenderTransform = size = new ScaleTransform();
+        }
+        new SlideMove(size, nameof(size.ScaleX), spring: Motion.Quick).Go(0.6, 1, rest: 0.01);
+        new SlideMove(size, nameof(size.ScaleY), spring: Motion.Quick).Go(0.6, 1, rest: 0.01);
     }
 
     private void Update()

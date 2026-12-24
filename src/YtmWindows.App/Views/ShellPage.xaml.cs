@@ -741,6 +741,7 @@ public sealed partial class ShellPage : Page
         var visible = ContentFrame.CanGoBack ? Visibility.Visible : Visibility.Collapsed;
         if (BackButton.Visibility == visible) return;
         BackButton.Visibility = visible;
+        if (visible == Visibility.Visible) Fade.In(BackButton);
         AlignSearch(); // the search box keeps its place, the back button sits in the margin left of it
     }
 
