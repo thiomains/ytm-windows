@@ -76,17 +76,37 @@ public static class Preload
         var song = state.IsVisible ? GetSong(element) : null;
         if (song != state.Shown)
         {
-            if (state.Shown is { } old) Preloader.Hide(old);
+            if (state.Shown is { } old) Tell(() => Preloader.Hide(old));
             state.Shown = song;
-            if (song is not null) Preloader.Show(song);
+            if (song is not null) Tell(() => Preloader.Show(song));
         }
 
         var hovered = state.HasPointer ? GetSong(element) : null;
         if (hovered != state.Hovered)
         {
-            if (state.Hovered is { } old) Preloader.Unhover(old);
+            if (state.Hovered is { } old) Tell(() => Preloader.Unhover(old));
             state.Hovered = hovered;
-            if (hovered is not null) Preloader.Hover(hovered);
+            if (hovered is not null) Tell(() => Preloader.Hover(hovered));
         }
+    }
+
+    private static readonly List<Action> Waiting = [];
+
+    /// <summary>
+    /// Afterwards and not at once: the preloader has a lock, and the viewport changes in the middle of a layout. While the UI
+    /// thread waits for a lock it handles messages, and one that leads back into XAML then ends the app (0xC000027B). The
+    /// actions must not touch controls, as they may run after the window has closed.
+    /// </summary>
+    private static void Tell(Action action)
+    {
+        Waiting.Add(action);
+        if (Waiting.Count > 1) return;
+        var queued = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().TryEnqueue(() =>
+        {
+            Action[] actions = [.. Waiting];
+            Waiting.Clear();
+            foreach (var next in actions) next();
+        });
+        if (!queued) Waiting.Clear(); // the app is closing
     }
 }
