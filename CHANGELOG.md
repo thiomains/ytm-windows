@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
 ### Added
 
 - The side bar folds and unfolds in one movement, and the queue comes in from the edge of the window. The player bar rises when the
@@ -15,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   place in the side bar opens from the middle, with the movements of Material 3.
 - In *Islands* and *Floating*, pages that lead on come from the right and the way back leads to the left.
 - A thumbs up answers the click with a small jump, and messages come in from the edge of the window.
+- Lyrics have a look of their own in two designs. In *Islands* the line being sung lies in a shape that travels to the next line and
+  turns into the loading indicator of Material 3 during an instrumental part. In *Floating* the other lines are blurred, more so the
+  further away they are, and three dots fill up until the singing goes on.
 
 ### Changed
 
@@ -23,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Between two songs the last cover stays until the next one has loaded.
 - Buttons on covers and in rows fade out as well, now also in the history and on artist pages.
 - If the animation effects are turned off in Windows, the app does without all of its movements, too.
+- Long lines of the lyrics break into rows of about the same length.
 
 ### Fixed
 
@@ -260,7 +266,8 @@ First public release.
 - Automatic updates from GitHub releases, installed on restart or when the app closes; can be turned
   off in the settings.
 
-[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/thiomains/ytm-windows/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/thiomains/ytm-windows/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/thiomains/ytm-windows/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/thiomains/ytm-windows/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/thiomains/ytm-windows/compare/v0.4.0...v0.5.0
