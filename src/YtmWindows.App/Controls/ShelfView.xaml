@@ -18,7 +18,7 @@
             <ItemsWrapGrid Orientation="Vertical" MaximumRowsOrColumns="4" />
         </ItemsPanelTemplate>
 
-        <!-- Quick picks as one row of covers of different widths (YtmHeroPicks) -->
+        <!-- Quick picks as one row of large covers (YtmHeroPicks) -->
         <ItemsPanelTemplate x:Key="HeroRowPanel">
             <c:HeroPanel />
         </ItemsPanelTemplate>
