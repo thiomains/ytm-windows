@@ -43,7 +43,7 @@
                 <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Shelves" h:PageLayout.Centered="False" Padding="0" />
 
                 <!-- Regale, wie music.youtube.com sie liefert (kein ItemsRepeater: verschieden hohe Regale ließen ihn endlos neu messen) -->
-                <ItemsControl ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
+                <ItemsControl h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}" ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Spacing="30" />

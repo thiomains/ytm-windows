@@ -86,7 +86,21 @@ public sealed partial class ArtistPage : Page
         _banner.Brush = null;
         if (url is null || !Uri.TryCreate(url.StartsWith("//") ? "https:" + url : url, UriKind.Absolute, out var uri))
             return;
-        var image = compositor.CreateSurfaceBrush(LoadedImageSurface.StartLoadFromUri(uri));
+        var surface = LoadedImageSurface.StartLoadFromUri(uri);
+        if (Motion.IsOn)
+        {
+            // Like every other picture it fades in once it is there
+            _banner.StopAnimation(nameof(_banner.Opacity));
+            _banner.Opacity = 0;
+            surface.LoadCompleted += (_, _) =>
+            {
+                var appear = compositor.CreateScalarKeyFrameAnimation();
+                appear.InsertKeyFrame(1, 1);
+                appear.Duration = TimeSpan.FromMilliseconds(300);
+                _banner.StartAnimation(nameof(_banner.Opacity), appear);
+            };
+        }
+        var image = compositor.CreateSurfaceBrush(surface);
         image.Stretch = CompositionStretch.UniformToFill;
         image.VerticalAlignmentRatio = 0.25f;
 

@@ -50,7 +50,7 @@
                 <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" h:PageLayout.Centered="False" Padding="0" />
 
                 <!-- Top-Ergebnis: Karte links, Einträge (Top-Songs, „Mehr von YouTube“) rechts -->
-                <StackPanel Spacing="10" Margin="0,0,0,30" Visibility="{x:Bind h:Ui.Visible(VM.HasTop), Mode=OneWay}">
+                <StackPanel h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}" Spacing="10" Margin="0,0,0,30" Visibility="{x:Bind h:Ui.Visible(VM.HasTop), Mode=OneWay}">
                     <TextBlock x:Uid="TopResult" Style="{StaticResource ShelfTitleStyle}" Margin="6,0,0,0" />
                     <Grid ColumnSpacing="24">
                         <Grid.ColumnDefinitions>
@@ -66,7 +66,7 @@
                                         ToolTipService.ToolTip="{x:Bind VM.Top.Title, Mode=OneWay}">
                                     <Grid Width="140" Height="140" Background="{StaticResource YtmFill10Brush}"
                                           CornerRadius="{x:Bind h:Ui.CoverRadius(VM.Top.IsArtist, 140), Mode=OneWay}">
-                                        <FontIcon Glyph="{x:Bind VM.Top.PlaceholderGlyph, Mode=OneWay}" FontSize="40"
+                                        <FontIcon h:Fade.Late="True" Glyph="{x:Bind VM.Top.PlaceholderGlyph, Mode=OneWay}" FontSize="40"
                                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                         <Image h:Fade.Image="True" Source="{x:Bind VM.Top.Cover, Mode=OneWay}" Stretch="UniformToFill" />
                                     </Grid>
@@ -103,7 +103,7 @@
                 </StackPanel>
 
                 <!-- Regale bzw. Filterliste (kein ItemsRepeater, siehe HomePage) -->
-                <ItemsControl ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
+                <ItemsControl h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}" ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Spacing="30" />

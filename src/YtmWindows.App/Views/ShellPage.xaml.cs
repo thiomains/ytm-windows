@@ -50,6 +50,8 @@ public sealed partial class ShellPage : Page
         Current = this;
         _sideMove = new LayoutMove(1, PlaceSidebar, OnFrameRests);
         _queueMove = new LayoutMove(0, PlaceQueue, OnFrameRests);
+        _drawerSlide = new SlideMove(SideSlide, nameof(TranslateTransform.X), swings: false);
+        _nowSlide = new SlideMove(NowSlide, nameof(TranslateTransform.Y), swings: false);
         foreach (var button in NavButtons)
         {
             var entry = EntryOf(button);
@@ -64,10 +66,20 @@ public sealed partial class ShellPage : Page
         }
         if (_tall) UseTallSideBar();
         Player.SizeChanged += (_, _) => UpdatePlayerSpace();
-        Player.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => UpdatePlayerSpace());
+        Player.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) =>
+        {
+            UpdatePlayerSpace();
+            // From below the edge of the window, when the first song starts
+            if (Player.Visibility == Visibility.Visible && IsLoaded)
+                Motion.Arrive(Player, y: Player.Margin.Top + Designs.Get<double>("YtmPlayerBarHeight") + Player.Margin.Bottom);
+        });
         UpdatePlayerSpace();
         _errorTimer = DispatcherQueue.CreateTimer();
-        _errorTimer.Tick += (_, _) => { ErrorBar.IsOpen = false; _errorTimer.Stop(); };
+        _errorTimer.Tick += (_, _) =>
+        {
+            _errorTimer.Stop();
+            Fade.To(ErrorBar, 0, done: () => { ErrorBar.IsOpen = false; ErrorBar.Opacity = 1; });
+        };
 
         AddHandler(PointerPressedEvent, new PointerEventHandler((_, e) =>
         {
@@ -402,7 +414,7 @@ public sealed partial class ShellPage : Page
         RuntimeBar.Message = Loc.Get("Runtime_Message");
         RuntimeDetails.Show(Loc.Get("Runtime_Details", command, JsRuntime.MinimumVersion("deno").ToString(2),
             JsRuntime.MinimumVersion("node").Major), Loc.Get("Notice_CopyCommand"), command);
-        RuntimeBar.IsOpen = true;
+        ShowNotice(RuntimeBar, fromBelow: false);
     }
 
     private void Runtime_CheckAgain(object? sender, EventArgs e) => _ = CheckRuntimeAsync(asked: true);
@@ -423,7 +435,23 @@ public sealed partial class ShellPage : Page
     private void ShowUpdate(string version)
     {
         UpdateBar.Message = Loc.Get("Update_Ready", version);
-        UpdateBar.IsOpen = true;
+        ShowNotice(UpdateBar, fromBelow: false);
+    }
+
+    /// <summary>
+    /// A notice comes from the edge it stands at, so that it is noticed there and does not look like a part of the page. One that is
+    /// already open only changes its text.
+    /// </summary>
+    private static void ShowNotice(InfoBar bar, bool fromBelow)
+    {
+        if (bar.IsOpen)
+        {
+            Fade.To(bar, 1); // it may be on its way out
+            return;
+        }
+        bar.IsOpen = true;
+        Fade.In(bar);
+        Motion.Arrive(bar, y: fromBelow ? 24 : -24);
     }
 
     private void UpdateRestart_Click(object sender, RoutedEventArgs e) => _updates.ApplyAndRestart();
@@ -623,7 +651,7 @@ public sealed partial class ShellPage : Page
 
     private bool _drawerOpen;
     private bool _drawerShown; // still true while it slides out
-    private Storyboard? _drawerSlide;
+    private readonly SlideMove _drawerSlide;
 
     private double DrawerHidden => -240 - Sidebar.Margin.Left;
 
@@ -643,7 +671,7 @@ public sealed partial class ShellPage : Page
             DrawerShade.Visibility = Visibility.Visible;
             SideSlide.X = DrawerHidden;
         }
-        SlideDrawer(0);
+        _drawerSlide.Go(SideSlide.X, 0);
         Fade.To(DrawerShade, 1);
     }
 
@@ -651,7 +679,7 @@ public sealed partial class ShellPage : Page
     {
         if (!_drawerOpen) return;
         _drawerOpen = false;
-        SlideDrawer(DrawerHidden);
+        _drawerSlide.Go(SideSlide.X, DrawerHidden, () => { if (!_drawerOpen) ResetDrawer(); });
         Fade.To(DrawerShade, 0);
     }
 
@@ -661,9 +689,7 @@ public sealed partial class ShellPage : Page
         _drawerOpen = false;
         if (!_drawerShown) return;
         _drawerShown = false;
-        _drawerSlide?.Stop();
-        _drawerSlide = null;
-        SideSlide.X = 0;
+        _drawerSlide.Set(0);
         Grid.SetColumnSpan(Sidebar, 1);
         Sidebar.HorizontalAlignment = HorizontalAlignment.Stretch;
         Sidebar.Width = double.NaN;
@@ -671,29 +697,6 @@ public sealed partial class ShellPage : Page
         Canvas.SetZIndex(Sidebar, 0);
         DrawerShade.Visibility = Visibility.Collapsed;
         PlaceSidebar(_sideMove.Value);
-    }
-
-    private void SlideDrawer(double to)
-    {
-        var from = SideSlide.X;
-        _drawerSlide?.Stop();
-        SideSlide.X = to; // the value that stays when the animation is stopped
-        var animation = new DoubleAnimation
-        {
-            From = from,
-            To = to,
-            Duration = TimeSpan.FromMilliseconds(200),
-            EasingFunction = new CubicEase { EasingMode = to == 0 ? EasingMode.EaseOut : EasingMode.EaseIn },
-        };
-        Storyboard.SetTarget(animation, SideSlide);
-        Storyboard.SetTargetProperty(animation, nameof(TranslateTransform.X));
-        var board = _drawerSlide = new Storyboard();
-        board.Children.Add(animation);
-        board.Completed += (_, _) =>
-        {
-            if (board == _drawerSlide && !_drawerOpen) ResetDrawer();
-        };
-        board.Begin();
     }
 
     private void DrawerShade_PointerPressed(object sender, PointerRoutedEventArgs e)
@@ -711,7 +714,9 @@ public sealed partial class ShellPage : Page
     private void Playlist_ItemClick(object sender, ItemClickEventArgs e)
     {
         CloseNowPlaying();
+        _toPlace = true;
         if (e.ClickedItem is LibraryItem p) Navigate(typeof(TrackListPage), new TrackListArgs(p.BrowseId, p.Title, p.Thumbnails));
+        _toPlace = false;
     }
 
     // Screen readers read the title, not the record
@@ -805,37 +810,37 @@ public sealed partial class ShellPage : Page
     // ---------- Jetzt läuft ----------
 
     private bool _nowOpen;
-    private Storyboard? _nowSlide;
+    private readonly SlideMove _nowSlide;
+    private readonly double _nowRise = Designs.Get<double>("YtmPlayerPageRise");
 
     public bool IsNowPlayingOpen => _nowOpen;
 
-    /// <summary>Slides the view up from the player bar (open) or back down (close), 250 ms as on the web.</summary>
+    /// <summary>
+    /// Slides the view up from the player bar or back down. Where the colours of the window show through the page
+    /// (<c>YtmPlayerPageRise</c>) that would be two pages on top of each other, so one makes way for the other there: the old one
+    /// goes first, the new one fades in and rises a little.
+    /// </summary>
     private void SlideNowPlaying(bool open)
     {
-        _nowSlide?.Stop();
-        var height = NowPlaying.ActualHeight > 0 ? NowPlaying.ActualHeight : ContentFrame.ActualHeight;
-        var from = open ? height : NowSlide.Y;
-        var animation = new DoubleAnimation
+        var height = _nowRise > 0 ? _nowRise : NowPlaying.ActualHeight > 0 ? NowPlaying.ActualHeight : ContentFrame.ActualHeight;
+        _nowSlide.Go(open ? height : NowSlide.Y, open ? 0 : height, NowPlayingRests);
+        if (_nowRise == 0) return;
+        var (gone, there) = open ? (PagePane, NowPlaying) : (NowPlaying, PagePane);
+        Fade.To(gone, 0, TimeSpan.FromMilliseconds(90));
+        Fade.To(there, 1, TimeSpan.FromMilliseconds(180), TimeSpan.FromMilliseconds(60));
+    }
+
+    private void NowPlayingRests()
+    {
+        if (_nowOpen)
         {
-            From = from,
-            To = open ? 0 : height,
-            Duration = TimeSpan.FromMilliseconds(250),
-            EasingFunction = new CubicEase { EasingMode = open ? EasingMode.EaseOut : EasingMode.EaseIn },
-        };
-        Storyboard.SetTarget(animation, NowSlide);
-        Storyboard.SetTargetProperty(animation, nameof(TranslateTransform.Y));
-        var board = _nowSlide = new Storyboard();
-        board.Children.Add(animation);
-        board.Completed += (_, _) =>
-        {
-            if (board != _nowSlide) return;
-            NowSlide.Y = open ? 0 : height;
-            if (_nowOpen) return;
-            NowPlaying.Visibility = Visibility.Collapsed;
-            ResetDrawer();
-        };
-        NowSlide.Y = from;
-        board.Begin();
+            // It was covered on the way
+            if (IsQueueOpen) _queueMove.Set(0);
+            return;
+        }
+        NowPlaying.Visibility = Visibility.Collapsed;
+        NowQueue.IsOpen = false;
+        ResetDrawer();
     }
 
     /// <summary>Klick aufs Cover im LCD: „Jetzt läuft“ öffnen bzw. wieder schließen.</summary>
@@ -850,10 +855,16 @@ public sealed partial class ShellPage : Page
         if (_playback.Current is null) return;
         // Nur ein Panel auf einmal: das neben der Seite ruht, solange die Ansicht offen ist
         _queueBeforeNowPlaying = IsQueueOpen;
-        if (IsQueueOpen) SetQueueOpen(false, glide: false);
+        if (IsQueueOpen)
+        {
+            Player.ShowQueueOpen(false);
+            // Beside a page that covers everything it goes unseen afterwards, so nothing jumps while that slides up
+            if (_nowRise > 0) _queueMove.Set(0);
+        }
         ResetDrawer();
         UpdateNowCover();
         _nowOpen = true;
+        if (_nowRise > 0 && NowPlaying.Visibility == Visibility.Collapsed) NowPlaying.Opacity = 0;
         NowPlaying.Visibility = Visibility.Visible;
         ShowNowWash();
         FollowCover();
@@ -869,7 +880,6 @@ public sealed partial class ShellPage : Page
         // The side bar stays until the page has slid away, then goes back into its column
         _drawerOpen = false;
         if (_drawerShown) Fade.To(DrawerShade, 0);
-        NowQueue.IsOpen = false;
         ShowNowWash();
         FollowCover();
         SlideNowPlaying(open: false);
@@ -889,12 +899,11 @@ public sealed partial class ShellPage : Page
         }
     }
 
-    /// <summary>With a wash behind the window the player page has no fill of its own: the page under it fades away instead.</summary>
+    /// <summary>With a wash behind the window the player page has no fill of its own and shows the colours of the song.</summary>
     private void ShowNowWash()
     {
         if (WindowWash.Current is not { } wash) return;
         wash.ShowPlayer(_nowOpen, Thumbnails.Best(_playback.Current?.Thumbnails, 60));
-        Fade.To(PagePane, _nowOpen ? 0 : 1);
     }
 
     /// <summary>The song has the screen to itself: on the player page, or in the miniplayer while this window rests.</summary>
@@ -957,7 +966,7 @@ public sealed partial class ShellPage : Page
             };
             ErrorBar.ActionButton = button;
         }
-        ErrorBar.IsOpen = true;
+        ShowNotice(ErrorBar, fromBelow: true);
         _errorTimer.Stop();
         if (stay) return;
         _errorTimer.Interval = TimeSpan.FromSeconds(details is null ? 6 : 12); // time to find and open the details
@@ -1438,6 +1447,13 @@ public sealed partial class ShellPage : Page
     /// </summary>
     public void Show(string tag)
     {
+        _toPlace = true;
+        try { Open(tag); }
+        finally { _toPlace = false; }
+    }
+
+    private void Open(string tag)
+    {
         switch (tag)
         {
             case "home": Navigate(typeof(HomePage), null); break;
@@ -1465,7 +1481,7 @@ public sealed partial class ShellPage : Page
         CurrentParameter = e.Parameter;
         PlacePage();
         if (e.Content is not TrackListPage) WindowWash.Current?.Clear();
-        if (e.Content is UIElement page) Fade.In(page); // sanftes Einblenden statt Fluent-Slide (6E.1)
+        if (e.Content is UIElement page) ShowPage(page, e.NavigationMode);
         CloseNowPlaying(); // Namen und Kacheln in der Ansicht öffnen ihre Seite darunter
         // Suchfeld zeigt die Anfrage der gezeigten Suche (auch nach „Zurück“), auf anderen Seiten ist es leer
         SearchBox.Text = e.Parameter is SearchArgs search ? search.Query : "";
@@ -1475,6 +1491,19 @@ public sealed partial class ShellPage : Page
         _coverPage = e.Content switch { TrackListPage list => list.VM, ArtistPage artist => artist.VM, _ => null };
         if (_coverPage is not null) _coverPage.PropertyChanged += OnPageCoverChanged;
         FollowCover();
+    }
+
+    private bool _toPlace; // on the way to a place of the side bar
+
+    /// <summary>
+    /// A soft fade instead of the Fluent slide (6E.1). Designs with <c>YtmPageShift</c> also show the way: what leads on comes from
+    /// the right, what was there before from the left. The places of the side bar stand beside each other and only fade.
+    /// </summary>
+    private void ShowPage(UIElement page, NavigationMode mode)
+    {
+        var shift = Designs.Get<double>("YtmPageShift");
+        Fade.In(page);
+        Motion.Arrive(page, x: mode == NavigationMode.Back ? -shift : _toPlace ? 0 : shift);
     }
 
     /// <summary>

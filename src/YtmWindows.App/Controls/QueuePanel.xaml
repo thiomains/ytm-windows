@@ -124,17 +124,20 @@
                     <c:QueueTemplateSelector.Row>
                 <DataTemplate x:DataType="vm:QueueRowViewModel">
                     <!-- The playing row has the light fill (6D.6) -->
-                    <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="10" Padding="8,0" CornerRadius="{StaticResource YtmRowRadius}" Background="{x:Bind h:Ui.QueueRowFill(IsCurrent), Mode=OneWay}"
+                    <Grid h:Preload.Song="{x:Bind PreloadId}" ColumnSpacing="10" Padding="8,0" Background="Transparent"
                           PointerEntered="Row_PointerEntered"
                           PointerExited="Row_PointerExited" PointerCanceled="Row_PointerExited">
-                        <Grid.BackgroundTransition>
-                            <BrushTransition Duration="0:0:0.1" />
-                        </Grid.BackgroundTransition>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="40" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <!-- Two fills that make way for each other. A BrushTransition would not follow the colours of a cover: it keeps
+                             the old one until the blend is over -->
+                        <Border Grid.ColumnSpan="3" Margin="-8,0" CornerRadius="{StaticResource YtmRowRadius}" Background="{StaticResource QueueRowBrush}"
+                                h:Fade.Seen="{x:Bind h:Ui.Not(IsCurrent), Mode=OneWay}" />
+                        <Border Grid.ColumnSpan="3" Margin="-8,0" CornerRadius="{StaticResource YtmRowRadius}" Background="{StaticResource QueueCurrentRowBrush}"
+                                h:Fade.Seen="{x:Bind IsCurrent, Mode=OneWay}" />
                         <Grid Width="40" Height="40" CornerRadius="{StaticResource YtmTinyRadius}" VerticalAlignment="Center" Background="{StaticResource YtmFill10Brush}">
                             <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                             <Border Style="{StaticResource CoverPlayingStyle}" Visibility="{x:Bind h:Ui.Visible(IsCurrent), Mode=OneWay}">
@@ -149,9 +152,9 @@
                         <Grid Grid.Column="2" MinWidth="60">
                             <TextBlock Text="{x:Bind Duration}" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Right"
                                        Style="{StaticResource SecondaryTextStyle}"
-                                       Visibility="{x:Bind h:Ui.Visible(ShowDuration), Mode=OneWay}" />
-                            <StackPanel h:Fade.Toggle="True" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                        Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
+                                       h:Fade.Shown="{x:Bind ShowDuration, Mode=OneWay}" Visibility="Collapsed" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        h:Fade.Shown="{x:Bind IsHovered, Mode=OneWay}" Visibility="Collapsed">
                                 <Button x:Uid="MoreActions" h:MenuButton.IsOpen="{x:Bind IsMenuOpen, Mode=OneWay}" Style="{StaticResource TransportButtonStyle}" Width="30" Height="30" Click="More_Click">
                                     <FontIcon Glyph="&#xE712;" FontSize="14" />
                                 </Button>

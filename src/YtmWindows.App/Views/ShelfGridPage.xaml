@@ -23,7 +23,7 @@
 
                 <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Shelves" h:PageLayout.Centered="False" Padding="0" />
 
-                <ItemsControl ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
+                <ItemsControl h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}" ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Spacing="30" />

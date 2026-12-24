@@ -55,8 +55,8 @@
             <Button x:Uid="NowPlaying" Style="{StaticResource YtmButtonStyle}" Padding="0" MinHeight="0" CornerRadius="{StaticResource YtmPlayerCoverRadius}"
                     VerticalAlignment="Center" Click="Cover_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <Grid x:Name="CoverBox" Style="{StaticResource PlayerCoverStyle}">
-                    <FontIcon Glyph="&#xEC4F;" FontSize="16" Foreground="{StaticResource YtmTextTertiaryBrush}" />
-                    <Image h:Fade.Image="True" Source="{x:Bind h:Ui.SquareCover(Player.Current.Thumbnails, CoverBox.Width), Mode=OneWay}" Stretch="UniformToFill"
+                    <FontIcon h:Fade.Late="True" Glyph="&#xEC4F;" FontSize="16" Foreground="{StaticResource YtmTextTertiaryBrush}" />
+                    <Image h:Fade.Image="True" h:Fade.KeepLast="True" Source="{x:Bind h:Ui.SquareCover(Player.Current.Thumbnails, CoverBox.Width), Mode=OneWay}" Stretch="UniformToFill"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Grid>
             </Button>

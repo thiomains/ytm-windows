@@ -10,6 +10,7 @@
     <Grid>
         <GridView
             x:Name="Grid"
+            h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}"
             Padding="0,0,0,24"
             h:PageLayout.Centered="True"
             ItemsSource="{x:Bind VM.Items}"

@@ -181,6 +181,11 @@
     <!-- Motion: the spring that moves the parts of the frame (Helpers/Motion). Calm: a little slower at the end, no swinging -->
     <x:Double x:Key="YtmMoveStiffness">320</x:Double>
     <x:Double x:Key="YtmMoveDamping">1</x:Double>
+    <!-- How far a page comes from the side while it fades in: from the right when it leads on, from the left on the way back
+         (30 is the slide distance of Material); 0 for none -->
+    <x:Double x:Key="YtmPageShift">16</x:Double>
+    <!-- How far the player page rises while it fades in; 0 lets it slide up over the full height -->
+    <x:Double x:Key="YtmPlayerPageRise">60</x:Double>
 
     <!-- Fonts: the variable Segoe UI of Windows 11, close to Apple's font (which may not be used here); Windows 10
          falls back to the older Segoe UI -->

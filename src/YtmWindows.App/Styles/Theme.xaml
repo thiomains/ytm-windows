@@ -529,6 +529,29 @@
         <Setter Property="MaxLines" Value="1" />
     </Style>
 
+    <!-- Entries make room for each other when one comes, goes or is moved. By default Windows also lets all of them rise for
+         more than half a second whenever a list appears, on top of the fade of the page -->
+    <Style TargetType="ListView">
+        <Setter Property="ItemContainerTransitions">
+            <Setter.Value>
+                <TransitionCollection>
+                    <AddDeleteThemeTransition />
+                    <ReorderThemeTransition />
+                </TransitionCollection>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="GridView">
+        <Setter Property="ItemContainerTransitions">
+            <Setter.Value>
+                <TransitionCollection>
+                    <AddDeleteThemeTransition />
+                    <ReorderThemeTransition />
+                </TransitionCollection>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="TrackRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="6,0,12,0" />

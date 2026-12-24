@@ -17,8 +17,18 @@ public static class Motion
 
     public static bool IsOn => System.AnimationsEnabled;
 
-    public static Spring Way(double from, double to) =>
-        new(from, to, Designs.Get<double>("YtmMoveStiffness"), Designs.Get<double>("YtmMoveDamping"));
+    /// <param name="swings">Large things must not swing beyond their end: a gap would open at the edge of the window.</param>
+    public static Spring Way(double from, double to, bool swings = true) =>
+        new(from, to, Designs.Get<double>("YtmMoveStiffness"), swings ? Designs.Get<double>("YtmMoveDamping") : 1);
+
+    /// <summary>Lets something that appears come from a few pixels away, without a new layout.</summary>
+    public static void Arrive(UIElement element, double x = 0, double y = 0)
+    {
+        if (!IsOn || x == 0 && y == 0) return;
+        if (element.RenderTransform is not TranslateTransform move) element.RenderTransform = move = new TranslateTransform();
+        if (x != 0) new SlideMove(move, nameof(TranslateTransform.X)).Go(x, 0);
+        if (y != 0) new SlideMove(move, nameof(TranslateTransform.Y)).Go(y, 0);
+    }
 }
 
 /// <summary>
@@ -92,7 +102,7 @@ public sealed class LayoutMove(double value, Action<double> step, Action? done =
 }
 
 /// <summary>Moves something without a new layout, in the compositor: a property of a transform.</summary>
-public sealed class SlideMove(Transform target, string property)
+public sealed class SlideMove(Transform target, string property, bool swings = true)
 {
     private const double Step = 1 / 60.0;
 
@@ -110,7 +120,7 @@ public sealed class SlideMove(Transform target, string property)
             return;
         }
         // On the way already: keeps its place and speed
-        _way = _board is null ? Motion.Way(from, to) : _way.Turn(_clock.Elapsed.TotalSeconds, to);
+        _way = _board is null ? Motion.Way(from, to, swings) : _way.Turn(_clock.Elapsed.TotalSeconds, to);
         _board?.Stop();
         SetValue(to); // the value that stays when the animation is over
 

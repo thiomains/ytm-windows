@@ -132,9 +132,6 @@ public static class Ui
     /// <summary>Icon on <see cref="ToggleFill"/> or <see cref="ThumbFill"/>.</summary>
     public static Brush ToggleIcon(bool on) => AppBrush(on ? "ToggleOnIconBrush" : "ToggleOffIconBrush");
 
-    /// <summary>Row of the queue; the playing one is marked.</summary>
-    public static Brush QueueRowFill(bool current) => AppBrush(current ? "QueueCurrentRowBrush" : "QueueRowBrush");
-
     /// <summary>Cover of a playlist in the side bar.</summary>
     public static ImageSource? PlaylistCover(IReadOnlyList<Thumbnail>? thumbnails) => Image(Thumbnails.Best(thumbnails, 120), 48);
 
@@ -149,8 +146,21 @@ public static class Ui
     {
         var shape = thumbnails is [.., { Height: > 0 } last] ? Math.Max(1, (double)last.Width / last.Height) : 1;
         var width = (int)Math.Ceiling(size * shape);
-        return Image(Thumbnails.Best(thumbnails, 2 * width), width);
+        if (Thumbnails.Best(thumbnails, 2 * width) is not { } url) return null;
+        if (_songCover is { } known && known.Url == url && known.Width == width) return known.Picture;
+        var picture = Image(url, width);
+        _songCover = (url, width, picture);
+        return picture;
     }
+
+    private static (string Url, int Width, ImageSource? Picture)? _songCover;
+
+    /// <summary>
+    /// The small cover the player bar shows for this song: it is loaded already, so the player page has a picture from the first
+    /// moment, and the large one fades in over it.
+    /// </summary>
+    public static ImageSource? SongCover(IReadOnlyList<Thumbnail>? thumbnails) =>
+        _songCover is { } bar && Thumbnails.Best(thumbnails, 2 * bar.Width) == bar.Url ? bar.Picture : null;
 
     /// <summary>For the note symbol that should not flash between two songs with a cover.</summary>
     public static Visibility VisibleWithoutCover(IReadOnlyList<Thumbnail>? thumbnails) => Visible(thumbnails is not { Count: > 0 });

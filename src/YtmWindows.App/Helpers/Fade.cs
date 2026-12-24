@@ -8,11 +8,17 @@ namespace YtmWindows.App.Helpers;
 
 /// <summary>
 /// Soft transitions of the YouTube Music look (6E.1):
-/// <c>h:Fade.Toggle="True"</c> fades an element in when it becomes visible (hover overlays, 100 ms);
-/// <c>h:Fade.Image="True"</c> keeps a picture invisible while it loads and fades it in then, instead of letting it pop up;
+/// <c>h:Fade.Shown</c> takes the place of Visibility for what comes and goes with the pointer (100 ms in both directions; such
+/// an element starts with <c>Visibility="Collapsed"</c>); <c>h:Fade.Seen</c> is the same for what keeps its room and its clicks;
+/// <c>h:Fade.Toggle="True"</c> fades an element in when somebody else makes it visible;
+/// <c>h:Fade.Loading</c> fades content in once it has loaded, instead of putting it in the place of the skeleton at once;
+/// <c>h:Fade.Late="True"</c> is for the symbol in the place of a picture, which only shows when that takes a while or is missing;
+/// <c>h:Fade.Image="True"</c> keeps a picture invisible while it loads and fades it in then, instead of letting it pop up, and
+/// with <c>h:Fade.KeepLast="True"</c> the last picture stays below it until then;
 /// <see cref="In"/> fades a freshly shown page in; <see cref="To"/> fades an element that stays in the tree in or out.
 /// </summary>
 /// <remarks>
+/// Without the animation effects of Windows everything is there or gone at once.
 /// All fades are storyboards. Composition handoff visuals (<c>ElementCompositionPreview</c>) and
 /// <c>OpacityTransition</c> together crashed WinUI in 0.2.0 (access violation in FacadeAnimationHelper when a
 /// button under a faded overlay changed its hover state), so neither is used here.
@@ -22,6 +28,7 @@ public static class Fade
     private static readonly TimeSpan Hover = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan ImageIn = TimeSpan.FromMilliseconds(200);
     private static readonly TimeSpan PageIn = TimeSpan.FromMilliseconds(150);
+    private static readonly TimeSpan LateBy = TimeSpan.FromMilliseconds(500);
 
     public static readonly DependencyProperty ToggleProperty = DependencyProperty.RegisterAttached(
         "Toggle", typeof(bool), typeof(Fade), new PropertyMetadata(false, OnToggleChanged));
@@ -34,6 +41,76 @@ public static class Fade
 
     public static bool GetImage(Image element) => (bool)element.GetValue(ImageProperty);
     public static void SetImage(Image element, bool value) => element.SetValue(ImageProperty, value);
+
+    public static readonly DependencyProperty ShownProperty = DependencyProperty.RegisterAttached(
+        "Shown", typeof(bool), typeof(Fade), new PropertyMetadata(false, OnShownChanged));
+
+    public static bool GetShown(UIElement element) => (bool)element.GetValue(ShownProperty);
+    public static void SetShown(UIElement element, bool value) => element.SetValue(ShownProperty, value);
+
+    public static readonly DependencyProperty LoadingProperty = DependencyProperty.RegisterAttached(
+        "Loading", typeof(bool), typeof(Fade), new PropertyMetadata(false, OnLoadingChanged));
+
+    public static bool GetLoading(UIElement element) => (bool)element.GetValue(LoadingProperty);
+    public static void SetLoading(UIElement element, bool value) => element.SetValue(LoadingProperty, value);
+
+    public static readonly DependencyProperty KeepLastProperty = DependencyProperty.RegisterAttached(
+        "KeepLast", typeof(bool), typeof(Fade), new PropertyMetadata(false));
+
+    public static bool GetKeepLast(Image element) => (bool)element.GetValue(KeepLastProperty);
+    public static void SetKeepLast(Image element, bool value) => element.SetValue(KeepLastProperty, value);
+
+    public static readonly DependencyProperty LateProperty = DependencyProperty.RegisterAttached(
+        "Late", typeof(bool), typeof(Fade), new PropertyMetadata(false, (d, e) =>
+        {
+            if (d is not FrameworkElement element || e.NewValue is not true) return;
+            element.Opacity = 0;
+            element.Loaded += (_, _) => { if (element.Opacity == 0) Run(element, 0, ImageIn, delay: LateBy); };
+        }));
+
+    public static bool GetLate(UIElement element) => (bool)element.GetValue(LateProperty);
+    public static void SetLate(UIElement element, bool value) => element.SetValue(LateProperty, value);
+
+    public static readonly DependencyProperty SeenProperty = DependencyProperty.RegisterAttached(
+        "Seen", typeof(bool), typeof(Fade), new PropertyMetadata(true, (d, e) =>
+        {
+            if (d is not FrameworkElement element) return;
+            var opacity = e.NewValue is true ? 1 : 0;
+            if (element.IsLoaded) To(element, opacity, Hover);
+            else element.Opacity = opacity;
+        }));
+
+    public static bool GetSeen(UIElement element) => (bool)element.GetValue(SeenProperty);
+    public static void SetSeen(UIElement element, bool value) => element.SetValue(SeenProperty, value);
+
+    private static void OnShownChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement element) return;
+        var shown = e.NewValue is true;
+        // A row that is only being built has nothing to come from
+        if (!element.IsLoaded)
+        {
+            Stop(element);
+            element.Opacity = 1;
+            element.Visibility = Ui.Visible(shown);
+            return;
+        }
+        var from = element.Visibility == Visibility.Visible ? element.Opacity : 0;
+        element.Visibility = Visibility.Visible;
+        Run(element, from, Hover, shown ? 1 : 0, () =>
+        {
+            if (GetShown(element)) return;
+            element.Visibility = Visibility.Collapsed;
+            element.Opacity = 1;
+        });
+    }
+
+    private static void OnLoadingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is true || d is not UIElement element) return;
+        // Of a list only the entries: its head was there before
+        In(element is ListViewBase { ItemsPanelRoot: { } entries } ? entries : element);
+    }
 
     // Shown: fade in; hidden: at once (a fade-out would need the element to stay visible)
     private static void OnToggleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -49,7 +126,13 @@ public static class Fade
     {
         if (d is not Image image || e.NewValue is not true) return;
         var bare = Designs.Get<bool>("YtmBareCovers");
-        image.RegisterPropertyChangedCallback(Image.SourceProperty, (_, _) => Prepare(image, bare));
+        var last = image.Source;
+        image.RegisterPropertyChangedCallback(Image.SourceProperty, (_, _) =>
+        {
+            if (GetKeepLast(image)) Keep(image, last);
+            last = image.Source;
+            Prepare(image, bare);
+        });
         image.ImageOpened += (_, _) => Reveal(image, bare);
         Prepare(image, bare);
     }
@@ -59,8 +142,7 @@ public static class Fade
     private static void Prepare(Image image, bool bare)
     {
         if (bare) GiveFillBack(image);
-        (image.GetValue(FadeInProperty) as Storyboard)?.Stop();
-        image.ClearValue(FadeInProperty);
+        Stop(image);
         var loaded = image.Source is not (null or BitmapImage { PixelWidth: 0 });
         image.Opacity = loaded ? 1 : 0;
         if (loaded && bare) TakeFill(image);
@@ -69,18 +151,51 @@ public static class Fade
     private static void Reveal(Image image, bool bare)
     {
         // Comes again for a picture that is shown already, for example when its page is back on screen
-        if (image.Opacity > 0 || image.GetValue(FadeInProperty) is Storyboard) return;
+        if (image.Opacity > 0 || image.GetValue(RunningProperty) is Storyboard) return;
         var source = image.Source;
-        image.SetValue(FadeInProperty, Run(image, 0, ImageIn, done: () =>
+        Run(image, 0, ImageIn, done: () =>
         {
             // Lists reuse their rows: by now the image may be waiting for the next picture
-            if (bare && image.Source == source) TakeFill(image);
-        }));
+            if (image.Source != source) return;
+            if (bare) TakeFill(image);
+            DropLast(image);
+        });
     }
 
-    // The fade of an image. It holds the opacity at its last value until it is stopped.
-    private static readonly DependencyProperty FadeInProperty = DependencyProperty.RegisterAttached(
-        "FadeIn", typeof(Storyboard), typeof(Fade), new PropertyMetadata(null));
+    // ---------- The last picture stays until the next one is there ----------
+
+    private static readonly TimeSpan LongestWait = TimeSpan.FromMilliseconds(600);
+
+    private static readonly DependencyProperty LastProperty = DependencyProperty.RegisterAttached(
+        "Last", typeof(Image), typeof(Fade), new PropertyMetadata(null));
+
+    private static void Keep(Image image, ImageSource? source)
+    {
+        // Two changes in a row: the picture that can be seen is the one below
+        if (image.GetValue(LastProperty) is Image && image.Opacity < 1 && image.Source is not null) return;
+        DropLast(image);
+        if (source is null || image.Source is null || image.Opacity < 1 || !image.IsLoaded || image.Parent is not Panel panel) return;
+        var last = new Image
+        {
+            Source = source,
+            Stretch = image.Stretch,
+            Margin = image.Margin,
+            HorizontalAlignment = image.HorizontalAlignment,
+            VerticalAlignment = image.VerticalAlignment,
+        };
+        image.SetValue(LastProperty, last);
+        panel.Children.Insert(panel.Children.IndexOf(image), last);
+        // But not for long: it is the cover of another song
+        Run(last, 1, PageIn, 0, () => { if (ReferenceEquals(image.GetValue(LastProperty), last)) DropLast(image); }, LongestWait);
+    }
+
+    private static void DropLast(Image image)
+    {
+        if (image.GetValue(LastProperty) is not Image last) return;
+        image.ClearValue(LastProperty);
+        Stop(last);
+        (last.Parent as Panel)?.Children.Remove(last);
+    }
 
     // The fill of the box around an image stands in for the picture while it loads. Behind the finished picture it would
     // shine through at round corners: WinUI cuts every layer on its own, so pixels on the curve show a bit of each.
@@ -114,21 +229,49 @@ public static class Fade
         else if (image.Parent is Border border) border.Background = fill;
     }
 
-    /// <summary>Fades a page in that the frame has just shown (instead of the Fluent slide).</summary>
-    public static void In(UIElement page) => Run(page, 0, PageIn);
+    /// <summary>Fades something in that has just been put on screen (a page instead of the Fluent slide).</summary>
+    public static void In(UIElement element) => Run(element, 0, PageIn);
 
     /// <summary>Fades from the current opacity, so it can turn round halfway.</summary>
-    public static void To(UIElement element, double opacity, TimeSpan? duration = null) => Run(element, element.Opacity, duration ?? PageIn, opacity);
+    /// <param name="delay">To let something else go first.</param>
+    public static void To(UIElement element, double opacity, TimeSpan? duration = null, TimeSpan delay = default, Action? done = null) =>
+        Run(element, element.Opacity, duration ?? PageIn, opacity, done, delay);
 
-    private static Storyboard Run(UIElement element, double from, TimeSpan duration, double to = 1, Action? done = null)
+    // The fade that runs on an element; a new one takes its place
+    private static readonly DependencyProperty RunningProperty = DependencyProperty.RegisterAttached(
+        "Running", typeof(Storyboard), typeof(Fade), new PropertyMetadata(null));
+
+    private static void Stop(UIElement element)
     {
-        var animation = new DoubleAnimation { From = from, To = to, Duration = duration };
-        Storyboard.SetTarget(animation, element);
-        Storyboard.SetTargetProperty(animation, "Opacity");
+        if (element.GetValue(RunningProperty) is not Storyboard running) return;
+        element.ClearValue(RunningProperty);
+        running.Stop();
+    }
+
+    private static void Run(UIElement element, double from, TimeSpan duration, double to = 1, Action? done = null, TimeSpan delay = default)
+    {
+        Stop(element);
+        element.Opacity = to; // what stays when the animation is over; until then it lies over this value
+        if (!Motion.IsOn)
+        {
+            done?.Invoke();
+            return;
+        }
+        var frames = new DoubleAnimationUsingKeyFrames { FillBehavior = FillBehavior.Stop };
+        frames.KeyFrames.Add(new DiscreteDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = from });
+        if (delay > TimeSpan.Zero) frames.KeyFrames.Add(new DiscreteDoubleKeyFrame { KeyTime = delay, Value = from });
+        frames.KeyFrames.Add(new LinearDoubleKeyFrame { KeyTime = delay + duration, Value = to });
+        Storyboard.SetTarget(frames, element);
+        Storyboard.SetTargetProperty(frames, "Opacity");
         var board = new Storyboard();
-        board.Children.Add(animation);
-        if (done is not null) board.Completed += (_, _) => done();
+        board.Children.Add(frames);
+        board.Completed += (_, _) =>
+        {
+            if (!ReferenceEquals(element.GetValue(RunningProperty), board)) return;
+            element.ClearValue(RunningProperty);
+            done?.Invoke();
+        };
+        element.SetValue(RunningProperty, board);
         board.Begin();
-        return board;
     }
 }

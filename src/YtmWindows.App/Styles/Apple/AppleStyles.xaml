@@ -397,8 +397,9 @@
                             <ThemeShadow />
                         </Border.Shadow>
                         <Grid>
-                            <FontIcon Glyph="&#xEC4F;" FontSize="64" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                            <Image h:Fade.Image="True" Source="{x:Bind h:Ui.LargeCover(Thumbnails, 544)}" Stretch="UniformToFill" />
+                            <FontIcon h:Fade.Late="True" Glyph="&#xEC4F;" FontSize="64" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                            <Image Source="{x:Bind h:Ui.SongCover(Thumbnails)}" Stretch="UniformToFill" />
+                            <Image h:Fade.Image="True" h:Fade.KeepLast="True" Source="{x:Bind h:Ui.LargeCover(Thumbnails, 544)}" Stretch="UniformToFill" />
                         </Grid>
                     </Border>
                     <TextBlock Text="{x:Bind Title}" Style="{StaticResource NowTitleStyle}" />
@@ -482,11 +483,11 @@
         <StackPanel h:Preload.Song="{x:Bind PreloadId}" ToolTipService.ToolTip="{x:Bind Title}" SizeChanged="Hero_SizeChanged">
             <Grid x:Name="Cover" CornerRadius="{StaticResource YtmCoverRadius}" Background="{StaticResource YtmFill10Brush}"
                   PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
-                <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <FontIcon h:Fade.Late="True" Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <!-- A bit larger than its box: the layout cuts a centred picture at half pixels, which must not show -->
                 <Image h:Fade.Image="True" Source="{x:Bind LargeCover}" Stretch="UniformToFill" Margin="-1"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <Grid x:Name="Buttons" h:Fade.Toggle="True" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
+                <Grid x:Name="Buttons" h:Fade.Shown="{x:Bind IsHovered, Mode=OneWay}" Visibility="Collapsed">
                     <Border Background="{StaticResource CoverShadeBrush}" />
                     <Button x:Uid="MoreActions" h:MenuButton.IsOpen="{x:Bind IsMenuOpen, Mode=OneWay}" Style="{StaticResource TileMoreButtonStyle}"
                             HorizontalAlignment="Right" VerticalAlignment="Top" Click="More_Click">

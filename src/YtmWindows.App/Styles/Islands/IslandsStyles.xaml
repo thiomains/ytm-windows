@@ -779,9 +779,10 @@
             <c:CoverFrame Frame="12" TextHeight="124" LongTitleSize="28">
                 <!-- Its corners run along those of the pane: 36 - 12 -->
                 <Grid CornerRadius="24" Background="{StaticResource YtmFill10Brush}">
-                    <FontIcon Glyph="&#xEC4F;" FontSize="96" Foreground="{StaticResource YtmOnContainerBrush}"
+                    <FontIcon h:Fade.Late="True" Glyph="&#xEC4F;" FontSize="96" Foreground="{StaticResource YtmOnContainerBrush}"
                               Visibility="{x:Bind h:Ui.VisibleWithoutCover(Thumbnails)}" />
-                    <Image h:Fade.Image="True" Source="{x:Bind h:Ui.LargeCover(Thumbnails, 1024)}" Stretch="UniformToFill" />
+                    <Image Source="{x:Bind h:Ui.SongCover(Thumbnails)}" Stretch="UniformToFill" />
+                    <Image h:Fade.Image="True" h:Fade.KeepLast="True" Source="{x:Bind h:Ui.LargeCover(Thumbnails, 1024)}" Stretch="UniformToFill" />
                 </Grid>
                 <TextBlock Text="{x:Bind Title}" Margin="8,0" Style="{StaticResource NowTitleStyle}" />
                 <TextBlock h:NameLinks.Track="{x:Bind}" Margin="8,4,8,0" Style="{StaticResource NowNamesStyle}" />
@@ -954,11 +955,11 @@
         <StackPanel h:Preload.Song="{x:Bind PreloadId}" ToolTipService.ToolTip="{x:Bind Title}" SizeChanged="Hero_SizeChanged">
             <Grid x:Name="Cover" CornerRadius="{StaticResource YtmCoverRadius}" Background="{StaticResource YtmSurfaceBrush}"
                   PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
-                <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <FontIcon h:Fade.Late="True" Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <!-- A bit larger than its box: the layout cuts a centred picture at half pixels, which must not show -->
                 <Image h:Fade.Image="True" Source="{x:Bind LargeCover}" Stretch="UniformToFill" Margin="-1"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <Grid x:Name="Buttons" h:Fade.Toggle="True" Margin="8" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
+                <Grid x:Name="Buttons" Margin="8" h:Fade.Shown="{x:Bind IsHovered, Mode=OneWay}" Visibility="Collapsed">
                     <Button x:Uid="MoreActions" h:MenuButton.IsOpen="{x:Bind IsMenuOpen, Mode=OneWay}" Style="{StaticResource TileMoreButtonStyle}" Margin="0"
                             HorizontalAlignment="Right" VerticalAlignment="Top" Click="More_Click">
                         <FontIcon Glyph="&#xE712;" />
@@ -986,7 +987,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <Grid Width="50" Height="50" CornerRadius="{StaticResource YtmCoverSmallRadius}" Background="{StaticResource YtmRaisedBrush}">
-                <FontIcon Glyph="&#xE8D6;" FontSize="18" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <FontIcon h:Fade.Late="True" Glyph="&#xE8D6;" FontSize="18" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <Image h:Fade.Image="True" Source="{x:Bind h:Ui.PlaylistCover(Thumbnails)}" Stretch="UniformToFill" />
             </Grid>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">

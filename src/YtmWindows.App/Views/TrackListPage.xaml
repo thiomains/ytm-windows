@@ -15,6 +15,7 @@
         <!-- The list spans the page so its scroll bar sits at the window edge; padding keeps it in the right column -->
         <ListView
             x:Name="List"
+            h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}"
             ItemsSource="{x:Bind VM.Tracks}"
             AutomationProperties.Name="{x:Bind VM.Title, Mode=OneWay}"
             SelectionMode="Single"
@@ -80,13 +81,13 @@
                             <Grid Background="{StaticResource YtmFill10Brush}" Visibility="{x:Bind h:Ui.Visible(ShowCover)}">
                                 <Image h:Fade.Image="True" Source="{x:Bind Cover}" Stretch="UniformToFill" />
                                 <Border Style="{StaticResource CoverPlayingStyle}" Visibility="{x:Bind h:Ui.Visible(IsPlaying), Mode=OneWay}" />
-                                <Border h:Fade.Toggle="True" Style="{StaticResource CoverHoverStyle}" Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}" />
+                                <Border Style="{StaticResource CoverHoverStyle}" h:Fade.Shown="{x:Bind ShowHoverPlay, Mode=OneWay}" Visibility="Collapsed" />
                             </Grid>
                             <TextBlock Text="{x:Bind Number, Mode=OneWay}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Style="{StaticResource SecondaryTextStyle}"
-                                       Visibility="{x:Bind h:Ui.Visible(ShowNumber), Mode=OneWay}" />
-                            <FontIcon h:Fade.Toggle="True" Glyph="&#xF5B0;" FontSize="16" Foreground="{StaticResource YtmTextBrush}"
-                                      Visibility="{x:Bind h:Ui.Visible(ShowHoverPlay), Mode=OneWay}" />
+                                       h:Fade.Shown="{x:Bind ShowNumber, Mode=OneWay}" Visibility="Collapsed" />
+                            <FontIcon Glyph="&#xF5B0;" FontSize="16" Foreground="{StaticResource YtmTextBrush}"
+                                      h:Fade.Shown="{x:Bind ShowHoverPlay, Mode=OneWay}" Visibility="Collapsed" />
                             <c:PlayingBars IsActive="{x:Bind IsPlaying, Mode=OneWay}" />
                         </Grid>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -104,17 +105,17 @@
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button x:Uid="LikeButton" Style="{StaticResource RowIconButtonStyle}"
-                                    Opacity="{x:Bind h:Ui.Opacity(LikeVisible), Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
+                                    h:Fade.Seen="{x:Bind LikeVisible, Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
                                     Click="Like_Click" DoubleTapped="Like_DoubleTapped">
                                 <c:ThumbIcon IsOn="{x:Bind IsLiked, Mode=OneWay}" />
                             </Button>
-                            <Button h:Fade.Toggle="True" x:Uid="Dislike" Style="{StaticResource RowIconButtonStyle}"
-                                    Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"
+                            <Button x:Uid="Dislike" Style="{StaticResource RowIconButtonStyle}"
+                                    h:Fade.Shown="{x:Bind ActionsVisible, Mode=OneWay}" Visibility="Collapsed"
                                     Click="Dislike_Click" DoubleTapped="Like_DoubleTapped">
                                 <c:ThumbIcon Down="True" IsOn="{x:Bind IsDisliked, Mode=OneWay}" />
                             </Button>
-                            <Button h:Fade.Toggle="True" x:Uid="MoreActions" h:MenuButton.IsOpen="{x:Bind IsMenuOpen, Mode=OneWay}" Style="{StaticResource RowIconButtonStyle}"
-                                    Visibility="{x:Bind h:Ui.Visible(ActionsVisible), Mode=OneWay}"
+                            <Button x:Uid="MoreActions" h:MenuButton.IsOpen="{x:Bind IsMenuOpen, Mode=OneWay}" Style="{StaticResource RowIconButtonStyle}"
+                                    h:Fade.Shown="{x:Bind ActionsVisible, Mode=OneWay}" Visibility="Collapsed"
                                     Click="More_Click" DoubleTapped="Like_DoubleTapped">
                                 <FontIcon Glyph="&#xE712;" />
                             </Button>
@@ -140,7 +141,7 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Grid x:Name="CoverBox" Style="{StaticResource HeadCoverStyle}">
-                    <FontIcon Glyph="&#xE8D6;" FontSize="56" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    <FontIcon h:Fade.Late="True" Glyph="&#xE8D6;" FontSize="56" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                     <Image h:Fade.Image="True" Source="{x:Bind VM.Cover, Mode=OneWay}" Stretch="UniformToFill" />
                 </Grid>
                 <StackPanel x:Name="HeadText" Style="{StaticResource HeadTextPanelStyle}">
