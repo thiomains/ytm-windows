@@ -27,10 +27,8 @@
                     </Button>
                 </Grid>
             </Grid>
-            <TextBlock Text="{x:Bind Title}" Margin="0,10,0,0" FontSize="16" FontWeight="Medium"
-                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" />
-            <TextBlock Text="{x:Bind Subtitle}" Margin="0,2,0,0" FontSize="14" TextWrapping="Wrap" MaxLines="2"
-                       Style="{StaticResource SecondaryTextStyle}" />
+            <TextBlock Text="{x:Bind Title}" Margin="0,10,0,0" Style="{StaticResource TileTitleStyle}" />
+            <TextBlock Text="{x:Bind Subtitle}" Margin="0,2,0,0" TextWrapping="Wrap" MaxLines="2" Style="{StaticResource TileNamesStyle}" />
         </StackPanel>
     </DataTemplate>
 
@@ -49,10 +47,10 @@
                     </Button>
                 </Grid>
             </Grid>
-            <TextBlock Text="{x:Bind Title}" Margin="0,12,0,0" FontSize="16" FontWeight="Medium" HorizontalAlignment="Center"
-                       TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" />
-            <TextBlock Text="{x:Bind Subtitle}" Margin="0,2,0,0" FontSize="14" HorizontalAlignment="Center" TextAlignment="Center"
-                       Style="{StaticResource SecondaryTextStyle}" />
+            <TextBlock Text="{x:Bind Title}" Margin="0,12,0,0" HorizontalAlignment="Center" TextAlignment="Center"
+                       Style="{StaticResource TileTitleStyle}" />
+            <TextBlock Text="{x:Bind Subtitle}" Margin="0,2,0,0" HorizontalAlignment="Center" TextAlignment="Center"
+                       Style="{StaticResource TileNamesStyle}" />
         </StackPanel>
     </DataTemplate>
 
@@ -98,6 +96,7 @@
                     <BrushTransition Duration="0:0:0.1" />
                 </Grid.BackgroundTransition>
             </Grid>
+            <Border Grid.ColumnSpan="4" Style="{StaticResource RowLineStyle}" />
             <!-- Charts: place with the trend below (▲ green, ▼ red, • grey) -->
             <StackPanel Width="28" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="{x:Bind h:Ui.VisibleIf(Rank)}">
                 <TextBlock Text="{x:Bind Rank}" FontSize="16" FontWeight="Medium" HorizontalAlignment="Center" />
@@ -113,8 +112,8 @@
                 </Border>
             </Grid>
             <StackPanel Grid.Column="2" Margin="12,0" VerticalAlignment="Center">
-                <TextBlock Text="{x:Bind Title}" FontSize="16" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                <TextBlock Text="{x:Bind Subtitle}" FontSize="14" Style="{StaticResource SecondaryTextStyle}"
+                <TextBlock Text="{x:Bind Title}" Style="{StaticResource RowTitleStyle}" />
+                <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource RowNamesStyle}"
                            Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />
             </StackPanel>
             <Grid Grid.Column="3" MinWidth="40">

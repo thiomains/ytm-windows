@@ -5,6 +5,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Media;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
 using YtmWindows.App.Views;
@@ -26,6 +28,14 @@ public sealed partial class PlayerBar : UserControl
     {
         InitializeComponent();
         if (Designs.Get<bool>("YtmSeekInSong")) MoveSeekIntoSong();
+        if (Designs.Get<bool>("YtmModesByPlay")) MoveModesToPlay();
+        if (Designs.Get<string>("YtmNextData") is var next && next != "-") DrawSkipIcons(next);
+        if (_timesOnHover)
+        {
+            SongPanel.PointerEntered += (_, _) => ShowTimes(true);
+            SongPanel.PointerExited += (_, _) => ShowTimes(false);
+            SongPanel.PointerCanceled += (_, _) => ShowTimes(false);
+        }
         SeekSlider.AddHandler(PointerPressedEvent, new PointerEventHandler((_, _) => _dragging = true), true);
         SeekSlider.AddHandler(PointerReleasedEvent, new PointerEventHandler((_, _) => EndDrag()), true);
         SeekSlider.AddHandler(PointerCaptureLostEvent, new PointerEventHandler((_, _) => EndDrag()), true);
@@ -61,6 +71,35 @@ public sealed partial class PlayerBar : UserControl
         }
     }
 
+    /// <summary>Shuffle left of the play buttons and repeat right of them; the speaker then ends the row of the options.</summary>
+    private void MoveModesToPlay()
+    {
+        foreach (var part in new UIElement[] { ShuffleButton, RepeatButton, Speaker }) Options.Children.Remove(part);
+        Transport.Children.Insert(0, ShuffleButton);
+        Transport.Children.Insert(Transport.Children.IndexOf(TimeText), RepeatButton);
+        Options.Children.Add(Speaker);
+    }
+
+    /// <summary>The own shape of the design for "next", mirrored for "previous".</summary>
+    private void DrawSkipIcons(string data)
+    {
+        foreach (var button in new[] { PreviousButton, NextButton })
+        {
+            var shape = (Geometry)XamlBindingHelper.ConvertValue(typeof(Geometry), data);
+            if (button == PreviousButton) shape.Transform = new ScaleTransform { ScaleX = -1, CenterX = 12 };
+            button.Content = new Viewbox
+            {
+                Width = 24,
+                Height = 24,
+                Child = new PathIcon { Data = shape, Width = 24, Height = 24 },
+            };
+        }
+    }
+
+    private readonly bool _timesOnHover = Designs.Get<bool>("YtmTimesOnHover");
+
+    private void ShowTimes(bool show) => TimeStart.Visibility = TimeEnd.Visibility = Ui.Visible(show && Player.HasTrack);
+
     // ---------- Narrow windows ----------
 
     private bool _narrow;
@@ -77,15 +116,15 @@ public sealed partial class PlayerBar : UserControl
         var factor = narrow ? 0.76 : 1 / 0.76;
         foreach (var button in Transport.Children.Concat(Rating.Children).Concat(Options.Children).Select(Connected.ButtonOf))
             if (button is not null) button.Width = Math.Round(button.Width * factor);
-        foreach (var time in new[] { TimeText, TimeStart, TimeEnd })
+        foreach (var time in _timesOnHover ? [] : new[] { TimeText, TimeStart, TimeEnd })
         {
             if (narrow) time.Visibility = Visibility.Collapsed;
             else time.ClearValue(VisibilityProperty); // back to what the style says
         }
-        // A volume box inside the bar ends 4 after the speaker button, which is the first one; a pane above the buttons keeps
+        // A volume box inside the bar ends 4 after the speaker button; a pane above the buttons keeps
         // its place. Added up, because the buttons only get their new size in the next layout pass.
         if (VolumePanel.HorizontalAlignment != HorizontalAlignment.Right) return;
-        var after = Options.Children.Skip(1).Select(Connected.ButtonOf).Sum(b => (b?.Width ?? 0) + Options.Spacing);
+        var after = Options.Children.Skip(Options.Children.IndexOf(Speaker) + 1).Select(Connected.ButtonOf).Sum(b => (b?.Width ?? 0) + Options.Spacing);
         VolumePanel.Margin = new Thickness(0, 0, Options.Padding.Right + after - 4, 0);
     }
 

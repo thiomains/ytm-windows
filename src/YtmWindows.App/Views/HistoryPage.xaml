@@ -27,6 +27,7 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" MinWidth="48" />
                 </Grid.ColumnDefinitions>
+                <Border Grid.ColumnSpan="4" Style="{StaticResource RowLineStyle}" />
                 <!-- Transparent background: the whole cell takes the click, not just the glyph -->
                 <Grid Width="48" Height="48" CornerRadius="{StaticResource YtmCoverSmallRadius}" Background="Transparent"
                       Tapped="Cover_Tapped" DoubleTapped="Like_DoubleTapped">

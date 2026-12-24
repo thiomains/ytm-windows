@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- *Floating* is reworked and much closer to Apple Music. The side bar is flat, reaches over the whole height and has the account
+  at its foot; the pages are plain dark grey with a large title, small shelf titles and larger covers. The player bar is a slim
+  pill with plain symbols, shuffle and repeat beside the play buttons and the times under the mouse. Albums and playlists have
+  the cover next to the title and the songs below over the whole width, and colour the whole window. The player page shows
+  the blurred cover behind everything and larger lyrics.
 - In the designs *Islands* and *Floating*, the triangle of the play button turns into the pause bars and back instead of
   switching over at once, in the player bar and in the miniplayer. With the animation effects of Windows off, it still
   switches at once.

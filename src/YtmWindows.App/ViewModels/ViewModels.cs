@@ -237,6 +237,9 @@ public sealed partial class TrackItemViewModel(Track track, int number) : HoverV
     /// <summary>Album rows show the track number instead of a cover (6C.6); set once by the list.</summary>
     public bool IsAlbumRow { get; init; }
 
+    /// <summary>The artist below the title of an album row; <c>YtmRepeatAlbumArtist</c> decides whether also when it is the one of the album.</summary>
+    public bool ShowArtists { get; init; }
+
     /// <summary>Playlist rows show a cover and name the album after the artists; album rows do neither.</summary>
     public bool ShowCover => !IsAlbumRow;
 
@@ -663,6 +666,8 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
                 IsPlaying = t.VideoId == current,
                 Like = likes.Get(t.VideoId) ?? LikeStatus.Indifferent,
                 IsAlbumRow = _isAlbum,
+                ShowArtists = _isAlbum && (Designs.Get<bool>("YtmRepeatAlbumArtist")
+                    || !t.Artists.Select(a => a.Name).SequenceEqual(AuthorArtists.Select(a => a.Name))),
             };
             if (Edit is not null && t.SetVideoId is not null) row.RemoveFromPlaylist = () => _ = RemoveAsync(row);
             Tracks.Add(row);

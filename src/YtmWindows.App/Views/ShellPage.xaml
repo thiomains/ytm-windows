@@ -12,7 +12,7 @@
     <!-- Frame as on music.youtube.com: header with search on top, side bar left, page, player bar at the bottom -->
     <Grid x:Name="LayoutRoot">
         <Grid.RowDefinitions>
-            <RowDefinition Height="64" />
+            <RowDefinition Height="{StaticResource YtmTopBarHeight}" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -33,9 +33,9 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition x:Name="CaptionColumn" Width="144" />
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" Spacing="12" Margin="16,0,0,0" VerticalAlignment="Center">
+            <StackPanel x:Name="BrandArea" Orientation="Horizontal" Spacing="12" Margin="16,0,0,0" VerticalAlignment="Center">
                 <Button x:Name="MenuButton" x:Uid="SideBarToggle" Style="{StaticResource IconButtonStyle}" Click="Menu_Click">
-                    <FontIcon Glyph="&#xE700;" FontSize="18" />
+                    <FontIcon x:Name="MenuIcon" Glyph="&#xE700;" FontSize="18" />
                 </Button>
                 <Border Style="{StaticResource AppMarkStyle}">
                     <FontIcon Glyph="&#xF5B0;" FontSize="10" Foreground="{StaticResource OnBrandBrush}" Margin="1,0,0,0" />
@@ -54,7 +54,7 @@
                         Click="Back_Click">
                     <FontIcon Glyph="&#xE72B;" FontSize="14" />
                 </Button>
-                <Grid Grid.Column="1">
+                <Grid x:Name="SearchField" Grid.Column="1">
                     <!-- Suggestions while typing: texts (history first) and direct hits with cover; an empty box shows the history -->
                     <AutoSuggestBox x:Uid="Search" x:Name="SearchBox" Height="{StaticResource YtmFieldHeight}" CornerRadius="{StaticResource YtmFieldRadius}"
                                     TextBoxStyle="{StaticResource SearchTextBoxStyle}"
@@ -117,7 +117,7 @@
                 </Grid>
             </Grid>
 
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <StackPanel x:Name="HeadActions" Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
             <!-- History as a clock in the header, only on the library (as on the web, 6D.10) -->
             <Button x:Name="HistoryButton" x:Uid="HistoryTip" Style="{StaticResource IconButtonStyle}" Visibility="Collapsed"
                     Click="History_Click">
@@ -126,7 +126,7 @@
             <!-- Account: picture with the menu (settings, sign out), as on the web -->
             <Button x:Name="AccountButton" x:Uid="AccountTip" Style="{StaticResource IconButtonStyle}"
                     Margin="0,0,8,0" ToolTipService.ToolTip="{x:Bind VM.AccountName, Mode=OneWay}">
-                <PersonPicture Width="32" Height="32" DisplayName="{x:Bind VM.AccountName, Mode=OneWay}"
+                <PersonPicture x:Name="AccountPicture" Width="32" Height="32" DisplayName="{x:Bind VM.AccountName, Mode=OneWay}"
                                ProfilePicture="{x:Bind VM.AccountPhoto, Mode=OneWay}" />
                 <Button.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedRight">
@@ -144,6 +144,7 @@
             </StackPanel>
         </Grid>
 
+        <!-- With YtmTallSideBar the side bar starts at the top edge and takes in the account, see UseTallSideBar -->
         <!-- Side bar: Home, Explore, Library; line; "New playlist"; the playlists with their owner -->
         <Grid x:Name="Sidebar" Grid.Row="1" Grid.RowSpan="{StaticResource YtmContentRowSpan}" BorderBrush="{StaticResource YtmFill10Brush}"
               BorderThickness="{StaticResource YtmSideBarBorder}" Margin="{StaticResource YtmSideBarMargin}"
@@ -155,6 +156,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <!-- Behind the playlists: a pane of their own in designs that split the side bar in two -->
             <Border x:Name="PlaylistPane" Grid.Row="1" Grid.RowSpan="2" Style="{StaticResource SidePlaylistsPaneStyle}" />
@@ -206,6 +208,9 @@
         <Grid x:Name="PagePane" Grid.Row="1" Grid.RowSpan="{StaticResource YtmContentRowSpan}" Grid.Column="1"
               Margin="{StaticResource YtmPageMargin}" CornerRadius="{StaticResource YtmPageRadius}" Background="{StaticResource YtmPageBrush}">
             <Frame x:Name="ContentFrame" Navigated="ContentFrame_Navigated" />
+            <!-- Behind back button and search once a page that reaches up to the edge of the window has scrolled -->
+            <Border x:Name="HeadShade" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False"
+                    Background="{StaticResource YtmBackgroundBrush}" />
         </Grid>
 
         <!-- Opens on the right and narrows the page instead of covering it -->
@@ -234,7 +239,7 @@
         <!-- Player bar at the bottom over the full width; hidden until something plays, as on the web -->
         <c:PlayerBar x:Name="Player" Grid.Row="2" Grid.Column="{StaticResource YtmPlayerBarColumn}"
                      Grid.ColumnSpan="{StaticResource YtmPlayerBarColumnSpan}" Canvas.ZIndex="3"
-                     Margin="{StaticResource YtmPlayerBarMargin}"
+                     Margin="{StaticResource YtmPlayerBarMargin}" MaxWidth="{StaticResource YtmPlayerBarMaxWidth}"
                      Visibility="{x:Bind h:Ui.Visible(Playback.HasTrack), Mode=OneWay}" />
 
         <!-- Meldungen über allem, auch über „Jetzt läuft“ -->

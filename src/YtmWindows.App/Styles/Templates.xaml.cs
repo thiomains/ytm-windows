@@ -22,6 +22,19 @@ public partial class TemplateHandlers : ResourceDictionary
 
     private static TileViewModel? TileOf(object sender) => (sender as FrameworkElement)?.DataContext as TileViewModel;
 
+    private const double CaptionFrom = 160, ButtonMargins = 24;
+
+    // The caption leaves while its cover is too narrow for a title, and the buttons shrink with the narrowest covers
+    protected void Hero_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var tile = (FrameworkElement)sender;
+        var (before, now) = (e.PreviousSize.Width, e.NewSize.Width);
+        if (before >= CaptionFrom != now >= CaptionFrom && tile.FindName("Caption") is UIElement caption)
+            Fade.To(caption, now >= CaptionFrom ? 1 : 0);
+        if (tile.FindName("Buttons") is not Panel buttons) return;
+        foreach (var button in buttons.Children.OfType<Button>()) button.MaxWidth = Math.Max(0, now - ButtonMargins);
+    }
+
     // Hover on a cover or row shows its play button and menu (6C.3, 6C.5)
     protected void Hover_PointerEntered(object sender, PointerRoutedEventArgs e)
     {

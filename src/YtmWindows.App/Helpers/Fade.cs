@@ -118,7 +118,7 @@ public static class Fade
     public static void In(UIElement page) => Run(page, 0, PageIn);
 
     /// <summary>Fades from the current opacity, so it can turn round halfway.</summary>
-    public static void To(UIElement element, double opacity) => Run(element, element.Opacity, PageIn, opacity);
+    public static void To(UIElement element, double opacity, TimeSpan? duration = null) => Run(element, element.Opacity, duration ?? PageIn, opacity);
 
     private static Storyboard Run(UIElement element, double from, TimeSpan duration, double to = 1, Action? done = null)
     {

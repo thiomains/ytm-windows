@@ -32,6 +32,11 @@ public sealed partial class LibraryHeader : UserControl
     {
         InitializeComponent();
         Ui.UpperCaseTabs(Tabs);
+        if (Designs.Get<bool>("YtmPageHeadings"))
+        {
+            FindName(nameof(Heading));
+            Tabs.Visibility = Visibility.Collapsed; // the only tab says the same
+        }
         MarkChip();
     }
 

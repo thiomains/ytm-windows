@@ -11,7 +11,7 @@ using YtmWindows.App.Helpers;
 namespace YtmWindows.App.Controls;
 
 /// <summary>
-/// Minimize, maximize and close, centred in the 64 px header; the buttons Windows draws are at most 48 px high and
+/// Minimize, maximize and close, centred in the header; the buttons Windows draws are at most 48 px high and
 /// stick to the top. Windows still knows the three areas (non-client regions): that keeps the snap layouts on the
 /// maximize button and lets the buttons work while a dialog covers the page. It also means that XAML gets no
 /// pointer events here, so hover, press and close come from <see cref="InputNonClientPointerSource"/>.
@@ -36,6 +36,7 @@ public sealed partial class CaptionButtons : UserControl
     /// <summary>Takes colours and corners from the design. The brushes are those of the app, so they also follow the cover.</summary>
     public void ApplyDesign()
     {
+        Height = Designs.Get<GridLength>("YtmTopBarHeight").Value;
         foreach (var button in Buttons)
         {
             button.Foreground = Ui.AppBrush("YtmTextBrush");

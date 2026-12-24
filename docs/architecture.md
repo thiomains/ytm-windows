@@ -185,8 +185,9 @@ block of cards counts as one thing that was cut (`Helpers/Connected`): the ends 
 So does the main button of a row, whose style sets `h:Connected.IsSelected`. So give a new element the radius of its
 place or of its height, never a number of its own, and after a change of a padding, check what lies inside.
 
-`Apple` ("Floating" in the settings) is close to Apple Music on the Mac: side bar and player bar float over a colour
-wash taken from the cover, and the content scrolls blurred under the player bar. The blur is a plain in-app
+`Apple` ("Floating" in the settings) is close to Apple Music on the Mac: a flat side bar over the whole height, a plain dark page
+with a large title, small shelf titles, and a slim player bar that floats over the content, which scrolls blurred under it.
+Only albums, playlists and the player page have colours of a cover, and then the whole window has them. The blur of the bar is a plain in-app
 `AcrylicBrush` in `YtmPlayerBarBrush`; there are no shaders and no imitation of Apple's glass. Windows shows the
 `FallbackColor` instead when its transparency effects are off. Apple's fonts and symbols may not be used here, so the
 text is set in Segoe UI Variable and the thumbs are the app's own (`YtmThumbData`). Its styles are in
@@ -197,14 +198,24 @@ text is set in Segoe UI Variable and the thumbs are the app's own (`YtmThumbData
 - `Controls/PlayerSpace` is an empty element at the end of everything that scrolls. `ShellPage.UpdatePlayerSpace` gives
   all of them the height that the player bar covers: 0 when the bar has a row of its own or is hidden. A new page needs
   one as its last element (or in the footer of its list), otherwise its end stays under the bar.
+- `YtmTallSideBar`: `ShellPage.UseTallSideBar` lets side bar, page and queue begin at the upper edge of the window and moves
+  the fold button into the side bar, the account to its foot and the search to the right. The header stays on top of them, so
+  it is still the title bar. The picture of an artist reaches up to the edge; `ShadeHead` puts a fill behind the header once that
+  page has scrolled.
 - `YtmWindowWash`: `Controls/WindowWash` paints two tones of the cover (`CoverTint.Halves`) behind the whole window.
-  `CoverBackdrop` hands its cover over to it instead of painting inside the page.
-
+  `CoverBackdrop` hands its cover over to it instead of painting inside the page, and `ShellPage` clears it for every other
+  page. On the player page it shows the blurred cover itself: `Core/CoverBlur` works out a small soft picture once per cover on
+  the CPU, and stretching it costs nothing. Symbols in the colour of the app turn white on a colour (`Tinted`).
+- `YtmModesByPlay`, `YtmTimesOnHover`, `YtmNextData`, `YtmPlayerBarMaxWidth`: order of the buttons, times, skip symbols and
+  largest width of the player bar.
+- `YtmPageHeadings`: titles on the start page and the library, and a "›" after a shelf title instead of its button "More".
+- `YtmHeadBand` without `YtmBandToEdge`: cover left, text right, songs below, inside the margins of the page.
+  `YtmRepeatAlbumArtist` off leaves out the artist of a song when it is the one of the album.
 - `NowCoverTemplate` and `ChipLineStyle` of its own: the cover on the player page keeps clear of the bar, and the arrows for the
   chips stand next to the line, as nothing may cover its ends (the colours of the window show through the page).
 
-Below `YtmPlayerNarrowBelow` the player bar makes its buttons smaller and leaves out the times. Its corners follow the rule of
-`Islands` with 22 for the panes and 26 for the player bar.
+Below `YtmPlayerNarrowBelow` the player bar makes its buttons smaller and leaves out the times. Covers have a radius
+of 8, rows and entries of the side bar, too; what you press on its own is fully round, and so is the player bar.
 
 Frame (`Views/ShellPage.xaml`): a 64 px header that is also the title bar (menu button, mark, back, search,
 account), the side bar on the left and the player bar (`Controls/PlayerBar.xaml`) at the bottom, hidden until

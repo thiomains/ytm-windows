@@ -44,6 +44,11 @@ public sealed partial class ArtistPage : Page
         _ = VM.LoadAsync(args);
     }
 
+    /// <summary>So far down that the text over the picture gets near the header of the window.</summary>
+    public bool IsScrolled => Scroller.VerticalOffset > 100;
+
+    private void Scroller_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e) => ShellPage.Current?.ShadeHead(this);
+
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         VM.PropertyChanged -= OnViewModelChanged;

@@ -48,6 +48,7 @@ public sealed partial class ShellPage : Page
     {
         InitializeComponent();
         Current = this;
+        if (_tall) UseTallSideBar();
         Player.SizeChanged += (_, _) => UpdatePlayerSpace();
         Player.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => UpdatePlayerSpace());
         UpdatePlayerSpace();
@@ -89,6 +90,81 @@ public sealed partial class ShellPage : Page
         };
         KeyboardAccelerators.Add(escape);
         KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+    }
+
+    // ---------- Side bar over the whole height (YtmTallSideBar) ----------
+
+    private readonly bool _tall = Designs.Get<bool>("YtmTallSideBar");
+    private TextBlock? _accountText;
+
+    /// <summary>
+    /// Side bar and queue reach up to the edge of the window, under the header, which keeps its place on top of them. The
+    /// button that folds the side bar goes to its right end, the account to its foot, the search to the right.
+    /// </summary>
+    private void UseTallSideBar()
+    {
+        var top = Designs.Get<GridLength>("YtmTopBarHeight").Value;
+        Canvas.SetZIndex(TopBar, 1);
+        HeadShade.Height = top;
+        foreach (var pane in new FrameworkElement[] { Sidebar, Queue, PagePane })
+        {
+            Grid.SetRow(pane, 0);
+            Grid.SetRowSpan(pane, 3);
+        }
+        Sidebar.Padding = new Thickness(0, top, 0, 0);
+        Queue.HeadRoom = top;
+
+        BrandArea.Children.Remove(MenuButton);
+        MenuIcon.Glyph = "\uE90C";
+        MenuIcon.FontSize = 16;
+        MenuButton.VerticalAlignment = VerticalAlignment.Center;
+        TopBar.Children.Add(MenuButton);
+
+        SearchArea.ColumnDefinitions[1].MaxWidth = double.PositiveInfinity;
+        SearchField.HorizontalAlignment = HorizontalAlignment.Right;
+        SearchField.Width = 280;
+
+        ColorNavIcons(false);
+        if (WindowWash.Current is { } wash) wash.Tinted += ColorNavIcons;
+
+        HeadActions.Children.Remove(AccountButton);
+        AccountButton.Content = null;
+        AccountPicture.Width = AccountPicture.Height = 28;
+        _accountText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        _accountText.SetBinding(TextBlock.TextProperty,
+            new Microsoft.UI.Xaml.Data.Binding { Source = VM, Path = new PropertyPath(nameof(VM.AccountName)) });
+        AccountButton.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { AccountPicture, _accountText } };
+        AccountButton.Style = (Style)Application.Current.Resources["SideNavButtonStyle"];
+        AccountButton.Margin = new Thickness(8);
+        AccountButton.MinHeight = 44;
+        if (AccountButton.Flyout is { } menu) menu.Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.TopEdgeAlignedLeft;
+        var foot = new Border { BorderBrush = Ui.AppBrush("YtmFill10Brush"), BorderThickness = new Thickness(0, 1, 0, 0), Child = AccountButton };
+        Grid.SetRow(foot, 3);
+        Sidebar.Children.Add(foot);
+    }
+
+    private bool _headShaded;
+
+    /// <summary>What scrolls under back button and search must not show between them.</summary>
+    public void ShadeHead(ArtistPage? page)
+    {
+        var shade = _tall && page is { IsScrolled: true } && ReferenceEquals(ContentFrame.Content, page);
+        if (shade == _headShaded) return;
+        _headShaded = shade;
+        Fade.To(HeadShade, shade ? 1 : 0);
+    }
+
+    /// <summary>The symbols have the colour of the app, on the colours of a cover they are white.</summary>
+    private void ColorNavIcons(bool tinted)
+    {
+        foreach (var button in NavButtons) ((FontIcon)NavStack(button).Children[0]).Foreground = Ui.AppBrush(tinted ? "YtmTextBrush" : "BrandBrush");
+    }
+
+    /// <summary>The picture of an artist begins at the upper edge of the window, other pages below the header.</summary>
+    private void PlacePage()
+    {
+        ShadeHead(ContentFrame.Content as ArtistPage);
+        if (_tall) ContentFrame.Margin = new Thickness(0, ContentFrame.Content is ArtistPage ? 0 : LayoutRoot.RowDefinitions[0].Height.Value - 8, 0, 0);
     }
 
     /// <summary>Room for the player bar at the end of everything that scrolls under it (<see cref="PlayerSpace"/>).</summary>
@@ -364,7 +440,8 @@ public sealed partial class ShellPage : Page
         CaptionColumn.Width = new GridLength(Math.Max(144, App.MainWindow.CaptionButtonsWidth));
         // Erst nach dem Layout sind die Positionen gültig
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
-            () => App.MainWindow.SetPassthrough([MenuButton, BackButton, SearchBox, HistoryButton, AccountButton]));
+            () => App.MainWindow.SetPassthrough(_tall ? [MenuButton, BackButton, SearchBox, HistoryButton]
+                : [MenuButton, BackButton, SearchBox, HistoryButton, AccountButton]));
     }
 
     // ---------- Side bar (6B.5–6B.8) ----------
@@ -412,14 +489,24 @@ public sealed partial class ShellPage : Page
         {
             var stack = NavStack(button);
             stack.Orientation = mini ? Orientation.Vertical : Orientation.Horizontal;
-            stack.Spacing = mini ? 6 : 20;
+            stack.Spacing = mini ? 6 : Designs.Get<double>("YtmNavSpacing");
+            ((FontIcon)stack.Children[0]).FontSize = Designs.Get<double>("YtmNavIconSize");
             var text = NavText(button);
-            text.FontSize = mini ? 10 : 16;
+            text.FontSize = mini ? 10 : Designs.Get<double>("YtmNavFontSize");
             text.HorizontalAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-            button.Padding = mini ? new Thickness(0, 14, 0, 12) : new Thickness(16, 0, 16, 0);
+            button.Padding = mini ? new Thickness(0, 14, 0, 12) : Designs.Get<Thickness>("YtmNavPadding");
             button.HorizontalContentAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
             button.CornerRadius = Designs.Get<CornerRadius>(mini ? "YtmNavMiniRadius" : "YtmNavRadius");
         }
+        if (!_tall) return;
+        TopBar.ColumnDefinitions[0].Width = SideColumn.Width;
+        BrandArea.Visibility = Ui.Visible(!mini);
+        MenuButton.HorizontalAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        MenuButton.Margin = new Thickness(0, 0, mini ? 0 : 8, 0);
+        AccountButton.HorizontalContentAlignment = mini ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        AccountButton.Padding = mini ? default : Designs.Get<Thickness>("YtmNavPadding");
+        if (_accountText is not null) _accountText.Visibility = Ui.Visible(!mini);
+        AlignSearch();
     }
 
     // ---------- Side bar over the player page ----------
@@ -550,6 +637,15 @@ public sealed partial class ShellPage : Page
     private void AlignSearch()
     {
         if (ContentFrame.ActualWidth <= 0) return;
+        if (_tall)
+        {
+            // The back button over the edge of the content, the search at the right end, clear of the queue
+            var queue = Queue.IsOpen ? Queue.Width - CaptionColumn.Width.Value - HeadActions.ActualWidth : 0;
+            SearchArea.Margin = new Thickness(PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset, 0, Math.Max(0, queue) + 12, 0);
+            SearchArea.UpdateLayout();
+            UpdateTitleBar();
+            return;
+        }
         var contentLeft = SideColumn.Width.Value + PagePane.Margin.Left + PageLayout.SideMargin(ContentFrame.ActualWidth) + PageLayout.ItemInset;
         var areaLeft = TopBar.ColumnDefinitions[0].ActualWidth;
         var before = SearchArea.ColumnSpacing + (BackButton.Visibility == Visibility.Visible ? BackButton.Width : 0);
@@ -580,6 +676,7 @@ public sealed partial class ShellPage : Page
     {
         Queue.IsOpen = open;
         Player.ShowQueueOpen(open);
+        if (_tall) AlignSearch();
     }
 
     // ---------- Jetzt läuft ----------
@@ -1243,6 +1340,8 @@ public sealed partial class ShellPage : Page
     private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
     {
         CurrentParameter = e.Parameter;
+        PlacePage();
+        if (e.Content is not TrackListPage) WindowWash.Current?.Clear();
         if (e.Content is UIElement page) Fade.In(page); // sanftes Einblenden statt Fluent-Slide (6E.1)
         CloseNowPlaying(); // Namen und Kacheln in der Ansicht öffnen ihre Seite darunter
         // Suchfeld zeigt die Anfrage der gezeigten Suche (auch nach „Zurück“), auf anderen Seiten ist es leer

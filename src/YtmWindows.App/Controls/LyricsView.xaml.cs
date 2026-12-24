@@ -284,7 +284,8 @@ public sealed partial class LyricsView : UserControl
     {
         double width = Scroller.ActualWidth, height = Scroller.ActualHeight;
         if (width <= 0 || height <= 0) return;
-        var size = Math.Round(Math.Clamp(width * 0.05, 20, 30));
+        var largest = Designs.Get<double>("YtmLyricsLargest");
+        var size = Math.Round(Math.Clamp(width * largest / 600, 20, largest));
         foreach (var line in _lines)
             if (line.Content is TextBlock text) (text.FontSize, text.LineHeight) = (size, Math.Round(size * 1.3));
         if (_synced is not null)

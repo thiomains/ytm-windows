@@ -71,6 +71,8 @@
         <Setter Property="Background" Value="{StaticResource YtmPrimaryBrush}" />
         <Setter Property="Foreground" Value="{StaticResource YtmOnPrimaryBrush}" />
     </Style>
+    <Style x:Key="SaveQueueButtonStyle" TargetType="Button" BasedOn="{StaticResource PillPrimaryButtonStyle}">
+    </Style>
     <Style x:Key="SignInButtonStyle" TargetType="Button" BasedOn="{StaticResource PillPrimaryButtonStyle}">
         <Setter Property="Padding" Value="28,0" />
     </Style>

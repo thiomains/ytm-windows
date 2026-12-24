@@ -40,6 +40,8 @@ public sealed partial class TrackListPage : Page
 
     private const double BandRowMargin = 14;
     private readonly bool _band = Designs.Get<bool>("YtmHeadBand");
+    private readonly bool _bandToEdge = Designs.Get<bool>("YtmBandToEdge");
+    private readonly double _bandCover = Designs.Get<double>("YtmBandCover");
 
     // Below this width (small window with the queue open) cover, title and buttons of the band get smaller
     private const double SmallBandBelow = 660;
@@ -47,8 +49,15 @@ public sealed partial class TrackListPage : Page
     private void FitHead(double width)
     {
         var small = width < SmallBandBelow;
-        CoverBox.Width = CoverBox.Height = small ? 144 : 208;
+        CoverBox.Width = CoverBox.Height = small ? Math.Round(_bandCover * 0.7) : _bandCover;
         HeadPanel.MinHeight = CoverBox.Height + HeadPanel.Padding.Top + HeadPanel.Padding.Bottom;
+        if (!_bandToEdge)
+        {
+            // Round buttons, only the one of play names itself
+            foreach (var button in HeadButtons.Children.OfType<Button>().Where(b => b != HeadPlayButton))
+                if (button.Content is StackPanel { Children: [_, TextBlock name] }) name.Visibility = Visibility.Collapsed;
+            return;
+        }
         if (small)
         {
             HeadTitle.FontSize = 32;
@@ -115,6 +124,14 @@ public sealed partial class TrackListPage : Page
         if (_band)
         {
             Place(wide: false);
+            if (!_bandToEdge)
+            {
+                var margin = PageLayout.SideMargin(width) + PageLayout.ItemInset;
+                HeadPanel.Margin = default;
+                List.Padding = new Thickness(margin, 0, margin, 24);
+                FitHead(width - 2 * margin);
+                return;
+            }
             HeadPanel.Margin = new Thickness(-BandRowMargin, 0, -BandRowMargin, BandRowMargin);
             List.Padding = new Thickness(BandRowMargin, 0, BandRowMargin, BandRowMargin);
             FitHead(width);
@@ -234,6 +251,7 @@ public sealed partial class TrackListPage : Page
     private void SetLibraryMode(bool library)
     {
         _library = library;
+        if (library) Controls.WindowWash.Current?.Clear();
         LibraryHead.Visibility = library ? Visibility.Visible : Visibility.Collapsed;
         HeadPanel.Visibility = library ? Visibility.Collapsed : Visibility.Visible;
         if (library) Place(wide: false);

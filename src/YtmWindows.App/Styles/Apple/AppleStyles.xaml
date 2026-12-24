@@ -5,7 +5,8 @@
     xmlns:c="using:YtmWindows.App.Controls"
     xmlns:h="using:YtmWindows.App.Helpers"
     xmlns:m="using:YtmWindows.Core.Models"
-    xmlns:s="using:YtmWindows.App.Styles">
+    xmlns:s="using:YtmWindows.App.Styles"
+    xmlns:vm="using:YtmWindows.App.ViewModels">
 
     <!-- What the Apple design does differently from Styles/Theme.xaml and Styles/Templates.xaml, under the same keys -->
 
@@ -21,11 +22,72 @@
     <StaticResource x:Key="ThumbOnFillBrush" ResourceKey="ThumbOnBrush" />
     <StaticResource x:Key="CardBrush" ResourceKey="YtmFill8Brush" />
     <StaticResource x:Key="NowPanelBrush" ResourceKey="TransparentBrush" />
+    <!-- Shuffle and repeat show in the colour of the app that they are on -->
+    <StaticResource x:Key="ToggleOnIconBrush" ResourceKey="ThumbOnBrush" />
 
     <!-- Fills instead of outlines -->
     <SolidColorBrush x:Key="SoftFillBrush" Color="#1CFFFFFF" />
     <Style x:Key="PillOutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Background" Value="{StaticResource SoftFillBrush}" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- Titles: a large one on top of the page, small ones above the shelves -->
+    <Style x:Key="PageTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
+        <Setter Property="FontSize" Value="34" />
+    </Style>
+    <Style x:Key="ShelfTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
+        <Setter Property="FontSize" Value="20" />
+    </Style>
+    <Style x:Key="StraplineStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style x:Key="AlbumTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+    </Style>
+    <Style x:Key="TileTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style x:Key="TileNamesStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style x:Key="RowTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style x:Key="RowNamesStyle" TargetType="TextBlock" BasedOn="{StaticResource TileNamesStyle}">
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <!-- Rows of songs with a hairline between them -->
+    <Style x:Key="RowLineStyle" TargetType="Border">
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="BorderBrush" Value="{StaticResource YtmFill8Brush}" />
+    </Style>
+    <Style x:Key="TrackRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="6,0,12,0" />
+        <Setter Property="MinHeight" Value="54" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmRowRadius}" />
+    </Style>
+    <Style x:Key="ListHeadingStyle" TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+    </Style>
+    <Style x:Key="QueueRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource TrackRowStyle}">
     </Style>
     <Style x:Key="CircleIconButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
         <Setter Property="Width" Value="36" />
@@ -35,6 +97,11 @@
         <Setter Property="Background" Value="{StaticResource SoftFillBrush}" />
     </Style>
     <Style x:Key="ShelfArrowStyle" TargetType="Button" BasedOn="{StaticResource CircleIconButtonStyle}">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
     </Style>
 
     <!-- Chips on top of a page: always one line. If there is no room for all of them, arrows on its right lead on; nothing may
@@ -86,14 +153,63 @@
         <Setter Property="Background" Value="{StaticResource BrandBrush}" />
     </Style>
 
-    <!-- Player bar: one floating pane with larger buttons, the progress line below the song -->
+    <Style x:Key="SearchTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource AutoSuggestBoxTextBoxStyle}">
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="44,8,12,8" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmFieldRadius}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- Side bar: low rows, the playlists below a small heading with a plus -->
+    <Style x:Key="AppNameStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
+        <Setter Property="FontSize" Value="17" />
+    </Style>
+    <Style x:Key="SideNavButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmNavRadius}" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="SideDividerStyle" TargetType="Border">
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="SidePlaylistsTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextTertiaryBrush}" />
+        <Setter Property="Margin" Value="18,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="NewPlaylistButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Margin" Value="0,12,12,6" />
+    </Style>
+    <Style x:Key="NewPlaylistTextStyle" TargetType="TextBlock">
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="SidePlaylistItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="Margin" Value="8,0" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmSideItemRadius}" />
+    </Style>
+
+    <!-- Player bar: one floating pane with plain symbols, the progress line below the song -->
     <Style x:Key="PlayerBarStyle" TargetType="Grid">
         <Setter Property="Height" Value="{StaticResource YtmPlayerBarHeight}" />
-        <Setter Property="Padding" Value="12,0" />
-        <Setter Property="ColumnSpacing" Value="16" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="ColumnSpacing" Value="18" />
     </Style>
     <Style x:Key="PlayerBarFillStyle" TargetType="Border">
-        <Setter Property="Margin" Value="-12,0" />
+        <Setter Property="Margin" Value="-14,0" />
         <Setter Property="Background" Value="{StaticResource YtmPlayerBarBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource YtmFill10Brush}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -102,57 +218,85 @@
     <Style x:Key="PlayerTransportStyle" TargetType="StackPanel">
         <Setter Property="Orientation" Value="Horizontal" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Spacing" Value="6" />
+        <Setter Property="Spacing" Value="2" />
     </Style>
-    <Style x:Key="PlayerSkipButtonStyle" TargetType="Button" BasedOn="{StaticResource TransportButtonStyle}">
-        <Setter Property="Width" Value="52" />
-        <Setter Property="Height" Value="60" />
-        <Setter Property="CornerRadius" Value="{StaticResource YtmPlayRadius}" />
-        <Setter Property="Background" Value="{StaticResource YtmFill8Brush}" />
+    <Style x:Key="PlayerSkipButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
     </Style>
-    <Style x:Key="PlayerPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource PlayerSkipButtonStyle}">
-        <Setter Property="Width" Value="72" />
-        <Setter Property="Background" Value="{StaticResource YtmPrimaryBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource YtmOnPrimaryBrush}" />
+    <Style x:Key="PlayerPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+        <Setter Property="Width" Value="42" />
+        <Setter Property="Height" Value="42" />
+        <Setter Property="CornerRadius" Value="21" />
     </Style>
     <Style x:Key="PlayerBusyRingStyle" TargetType="ProgressRing">
-        <Setter Property="Width" Value="50" />
-        <Setter Property="Height" Value="50" />
-        <Setter Property="Foreground" Value="#99111113" />
+        <Setter Property="Width" Value="42" />
+        <Setter Property="Height" Value="42" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+    </Style>
+    <Style x:Key="PlayerTimeStyle" TargetType="TextBlock">
+        <Setter Property="Visibility" Value="Collapsed" />
     </Style>
     <Style x:Key="PlayerSongStyle" TargetType="Grid">
-        <Setter Property="ColumnSpacing" Value="16" />
+        <Setter Property="ColumnSpacing" Value="12" />
+        <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style x:Key="PlayerCoverStyle" TargetType="Grid">
-        <Setter Property="Width" Value="52" />
-        <Setter Property="Height" Value="52" />
+        <Setter Property="Width" Value="42" />
+        <Setter Property="Height" Value="42" />
         <Setter Property="CornerRadius" Value="{StaticResource YtmPlayerCoverRadius}" />
         <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
     </Style>
-    <Style x:Key="PlayerSeekRowStyle" TargetType="Grid">
-        <Setter Property="Margin" Value="0,-2" />
+    <Style x:Key="PlayerTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
     </Style>
-    <!-- The time stands next to the buttons -->
+    <Style x:Key="PlayerNamesStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="MaxLines" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
+        <Setter Property="Margin" Value="0,-2,0,0" />
+    </Style>
+    <Style x:Key="PlayerSeekRowStyle" TargetType="Grid">
+        <Setter Property="Margin" Value="0,-5,0,-7" />
+    </Style>
+    <!-- Shown by YtmTimesOnHover -->
     <Style x:Key="PlayerSeekTimeStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
         <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="PlayerRatingStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="PlayerThumbButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+    </Style>
+    <Style x:Key="PlayerMoreButtonStyle" TargetType="Button" BasedOn="{StaticResource PlayerThumbButtonStyle}">
     </Style>
     <Style x:Key="PlayerOptionsStyle" TargetType="StackPanel">
         <Setter Property="Orientation" Value="Horizontal" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Spacing" Value="2" />
-        <Setter Property="Padding" Value="6,10" />
-        <Setter Property="CornerRadius" Value="{StaticResource YtmPlayRadius}" />
-        <Setter Property="Background" Value="#12FFFFFF" />
     </Style>
-    <!-- Right margin: padding of the group, five buttons after the speaker with their gaps, less the 4 it reaches over -->
+    <Style x:Key="PlayerOptionButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+    </Style>
+    <!-- Around the speaker, the last button of the bar -->
     <Style x:Key="PlayerVolumeStyle" TargetType="Border">
         <Setter Property="Grid.ColumnSpan" Value="3" />
         <Setter Property="Width" Value="162" />
-        <Setter Property="Height" Value="48" />
-        <Setter Property="Margin" Value="0,0,212,0" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Margin" Value="0,0,-4,0" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="CornerRadius" Value="{StaticResource YtmCardRadius}" />
+        <Setter Property="CornerRadius" Value="22" />
         <Setter Property="Background" Value="{StaticResource YtmRaisedBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{StaticResource YtmFill10Brush}" />
@@ -245,10 +389,13 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <Viewbox Margin="48,40,48,40" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">
+            <Viewbox Margin="56,64,40,32" MaxWidth="560" MaxHeight="660" StretchDirection="DownOnly">
                 <StackPanel Width="520" Spacing="6">
-                    <Border Width="520" Height="520" CornerRadius="{StaticResource YtmCoverRadius}" Margin="0,0,0,18"
+                    <Border Width="520" Height="520" CornerRadius="{StaticResource YtmCoverRadius}" Margin="0,0,0,18" Translation="0,0,48"
                             Background="{StaticResource YtmFill10Brush}">
+                        <Border.Shadow>
+                            <ThemeShadow />
+                        </Border.Shadow>
                         <Grid>
                             <FontIcon Glyph="&#xEC4F;" FontSize="64" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                             <Image h:Fade.Image="True" Source="{x:Bind h:Ui.LargeCover(Thumbnails, 544)}" Stretch="UniformToFill" />
@@ -262,10 +409,115 @@
         </Grid>
     </DataTemplate>
 
+    <!-- Head of albums and playlists: cover left, everything else on its right, the songs below over the full width -->
+    <Style x:Key="HeadPanelStyle" TargetType="Grid">
+        <Setter Property="Padding" Value="0,16,0,24" />
+        <Setter Property="ColumnSpacing" Value="32" />
+    </Style>
+    <Style x:Key="HeadCoverStyle" TargetType="Grid">
+        <Setter Property="Width" Value="264" />
+        <Setter Property="Height" Value="264" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmCoverRadius}" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Background" Value="{StaticResource YtmFill10Brush}" />
+    </Style>
+    <Style x:Key="HeadTextPanelStyle" TargetType="StackPanel">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Spacing" Value="2" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style x:Key="HeadTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingTextStyle}">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+    </Style>
+    <Style x:Key="HeadAuthorStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="8" />
+        <Setter Property="Margin" Value="0,2,0,4" />
+    </Style>
+    <Style x:Key="HeadLineStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="HeadDescriptionStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+    </Style>
+    <Style x:Key="HeadMoreLinkStyle" TargetType="HyperlinkButton" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}">
+        <Setter Property="Padding" Value="0,2" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource YtmTextBrush}" />
+    </Style>
+    <Style x:Key="HeadButtonsStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="10" />
+        <Setter Property="Margin" Value="0,18,0,0" />
+    </Style>
+    <Style x:Key="HeadButtonStyle" TargetType="Button" BasedOn="{StaticResource CircleFillButtonStyle}">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="CornerRadius" Value="19" />
+        <Setter Property="Background" Value="{StaticResource SoftFillBrush}" />
+    </Style>
+    <Style x:Key="HeadPlayButtonStyle" TargetType="Button" BasedOn="{StaticResource YtmButtonStyle}">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MinWidth" Value="124" />
+        <Setter Property="Padding" Value="22,0" />
+        <Setter Property="CornerRadius" Value="{StaticResource YtmBigPlayRadius}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="{StaticResource YtmPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource YtmOnPrimaryBrush}" />
+    </Style>
+    <Style x:Key="HeadButtonTextStyle" TargetType="TextBlock">
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Large cover of the quick picks, as many as fill the width; see Controls/HeroPanel -->
+    <DataTemplate x:Key="TileHeroTemplate" x:DataType="vm:ShelfItemViewModel">
+        <StackPanel h:Preload.Song="{x:Bind PreloadId}" ToolTipService.ToolTip="{x:Bind Title}" SizeChanged="Hero_SizeChanged">
+            <Grid x:Name="Cover" CornerRadius="{StaticResource YtmCoverRadius}" Background="{StaticResource YtmFill10Brush}"
+                  PointerEntered="Hover_PointerEntered" PointerExited="Hover_PointerExited" PointerCanceled="Hover_PointerExited">
+                <FontIcon Glyph="{x:Bind PlaceholderGlyph}" FontSize="34" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <!-- A bit larger than its box: the layout cuts a centred picture at half pixels, which must not show -->
+                <Image h:Fade.Image="True" Source="{x:Bind LargeCover}" Stretch="UniformToFill" Margin="-1"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Grid x:Name="Buttons" h:Fade.Toggle="True" Visibility="{x:Bind h:Ui.Visible(IsHovered), Mode=OneWay}">
+                    <Border Background="{StaticResource CoverShadeBrush}" />
+                    <Button x:Uid="MoreActions" h:MenuButton.IsOpen="{x:Bind IsMenuOpen, Mode=OneWay}" Style="{StaticResource TileMoreButtonStyle}"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" Click="More_Click">
+                        <FontIcon Glyph="&#xE712;" />
+                    </Button>
+                    <Button x:Uid="PlayTile" Style="{StaticResource TilePlayButtonStyle}"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="Play_Click"
+                            Visibility="{x:Bind h:Ui.Visible(CanPlay)}">
+                        <FontIcon Glyph="&#xF5B0;" />
+                    </Button>
+                </Grid>
+            </Grid>
+            <StackPanel x:Name="Caption" Margin="0,8,0,12" Opacity="0">
+                <TextBlock Text="{x:Bind Title}" Style="{StaticResource TileTitleStyle}" />
+                <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource TileNamesStyle}" Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <Style x:Key="SaveQueueButtonStyle" TargetType="Button" BasedOn="{StaticResource PillOutlineButtonStyle}">
+    </Style>
+    <Style x:Key="LyricsPlainStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="LineHeight" Value="38" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
     <!-- Tabs: a filled track, the selected one a lighter field on it -->
     <Style x:Key="TabBarStyle" TargetType="Grid">
-        <Setter Property="Padding" Value="3,3,3,4" />
-        <Setter Property="CornerRadius" Value="13" />
+        <Setter Property="Padding" Value="3" />
+        <Setter Property="CornerRadius" Value="16" />
         <Setter Property="Background" Value="{StaticResource YtmFill8Brush}" />
     </Style>
     <Style x:Key="LibraryTabBarStyle" TargetType="Grid">
@@ -273,9 +525,9 @@
     </Style>
     <Style x:Key="TabRadioButtonStyle" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource YtmTextSecondaryBrush}" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="Padding" Value="8,8,8,9" />
+        <Setter Property="Padding" Value="8,4,8,5" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -286,7 +538,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Grid x:Name="Root" Background="Transparent">
-                        <Border x:Name="Fill" CornerRadius="10" Background="#2BFFFFFF" Opacity="0" />
+                        <Border x:Name="Fill" CornerRadius="13" Background="#2BFFFFFF" Opacity="0" />
                         <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
@@ -330,14 +582,10 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Border Width="36" Height="36" CornerRadius="{StaticResource YtmCoverSmallRadius}" Background="{StaticResource YtmFill10Brush}">
+            <Border Width="24" Height="24" CornerRadius="4" Background="{StaticResource YtmFill10Brush}">
                 <Image h:Fade.Image="True" Source="{x:Bind h:Ui.PlaylistCover(Thumbnails)}" Stretch="UniformToFill" />
             </Border>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="{x:Bind Title}" FontSize="14" FontWeight="Medium" MaxLines="1" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{x:Bind h:Ui.Owner(Subtitle)}" FontSize="12" MaxLines="1" TextTrimming="CharacterEllipsis"
-                           Foreground="{StaticResource YtmTextSecondaryBrush}" Visibility="{x:Bind h:Ui.OwnerVisibility(Subtitle)}" />
-            </StackPanel>
+            <TextBlock Grid.Column="1" Text="{x:Bind Title}" FontSize="14" VerticalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
         </Grid>
     </DataTemplate>
 </s:TemplateHandlers>

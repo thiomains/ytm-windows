@@ -12,7 +12,8 @@ namespace YtmWindows.App.Controls;
 /// </summary>
 public sealed partial class HeroPanel : Panel
 {
-    private const double Gap = 8, Usual = 220, Smallest = 190, Largest = 250;
+    private readonly double _gap = Helpers.Designs.Get<double>("YtmHeroGap");
+    private const double Usual = 220, Smallest = 190, Largest = 250;
 
     /// <summary>The piece of the next cover: enough to recognize it, but clearly narrower than a whole one.</summary>
     private const double NarrowestPiece = 56, WidestPiece = 130;
@@ -112,14 +113,14 @@ public sealed partial class HeroPanel : Panel
             var width = WidthOf(i);
             var left = Math.Round(x * scale) / scale;
             yield return (Children[i], left, Math.Round((x + width) * scale) / scale - left);
-            if (width > 0) x += width + Gap * Math.Min(1, width / Math.Max(1, _piece));
+            if (width > 0) x += width + _gap * Math.Min(1, width / Math.Max(1, _piece));
         }
     }
 
     /// <summary>How many covers have room, and how large they and the piece of the next one are.</summary>
     private void Fit(double width, int count)
     {
-        var all = (width - Gap * (count - 1)) / Math.Max(1, count);
+        var all = (width - _gap * (count - 1)) / Math.Max(1, count);
         if (count <= 1 || all >= Smallest)
         {
             // All of them have room: nothing to go on to, so no narrow one either
@@ -129,10 +130,10 @@ public sealed partial class HeroPanel : Panel
         // The piece takes what is left over; beyond its limits the covers get a little larger or smaller
         _full = Enumerable.Range(1, count - 1).MinBy(covers => Math.Abs(Cover(covers) - Usual));
         _cover = OnPixels(Math.Max(1, Cover(_full)));
-        _piece = Math.Max(0, width - _full * (_cover + Gap));
+        _piece = Math.Max(0, width - _full * (_cover + _gap));
 
         double Cover(int covers) =>
-            (width - Math.Clamp(width - covers * (Usual + Gap), NarrowestPiece, WidestPiece)) / covers - Gap;
+            (width - Math.Clamp(width - covers * (Usual + _gap), NarrowestPiece, WidestPiece)) / covers - _gap;
 
         double OnPixels(double size)
         {

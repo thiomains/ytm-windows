@@ -7,6 +7,9 @@ public static class CoverPixels
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
+    /// <summary>Width and height.</summary>
+    public const int Size = 16;
+
     /// <param name="url">Any size; a small one loads fastest. http(s) or file URL.</param>
     public static async Task<byte[]?> LoadAsync(string url)
     {
@@ -15,7 +18,7 @@ public static class CoverPixels
         using var stream = new MemoryStream(bytes).AsRandomAccessStream();
         var decoder = await BitmapDecoder.CreateAsync(stream);
         var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
-            new BitmapTransform { ScaledWidth = 16, ScaledHeight = 16, InterpolationMode = BitmapInterpolationMode.Fant },
+            new BitmapTransform { ScaledWidth = Size, ScaledHeight = Size, InterpolationMode = BitmapInterpolationMode.Fant },
             ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);
         return pixels.DetachPixelData();
     }

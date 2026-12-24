@@ -27,7 +27,9 @@ public sealed partial class HomePage : Page
         InitializeComponent();
         // Eine Instanz je Shell: Zurück und erneuter Klick in der Seitenleiste laden nicht neu
         NavigationCacheMode = NavigationCacheMode.Required;
-        if (Designs.Get<bool>("YtmCoverWash")) AddWash();
+        // A wash behind the window belongs to albums and the player page; the start page stays plain
+        if (Designs.Get<bool>("YtmCoverWash") && !Designs.Get<bool>("YtmWindowWash")) AddWash();
+        if (Designs.Get<bool>("YtmPageHeadings")) FindName(nameof(Heading));
     }
 
     /// <summary>Creates the colour wash. A design without one never gets the element, so no covers are loaded for it either.</summary>

@@ -59,6 +59,8 @@ public sealed partial class ShelfView : UserControl
             && (MoreFor(shelf) is { } titleMore ? ShellPage.CanOpen(titleMore) : ShellPage.CanOpenPage(titleId));
         TitleText.Text = title;
         TitleLinkText.Text = title;
+        if (Designs.Get<bool>("YtmPageHeadings"))
+            TitleLinkText.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = " \u203A", Foreground = Ui.AppBrush("YtmTextTertiaryBrush") });
         TitleText.Visibility = Ui.Visible(!linked && title.Length > 0);
         TitleLink.Visibility = Ui.Visible(linked && title.Length > 0);
         StraplineText.Text = shelf?.Strapline ?? "";
@@ -66,7 +68,9 @@ public sealed partial class ShelfView : UserControl
         MoreText.Text = shelf?.More?.Text ?? "";
         AutomationProperties.SetName(MoreButton, MoreText.Text);
         foreach (var named in new FrameworkElement[] { TitleLink, RowView, ListView, WrapView }) AutomationProperties.SetName(named, title);
-        MoreButton.Visibility = Ui.Visible(shelf?.More is { } more && ShellPage.CanOpen(more));
+        // With an arrow the title already says that there is more
+        var titleIsMore = Designs.Get<bool>("YtmPageHeadings") && linked && shelf is not null && MoreFor(shelf) is not null;
+        MoreButton.Visibility = Ui.Visible(!titleIsMore && shelf?.More is { } more && ShellPage.CanOpen(more));
 
         var layout = shelf?.Layout ?? ShelfLayout.Carousel;
         var horizontal = layout is ShelfLayout.Carousel or ShelfLayout.QuickPicks or ShelfLayout.SongGrid or ShelfLayout.ButtonRows;

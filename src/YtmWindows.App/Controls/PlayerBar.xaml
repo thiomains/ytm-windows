@@ -23,7 +23,7 @@
 
         <!-- Controls and time -->
         <StackPanel x:Name="Transport" Style="{StaticResource PlayerTransportStyle}" h:Connected.Buttons="True">
-            <Button x:Uid="PreviousTip" Style="{StaticResource PlayerSkipButtonStyle}"
+            <Button x:Name="PreviousButton" x:Uid="PreviousTip" Style="{StaticResource PlayerSkipButtonStyle}"
                     Click="Previous_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="&#xF8AC;" FontSize="18" />
             </Button>
@@ -34,7 +34,7 @@
                 </Button>
                 <ProgressRing Style="{StaticResource PlayerBusyRingStyle}" IsActive="{x:Bind Player.IsBusy, Mode=OneWay}" IsHitTestVisible="False" />
             </Grid>
-            <Button x:Uid="NextTip" Style="{StaticResource PlayerSkipButtonStyle}"
+            <Button x:Name="NextButton" x:Uid="NextTip" Style="{StaticResource PlayerSkipButtonStyle}"
                     Click="Next_Click" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="&#xF8AD;" FontSize="18" />
             </Button>
@@ -62,8 +62,7 @@
             </Button>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                 <TextBlock Text="{x:Bind Player.Current.Title, Mode=OneWay}" Style="{StaticResource PlayerTitleStyle}" />
-                <TextBlock h:NameLinks.Track="{x:Bind Player.Current, Mode=OneWay}" FontSize="14" TextTrimming="CharacterEllipsis" MaxLines="1"
-                           Foreground="{StaticResource YtmTextSecondaryBrush}" />
+                <TextBlock h:NameLinks.Track="{x:Bind Player.Current, Mode=OneWay}" Style="{StaticResource PlayerNamesStyle}" />
                 <!-- Progress line below the names, with the times on both sides -->
                 <Grid Style="{StaticResource PlayerSeekRowStyle}">
                     <Grid.ColumnDefinitions>
@@ -109,19 +108,19 @@
 
         <!-- Volume, repeat, shuffle, mini player, queue, player page -->
         <StackPanel x:Name="Options" Grid.Column="2" Canvas.ZIndex="2" Style="{StaticResource PlayerOptionsStyle}" h:Connected.Buttons="True">
-            <Grid Background="Transparent"
+            <Grid x:Name="Speaker" Background="Transparent"
                   PointerEntered="Volume_PointerEntered" PointerExited="Volume_PointerExited"
                   PointerWheelChanged="Volume_PointerWheelChanged">
                 <Button x:Uid="MuteTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Mute_Click">
                     <FontIcon Glyph="{x:Bind h:Ui.VolumeGlyph(Player.Volume), Mode=OneWay}" FontSize="18" />
                 </Button>
             </Grid>
-            <Button x:Uid="RepeatTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Repeat_Click" h:Connected.IsSelected="{x:Bind h:Ui.Repeats(Player.Repeat), Mode=OneWay}"
+            <Button x:Name="RepeatButton" x:Uid="RepeatTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Repeat_Click" h:Connected.IsSelected="{x:Bind h:Ui.Repeats(Player.Repeat), Mode=OneWay}"
                     Background="{x:Bind h:Ui.RepeatFill(Player.Repeat), Mode=OneWay}" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="{x:Bind h:Ui.RepeatGlyph(Player.Repeat), Mode=OneWay}" FontSize="18"
                           Foreground="{x:Bind h:Ui.RepeatIcon(Player.Repeat), Mode=OneWay}" />
             </Button>
-            <Button x:Uid="ShuffleTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Shuffle_Click" h:Connected.IsSelected="{x:Bind Player.IsShuffle, Mode=OneWay}"
+            <Button x:Name="ShuffleButton" x:Uid="ShuffleTip" Style="{StaticResource PlayerOptionButtonStyle}" Click="Shuffle_Click" h:Connected.IsSelected="{x:Bind Player.IsShuffle, Mode=OneWay}"
                     Background="{x:Bind h:Ui.ToggleFill(Player.IsShuffle), Mode=OneWay}" IsEnabled="{x:Bind Player.HasTrack, Mode=OneWay}">
                 <FontIcon Glyph="&#xE8B1;" FontSize="18" Foreground="{x:Bind h:Ui.ToggleIcon(Player.IsShuffle), Mode=OneWay}" />
             </Button>

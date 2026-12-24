@@ -8,6 +8,7 @@
     <!-- Head of the library as on the web (6D.10): a tab row (room for DOWNLOADS later), chips for the sections and
          the page's own actions on the right (sort pill, new playlist, shuffle). -->
     <StackPanel Spacing="20" Margin="6,16,0,20">
+        <TextBlock x:Name="Heading" x:Load="False" x:Uid="NavLibrary" Style="{StaticResource PageTitleStyle}" Margin="0,8,0,0" />
         <Grid x:Name="Tabs" HorizontalAlignment="Left" Style="{StaticResource LibraryTabBarStyle}">
             <RadioButton x:Uid="LibraryTab" GroupName="LibraryTabs" IsChecked="True" MinWidth="120"
                          Style="{StaticResource TabRadioButtonStyle}" />

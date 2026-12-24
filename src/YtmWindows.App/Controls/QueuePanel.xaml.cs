@@ -72,6 +72,13 @@ public sealed partial class QueuePanel : UserControl
         else if (e.PropertyName == nameof(PlaybackService.Current)) ShowTabContent();
     }
 
+    /// <summary>Space above the tabs, for a panel that reaches up behind the header of the window.</summary>
+    public double HeadRoom
+    {
+        get => Root.Padding.Top;
+        set => Root.Padding = new Thickness(0, value, 0, 0);
+    }
+
     /// <summary>Fill of the panel; the player page may use another one than the panel next to the page.</summary>
     public Brush PaneBackground
     {

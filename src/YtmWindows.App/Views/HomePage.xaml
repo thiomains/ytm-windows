@@ -14,7 +14,8 @@
 
         <ScrollViewer x:Name="Scroller" ViewChanged="Scroller_ViewChanged">
             <StackPanel Padding="0,0,0,32" h:PageLayout.Centered="True" SizeChanged="Content_SizeChanged">
-                <!-- No page title as on the web: mood chips at the very top, refresh on their right -->
+                <!-- No page title as on the web, only in designs with YtmPageHeadings: mood chips at the very top, refresh on their right -->
+                <TextBlock x:Name="Heading" x:Load="False" x:Uid="Home" Style="{StaticResource PageTitleStyle}" Margin="6,24,0,-8" />
                 <Grid Margin="6,24,0,24" ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

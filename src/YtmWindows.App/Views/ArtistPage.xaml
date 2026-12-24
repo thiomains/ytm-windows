@@ -10,7 +10,7 @@
     Background="Transparent">
 
     <Grid SizeChanged="Page_SizeChanged">
-        <ScrollViewer x:Name="Scroller">
+        <ScrollViewer x:Name="Scroller" ViewChanged="Scroller_ViewChanged">
             <StackPanel Padding="0,0,0,32">
 
                 <!-- Head: wide picture fading into the black page, name, listeners, description and pills on top.

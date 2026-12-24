@@ -1,7 +1,9 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.UI;
 using YtmWindows.App.Helpers;
@@ -10,48 +12,50 @@ using YtmWindows.Core;
 namespace YtmWindows.App.Controls;
 
 /// <summary>
-/// Colour wash behind the whole window, for designs with <c>YtmWindowWash</c>: the tones of the left and the right half
-/// of a cover, blended into each other and into the background further down. The <see cref="CoverBackdrop"/> of the
-/// page on screen hands its cover over instead of drawing itself, so that the colour also lies behind the header and
-/// the side bar. While the player page is open, the playing cover takes over.
+/// Colour behind the whole window, for designs with <c>YtmWindowWash</c>. An album or playlist tints everything, side bar
+/// and header included, in the tones of the left and the right half of its cover; the <see cref="CoverBackdrop"/> of the
+/// page hands the cover over instead of drawing itself. Other pages are plain. While the player page is open, the
+/// blurred cover of the playing song (<see cref="CoverBlur"/>) lies over that.
 /// </summary>
 public sealed partial class WindowWash : Grid
 {
     /// <summary>The wash of the shell on screen; null in designs without one.</summary>
     public static WindowWash? Current { get; private set; }
 
+    private const int SoftSize = 96;
     private static readonly Dictionary<string, (Color Left, Color Right)> Cache = [];
-    private static readonly TimeSpan PlayerFade = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan ClearFade = TimeSpan.FromMilliseconds(300);
 
     private readonly GradientStop _left, _right;
-    private readonly Rectangle _shade;
+    private readonly Grid _cover = new() { Opacity = 0 };
+    private readonly Color _plain = Designs.Get<Color>("YtmHomeWashColor");
     private Storyboard? _blend;
-    private string? _pageUrl, _playerUrl;
-    private Color _fallback;
-    private bool _player;
-    private int _request;
+    private string? _coverUrl;
+    private int _request, _coverRequest;
+    private bool _pageTinted, _playerOpen;
+
+    /// <summary>A colour is behind the window; symbols in the colour of the app would not stand out from every cover.</summary>
+    public event Action<bool>? Tinted;
 
     public WindowWash()
     {
         IsHitTestVisible = false;
+        _left = new GradientStop { Color = _plain, Offset = 0 };
+        _right = new GradientStop { Color = _plain, Offset = 1 };
         if (!Designs.Get<bool>("YtmWindowWash"))
         {
             Current = null;
             Visibility = Visibility.Collapsed;
-            _left = _right = new GradientStop();
-            _shade = new Rectangle();
             return;
         }
         Current = this;
-        var page = Designs.Get<Color>("YtmBackgroundColor");
-        _fallback = Designs.Get<Color>("YtmHomeWashColor");
-        _left = new GradientStop { Color = _fallback, Offset = 0.1 };
-        _right = new GradientStop { Color = _fallback, Offset = 0.95 };
         Children.Add(new Rectangle
         {
-            Fill = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(1, 0.35), GradientStops = { _left, _right } },
+            Fill = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(1, 0.5), GradientStops = { _left, _right } },
         });
-        Children.Add(_shade = new Rectangle
+        // Slowly darker towards the bottom, but never back to grey
+        var page = Designs.Get<Color>("YtmBackgroundColor");
+        Children.Add(new Rectangle
         {
             Fill = new LinearGradientBrush
             {
@@ -59,48 +63,76 @@ public sealed partial class WindowWash : Grid
                 EndPoint = new(0.5, 1),
                 GradientStops =
                 {
-                    new GradientStop { Color = Color.FromArgb(40, page.R, page.G, page.B), Offset = 0 },
-                    new GradientStop { Color = Color.FromArgb(165, page.R, page.G, page.B), Offset = 0.4 },
-                    new GradientStop { Color = Color.FromArgb(255, page.R, page.G, page.B), Offset = 0.85 },
+                    new GradientStop { Color = Color.FromArgb(50, page.R, page.G, page.B), Offset = 0 },
+                    new GradientStop { Color = Color.FromArgb(125, page.R, page.G, page.B), Offset = 1 },
                 },
             },
         });
+        Children.Add(_cover);
         Unloaded += (_, _) => { if (Current == this) Current = null; };
     }
 
-    /// <summary>The cover of the page on screen. It stays until the next page has one, so that settings and lists keep the mood.</summary>
+    /// <summary>The cover of the page on screen. Without one yet the window keeps its colours.</summary>
     public void ShowPage(string? url, Color? fallback, TimeSpan fade)
     {
         if (string.IsNullOrEmpty(url) && fallback is null) return;
-        _pageUrl = url;
-        _fallback = fallback ?? _fallback;
-        if (!_player) _ = UpdateAsync(url, fade);
+        _ = TintAsync(url, fallback ?? _plain, fade);
     }
 
-    /// <summary>The player page opens, closes or shows another song. Its colour reaches further down.</summary>
+    /// <summary>A page without a cover of its own: no colour.</summary>
+    public void Clear() => _ = TintAsync(null, _plain, ClearFade);
+
+    /// <summary>The player page opens, closes or shows another song.</summary>
     public void ShowPlayer(bool open, string? url)
     {
-        if (Current != this || open == _player && url == _playerUrl) return;
-        if (open != _player) Fade.To(_shade, open ? 0.55 : 1);
-        _player = open;
-        _playerUrl = url;
-        _ = UpdateAsync(open ? url : _pageUrl, PlayerFade);
+        if (Current != this) return;
+        Fade.To(_cover, open ? 1 : 0);
+        _playerOpen = open;
+        Tinted?.Invoke(_playerOpen || _pageTinted);
+        if (open && url != _coverUrl) _ = ShowCoverAsync(url);
     }
 
-    private async Task UpdateAsync(string? url, TimeSpan fade)
+    private async Task ShowCoverAsync(string? url)
+    {
+        _coverUrl = url;
+        var request = ++_coverRequest;
+        try
+        {
+            if (string.IsNullOrEmpty(url) || await CoverPixels.LoadAsync(url) is not { } pixels) return;
+            var soft = await Task.Run(() => CoverBlur.Soften(pixels, CoverPixels.Size, SoftSize));
+            if (request != _coverRequest) return;
+            var bitmap = new WriteableBitmap(SoftSize, SoftSize);
+            using (var target = bitmap.PixelBuffer.AsStream()) target.Write(soft);
+            // The new one fades in over the last one
+            while (_cover.Children.Count > 1) _cover.Children.RemoveAt(0);
+            var image = new Image { Source = bitmap, Stretch = Stretch.Fill, Opacity = 0 };
+            _cover.Children.Add(image);
+            Fade.To(image, 1, TimeSpan.FromMilliseconds(600));
+        }
+        catch (Exception ex)
+        {
+            _coverUrl = null;
+            Log.Info($"Cover not available for the player page: {ex.Message}");
+        }
+    }
+
+    private async Task TintAsync(string? url, Color fallback, TimeSpan fade)
     {
         var request = ++_request;
-        var colors = (_fallback, _fallback);
+        var colors = (fallback, fallback);
         try { if (!string.IsNullOrEmpty(url)) colors = await ColorsAsync(url) ?? colors; }
         catch (Exception ex) { Log.Info($"Cover colours not available: {ex.Message}"); }
-        if (request == _request) Blend(colors, fade);
+        if (request != _request) return;
+        Blend(colors, fade);
+        _pageTinted = colors != (_plain, _plain);
+        Tinted?.Invoke(_playerOpen || _pageTinted);
     }
 
     private static async Task<(Color, Color)?> ColorsAsync(string url)
     {
         if (Cache.TryGetValue(url, out var cached)) return cached;
         if (await CoverPixels.LoadAsync(url) is not { } pixels) return null;
-        var (left, right) = CoverTint.Halves(pixels, width: 16);
+        var (left, right) = CoverTint.Halves(pixels, CoverPixels.Size);
         return Cache[url] = (Color.FromArgb(255, left.R, left.G, left.B), Color.FromArgb(255, right.R, right.G, right.B));
     }
 
