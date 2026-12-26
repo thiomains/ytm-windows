@@ -40,7 +40,7 @@ public static class RowMoves
         list.ItemContainerTransitions = transitions;
         if (same || before.Count == 0 || !items.Exists(old.ContainsKey)) return; // nothing happened, or it is another list
 
-        var moved = ListSync.Moved([.. items.Where(old.ContainsKey).Select(item => old[item])]);
+        var moved = ListSync.Moved(items.Where(old.ContainsKey).Select(item => old[item]).ToArray());
         var height = list.ActualHeight;
         var (known, place) = before.First();
         foreach (var (item, now) in Places(list))

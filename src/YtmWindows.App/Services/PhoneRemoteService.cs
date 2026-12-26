@@ -67,7 +67,9 @@ public sealed class PhoneRemoteService : IRemotePlayer
     public string ScreenName => _settings.Current.PhoneName ?? DefaultName;
 
     public bool IsReady => _lounge?.IsConnected == true;
-    public IReadOnlyCollection<string> Phones => DemoMode.Phone is { } demo ? _settings.Current.PhoneRemote ? [demo] : [] : _receiver.Phones;
+    public IReadOnlyCollection<string> Phones => DemoMode.Phone is { } demo
+        ? _settings.Current.PhoneRemote ? new[] { demo } : Array.Empty<string>()
+        : _receiver.Phones;
 
     /// <summary>For people; some phones do not say what they are called.</summary>
     public string PhoneNames => string.Join(", ", Phones.Select(p => p.Length > 0 ? p : Helpers.Loc.Get("Phone_NoName")).Distinct());
