@@ -121,6 +121,23 @@ public class SettingsTests : IDisposable
         Assert.Equal(1, Loudness.Gain(double.NaN));
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0.05, 36.84)] // the old 5 %
+    [InlineData(0.125, 50)]
+    [InlineData(1, 100)]
+    [InlineData(7, 100)]
+    public void Volume_slider_follows_the_ear(double amplitude, double slider) => Assert.Equal(slider, VolumeCurve.Slider(amplitude));
+
+    [Fact]
+    public void Volume_slider_stands_where_it_was_after_a_restart()
+    {
+        for (var slider = 0; slider <= 100; slider++)
+            Assert.Equal(slider, VolumeCurve.Slider(VolumeCurve.Amplitude(slider)));
+        Assert.Equal(0, VolumeCurve.Amplitude(-5));
+        Assert.Equal(1, VolumeCurve.Amplitude(400));
+    }
+
     [Fact]
     public async Task Stream_cache_can_be_cleared()
     {

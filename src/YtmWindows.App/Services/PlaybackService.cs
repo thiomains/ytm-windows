@@ -65,7 +65,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _likes = likes;
         _api = api;
         _feeder = new QueueFeeder(api, likes, _queue);
-        Volume = settings.Current.Volume;
+        Volume = VolumeCurve.Slider(settings.Current.Volume / 100);
         Autoplay = settings.Current.Autoplay;
         _queue.QueueBeforeList = settings.Current.QueueBeforeList;
         ApplyVolume();
@@ -233,12 +233,12 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         var timer = _dispatcher.CreateTimer();
         timer.Interval = TimeSpan.FromMilliseconds(600);
         timer.IsRepeating = false;
-        timer.Tick += (_, _) => _settings.Update(x => x with { Volume = Volume });
+        timer.Tick += (_, _) => _settings.Update(x => x with { Volume = VolumeCurve.Amplitude(Volume) * 100 });
         return timer;
     }
 
-    /// <summary>Volume of the slider times the normalization (only quieter, see <see cref="Loudness"/>).</summary>
-    private void ApplyVolume() => _player.Volume = Math.Clamp(Volume, 0, 100) / 100.0 * _gain;
+    /// <summary>Volume of the slider (see <see cref="VolumeCurve"/>) times the normalization (only quieter, see <see cref="Loudness"/>).</summary>
+    private void ApplyVolume() => _player.Volume = VolumeCurve.Amplitude(Volume) * _gain;
 
     private void OnSettingsChanged(AppSettings s)
     {
@@ -463,7 +463,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     }
 
     /// <summary>One step louder (+1) or quieter (-1), the same for the shortcuts and the mouse wheel.</summary>
-    public void StepVolume(int steps) => Volume = Math.Clamp(Volume + steps * 10, 0, 100);
+    public void StepVolume(int steps) => Volume = Math.Clamp(Volume + steps * 5, 0, 100);
 
     private double _volumeBeforeMute = 80;
 
@@ -712,7 +712,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _saveVolumeTimer?.Stop();
         _loadCts?.Cancel();
         _settings.Changed -= OnSettingsChanged;
-        _settings.Update(x => x with { Volume = Volume });
+        _settings.Update(x => x with { Volume = VolumeCurve.Amplitude(Volume) * 100 });
         _player.Dispose();
         _currentStream?.Dispose();
     }

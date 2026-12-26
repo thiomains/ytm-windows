@@ -73,6 +73,7 @@ public sealed record AppSettings
     /// <summary>The switch this was until 0.2.3 (home page only); read so that "off" stays off, no longer written.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? PrefetchHome { get; init; }
+    /// <summary>What the player gets, in percent of the full amplitude. The slider stands elsewhere, see <see cref="VolumeCurve"/>.</summary>
     public double Volume { get; init; } = 80;
     /// <summary>The miniplayer stays above other windows.</summary>
     public bool MiniPlayerOnTop { get; init; } = true;
@@ -166,6 +167,20 @@ public sealed class SettingsStore(string path)
             Log.Error("Could not save settings", ex);
         }
     }
+}
+
+/// <summary>
+/// Place of the volume slider (0…100) and what the player gets for it. The ear hears ratios, so with the amplitude itself on the
+/// slider everything quiet would lie in the lowest few percent. The cube comes close to the ear and still ends in silence.
+/// The settings keep the amplitude: files from before the curve, and older versions, stay as loud as they were.
+/// </summary>
+public static class VolumeCurve
+{
+    /// <summary>Factor 0…1 for the player.</summary>
+    public static double Amplitude(double slider) => Math.Pow(Math.Clamp(slider, 0, 100) / 100, 3);
+
+    /// <summary>Place of the slider for a factor, without the crumbs of the cube root.</summary>
+    public static double Slider(double amplitude) => Math.Round(Math.Cbrt(Math.Clamp(amplitude, 0, 1)) * 100, 2);
 }
 
 /// <summary>Normalize volume: loud songs quieter, never louder (the player cannot go beyond 100 %).</summary>
