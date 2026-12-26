@@ -256,7 +256,7 @@ public class PlaylistEditTests
             Enumerable.Range(0, 150).Select(i => $"v{i}").ToList());
 
         Assert.False(string.IsNullOrEmpty(created.PlaylistId));
-        Assert.NotNull(created.IncompleteMessage);
+        Assert.Equal("", created.IncompleteMessage); // no reason from YouTube: the app has its own text in every language
     }
 
     [Fact]

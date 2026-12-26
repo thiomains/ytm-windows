@@ -383,7 +383,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
                 rest = new PlaylistEditResult(PlaylistEditStatus.Failed, ex.Message);
             }
             if (!rest.Succeeded)
-                created = created with { IncompleteMessage = rest.Message ?? "Nicht alle Titel kamen in die neue Playlist." };
+                created = created with { IncompleteMessage = rest.Message ?? "" };
         }
         return created;
     }

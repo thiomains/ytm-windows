@@ -1271,7 +1271,7 @@ public sealed partial class ShellPage : Page
                 "VL" + created.PlaylistId, []);
             VM.Playlists.Insert(0, item);
             if (created.IncompleteMessage is { } incomplete)
-                ShowError(Loc.Get("Error.PlaylistIncomplete", details.Title, incomplete));
+                ShowError(Loc.Get("Error.PlaylistIncomplete", details.Title, incomplete).TrimEnd());
             else
                 ShowInfo(videoIds is { Count: > 1 } ? Loc.Get("Info.PlaylistCreatedWithSongs", details.Title, videoIds.Count)
                     : Loc.Get("Info.PlaylistCreated", details.Title));

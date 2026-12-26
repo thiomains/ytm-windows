@@ -113,8 +113,8 @@ public sealed record PlaylistEditResult(PlaylistEditStatus Status, string? Messa
 public sealed record CreatedPlaylist(string PlaylistId, LibraryItem? Item)
 {
     /// <summary>
-    /// Set if the playlist was created but songs after the first block were not added (error text);
-    /// the playlist exists nevertheless.
+    /// Set if the playlist was created but songs after the first block were not added (error text,
+    /// empty if YouTube gives no reason); the playlist exists nevertheless.
     /// </summary>
     public string? IncompleteMessage { get; init; }
 }
