@@ -50,6 +50,10 @@ public static class Motion
         return over;
     }
 
+    /// <summary>Where a movement of <see cref="Start"/> is at the moment; 0 when nothing moves.</summary>
+    public static double Offset(Transform? target, string property) =>
+        target?.GetValue(MovesProperty) is Dictionary<string, SlideMove> moves && moves.TryGetValue(property, out var move) ? move.Offset : 0;
+
     private static readonly DependencyProperty MovesProperty = DependencyProperty.RegisterAttached(
         "Moves", typeof(object), typeof(Motion), new PropertyMetadata(null));
 
@@ -146,6 +150,9 @@ public sealed class SlideMove(Transform target, string property, bool swings = t
     private readonly Stopwatch _clock = new();
     private Spring _way;
     private Storyboard? _board;
+
+    /// <summary>What is left of the way.</summary>
+    public double Offset => _board is null ? 0 : _way.At(_clock.Elapsed.TotalSeconds) - _way.To;
 
     /// <param name="rest">So close to the end nobody sees that it still moves; in the unit of the property.</param>
     public void Go(double from, double to, Action? done = null, double rest = 0.4)

@@ -9,6 +9,31 @@ namespace YtmWindows.Core.Playback;
 /// </summary>
 public static class ListSync
 {
+    /// <summary>Which of the old places belong to rows that have passed others: as few as possible, so that the rest keeps its order.</summary>
+    /// <param name="places">For every row that was there before, its old place, in the new order.</param>
+    public static HashSet<int> Moved(IReadOnlyList<int> places)
+    {
+        // Longest rising sequence: ends[k] is the row with the smallest place that ends one of length k + 1
+        var ends = new List<int>();
+        var previous = new int[places.Count];
+        for (var i = 0; i < places.Count; i++)
+        {
+            int low = 0, high = ends.Count;
+            while (low < high)
+            {
+                var middle = (low + high) / 2;
+                if (places[ends[middle]] < places[i]) low = middle + 1;
+                else high = middle;
+            }
+            previous[i] = low > 0 ? ends[low - 1] : -1;
+            if (low == ends.Count) ends.Add(i);
+            else ends[low] = i;
+        }
+        var moved = places.ToHashSet();
+        for (var i = ends.Count > 0 ? ends[^1] : -1; i >= 0; i = previous[i]) moved.Remove(places[i]);
+        return moved;
+    }
+
     public static void Apply<TRow, TKey>(ObservableCollection<TRow> rows, IReadOnlyList<TKey> target,
         Func<TRow, TKey> keyOf, Func<TKey, TRow> create) where TKey : class
     {

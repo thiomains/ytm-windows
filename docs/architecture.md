@@ -345,6 +345,10 @@ a second. With "Animation effects" of Windows off (`Motion.IsOn`) nothing moves 
   - Shelves out of sight keep their width until the end (`ShelfView.Rests`), or a frame would take longer the more shelves there are.
   - `Controls/NavEntry` takes the symbol of an entry from its place in the strip to the one in the wide side bar, as the navigation
     rail of Material does.
+- **Rows of the queue** (`Helpers/RowMoves`): whatever changes the order, the rows start where they were and glide to their new place
+  (`ListSync` changes the list, the movement comes afterwards). The one that was moved goes above the others on a fill of its own.
+  When more than three pass others (shuffle), all fade in where they belong now. A row that leaves the visible part is gone at once,
+  because the list does not draw it on the way out.
 - **Player bar**: when it comes in, the panes above it give up their room with it (`ShellPage.PlaceBar`).
 - **Pages** fade in; `YtmPageShift` lets them come from the right when they lead on and from the left on the way back. The places
   of the side bar only fade, they stand beside each other. `Theme.xaml` takes the entrance movement of Windows away from lists: it

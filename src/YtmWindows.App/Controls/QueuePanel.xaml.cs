@@ -195,8 +195,8 @@ public sealed partial class QueuePanel : UserControl
         for (var i = 0; i < entries.Count && firstAutoplay < 0; i++)
             if (entries[i].IsAutoplay) firstAutoplay = i;
         if (entries.Count > 0) keys.Insert(firstAutoplay < 0 ? entries.Count : firstAutoplay, AutoplayKey);
-        ListSync.Apply(_rows, keys, r => r is QueueRowViewModel q ? q.Entry : AutoplayKey,
-            k => k is QueueEntry entry ? new QueueRowViewModel(entry) : _autoplay);
+        RowMoves.Show(List, () => ListSync.Apply(_rows, keys, r => r is QueueRowViewModel q ? q.Entry : AutoplayKey,
+            k => k is QueueEntry entry ? new QueueRowViewModel(entry) : _autoplay));
 
         var current = _playback.CurrentEntry;
         QueueRowViewModel? row = null;
@@ -263,6 +263,11 @@ public sealed partial class QueuePanel : UserControl
     private void List_ItemClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is QueueRowViewModel row) _playback.JumpTo(row.Entry);
+    }
+
+    private void List_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (args.InRecycleQueue) RowMoves.Rest(args.ItemContainer);
     }
 
     private void List_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);

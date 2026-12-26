@@ -205,4 +205,17 @@ public class QueueEditTests
             Assert.Equal(target, rows.Select(r => r.Key));
         }
     }
+
+    [Theory]
+    [InlineData("0123", "")]
+    [InlineData("0312", "3")] // one row up
+    [InlineData("1230", "0")] // one row down
+    [InlineData("013", "")] // one is gone
+    [InlineData("3012", "3")]
+    [InlineData("", "")]
+    public void Few_rows_pass_the_others(string places, string moved) =>
+        Assert.Equal(moved.Select(c => c - '0'), ListSync.Moved([.. places.Select(c => c - '0')]).Order());
+
+    [Fact]
+    public void Turned_round_all_but_one_row_pass() => Assert.Equal(4, ListSync.Moved([4, 3, 2, 1, 0]).Count);
 }

@@ -107,7 +107,8 @@
         <ListView x:Name="List" Grid.Row="2" Padding="8,0,8,16" SelectionMode="Single" IsItemClickEnabled="True"
                   CanReorderItems="True" CanDragItems="True" AllowDrop="True"
                   DragItemsStarting="List_DragItemsStarting" DragItemsCompleted="List_DragItemsCompleted"
-                  ItemClick="List_ItemClick" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown">
+                  ItemClick="List_ItemClick" ContextRequested="List_ContextRequested" KeyDown="List_KeyDown"
+                  ContainerContentChanging="List_ContainerContentChanging">
             <ListView.Footer>
                 <c:PlayerSpace />
             </ListView.Footer>

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Songs that change their place in the queue glide there, and the others make room. After shuffle the new order fades in.
 - In *Islands* a small pill with a note stands in the lyrics during an instrumental part. The large shape that kept turning there
   looked as if something was loading.
 - The volume slider follows the ear: quiet volumes no longer crowd into its lowest few percent. The volume stays as loud as it was,
