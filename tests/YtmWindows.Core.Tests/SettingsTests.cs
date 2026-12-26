@@ -34,7 +34,7 @@ public class SettingsTests : IDisposable
         var store = new SettingsStore(FilePath);
         AppSettings? seen = null;
         store.Changed += x => seen = x;
-        store.Update(s => s with { Quality = AudioQuality.Low, Language = "en", Region = "US", Start = StartView.Explore, Volume = 35, SidebarCollapsed = true, DiscordPresence = true, Design = AppDesign.Islands });
+        store.Update(s => s with { Quality = AudioQuality.Low, Language = "en", Region = "US", Start = StartView.Explore, Volume = 35, MixerVolume = 0.05, SidebarCollapsed = true, DiscordPresence = true, Design = AppDesign.Islands });
         Assert.Equal(AudioQuality.Low, seen?.Quality);
 
         var again = new SettingsStore(FilePath).Load();
@@ -42,6 +42,7 @@ public class SettingsTests : IDisposable
         Assert.Equal("en", again.Language);
         Assert.Equal(StartView.Explore, again.Start);
         Assert.Equal(35, again.Volume);
+        Assert.Equal(0.05, again.MixerVolume);
         Assert.True(again.SidebarCollapsed);
         Assert.True(again.DiscordPresence);
         Assert.Equal(AppDesign.Islands, again.Design);
@@ -90,12 +91,13 @@ public class SettingsTests : IDisposable
         // Unbekannter Name → Fehler beim Lesen → Standard; gültige Namen mit krummen Werten werden bereinigt
         Assert.Equal(new AppSettings(), new SettingsStore(FilePath).Load());
 
-        File.WriteAllText(FilePath, """{"Quality":"Normal","Language":"de-DE-x","Region":"1","Volume":400}""");
+        File.WriteAllText(FilePath, """{"Quality":"Normal","Language":"de-DE-x","Region":"1","Volume":400,"MixerVolume":5}""");
         var s = new SettingsStore(FilePath).Load();
         Assert.Equal(AudioQuality.Normal, s.Quality);
         Assert.Null(s.Language);
         Assert.Null(s.Region);
         Assert.Equal(100, s.Volume);
+        Assert.Equal(1, s.MixerVolume);
     }
 
     [Fact]

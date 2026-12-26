@@ -46,6 +46,14 @@
 - The cookie file is written right before the address is handed over and deleted when the process has ended.
 - The log says how each song was resolved, e.g. `Resolved <id> in 550 ms (webm/opus, fast, warm)`: about 0.1 s for the request, 0.2 s for Node, the rest is yt-dlp itself.
 
+## Volume
+
+- The volume slider sets `MediaPlayer.Volume`; the mixer of Windows has a volume of its own for the app, and both are multiplied.
+- Windows stores the volume of the mixer by the ID of the audio session. `MediaPlayer` uses a random ID in every process, so Windows
+  never finds the stored value again and starts at 100 %. `MixerVolume` (Core) keeps it in the settings instead, and `AudioSessions`
+  (App) finds the sessions of the process. The session appears about 50 ms before the first sound: `PlaybackService.RestoreMixerAsync`
+  looks for it every few milliseconds then, and the timer of the player once per tick, also to notice another output device.
+
 ## Lyrics
 
 - YouTube Music gives time-stamped lyrics only to its mobile apps; web cookies get a 400. `TrackPages` therefore asks

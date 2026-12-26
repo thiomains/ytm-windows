@@ -74,6 +74,8 @@ public sealed record AppSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? PrefetchHome { get; init; }
     public double Volume { get; init; } = 80;
+    /// <summary>Volume of the app in the mixer of Windows (0 to 1), see <see cref="Playback.MixerVolume"/>.</summary>
+    public double MixerVolume { get; init; } = 1;
     /// <summary>Miniplayer liegt über anderen Fenstern.</summary>
     public bool MiniPlayerOnTop { get; init; } = true;
     /// <summary>Look for new releases in the background and download them (installed app only).</summary>
@@ -98,6 +100,7 @@ public sealed record AppSettings
         Region = Clean(Region),
         UiLanguage = UiLanguage is { Length: >= 2 and <= 12 } u && u.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ? u : null,
         Volume = double.IsFinite(Volume) ? Math.Clamp(Volume, 0, 100) : 80,
+        MixerVolume = double.IsFinite(MixerVolume) ? Math.Clamp(MixerVolume, 0, 1) : 1,
     };
 
     private static string? Clean(string? code) =>
