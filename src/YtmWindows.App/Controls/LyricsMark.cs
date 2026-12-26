@@ -11,7 +11,7 @@ namespace YtmWindows.App.Controls;
 /// The shape around the line being sung in <see cref="LyricsView"/>, in the accent colour like a selected button. It lies over the
 /// lines, holds all of them once more in the colour that goes with the accent and shows only a rounded part of that: so the
 /// text changes its colour exactly at the edge while the shape travels to the next line. During an instrumental part it is a
-/// small pill around a note, and stays still: a shape that keeps moving looks as if something was loading.
+/// small pill around <see cref="LyricsBars"/>.
 /// </summary>
 /// <remarks>
 /// The way from line to line runs in the compositor. Only the corners cannot be animated there: the UI thread sets them while the
@@ -86,8 +86,7 @@ public sealed partial class LyricsMark : Grid
             _left.Go(left, new(0, 0, 220 * hurry, 0.86));
             _top.Go(top, new(0, 0, 200 * hurry, 0.86));
             _bottom.Go(bottom, new(0, 0, 300 * hurry, 0.82));
-            // The swing at the end of a long way would make the small pill narrower than it is high
-            _right.Go(right, new(0, 0, 220 * hurry, width < 2 * _radius ? 0.95 : 0.76));
+            _right.Go(right, new(0, 0, 220 * hurry, 0.76));
         }
         else
         {

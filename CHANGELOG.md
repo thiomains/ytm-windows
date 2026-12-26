@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- In *Islands* the small pill in the lyrics shows how long an instrumental part goes on: behind the note, dots grow to bars one after
+  the other, as in a voice message. When all of them stand, the next line begins.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added

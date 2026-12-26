@@ -18,7 +18,6 @@ using YtmWindows.App.Services;
 using YtmWindows.Core;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Settings;
-using Path = Microsoft.UI.Xaml.Shapes.Path;
 using VirtualKey = Windows.System.VirtualKey;
 
 namespace YtmWindows.App.Controls;
@@ -64,6 +63,8 @@ public sealed partial class LyricsView : UserControl
         /// <summary>The same text in the colour of <see cref="LyricsMark"/>, if there is one.</summary>
         public TextBlock? Twin { get; init; }
         public Border? TwinPlace { get; init; }
+        /// <summary>What the shape shows during an instrumental part.</summary>
+        public LyricsBars? Voice => TwinPlace?.Child as LyricsBars;
         public bool IsBreak => source.Text.Length == 0;
         /// <summary>The blurred line. Windows has no blur for text, but it blurs shadows: this is one in the colour of the text.</summary>
         public SpriteVisual? Haze;
@@ -182,6 +183,7 @@ public sealed partial class LyricsView : UserControl
             {
                 _nextLine.Stop();
                 Mark.Stop();
+                if (_current >= 0) ShowBars(_lines[_current], false);
                 return;
             }
             Fade.In(this);
@@ -314,7 +316,6 @@ public sealed partial class LyricsView : UserControl
     {
         PlayingBars? bars = null;
         TextBlock? twin = null;
-        Path? note = null;
         FrameworkElement content;
         if (source.Text.Length > 0)
         {
@@ -334,7 +335,6 @@ public sealed partial class LyricsView : UserControl
         {
             // Only while it plays: the shape shows the twin, and the line itself is just its room
             content = new Grid { HorizontalAlignment = HorizontalAlignment.Left };
-            note = Note();
         }
         else if (_look == Look.Depth) content = new LyricsDots();
         else
@@ -351,7 +351,7 @@ public sealed partial class LyricsView : UserControl
         var line = new Line(source, button, content, bars)
         {
             Twin = twin,
-            TwinPlace = _look == Look.Mark ? new Border { Child = (UIElement?)twin ?? note, Tag = tag } : null,
+            TwinPlace = _look == Look.Mark ? new Border { Child = (UIElement?)twin ?? new LyricsBars(), Tag = tag } : null,
         };
         line.Visual.Opacity = 0; // until it has a place
         void SetHovered(bool hovered)
@@ -364,23 +364,6 @@ public sealed partial class LyricsView : UserControl
         button.PointerExited += (_, _) => SetHovered(false);
         button.PointerCanceled += (_, _) => SetHovered(false);
         return line;
-    }
-
-    /// <summary>A note as heavy as the text; those of the symbol fonts are too thin for it.</summary>
-    private static Path Note()
-    {
-        var shape = new GeometryGroup { FillRule = FillRule.Nonzero };
-        shape.Children.Add(new EllipseGeometry { Center = new Point(4, 14), RadiusX = 4, RadiusY = 4 });
-        shape.Children.Add(new RectangleGeometry { Rect = new Rect(5, 0, 3, 14) });
-        shape.Children.Add(new RectangleGeometry { Rect = new Rect(5, 0, 7, 4) });
-        return new Path
-        {
-            Data = shape,
-            Fill = Ui.AppBrush("YtmOnPrimaryBrush"),
-            Stretch = Stretch.Uniform,
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
     }
 
     // ---------- Layout ----------
@@ -413,11 +396,11 @@ public sealed partial class LyricsView : UserControl
             {
                 line.Button.Padding = new Thickness(left, 0, right, 0);
                 if (line.TwinPlace is not null) line.TwinPlace.Padding = line.Button.Padding;
-                if (line.TwinPlace?.Child is Path note)
+                if (line.Voice is { } voice)
                 {
-                    note.Height = Math.Round(0.7 * size);
-                    note.Margin = new Thickness(InsetNote, 0, 0, 0);
-                    (line.Content.Width, line.Content.Height) = (Math.Round(note.Height * 12 / 18), note.Height);
+                    voice.Fit(size, XamlRoot?.RasterizationScale ?? 1);
+                    voice.Margin = new Thickness(InsetNote, 0, 0, 0);
+                    (line.Content.Width, line.Content.Height) = (voice.Width, voice.Height);
                 }
                 if (line.Content is not TextBlock text) continue;
                 (text.FontSize, text.LineHeight) = (size, row);
@@ -438,7 +421,7 @@ public sealed partial class LyricsView : UserControl
     /// <summary>From the left and the upper edge of the shape to its text.</summary>
     private double Inset => Math.Round(0.75 * _size);
     private double InsetAbove => Math.Round(0.46 * _size);
-    /// <summary>The same for the note of an instrumental part, whose small pill itself begins where the text does.</summary>
+    /// <summary>The same for an instrumental part, whose small pill itself begins where the text does.</summary>
     private double InsetNote => Math.Round(0.6 * _size);
     private double InsetAboveNote => Math.Round(0.3 * _size);
 
@@ -601,8 +584,12 @@ public sealed partial class LyricsView : UserControl
             if (entering) Enter();
             else foreach (var line in _lines) Dim(line, _glide);
         }
-        if (index >= 0 && _lines[index].Content is LyricsDots dots)
-            dots.Show((position + Lead - _lines[index].Start) / Math.Max(0.1, end - _lines[index].Start), _playback.IsPlaying);
+        if (index >= 0 && _lines[index].IsBreak)
+        {
+            var share = (position + Lead - _lines[index].Start) / Math.Max(0.1, end - _lines[index].Start);
+            (_lines[index].Content as LyricsDots)?.Show(share, _playback.IsPlaying);
+            _lines[index].Voice?.Show(share, end - Lead - position, _playback.IsPlaying);
+        }
 
         if (_scrollPending && !_browsing)
         {
@@ -654,6 +641,7 @@ public sealed partial class LyricsView : UserControl
     private static void ShowBars(Line line, bool show)
     {
         if (!show && line.Content is LyricsDots dots) dots.Rest();
+        if (!show) line.Voice?.Rest();
         if (line.Bars is null) return;
         line.Bars.IsActive = show;
         ((Grid)line.Content).Children[0].Visibility = Ui.Visible(!show);
