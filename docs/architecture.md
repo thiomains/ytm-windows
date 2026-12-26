@@ -411,6 +411,8 @@ a second. With "Animation effects" of Windows off (`Motion.IsOn`) nothing moves 
 - After the main window has closed, the dispatcher queue still runs timers and queued callbacks while XAML is already
   gone. One that then touches a control ends the process with 0xC000027B in `CoreMessagingXP.dll`. The `Closed` handler
   of `MainWindow` therefore stops every timer; add new ones there.
+- A call on the UI thread that waits inside COM, like `MediaPlayer.Dispose`, throws mouse clicks and keys away that come in
+  meanwhile, with the warning sound of Windows. `PlaybackService.Dispose` therefore closes the player on another thread.
 - A collapsed element in an `Auto` column still gets the grid's `ColumnSpacing`. For optional columns (the chart
   place in song rows) set the gaps with margins instead.
 - **A member called `Content` in the code of a page** hides `Page.Content`, and the XAML compiler only says `WMC9999: XamlType cannot be

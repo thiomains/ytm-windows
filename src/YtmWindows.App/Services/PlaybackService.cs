@@ -713,7 +713,14 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _loadCts?.Cancel();
         _settings.Changed -= OnSettingsChanged;
         _settings.Update(x => x with { Volume = VolumeCurve.Amplitude(Volume) * 100 });
-        _player.Dispose();
-        _currentStream?.Dispose();
+        _player.Pause();
+        // Not on the UI thread: closing the player waits inside COM, and when the mouse or a key is used meanwhile, COM throws
+        // that input away with the warning sound of Windows. The click on the close button was often enough for it
+        var stream = _currentStream;
+        _ = Task.Run(() =>
+        {
+            _player.Dispose();
+            stream?.Dispose();
+        });
     }
 }
