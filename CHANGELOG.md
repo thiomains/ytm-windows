@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- In *Islands* a small pill with a note stands in the lyrics during an instrumental part. The large shape that kept turning there
+  looked as if something was loading.
+
 ## [0.7.1] - 2026-12-26
 
 ### Added

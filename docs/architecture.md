@@ -64,8 +64,10 @@
   - `Mark` (Islands): it is larger and lies in a shape in the accent colour, `Controls/LyricsMark`. That is a layer over the
     lines with the accent as its fill and every line once more in the dark colour that goes with it, of which a
     `RectangleClip` shows only a rounded part. So the text changes its colour exactly at the edge while the clip moves on. During
-    an instrumental part the shape is the loading indicator of Material 3 Expressive (`Core/LoadingShapes`, with the
-    corners, springs and times of Google's source code). Only then the UI thread draws, at most 75 times a second.
+    an instrumental part the shape is a small pill with a note in it, which stays still. It used to be the loading indicator of
+    Material 3 Expressive, but that looked as if something was loading. The corners of a `RectangleClip` cannot be animated
+    (`StartAnimation` throws) and leave a point at both sides if they are larger than half its height, so the UI thread sets
+    them while the shape changes its height.
     Towards the upper and lower edge the lines get flatter and move closer together (`Squeeze`, expressions on the scroll position).
     The transform of a line comes before the scale of its visual, so the point it is squeezed around has to go along with it.
   - `Depth` (Floating): the other lines are blurred, more so the further away they are, and all are sharp while the reader scrolls. The

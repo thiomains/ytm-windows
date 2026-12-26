@@ -212,17 +212,16 @@ public sealed class ValueMove(CompositionObject target, string property)
 {
     private readonly Stopwatch _clock = new();
     private Spring _way;
-    private double _wait, _over;
+    private double _over;
 
     public double Target { get; private set; }
     public bool IsMoving => _clock.IsRunning && _clock.Elapsed.TotalSeconds < _over;
     public double Value => IsMoving ? _way.At(Time) : Target;
 
-    private double Time => Math.Max(0, _clock.Elapsed.TotalSeconds - _wait);
+    private double Time => _clock.Elapsed.TotalSeconds;
 
     /// <param name="spring">Its stiffness and damping count; it starts wherever the number is, with the speed it has there.</param>
-    /// <param name="wait">Seconds until it starts.</param>
-    public void Go(double to, Spring spring, double wait = 0)
+    public void Go(double to, Spring spring)
     {
         if (to == Target) return;
         if (!Motion.IsOn)
@@ -230,15 +229,13 @@ public sealed class ValueMove(CompositionObject target, string property)
             Set(to);
             return;
         }
-        var (from, speed) = (Value, IsMoving && wait == 0 ? _way.SpeedAt(Time) : 0);
+        var (from, speed) = (Value, IsMoving ? _way.SpeedAt(Time) : 0);
         _way = spring with { From = from, To = to, Speed = speed };
-        (Target, _wait) = (to, wait);
+        Target = to;
         var frames = target.Compositor.CreateScalarKeyFrameAnimation();
         var over = Motion.Frames(_way, 0.2, (time, value) => frames.InsertKeyFrame(time, value, target.Compositor.CreateLinearEasingFunction()));
         frames.Duration = TimeSpan.FromSeconds(over);
-        frames.DelayTime = TimeSpan.FromSeconds(wait);
-        frames.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
-        _over = wait + over;
+        _over = over;
         _clock.Restart();
         target.StartAnimation(property, frames);
     }

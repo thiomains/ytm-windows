@@ -18,6 +18,7 @@ using YtmWindows.App.Services;
 using YtmWindows.Core;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Settings;
+using Path = Microsoft.UI.Xaml.Shapes.Path;
 using VirtualKey = Windows.System.VirtualKey;
 
 namespace YtmWindows.App.Controls;
@@ -291,7 +292,6 @@ public sealed partial class LyricsView : UserControl
         _current = -1;
         _browsing = _pressed = _measured = _entered = false;
         _lines = _synced?.Lines!.Select(Create).ToList() ?? [];
-        Mark.Stop();
         Lines.Children.Clear();
         Mark.Lines.Children.Clear();
         foreach (var line in _lines)
@@ -314,6 +314,7 @@ public sealed partial class LyricsView : UserControl
     {
         PlayingBars? bars = null;
         TextBlock? twin = null;
+        Path? note = null;
         FrameworkElement content;
         if (source.Text.Length > 0)
         {
@@ -329,7 +330,12 @@ public sealed partial class LyricsView : UserControl
             };
             if (twin is not null) AutomationProperties.SetAccessibilityView(twin, AccessibilityView.Raw); // read once is enough
         }
-        else if (_look == Look.Mark) content = new Grid(); // the shape itself shows it, and only while it plays
+        else if (_look == Look.Mark)
+        {
+            // Only while it plays: the shape shows the twin, and the line itself is just its room
+            content = new Grid { HorizontalAlignment = HorizontalAlignment.Left };
+            note = Note();
+        }
         else if (_look == Look.Depth) content = new LyricsDots();
         else
         {
@@ -345,7 +351,7 @@ public sealed partial class LyricsView : UserControl
         var line = new Line(source, button, content, bars)
         {
             Twin = twin,
-            TwinPlace = _look == Look.Mark ? new Border { Child = twin, Tag = tag } : null,
+            TwinPlace = _look == Look.Mark ? new Border { Child = (UIElement?)twin ?? note, Tag = tag } : null,
         };
         line.Visual.Opacity = 0; // until it has a place
         void SetHovered(bool hovered)
@@ -358,6 +364,23 @@ public sealed partial class LyricsView : UserControl
         button.PointerExited += (_, _) => SetHovered(false);
         button.PointerCanceled += (_, _) => SetHovered(false);
         return line;
+    }
+
+    /// <summary>A note as heavy as the text; those of the symbol fonts are too thin for it.</summary>
+    private static Path Note()
+    {
+        var shape = new GeometryGroup { FillRule = FillRule.Nonzero };
+        shape.Children.Add(new EllipseGeometry { Center = new Point(4, 14), RadiusX = 4, RadiusY = 4 });
+        shape.Children.Add(new RectangleGeometry { Rect = new Rect(5, 0, 3, 14) });
+        shape.Children.Add(new RectangleGeometry { Rect = new Rect(5, 0, 7, 4) });
+        return new Path
+        {
+            Data = shape,
+            Fill = Ui.AppBrush("YtmOnPrimaryBrush"),
+            Stretch = Stretch.Uniform,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
     }
 
     // ---------- Layout ----------
@@ -378,8 +401,8 @@ public sealed partial class LyricsView : UserControl
                 // The shape begins below the tabs, and the text of every line in it
                 var edge = Designs.Get<Thickness>("YtmTabsMargin").Left;
                 (row, left, right) = (Math.Round(size * 1.22), edge + Inset, edge + Inset);
-                Lines.Spacing = Mark.Lines.Spacing = new(OtherLines, 0.62 * size, 1.62 * size, 0.8 * size, 3.75 * size);
-                Mark.Fit(edge, (row + 2 * InsetAbove) / 2, Math.Round(2.6 * size));
+                Lines.Spacing = Mark.Lines.Spacing = new(OtherLines, 0.62 * size, 1.62 * size, 0.8 * size, 2 * size);
+                Mark.Fit((row + 2 * InsetAbove) / 2);
             }
             if (_look == Look.Depth)
             {
@@ -390,6 +413,12 @@ public sealed partial class LyricsView : UserControl
             {
                 line.Button.Padding = new Thickness(left, 0, right, 0);
                 if (line.TwinPlace is not null) line.TwinPlace.Padding = line.Button.Padding;
+                if (line.TwinPlace?.Child is Path note)
+                {
+                    note.Height = Math.Round(0.7 * size);
+                    note.Margin = new Thickness(InsetNote, 0, 0, 0);
+                    (line.Content.Width, line.Content.Height) = (Math.Round(note.Height * 12 / 18), note.Height);
+                }
                 if (line.Content is not TextBlock text) continue;
                 (text.FontSize, text.LineHeight) = (size, row);
                 Balance(text, width - left - right);
@@ -409,6 +438,9 @@ public sealed partial class LyricsView : UserControl
     /// <summary>From the left and the upper edge of the shape to its text.</summary>
     private double Inset => Math.Round(0.75 * _size);
     private double InsetAbove => Math.Round(0.46 * _size);
+    /// <summary>The same for the note of an instrumental part, whose small pill itself begins where the text does.</summary>
+    private double InsetNote => Math.Round(0.6 * _size);
+    private double InsetAboveNote => Math.Round(0.3 * _size);
 
     /// <summary>Makes the rows of a long line equally long, so that no single word is left for the last one.</summary>
     private static void Balance(TextBlock text, double width)
@@ -569,7 +601,6 @@ public sealed partial class LyricsView : UserControl
             if (entering) Enter();
             else foreach (var line in _lines) Dim(line, _glide);
         }
-        if (_look == Look.Mark) Mark.Plays = _playback.IsPlaying;
         if (index >= 0 && _lines[index].Content is LyricsDots dots)
             dots.Show((position + Lead - _lines[index].Start) / Math.Max(0.1, end - _lines[index].Start), _playback.IsPlaying);
 
@@ -606,7 +637,9 @@ public sealed partial class LyricsView : UserControl
         if (_current < 0) return;
         var line = _lines[_current];
         var size = line.Content.DesiredSize;
-        Mark.Go(rows.Center(_current, _current), size.Width + 2 * Inset, size.Height + 2 * InsetAbove, line.IsBreak, glides, Hurry);
+        var (text, center) = (line.Button.Padding.Left, rows.Center(_current, _current));
+        if (line.IsBreak) Mark.Go(text, center, size.Width + 2 * InsetNote, size.Height + 2 * InsetAboveNote, glides, Hurry);
+        else Mark.Go(text - Inset, center, size.Width + 2 * Inset, size.Height + 2 * InsetAbove, glides, Hurry);
     }
 
     /// <summary>Above 1 when the next line follows so soon that the springs would come too late.</summary>
