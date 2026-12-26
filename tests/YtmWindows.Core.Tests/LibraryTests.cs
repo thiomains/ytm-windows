@@ -4,7 +4,7 @@ using YtmWindows.Core.Parsing;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>Mediathek: Titel, Abos, Sortierung (3C.1–3C.3) und der gruppierte Verlauf (3C.4).</summary>
+/// <summary>Library: songs, subscriptions, sort order (3C.1–3C.3) and the grouped history (3C.4).</summary>
 public class LibraryTests
 {
     private static JsonDocument Load(string name) =>
@@ -66,7 +66,7 @@ public class LibraryTests
         var tracks = groups.SelectMany(g => g.Tracks).ToList();
         Assert.All(tracks, t => Assert.StartsWith("FEEDBACK_", t.HistoryRemoveToken));
         Assert.Equal(tracks.Count, tracks.Select(t => t.HistoryRemoveToken).Distinct().Count());
-        // Die flache Liste (Titel-Listen-Seite) enthält dieselben Titel in derselben Reihenfolge
+        // The flat list (song list page) contains the same songs in the same order
         Assert.Equal(tracks.Select(t => t.VideoId), MusicParser.ParseHistory(doc.RootElement).Tracks.Items.Select(t => t.VideoId));
     }
 }

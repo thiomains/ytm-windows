@@ -35,7 +35,7 @@ public class ParserTests
         Assert.Equal("Kanal C", second.ArtistsText);
         Assert.Equal(new TimeSpan(1, 2, 3), second.Duration);
 
-        // Das Token der Titelliste, nicht das der Vorschläge
+        // The token of the song list, not that of the suggestions
         Assert.Equal(new ContinuationToken("TOKEN_PAGE_2", false), page.Tracks.Continuation);
     }
 
@@ -85,7 +85,7 @@ public class ParserTests
         var t = Assert.Single(page.Tracks.Items);
         Assert.Equal("Intro", t.Title);
         Assert.Equal("Die Band", t.ArtistsText);
-        // Der Künstler aus dem Kopf bleibt anklickbar, im Kopf wie in der Zeile
+        // The artist from the header stays clickable, in the header and in the row
         Assert.Equal([new ArtistRef("Die Band", "UCband")], page.Header!.AuthorArtists);
         Assert.Equal("UCband", t.Artists[0].BrowseId);
         Assert.Contains("alb=", t.Thumbnails[0].Url);

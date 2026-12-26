@@ -5,25 +5,25 @@ namespace YtmWindows.Core.Playback;
 public enum RepeatMode { Off, All, One }
 
 /// <summary>
-/// Ein Platz in der Warteschlange. Eigene Identität, damit derselbe Titel mehrfach vorkommen darf
-/// (z. B. „Als Nächstes abspielen“ für einen Titel, der später ohnehin kommt).
+/// An entry in the queue. It has an identity of its own so that the same song may occur several times
+/// (e.g. "Play next" for a song that comes later anyway).
 /// </summary>
 public sealed class QueueEntry(Track track, bool isAutoplay = false)
 {
     public Track Track { get; } = track;
 
     /// <summary>
-    /// Von Autoplay angehängt (wie der abgesetzte Bereich im Web). Sobald der Titel an der Reihe ist,
-    /// gehört er zur normalen Liste.
+    /// Added by autoplay (like the separate section on the web). As soon as it is the song's turn,
+    /// it belongs to the normal list.
     /// </summary>
     public bool IsAutoplay { get; internal set; } = isAutoplay;
 
-    /// <summary>Von YouTube vorgeschlagen (Mix, Autoplay), nicht selbst ausgesucht: ein Chip ersetzt solche Titel.</summary>
+    /// <summary>Suggested by YouTube (mix, autoplay), not chosen by the user: a chip replaces such songs.</summary>
     public bool IsSuggested { get; internal set; } = isAutoplay;
 
     /// <summary>
-    /// Selbst eingereiht („Als Nächstes“, „In die Wiedergabeliste“) und noch nicht dran. Nur mit
-    /// <see cref="PlayQueue.QueueBeforeList"/>: Solche Titel laufen vor dem Rest der Liste.
+    /// Queued by the user ("Play next", "Add to queue") and not played yet. Only with
+    /// <see cref="PlayQueue.QueueBeforeList"/>: such songs play before the rest of the list.
     /// </summary>
     public bool IsQueued { get; internal set; }
 
@@ -31,9 +31,9 @@ public sealed class QueueEntry(Track track, bool isAutoplay = false)
 }
 
 /// <summary>
-/// Reihenfolge der Wiedergabe ohne MediaPlayer, damit sie testbar bleibt. Hält die Liste zweimal:
-/// in der ursprünglichen Reihenfolge und in der Abspielreihenfolge (mit Zufall gemischt). Autoplay-Titel
-/// stehen immer hinter allen eigenen Titeln und werden nie gemischt.
+/// Playback order without a MediaPlayer, so that it stays testable. Keeps the list twice:
+/// in the original order and in the playback order (mixed with shuffle). Autoplay songs
+/// are always after all of the user's songs and are never shuffled.
 /// </summary>
 public sealed class PlayQueue(Random? random = null)
 {
@@ -42,10 +42,10 @@ public sealed class PlayQueue(Random? random = null)
     private List<QueueEntry> _order = [];
     private int _index = -1;
 
-    /// <summary>Nach jeder Änderung an Reihenfolge, Inhalt oder aktuellem Titel (für das Warteschlangen-Panel).</summary>
+    /// <summary>After every change to the order, the content or the current song (for the queue panel).</summary>
     public event Action? Changed;
 
-    /// <summary>Abspielreihenfolge (bei Zufall gemischt).</summary>
+    /// <summary>Playback order (mixed with shuffle).</summary>
     public IReadOnlyList<QueueEntry> Entries => _order;
 
     public int Index => _index;
@@ -56,24 +56,24 @@ public sealed class PlayQueue(Random? random = null)
     public RepeatMode Repeat { get; set; }
 
     /// <summary>
-    /// An: „In die Wiedergabeliste“ reiht direkt hinter den laufenden und die schon eingereihten Titel ein, also
-    /// vor den Rest von Album, Playlist oder Mix. Aus: erst hinter der ganzen Liste, nur vor Autoplay.
+    /// On: "Add to queue" inserts right after the current song and those already queued, so
+    /// before the rest of the album, playlist or mix. Off: only after the whole list, just before autoplay.
     /// </summary>
     public bool QueueBeforeList { get; set; }
 
-    /// <summary>Titel nach dem aktuellen, ohne Wiederholen gerechnet.</summary>
+    /// <summary>Songs after the current one, not counting repeat.</summary>
     public int Remaining => _order.Count == 0 ? 0 : _order.Count - _index - 1;
 
-    /// <summary>Anzahl der Autoplay-Titel, die noch nicht dran waren.</summary>
+    /// <summary>Number of autoplay songs that have not been played yet.</summary>
     public int AutoplayCount => _order.Count(e => e.IsAutoplay);
 
     public bool Contains(string videoId) => _order.Any(e => e.Track.VideoId == videoId);
 
     /// <summary>
-    /// Ersetzt die Warteschlange. Nicht abspielbare Titel fallen weg. <paramref name="startIndex"/> &lt; 0
-    /// oder ein nicht abspielbarer Starttitel: mit Zufall ein zufälliger, sonst der erste abspielbare.
+    /// Replaces the queue. Songs that cannot be played are dropped. <paramref name="startIndex"/> &lt; 0
+    /// or a first song that cannot be played: a random one with shuffle, otherwise the first playable one.
     /// </summary>
-    /// <returns>false, wenn kein Titel abspielbar ist (die alte Warteschlange bleibt dann).</returns>
+    /// <returns>false if no song is playable (the old queue then stays).</returns>
     public bool Start(IReadOnlyList<Track> tracks, int startIndex = 0, bool shuffle = false, bool suggested = false)
     {
         var entries = new List<QueueEntry>();
@@ -105,8 +105,8 @@ public sealed class PlayQueue(Random? random = null)
     }
 
     /// <summary>
-    /// Zufall an/aus. An: aktueller Titel zuerst, alle übrigen eigenen Titel gemischt dahinter.
-    /// Aus: zurück zur ursprünglichen Reihenfolge, der aktuelle Titel läuft weiter.
+    /// Shuffle on/off. On: the current song first, all other songs of the user shuffled after it.
+    /// Off: back to the original order, the current song goes on.
     /// </summary>
     public void SetShuffle(bool on)
     {
@@ -118,8 +118,8 @@ public sealed class PlayQueue(Random? random = null)
         Changed?.Invoke();
     }
 
-    /// <summary>„Als Nächstes abspielen“: direkt hinter den aktuellen Titel, auch bei Zufall.</summary>
-    /// <returns>true, wenn die Warteschlange leer war und mit diesen Titeln neu beginnt.</returns>
+    /// <summary>"Play next": right after the current song, also with shuffle.</summary>
+    /// <returns>true if the queue was empty and starts anew with these songs.</returns>
     public bool PlayNext(IEnumerable<Track> tracks)
     {
         var entries = NewEntries(tracks, queued: QueueBeforeList);
@@ -132,10 +132,10 @@ public sealed class PlayQueue(Random? random = null)
     }
 
     /// <summary>
-    /// „In die Wiedergabeliste“. Mit <see cref="QueueBeforeList"/> hinter den laufenden und die schon eingereihten
-    /// Titel, vor den Rest der Liste; sonst hinter die eigenen Titel, vor Autoplay (auch bei Zufall am Ende).
+    /// "Add to queue". With <see cref="QueueBeforeList"/> after the current song and those already queued,
+    /// before the rest of the list; otherwise after the user's songs, before autoplay (at the end with shuffle, too).
     /// </summary>
-    /// <returns>true, wenn die Warteschlange leer war und mit diesen Titeln neu beginnt.</returns>
+    /// <returns>true if the queue was empty and starts anew with these songs.</returns>
     public bool AddToQueue(IEnumerable<Track> tracks)
     {
         var entries = NewEntries(tracks, queued: QueueBeforeList);
@@ -155,10 +155,10 @@ public sealed class PlayQueue(Random? random = null)
     }
 
     /// <summary>
-    /// Verlängert die Liste selbst (z. B. weitere Titel eines Mixes). Ohne Zufall hinten an, mit Zufall
-    /// verteilt unter die kommenden eigenen Titel.
+    /// Extends the list itself (e.g. more songs of a mix). Without shuffle at the end, with shuffle
+    /// spread among the user's upcoming songs.
     /// </summary>
-    /// <returns>true, wenn die Warteschlange leer war und mit diesen Titeln neu beginnt.</returns>
+    /// <returns>true if the queue was empty and starts anew with these songs.</returns>
     public bool Append(IEnumerable<Track> tracks, bool suggested = false)
     {
         var entries = NewEntries(tracks);
@@ -174,7 +174,7 @@ public sealed class PlayQueue(Random? random = null)
         }
         foreach (var e in entries)
         {
-            // Zwischen dem aktuellen Titel (und den eingereihten) und dem Autoplay-Bereich einsortieren
+            // Insert between the current song (and the queued ones) and the autoplay section
             var start = QueueBeforeList ? QueuedEnd(_order, _index) : _index + 1;
             var end = FirstAutoplay(_order);
             _order.Insert(_random.Next(start, end + 1), e);
@@ -183,7 +183,7 @@ public sealed class PlayQueue(Random? random = null)
         return false;
     }
 
-    /// <summary>Hängt Autoplay-Titel in ihrer Reihenfolge ganz hinten an.</summary>
+    /// <summary>Appends autoplay songs at the very end in their order.</summary>
     public void AppendAutoplay(IEnumerable<Track> tracks)
     {
         var entries = tracks.Where(t => t.IsAvailable).Select(t => new QueueEntry(t, isAutoplay: true)).ToList();
@@ -194,10 +194,10 @@ public sealed class PlayQueue(Random? random = null)
     }
 
     /// <summary>
-    /// Tauscht die kommenden vorgeschlagenen Titel gegen die eines Chips. Gespieltes, der laufende Titel und
-    /// selbst Eingereihtes bleiben; was davon schon in der Liste steht, kommt nicht doppelt.
+    /// Replaces the upcoming suggested songs with those of a chip. Played songs, the current song and
+    /// those queued by the user stay; what is already in the list does not come twice.
     /// </summary>
-    /// <returns>false, wenn die neue Liste nichts Neues bringt (dann bleibt alles, wie es ist).</returns>
+    /// <returns>false if the new list brings nothing new (then everything stays as it is).</returns>
     public bool ReplaceUpcoming(IEnumerable<Track> tracks, bool autoplay)
     {
         if (CurrentEntry is null) return false;
@@ -215,7 +215,7 @@ public sealed class PlayQueue(Random? random = null)
         return true;
     }
 
-    /// <summary>Entfernt alle Autoplay-Titel, die noch nicht dran waren (Autoplay ausgeschaltet).</summary>
+    /// <summary>Removes all autoplay songs that have not been played yet (autoplay switched off).</summary>
     public void ClearAutoplay()
     {
         _order.RemoveAll(e => e.IsAutoplay);
@@ -224,7 +224,7 @@ public sealed class PlayQueue(Random? random = null)
     }
 
     /// <summary>
-    /// Nächster Titel. Am Ende mit „Alle wiederholen“ wieder von vorn, sonst false (der aktuelle Titel bleibt).
+    /// Next song. At the end with "repeat all" from the start again, otherwise false (the current song stays).
     /// </summary>
     public bool MoveNext()
     {
@@ -238,7 +238,7 @@ public sealed class PlayQueue(Random? random = null)
         return true;
     }
 
-    /// <summary>Vorheriger Titel; am Anfang false.</summary>
+    /// <summary>Previous song; false at the start.</summary>
     public bool MovePrevious()
     {
         if (_index <= 0) return false;
@@ -248,10 +248,10 @@ public sealed class PlayQueue(Random? random = null)
     }
 
     /// <summary>
-    /// Springt zu diesem Platz (Klick im Panel). Ein Sprung in den Autoplay-Bereich macht alle Titel bis dahin zu
-    /// normalen, damit Autoplay immer hinter den eigenen Titeln bleibt.
+    /// Jumps to this entry (click in the panel). A jump into the autoplay section turns all songs up to it into
+    /// normal ones, so that autoplay always stays after the user's songs.
     /// </summary>
-    /// <returns>false, wenn der Eintrag nicht (mehr) in der Warteschlange steht.</returns>
+    /// <returns>false if the entry is not in the queue (any more).</returns>
     public bool JumpTo(QueueEntry entry)
     {
         var i = _order.IndexOf(entry);
@@ -263,14 +263,14 @@ public sealed class PlayQueue(Random? random = null)
     }
 
     /// <summary>
-    /// Zieht einen Platz an die Stelle <paramref name="toIndex"/> der Abspielreihenfolge. Der laufende Titel läuft
-    /// weiter, auch wenn andere an ihm vorbeiwandern. Autoplay bleibt hinten: Was vor einen eigenen Titel gerät,
-    /// gehört danach selbst zur Liste. Bei Zufall ändert das nur die gemischte Reihenfolge.
+    /// Moves an entry to <paramref name="toIndex"/> in the playback order. The current song goes
+    /// on even if others move past it. Autoplay stays at the end: what gets before one of the user's songs
+    /// then belongs to the list itself. With shuffle this only changes the shuffled order.
     /// </summary>
     /// <param name="autoplay">
-    /// Auf welcher Seite der Autoplay-Grenze der Platz abgelegt wurde; null behält seine Art.
+    /// On which side of the autoplay boundary the entry was dropped; null keeps its kind.
     /// </param>
-    /// <returns>false, wenn sich nichts ändert.</returns>
+    /// <returns>false if nothing changes.</returns>
     public bool Move(QueueEntry entry, int toIndex, bool? autoplay = null)
     {
         var from = _order.IndexOf(entry);
@@ -287,7 +287,7 @@ public sealed class PlayQueue(Random? random = null)
 
         var lastOwn = _order.FindLastIndex(e => !e.IsAutoplay);
         for (var i = 0; i < lastOwn; i++) _order[i].IsAutoplay = false;
-        // Ohne Zufall sind beide Reihenfolgen gleich, sonst würde Zufall an/aus das Umsortieren verwerfen
+        // Without shuffle both orders are the same, otherwise shuffle on/off would discard the reordering
         _original = IsShuffle
             ? [.. _original.Where(e => !e.IsAutoplay), .. _order.Where(e => e.IsAutoplay)]
             : [.. _order];
@@ -295,7 +295,7 @@ public sealed class PlayQueue(Random? random = null)
         return true;
     }
 
-    /// <summary>Entfernt einen Platz. Der laufende Titel bleibt immer stehen.</summary>
+    /// <summary>Removes an entry. The current song always stays.</summary>
     public bool Remove(QueueEntry entry)
     {
         var i = _order.IndexOf(entry);
@@ -307,7 +307,7 @@ public sealed class PlayQueue(Random? random = null)
         return true;
     }
 
-    /// <summary>Titel, der nach dem aktuellen käme (zum Vorladen).</summary>
+    /// <summary>Song that would come after the current one (for preloading).</summary>
     public Track? PeekNext() =>
         _index + 1 < _order.Count ? _order[_index + 1].Track
         : Repeat == RepeatMode.All && _order.Count > 0 ? _order[0].Track
@@ -316,7 +316,7 @@ public sealed class PlayQueue(Random? random = null)
     private static List<QueueEntry> NewEntries(IEnumerable<Track> tracks, bool queued = false) =>
         tracks.Where(t => t.IsAvailable).Select(t => new QueueEntry(t) { IsQueued = queued }).ToList();
 
-    /// <summary>Platz hinter dem Titel an <paramref name="at"/> und den direkt folgenden eingereihten Titeln.</summary>
+    /// <summary>Place after the song at <paramref name="at"/> and the queued songs directly following it.</summary>
     private static int QueuedEnd(List<QueueEntry> list, int at)
     {
         var i = at + 1;
@@ -326,7 +326,7 @@ public sealed class PlayQueue(Random? random = null)
 
     private bool StartWith(List<QueueEntry> entries)
     {
-        // Die Titel sind jetzt selbst die Liste, nichts mehr davor einzureihen
+        // The songs are the list themselves now, nothing left to queue before it
         foreach (var e in entries) e.IsQueued = false;
         _original = entries;
         _order = IsShuffle ? Shuffled(entries[0]) : [.. entries];
@@ -343,7 +343,7 @@ public sealed class PlayQueue(Random? random = null)
 
     private List<QueueEntry> Shuffled(QueueEntry first)
     {
-        // Eingereihte Titel bleiben in ihrer Reihenfolge vorn, gemischt wird nur der Rest der Liste
+        // Queued songs stay at the front in their order, only the rest of the list is shuffled
         var queued = QueueBeforeList ? _original.Where(e => e.IsQueued && !ReferenceEquals(e, first)).ToArray() : [];
         var rest = _original.Where(e => !ReferenceEquals(e, first) && !e.IsAutoplay && !queued.Contains(e)).ToArray();
         _random.Shuffle(rest);

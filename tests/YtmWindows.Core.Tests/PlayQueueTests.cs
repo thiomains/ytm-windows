@@ -111,7 +111,7 @@ public class PlayQueueTests
         q.MoveNext();
         Assert.Equal("y", q.PeekNext()!.VideoId);
 
-        // ohne Zufall stehen sie hinter dem Titel, bei dem sie eingefügt wurden
+        // without shuffle they are after the song at which they were inserted
         q.SetShuffle(false);
         Assert.Equal("a,b,x,y,c,d", Ids(q));
         Assert.Equal("x", q.Current!.VideoId);

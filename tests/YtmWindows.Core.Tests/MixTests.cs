@@ -8,7 +8,7 @@ using static YtmWindows.Core.Tests.PlayQueueTests;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>„Mix starten“ für Song, Album, Playlist und Künstler (2C.4).</summary>
+/// <summary>"Start mix" for song, album, playlist and artist (2C.4).</summary>
 public class MixTests
 {
     private static JsonElement Fixture(string name)
@@ -70,7 +70,7 @@ public class MixTests
     public async Task Library_artist_loads_artist_page_for_its_mix()
     {
         var (api, handler) = Api(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "artist.json")));
-        // Abspiel-Playlist einer Künstler-Kachel (Zufallsmix) ist kein Mix
+        // The play playlist of an artist tile (shuffled mix) is not a mix
         var mix = await api.GetMixAsync("MPLAUCIaFw5VBEK8qaW6nRpx_qnw", "RDAOuf6htoZivPnz-ZIwGU0dDA");
 
         Assert.Equal("RDEMuf6htoZivPnz-ZIwGU0dDA", mix?.PlaylistId);
@@ -104,7 +104,7 @@ public class MixTests
         Assert.Equal("RDEMxyz", body.GetProperty("playlistId").GetString());
         Assert.Equal("wAEB", body.GetProperty("params").GetString());
 
-        // weiter mit der Fortsetzung des Mixes, nicht mit Autoplay
+        // goes on with the continuation of the mix, not with autoplay
         queue.MoveNext();
         queue.MoveNext();
         Assert.True(await feeder.FillAsync());
@@ -116,7 +116,7 @@ public class MixTests
     public async Task Play_all_of_song_grid_sends_list_params_without_playlist()
     {
         var (feeder, queue, _, handler) = QueueFeederTests.Create();
-        // „Alle abspielen“ an „Song-Mixe“: nur videoId + params mit den Titeln des Regals
+        // "Play all" on the shelf "Song-Mixe": only videoId + params with the songs of the shelf
         var more = new MoreLink("Alle abspielen", null, "KgtKWG15", "vid00000016");
         Assert.Equal(new MixEndpoint(null, "vid00000016", "KgtKWG15"), more.PlayEndpoint);
 
@@ -128,7 +128,7 @@ public class MixTests
         Assert.Equal("vid00000016", body.GetProperty("videoId").GetString());
         Assert.Equal("KgtKWG15", body.GetProperty("params").GetString());
 
-        // Die Fortsetzung läuft über die Playlist, die die Antwort nennt
+        // The continuation goes through the playlist that the response names
         queue.MoveNext();
         queue.MoveNext();
         Assert.True(await feeder.FillAsync());

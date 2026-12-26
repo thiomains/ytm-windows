@@ -16,9 +16,9 @@ using YtmWindows.Core.Streams;
 namespace YtmWindows.App.Services;
 
 /// <summary>
-/// Warteschlange + Windows MediaPlayer. Der MediaPlayer bringt die System-Mediensteuerung
-/// (Medientasten, Overlay in Windows) mit; hier werden nur Titel, Cover und Vor/Zurück ergänzt.
-/// Die Reihenfolge (Zufall, Wiederholen, Einfügen) steckt in <see cref="PlayQueue"/> im Core.
+/// Queue + Windows MediaPlayer. The MediaPlayer brings the system media controls
+/// (media keys, overlay in Windows); only title, cover and previous/next are added here.
+/// The order (shuffle, repeat, insert) lives in <see cref="PlayQueue"/> in the Core.
 /// </summary>
 public sealed partial class PlaybackService : ObservableObject, IDisposable
 {
@@ -34,9 +34,9 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private readonly PlayQueue _queue = new();
     private readonly QueueFeeder _feeder;
     private readonly YouTubeMusicApi _api;
-    // Wiedergabe erst nach einigen Sekunden echter Wiedergabe an YouTube melden (Verlauf, Empfehlungen)
+    // Report a playback to YouTube only after a few seconds of real playback (history, recommendations)
     private readonly ListenTracker _listen = new();
-    // Starttitel eines Mixes: seine Bewertung kommt mit der ersten Mix-Seite, kein eigener next-Aufruf
+    // First song of a mix: its rating comes with the first page of the mix, no next call of its own
     private string? _likeFromMix;
     private CancellationTokenSource? _loadCts;
     private bool _retriedCurrent;
@@ -45,7 +45,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private readonly HttpClient _http;
     private readonly SettingsStore _settings;
     private readonly LikeService _likes;
-    // Lautheit je Titel (dB), damit sie beim Start schon da ist; Fehlschläge werden nicht gemerkt
+    // Loudness per song (dB), so that it is there at the start; failures are not remembered
     private readonly Dictionary<string, Task<double?>> _loudness = [];
     private double _gain = 1;
     private DispatcherQueueTimer? _saveVolumeTimer;
@@ -118,7 +118,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         };
         _timer.Start();
 
-        // yt-dlp schon beim Start bereitstellen/aktualisieren, damit der erste Titel schneller startet
+        // Provide/update yt-dlp at startup already, so that the first song starts faster
         if (!DemoMode.IsOn) _ = Task.Run(async () =>
         {
             try
@@ -132,18 +132,18 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
     public event EventHandler<PlaybackError>? Error;
 
-    /// <summary>Plätze in Abspielreihenfolge (für das Warteschlangen-Panel).</summary>
+    /// <summary>Entries in playback order (for the queue panel).</summary>
     public IReadOnlyList<QueueEntry> QueueEntries => _queue.Entries;
     public QueueEntry? CurrentEntry => _queue.CurrentEntry;
 
-    /// <summary>Jede Änderung der Warteschlange, auch aus Menüs, Mix und Autoplay (UI-Thread).</summary>
+    /// <summary>Every change of the queue, also from menus, mix and autoplay (UI thread).</summary>
     public event Action? QueueChanged
     {
         add => _queue.Changed += value;
         remove => _queue.Changed -= value;
     }
 
-    /// <summary>Klick im Panel: ab diesem Platz weiterspielen. Mix und Autoplay laufen weiter.</summary>
+    /// <summary>Click in the panel: continue from this entry. Mix and autoplay carry on.</summary>
     public void JumpTo(QueueEntry entry)
     {
         if (!_queue.JumpTo(entry)) return;
@@ -151,10 +151,10 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _ = LoadCurrentAsync(autoplay: true);
     }
 
-    /// <summary>Chips der laufenden Liste (Mix, Autoplay).</summary>
+    /// <summary>Chips of the current list (mix, autoplay).</summary>
     public IReadOnlyList<QueueChip> QueueChips => _feeder.Chips;
 
-    /// <summary>Chip im Panel: die kommenden Vorschläge tauschen. Fehler meldet <see cref="Error"/>.</summary>
+    /// <summary>Chip in the panel: replace the upcoming suggestions. Errors are reported by <see cref="Error"/>.</summary>
     public async Task SelectChipAsync(QueueChip chip)
     {
         try
@@ -170,7 +170,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Im Panel an eine andere Stelle gezogen.</summary>
+    /// <summary>Dragged to another place in the panel.</summary>
     public void Move(QueueEntry entry, int toIndex, bool autoplay)
     {
         if (!_queue.Move(entry, toIndex, autoplay)) return;
@@ -178,12 +178,12 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _ = FillAsync();
     }
 
-    /// <summary>Aus der Warteschlange nehmen (nicht den laufenden Titel).</summary>
+    /// <summary>Take it out of the queue (not the current song).</summary>
     public void Remove(QueueEntry entry)
     {
         if (!_queue.Remove(entry)) return;
         PrefetchNext();
-        _ = FillAsync(); // jetzt folgen vielleicht zu wenige Titel
+        _ = FillAsync(); // now there may be too few songs ahead
     }
 
     [ObservableProperty] public partial Track? Current { get; private set; }
@@ -199,8 +199,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     [ObservableProperty] public partial RepeatMode Repeat { get; set; }
 
     /// <summary>
-    /// Autoplay wie im Web (Standard an): Am Ende der eigenen Liste laufen ähnliche Titel weiter. Endet, sobald
-    /// eine eigene Liste gestartet wird; bei „Wiederholen“ läuft stattdessen die Liste erneut. Schalter im Warteschlangen-Panel.
+    /// Autoplay as on the web (on by default): at the end of the user's list, similar songs go on playing. Ends as soon as
+    /// a new list is started; with "Repeat" the list plays again instead. The switch is in the queue panel.
     /// </summary>
     [ObservableProperty] public partial bool Autoplay { get; set; } = true;
 
@@ -211,8 +211,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(HasTrack));
         if (value is null) return;
-        // Bewertung für die Player-Leiste: aus der Liste übernehmen oder nebenher über next holen
-        // (läuft parallel zu yt-dlp und verzögert den Start nicht)
+        // Rating for the player bar: take it from the list or fetch it through next on the side
+        // (runs in parallel to yt-dlp and does not delay the start)
         _likes.Remember(value.VideoId, value.Like);
         if (value.VideoId != _likeFromMix) _ = _likes.EnsureKnownAsync(value.VideoId);
     }
@@ -222,7 +222,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     partial void OnVolumeChanged(double value)
     {
         ApplyVolume();
-        // Regler ziehen soll nicht bei jedem Schritt die Datei schreiben
+        // Dragging the slider should not write the file at every step
         _saveVolumeTimer ??= CreateSaveTimer();
         _saveVolumeTimer.Stop();
         _saveVolumeTimer.Start();
@@ -237,7 +237,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         return timer;
     }
 
-    /// <summary>Lautstärke des Reglers mal Angleichung (nur leiser, siehe <see cref="Loudness"/>).</summary>
+    /// <summary>Volume of the slider times the normalization (only quieter, see <see cref="Loudness"/>).</summary>
     private void ApplyVolume() => _player.Volume = Math.Clamp(Volume, 0, 100) / 100.0 * _gain;
 
     private void OnSettingsChanged(AppSettings s)
@@ -245,7 +245,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         if (s.Quality != _quality)
         {
             _quality = s.Quality;
-            _streams.Clear(); // laufender Titel behält seinen Stream, ab dem nächsten gilt die neue Qualität
+            _streams.Clear(); // the current song keeps its stream, the new quality applies from the next one on
             PrefetchNext();
         }
         if (s.Autoplay != Autoplay) Autoplay = s.Autoplay;
@@ -264,8 +264,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private AudioQuality _quality;
 
     /// <summary>
-    /// Faktor für den Titel. Die Lautheit bringt meist schon die Stream-Adresse mit; sonst ein eigener player-Aufruf,
-    /// höchstens kurz abgewartet, danach unverändert.
+    /// Factor for the song. The loudness usually comes with the stream address already; otherwise a player call of its own,
+    /// waited for only briefly, then unchanged.
     /// </summary>
     private async Task<double> GainForAsync(string videoId, double? loudnessDb)
     {
@@ -299,7 +299,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Schalter „Lautstärke angleichen“ umgelegt: für den laufenden Titel sofort wirksam.</summary>
+    /// <summary>"Normalize volume" was switched: takes effect at once for the current song.</summary>
     private async Task RefreshGainAsync()
     {
         if (Current is not { } track) { _normalizing = _settings.Current.NormalizeVolume; return; }
@@ -320,7 +320,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     {
         _queue.Repeat = value;
         PrefetchNext();
-        _ = FillAsync(); // Wiederholen aus: Autoplay kann wieder nachladen
+        _ = FillAsync(); // repeat off: autoplay may load more again
     }
 
     partial void OnAutoplayChanged(bool value)
@@ -334,7 +334,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     /// <summary>Name of the album or playlist the queue was started from ("Playing from …"); null when unknown.</summary>
     [ObservableProperty] public partial string? SourceTitle { get; private set; }
 
-    /// <summary>Spielt eine Liste ab. startIndex &lt; 0 mit shuffle: zufälliger Start.</summary>
+    /// <summary>Plays a list. startIndex &lt; 0 with shuffle: random start.</summary>
     public void PlayList(IReadOnlyList<Track> tracks, int startIndex = 0, bool shuffle = false, string? source = null)
     {
         if (!_queue.Start(tracks, startIndex, shuffle)) return;
@@ -347,8 +347,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Einzelner Titel wie im Web: startet sofort, danach läuft der Mix zum Titel (RDAMVM…) weiter.
-    /// Die Zufallswiedergabe bleibt, wie sie ist; Mix-Titel werden dann unter die kommenden gemischt.
+    /// Single song as on the web: starts at once, then the mix for the song (RDAMVM…) carries on.
+    /// Shuffle stays as it is; songs of the mix are then shuffled into the upcoming ones.
     /// </summary>
     public void PlayWithMix(Track track)
     {
@@ -360,8 +360,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// „Mix starten“ für Album, Playlist oder Künstler: lädt die erste Seite des Mixes und spielt sie ohne Zufall.
-    /// Bis dahin läuft die bisherige Liste weiter. Fehler meldet <see cref="Error"/>.
+    /// "Start mix" for an album, playlist or artist: loads the first page of the mix and plays it without shuffle.
+    /// Until then the previous list goes on. Errors are reported by <see cref="Error"/>.
     /// </summary>
     public async Task PlayMixAsync(MixEndpoint mix)
     {
@@ -390,10 +390,10 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private void StartPlayback()
     {
         _consecutiveErrors = 0;
-        _ = LoadCurrentAsync(autoplay: true); // lädt auch den Mix (FillAsync)
+        _ = LoadCurrentAsync(autoplay: true); // also loads the mix (FillAsync)
     }
 
-    /// <summary>Lädt weitere Titel (Mix-Fortsetzung, Autoplay), wenn nur noch wenige folgen.</summary>
+    /// <summary>Loads more songs (mix continuation, autoplay) when only a few are left.</summary>
     private async Task FillAsync()
     {
         var mixSeed = _likeFromMix;
@@ -401,20 +401,20 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         if (added) PrefetchNext();
         if (mixSeed is null || _likeFromMix != mixSeed) return;
         _likeFromMix = null;
-        // Mix nicht ladbar: Bewertung dann wie sonst einzeln holen
+        // Mix could not be loaded: then fetch the rating on its own as usual
         if (_likes.Get(mixSeed) is null) _ = _likes.EnsureKnownAsync(mixSeed);
     }
 
-    /// <summary>„Als Nächstes abspielen“. Läuft nichts, startet die Wiedergabe damit.</summary>
+    /// <summary>"Play next". If nothing is playing, playback starts with it.</summary>
     public void PlayNext(IEnumerable<Track> tracks) => AfterInsert(_queue.PlayNext(tracks));
 
     /// <summary>
-    /// „In die Wiedergabeliste“: je nach Einstellung vor den Rest der laufenden Liste oder hinter die eigenen Titel,
-    /// immer vor Autoplay.
+    /// "Add to queue": depending on the setting before the rest of the current list or after the user's own songs,
+    /// always before autoplay.
     /// </summary>
     public void AddToQueue(IEnumerable<Track> tracks) => AfterInsert(_queue.AddToQueue(tracks));
 
-    /// <summary>Verlängert die laufende Liste (z. B. weitere Titel eines Mixes).</summary>
+    /// <summary>Extends the current list (e.g. more songs of a mix).</summary>
     public void Append(IEnumerable<Track> tracks) => AfterInsert(_queue.Append(tracks));
 
     private void AfterInsert(bool started)
@@ -439,12 +439,12 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _ = NextAfterFillAsync(automatic);
     }
 
-    /// <summary>Am Ende der Liste: erst nachladen (Mix, Autoplay), dann weiter; sonst anhalten.</summary>
+    /// <summary>At the end of the list: first load more (mix, autoplay), then go on; otherwise stop.</summary>
     private async Task NextAfterFillAsync(bool automatic)
     {
         var generation = _feeder.Generation;
         var added = await _feeder.FillAsync();
-        if (generation != _feeder.Generation) return; // inzwischen eine andere Liste gestartet
+        if (generation != _feeder.Generation) return; // another list was started in the meantime
         if (added && _queue.MoveNext()) { _ = LoadCurrentAsync(autoplay: true); return; }
         if (automatic) { _player.Pause(); Seek(0); }
     }
@@ -467,7 +467,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
     private double _volumeBeforeMute = 80;
 
-    /// <summary>Stumm an/aus (Knopf und Taste M): merkt sich die Lautstärke davor.</summary>
+    /// <summary>Mute on/off (button and M key): remembers the volume from before.</summary>
     public void ToggleMute()
     {
         if (Volume > 0) { _volumeBeforeMute = Volume; Volume = 0; }
@@ -482,8 +482,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     };
 
     /// <summary>
-    /// Titel aus manchen Listen (Verlauf, Videos) tragen keine verlinkten Künstler/Album; der next-Endpunkt kennt sie.
-    /// Ergänzt nur die Anzeige des laufenden Titels.
+    /// Songs from some lists (history, videos) carry no linked artists/album; the next endpoint knows them.
+    /// Only completes the display of the current song.
     /// </summary>
     private async Task CompleteDetailsAsync(Track track, CancellationToken ct)
     {
@@ -551,8 +551,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
                 _heads.Remove(track.VideoId);
                 head = null;
             }
-            // googlevideo lehnt Range-Header ab, die der MediaPlayer bei CreateFromUri sendet.
-            // Deshalb liest ein eigener Stream die Daten blockweise über den "range"-Parameter.
+            // googlevideo rejects the range headers that the MediaPlayer sends with CreateFromUri.
+            // That is why a stream of our own reads the data in blocks through the "range" parameter.
             var stream = info.ContentLength is { } length
                 ? new RangedHttpStream(_http, info.Url, length, info.PlayerHeaders, head?.Bytes) : null;
             if (!await StartAsync(stream, () => stream is null ? MediaSource.CreateFromUri(info.Url) : CreateSource(stream, info.Extension),
@@ -595,7 +595,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             var item = new MediaPlaybackItem(create());
             ApplyDisplayProperties(item, track);
             _player.Source = item;
-            oldStream?.Dispose(); // erst nach dem Umschalten, damit der alte Titel nicht mitten im Lesen abbricht
+            oldStream?.Dispose(); // only after the switch, so that the old song does not break off in the middle of a read
             if (autoplay) _player.Play();
             return true;
         }
@@ -627,7 +627,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     {
         if (Repeat == RepeatMode.One)
         {
-            if (Current is { } t) _listen.Begin(t.VideoId, DurationSeconds); // jede Wiederholung zählt als Wiedergabe
+            if (Current is { } t) _listen.Begin(t.VideoId, DurationSeconds); // every repeat counts as a playback
             Seek(0);
             _player.Play();
             return;
@@ -641,7 +641,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         Log.Error($"Playback error {track.VideoId}: {message} {code?.HResult:X8}");
         if (!_retriedCurrent)
         {
-            // Häufigste Ursache: abgelaufene oder gesperrte URL -> einmal neu auflösen
+            // Most common cause: expired or blocked URL -> resolve it again once
             _retriedCurrent = true;
             _streams.Invalidate(track.VideoId);
             _heads.Remove(track.VideoId); // or the saved beginning is the reason
@@ -659,7 +659,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         try
         {
             var reported = await _api.ReportPlaybackAsync(videoId, seconds);
-            Log.Info(reported ? $"Wiedergabe von {videoId} gemeldet" : $"Keine Statistik-URLs für {videoId}");
+            Log.Info(reported ? $"Reported playback of {videoId}" : $"No statistics URLs for {videoId}");
         }
         catch (Exception ex) { Log.Error($"Could not report playback of {videoId}", ex); }
     }
@@ -667,7 +667,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     private void SkipAfterError()
     {
         if (++_consecutiveErrors >= MaxConsecutiveErrors) { _player.Source = null; return; }
-        // Auch am Listenende weiter, falls ein Mix noch Titel nachlädt
+        // Go on at the end of the list, too, in case a mix is still loading songs
         Next(automatic: true);
     }
 

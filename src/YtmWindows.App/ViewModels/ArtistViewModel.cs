@@ -9,16 +9,16 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.App.ViewModels;
 
-/// <summary>Künstler oder Profil (UC…) für die <see cref="Views.ArtistPage"/>; Title bis die Antwort da ist.</summary>
+/// <summary>Artist or profile (UC…) for the <see cref="Views.ArtistPage"/>; Title until the response is there.</summary>
 public sealed record ArtistArgs(string BrowseId, string? Title = null);
 
 /// <summary>
-/// Künstler- bzw. Profilseite: Kopf, Top-Songs und Regale. Lebt so lange wie die (zwischengespeicherte)
-/// ArtistPage; derselbe Künstler lädt beim Zurück nicht neu.
+/// Artist or profile page: header, top songs and shelves. Lives as long as the (cached)
+/// ArtistPage; the same artist does not load again on going back.
 /// </summary>
 public sealed partial class ArtistViewModel(YouTubeMusicApi api, PlaybackService playback, LikeService likes) : ObservableObject
 {
-    /// <summary>So viele Top-Songs zeigt die Seite; „Alle anzeigen“ führt zur ganzen Liste.</summary>
+    /// <summary>This many top songs are shown on the page; "Show all" leads to the full list.</summary>
     private const int TopSongCount = 5;
 
     private CancellationTokenSource? _cts;
@@ -32,7 +32,7 @@ public sealed partial class ArtistViewModel(YouTubeMusicApi api, PlaybackService
     public ArtistArgs? Args { get; private set; }
     public ArtistDetails? Details { get; private set; }
 
-    // x:Bind ruft Funktionen mit null-Argument nicht auf: Texte sind leer statt null, Sichtbarkeit über bool
+    // x:Bind does not call functions with a null argument: texts are empty instead of null, visibility goes through bool
     [ObservableProperty] public partial string Name { get; set; } = "";
     [ObservableProperty] public partial string MonthlyListeners { get; set; } = "";
     [ObservableProperty] public partial string Description { get; set; } = "";
@@ -49,7 +49,7 @@ public sealed partial class ArtistViewModel(YouTubeMusicApi api, PlaybackService
     [ObservableProperty, NotifyPropertyChangedFor(nameof(SubscribeText))] public partial bool IsSubscribed { get; set; }
     private bool _changingSubscription;
 
-    /// <summary>„Abonnieren · 28,7 Mio.“ bzw. „Abonniert · 28,7 Mio.“.</summary>
+    /// <summary>"Subscribe · 28.7M" or "Subscribed · 28.7M".</summary>
     public string SubscribeText => string.Join(" · ", new[]
     {
         IsSubscribed ? "Abonniert" : "Abonnieren",
@@ -90,7 +90,7 @@ public sealed partial class ArtistViewModel(YouTubeMusicApi api, PlaybackService
         Name = header?.Name ?? fallbackName ?? "";
         MonthlyListeners = header?.MonthlyListeners ?? "";
         Description = header?.Description ?? "";
-        // Banner sind breit: die URL nicht über Thumbnails.Best auf ein Quadrat umschreiben
+        // Banners are wide: do not rewrite the URL to a square with Thumbnails.Best
         BannerUrl = header?.Banner.OrderByDescending(t => t.Width).FirstOrDefault()?.Url;
         var small = header?.Banner.OrderBy(t => t.Width).FirstOrDefault()?.Url ?? Thumbnails.Best(header?.Avatar, 60);
         CoverUrl = small?.StartsWith("//") == true ? "https:" + small : small;
@@ -130,8 +130,8 @@ public sealed partial class ArtistViewModel(YouTubeMusicApi api, PlaybackService
     }
 
     /// <summary>
-    /// Abonniert bzw. beendet das Abo: der Knopf zeigt es sofort, bei einem Fehler springt er zurück und der
-    /// Fehlertext kommt zurück.
+    /// Subscribes or unsubscribes: the button shows it at once; on an error it goes back and the
+    /// error text is returned.
     /// </summary>
     public async Task<string?> SetSubscribedAsync(bool subscribe)
     {
@@ -173,7 +173,7 @@ public sealed partial class ArtistViewModel(YouTubeMusicApi api, PlaybackService
     {
         playback.PropertyChanged -= OnPlaybackChanged;
         likes.Changed -= OnLikeChanged;
-        // Weg, bevor die Antwort da war: abbrechen und beim nächsten Besuch neu laden
+        // Left before the response was there: cancel and load again on the next visit
         if (!IsLoading) return;
         _cts?.Cancel();
         IsLoading = false;

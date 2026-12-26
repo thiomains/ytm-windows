@@ -19,18 +19,18 @@ using VirtualKey = Windows.System.VirtualKey;
 namespace YtmWindows.App.Controls;
 
 /// <summary>
-/// Rechts neben der Seite (3A), mit Tabs wie die Player-Seite im Web. „Nächster Titel“: die ganze Warteschlange,
-/// der laufende Titel markiert; die Liste folgt jeder Änderung, baut sich dabei aber nicht neu auf
-/// (<see cref="ListSync"/>). „Songtext“ (<see cref="LyricsView"/>) und „Ähnliche“ gehören zum laufenden Titel
-/// und laden erst, wenn ihr Tab sichtbar ist (<see cref="TrackPages"/>).
-/// Unsichtbar tut das Panel nichts.
+/// To the right of the page (3A), with tabs like the player page on the web. "Up next": the whole queue with the
+/// current song marked; the list follows every change without being rebuilt
+/// (<see cref="ListSync"/>). "Lyrics" (<see cref="LyricsView"/>) and "Related" belong to the current song
+/// and only load once their tab is visible (<see cref="TrackPages"/>).
+/// While hidden, the panel does nothing.
 /// </summary>
 public sealed partial class QueuePanel : UserControl
 {
     private readonly PlaybackService _playback = App.Services.GetRequiredService<PlaybackService>();
     public PlaybackService Playback => _playback;
     private readonly TrackPages _pages = App.Services.GetRequiredService<TrackPages>();
-    private readonly ObservableCollection<object> _rows = []; // Titelzeilen und die Autoplay-Trennzeile
+    private readonly ObservableCollection<object> _rows = []; // song rows and the autoplay divider
     private static readonly object AutoplayKey = new();
     private readonly AutoplayHeaderViewModel _autoplay;
     private QueueEntry? _shownCurrent;
@@ -39,7 +39,7 @@ public sealed partial class QueuePanel : UserControl
     private bool _dragging;
     private IReadOnlyList<QueueChip> _shownChips = [];
     private string _tab = "queue";
-    private string? _relatedFor; // videoId, zu der „Ähnliche“ gezeigt wird bzw. gerade lädt
+    private string? _relatedFor; // videoId whose "Related" is shown or loading
 
     /// <summary>For closing the app, see <see cref="Views.ShellPage.StopTimers"/>.</summary>
     public void StopTimers() => Lyrics.StopTimers();
@@ -65,7 +65,7 @@ public sealed partial class QueuePanel : UserControl
         };
     }
 
-    // Schalter und „Wiederholen“ ändern den Hinweis, auch wenn die Liste gleich bleibt
+    // The switch and "Repeat" change the hint even if the list stays the same
     private void OnPlaybackChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(PlaybackService.Autoplay) or nameof(PlaybackService.Repeat)) QueueSync();
@@ -95,7 +95,7 @@ public sealed partial class QueuePanel : UserControl
             Visibility = Ui.Visible(value);
             Lyrics.IsActive = value && _tab == "lyrics";
             if (!value) return;
-            _shownCurrent = null; // beim Öffnen zum laufenden Titel scrollen
+            _shownCurrent = null; // scroll to the current song on opening
             QueueSync();
             ShowTabContent();
         }
@@ -119,13 +119,13 @@ public sealed partial class QueuePanel : UserControl
         }
         if (queue)
         {
-            _shownCurrent = null; // zurück zum laufenden Titel
+            _shownCurrent = null; // back to the current song
             QueueSync();
         }
         ShowTabContent();
     }
 
-    /// <summary>Lädt, was der sichtbare Tab zum laufenden Titel braucht (Warteschlange folgt über QueueSync).</summary>
+    /// <summary>Loads what the visible tab needs for the current song (the queue follows through QueueSync).</summary>
     private void ShowTabContent()
     {
         if (_open && _tab == "related") _ = ShowRelatedAsync();
@@ -161,7 +161,7 @@ public sealed partial class QueuePanel : UserControl
             ShowMessage(RelatedRing, RelatedMessage, error);
         }
         else if (page is not { Shelves.Count: > 0 }) ShowMessage(RelatedRing, RelatedMessage, Loc.Get("Queue_NoRelated"));
-        // Song-Raster brauchen mehrere Spalten; im schmalen Panel stehen die Titel untereinander
+        // Song grids need several columns; in the narrow panel the songs are stacked
         else
         {
             RelatedShelves.ItemsSource = page.Shelves
@@ -177,7 +177,7 @@ public sealed partial class QueuePanel : UserControl
         message.Visibility = Visibility.Visible;
     }
 
-    // Mehrere Änderungen in einem Zug (neue Liste, dann Mix-Stand) nur einmal zeigen
+    // Show several changes made in one go (new list, then mix state) only once
     private void QueueSync()
     {
         if (!_open || _syncQueued) return;
@@ -187,7 +187,7 @@ public sealed partial class QueuePanel : UserControl
     private void Sync()
     {
         _syncQueued = false;
-        if (_dragging) return; // die Liste nicht unter dem Zeiger umbauen; DragItemsCompleted holt es nach
+        if (_dragging) return; // do not rebuild the list under the pointer; DragItemsCompleted catches up
         var entries = _playback.QueueEntries;
         var keys = new List<object>(entries.Count + 1);
         keys.AddRange(entries);
@@ -217,7 +217,7 @@ public sealed partial class QueuePanel : UserControl
 
         if (ReferenceEquals(current, _shownCurrent) || row is null) return;
         _shownCurrent = current;
-        // Erst nach dem Layout kennt die Liste neue Zeilen
+        // The list only knows new rows after the layout
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
             if (_rows.Contains(row)) List.ScrollIntoView(row, ScrollIntoViewAlignment.Leading);
@@ -232,11 +232,11 @@ public sealed partial class QueuePanel : UserControl
 
     private void List_DragItemsStarting(object sender, DragItemsStartingEventArgs e)
     {
-        if (e.Items is not [QueueRowViewModel]) e.Cancel = true; // die Trennzeile bleibt, wo sie ist
+        if (e.Items is not [QueueRowViewModel]) e.Cancel = true; // the divider stays where it is
         else _dragging = true;
     }
 
-    // Die ListView hat die Zeile schon verschoben; die Warteschlange zieht nach
+    // The ListView has already moved the row; the queue follows
     private void List_DragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args)
     {
         _dragging = false;
@@ -250,7 +250,7 @@ public sealed partial class QueuePanel : UserControl
         QueueSync();
     }
 
-    // Alles über der Autoplay-Trennzeile, also auch Gespieltes und der Mix, in der Reihenfolge der Liste
+    // Everything above the autoplay divider, so also played songs and the mix, in the order of the list
     private void SaveQueue_Click(object sender, RoutedEventArgs e)
     {
         var tracks = _playback.QueueEntries.Where(q => !q.IsAutoplay).Select(q => q.Track).ToList();

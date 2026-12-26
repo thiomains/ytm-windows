@@ -4,10 +4,10 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.App.Helpers;
 
-/// <summary>Sortier-Knopf der Mediathek-Seiten (3C.3): zeigt die gewählte Sortierung, das Menü listet alle.</summary>
+/// <summary>Sort button of the library pages (3C.3): shows the chosen order, the menu lists all of them.</summary>
 public static class SortMenu
 {
-    /// <summary>Befüllt den Knopf neu; ohne Sortierungen (z. B. beim Laden oder bei leerer Liste) ist er unsichtbar.</summary>
+    /// <summary>Fills the button again; without sort orders (e.g. while loading or for an empty list) it is hidden.</summary>
     public static void Fill(DropDownButton button, IReadOnlyList<SortOption> sorts, Action<SortOption> choose)
     {
         button.Visibility = sorts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;

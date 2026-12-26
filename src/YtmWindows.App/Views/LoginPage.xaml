@@ -57,7 +57,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Google-Anmeldung im eingebetteten Edge (WebView2) -->
+        <!-- Google sign-in in the embedded Edge (WebView2) -->
         <Grid x:Name="WebHost" Grid.Row="1" Visibility="Collapsed" Margin="16,0,16,16"
               CornerRadius="{StaticResource YtmCardRadius}" Background="{StaticResource YtmSurfaceBrush}">
             <Grid.RowDefinitions>

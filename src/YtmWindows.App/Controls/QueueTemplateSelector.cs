@@ -4,7 +4,7 @@ using YtmWindows.App.ViewModels;
 
 namespace YtmWindows.App.Controls;
 
-/// <summary>Titelzeile oder Autoplay-Trennzeile im Warteschlangen-Panel.</summary>
+/// <summary>Song row or autoplay divider in the queue panel.</summary>
 public sealed partial class QueueTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? Row { get; set; }

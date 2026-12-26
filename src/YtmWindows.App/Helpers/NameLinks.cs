@@ -7,18 +7,18 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.App.Helpers;
 
 /// <summary>
-/// Klickbare Künstler- und Albumnamen in einem TextBlock (2F.7). Namen ohne Seite, die die App zeigen kann
-/// (ohne Browse-ID, hochgeladene Titel), bleiben reiner Text.
+/// Clickable artist and album names in a TextBlock (2F.7). Names without a page the app can show
+/// (no browse ID, uploaded songs) stay plain text.
 /// </summary>
 public static class NameLinks
 {
-    /// <summary>„Künstler • Album“ eines Titels (Player-Leiste, Playlist-Zeilen).</summary>
+    /// <summary>"Artist • Album" of a song (player bar, playlist rows).</summary>
     public static readonly DependencyProperty TrackProperty = Register("Track");
 
-    /// <summary>Alle Künstler, durch Komma getrennt (IReadOnlyList&lt;ArtistRef&gt;).</summary>
+    /// <summary>All artists, separated by commas (IReadOnlyList&lt;ArtistRef&gt;).</summary>
     public static readonly DependencyProperty ArtistsProperty = Register("Artists");
 
-    /// <summary>Das Album (<see cref="AlbumRef"/>).</summary>
+    /// <summary>The album (<see cref="AlbumRef"/>).</summary>
     public static readonly DependencyProperty AlbumProperty = Register("Album");
 
     private static DependencyProperty Register(string name) => DependencyProperty.RegisterAttached(

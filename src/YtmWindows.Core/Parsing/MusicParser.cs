@@ -5,8 +5,8 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.Core.Parsing;
 
 /// <summary>
-/// Wandelt InnerTube-Antworten (Client WEB_REMIX) in Modelle um. Sucht Renderer rekursiv statt
-/// über feste Pfade, damit kleine Umbauten von YouTube nicht sofort alles kaputt machen.
+/// Turns InnerTube responses (client WEB_REMIX) into models. Searches for renderers recursively instead of
+/// through fixed paths, so that small changes by YouTube do not break everything at once.
 /// </summary>
 public static partial class MusicParser
 {
@@ -27,7 +27,7 @@ public static partial class MusicParser
         return new Account(name, header.P("channelHandle").Text(), header.P("accountPhoto").Thumbs());
     }
 
-    // ---------- Mediathek (Kacheln) ----------
+    // ---------- Library (tiles) ----------
 
     public static Page<LibraryItem> ParseLibraryPage(JsonElement root)
     {
@@ -36,8 +36,8 @@ public static partial class MusicParser
     }
 
     /// <summary>
-    /// Sortierungen aus dem Sortier-Knopf einer Mediathek-Seite. Jede Option trägt ein Token, das die Liste neu lädt
-    /// (reloadContinuationData); gewählt ist die, die der Knopf selbst nennt.
+    /// Sort orders from the sort button of a library page. Every option carries a token that loads the list again
+    /// (reloadContinuationData); the chosen one is the one the button itself names.
     /// </summary>
     internal static IReadOnlyList<SortOption> ParseSortOptions(JsonElement root)
     {
@@ -59,16 +59,16 @@ public static partial class MusicParser
         var items = new List<LibraryItem>();
         foreach (var key in TileKeys)
             foreach (var r in scope.FindAll(key))
-                if (ParseTile(r) is { } item) items.Add(item); // ohne Ziel (z. B. "Neue Playlist") übersprungen
+                if (ParseTile(r) is { } item) items.Add(item); // without a target (e.g. "New playlist") skipped
         return items;
     }
 
     private static readonly string[] TileKeys = ["musicTwoRowItemRenderer", "musicResponsiveListItemRenderer"];
 
     /// <summary>
-    /// Kachel mit eigener Seite (Album, Playlist, Künstler). Versteht beide Bauformen:
-    /// musicTwoRowItemRenderer (title/subtitle) und musicResponsiveListItemRenderer (flexColumns).
-    /// Gibt null zurück, wenn kein Browse-Ziel oder kein Titel da ist.
+    /// Tile with a page of its own (album, playlist, artist). Understands both shapes:
+    /// musicTwoRowItemRenderer (title/subtitle) and musicResponsiveListItemRenderer (flexColumns).
+    /// Returns null if there is no browse target or no title.
     /// </summary>
     internal static LibraryItem? ParseTile(JsonElement r)
     {
@@ -92,7 +92,7 @@ public static partial class MusicParser
         _ => LibraryItemKind.Playlist,
     };
 
-    // ---------- Titellisten (Playlist, Album, Mediathek-Künstler) ----------
+    // ---------- Song lists (playlist, album, library artist) ----------
 
     public static TrackListPage ParseTrackListPage(JsonElement root)
     {
@@ -105,11 +105,11 @@ public static partial class MusicParser
         };
     }
 
-    /// <summary>Verlauf (FEmusic_history) als eine Titelliste: alle Gruppen hintereinander.</summary>
+    /// <summary>History (FEmusic_history) as one song list: all groups one after the other.</summary>
     public static TrackListPage ParseHistory(JsonElement root) =>
         new(null, new Page<Track>(ParseHistoryGroups(root).SelectMany(g => g.Tracks).ToList(), null));
 
-    /// <summary>Verlauf nach Gruppen (Heute, Gestern, Letzte Woche, Monate …); leere Gruppen fallen weg.</summary>
+    /// <summary>History by group (today, yesterday, last week, months …); empty groups are left out.</summary>
     public static IReadOnlyList<HistoryGroup> ParseHistoryGroups(JsonElement root)
     {
         var groups = new List<HistoryGroup>();
@@ -147,7 +147,7 @@ public static partial class MusicParser
         };
     }
 
-    // Das Lesezeichen im Kopf („In Mediathek speichern“); eigene Playlists haben keines
+    // The bookmark in the header ("Save to library"); own playlists have none
     private static LibrarySave? ParseSave(JsonElement? header)
     {
         foreach (var button in header.P("buttons").Arr())
@@ -199,11 +199,11 @@ public static partial class MusicParser
         }
         if (artists.Count == 0 && flex.Count > 1)
         {
-            // Ohne Links (z. B. Albumtitel desselben Künstlers): erstes Segment vor " • "
+            // Without links (e.g. album songs by the same artist): first segment before " • "
             var plain = FlexText(r, 1)?.Split(" • ")[0].Trim();
             if (!string.IsNullOrEmpty(plain) && !LooksLikeCount(plain)) artists.Add(new ArtistRef(plain, null));
         }
-        // Albumtitel tragen keinen eigenen Künstler: den aus dem Seitenkopf nehmen, samt Link
+        // Album songs carry no artist of their own: take the one from the page header, including the link
         if (artists.Count == 0 && header is not null)
         {
             if (header.AuthorArtists.Count > 0) artists.AddRange(header.AuthorArtists);
@@ -213,12 +213,12 @@ public static partial class MusicParser
         var thumbs = r.P("thumbnail").Thumbs();
         if (thumbs.Count == 0 && header is not null) thumbs = header.Thumbnails;
 
-        // Dauer steht in Listen in fixedColumns, in Suchtreffern als letztes Segment der zweiten Spalte („… • 4:17“)
+        // The duration is in fixedColumns in lists, in search hits it is the last segment of the second column ("… • 4:17")
         var durationText = r.P("fixedColumns").I(0).P("musicResponsiveListItemFixedColumnRenderer").P("text").Text()
             ?? FlexText(r, 1)?.Split(" • ")[^1].Trim();
         var unavailable = r.P("musicItemRendererDisplayPolicy").Str() == "MUSIC_ITEM_RENDERER_DISPLAY_POLICY_GREY_OUT";
         var isExplicit = r.FindFirst("badges").FindFirst("iconType").Str() == "MUSIC_EXPLICIT_BADGE";
-        // Bewertung steht im Menü der Zeile (Playlists); fehlt sie, bleibt sie unbekannt
+        // The rating is in the menu of the row (playlists); if it is missing, it stays unknown
         var like = ParseLikeStatus(r.P("menu").FindFirst("likeButtonRenderer").P("likeStatus").Str());
 
         return new Track(videoId, title, artists, album, ParseDuration(durationText), thumbs, !unavailable, isExplicit, like)
@@ -228,7 +228,7 @@ public static partial class MusicParser
         };
     }
 
-    // „Aus Verlauf entfernen“ erkennt man am Symbol (sprachunabhängig)
+    // "Remove from history" is recognized by its icon (independent of the language)
     private static string? HistoryRemoveToken(JsonElement row)
     {
         foreach (var entry in row.P("menu").FindAll("menuServiceItemRenderer"))
@@ -241,8 +241,8 @@ public static partial class MusicParser
 
     private static JsonElement? FirstShelf(JsonElement root)
     {
-        // Bei Playlists/Alben stehen die Titel in "secondaryContents"; der Rest der Seite
-        // (z. B. Vorschläge) darf nicht als Titelliste gelesen werden.
+        // For playlists/albums the songs are in "secondaryContents"; the rest of the page
+        // (e.g. suggestions) must not be read as a song list.
         var secondary = root.FindFirst("secondaryContents");
         foreach (var scope in new[] { secondary, root })
             foreach (var key in ShelfKeys)
@@ -255,7 +255,7 @@ public static partial class MusicParser
 
     internal static ContinuationToken? FindContinuation(JsonElement scope)
     {
-        // Neues Format: letztes Element ist ein continuationItemRenderer
+        // New format: the last element is a continuationItemRenderer
         if (scope.FindFirst("continuationItemRenderer") is { } item
             && item.FindFirst("continuationCommand").P("token").Str() is { } token)
             return new ContinuationToken(token, IsLegacy: false);
@@ -281,7 +281,7 @@ public static partial class MusicParser
         return null;
     }
 
-    // Alben nennen die Künstler in straplineTextOne (mehrere durch Trennzeichen verbunden), sonst im Untertitel
+    // Albums name the artists in straplineTextOne (several joined by separators), otherwise in the subtitle
     private static IReadOnlyList<ArtistRef> ParseAuthorArtists(JsonElement? header)
     {
         var artists = new List<ArtistRef>();

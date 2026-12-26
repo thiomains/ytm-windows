@@ -3,20 +3,20 @@ using System.Buffers.Binary;
 namespace YtmWindows.Core.Streams;
 
 /// <summary>
-/// Korrigiert den Kopf von fragmentierten MP4-Dateien (DASH-m4a von YouTube), damit Media Foundation sie abspielt.
-/// YouTube schreibt in die Edit-List (moov/trak/edts/elst) die volle Titeldauer. Weil das moov eines
-/// fragmentierten MP4 selbst keine Samples enthält, bildet Media Foundation das Edit auf eine leere Spur ab:
-/// Es meldet MediaOpened mit voller Dauer und sofort danach MediaEnded, ohne Ton.
-/// Segmentdauer 0 heißt laut ISO/IEC 14496-12 bei fragmentierten Dateien „bis zum Ende aller Fragmente“;
-/// der Startversatz (media_time, Encoder-Vorlauf) bleibt erhalten. Ausprobiert am 2026-12-19 mit
-/// YouTube-Music-Uploads (nur m4a/mp4a.40.2): Original endet sofort, korrigiert läuft und spult normal.
+/// Corrects the header of fragmented MP4 files (DASH m4a from YouTube) so that Media Foundation plays them.
+/// YouTube writes the full duration of the song into the edit list (moov/trak/edts/elst). Because the moov of a
+/// fragmented MP4 contains no samples itself, Media Foundation maps the edit to an empty track:
+/// it reports MediaOpened with the full duration and MediaEnded right after it, without sound.
+/// According to ISO/IEC 14496-12, segment duration 0 means "until the end of all fragments" in fragmented files;
+/// the start offset (media_time, encoder delay) is kept. Tried on 2026-12-19 with
+/// YouTube Music uploads (only m4a/mp4a.40.2): the original ends at once, the corrected one plays and seeks normally.
 /// </summary>
 public static class FragmentedMp4
 {
     /// <summary>
-    /// Setzt in <paramref name="head"/> (die ersten Bytes der Datei) die Segmentdauer aller Edits auf 0,
-    /// falls die Datei ein fragmentiertes MP4 ist (moov mit mvex). Gibt zurück, ob etwas geändert wurde.
-    /// Andere Formate (WebM usw.) und unvollständige Köpfe bleiben unverändert.
+    /// Sets the segment duration of all edits in <paramref name="head"/> (the first bytes of the file) to 0
+    /// if the file is a fragmented MP4 (moov with mvex). Returns whether something was changed.
+    /// Other formats (WebM etc.) and incomplete headers stay unchanged.
     /// </summary>
     public static bool FixEditLists(Span<byte> head)
     {
@@ -39,7 +39,7 @@ public static class FragmentedMp4
         return changed;
     }
 
-    /// <summary>elst-Inhalt: Version/Flags (4), Anzahl (4), je Eintrag Dauer, media_time (v0: je 4, v1: je 8), Rate (4).</summary>
+    /// <summary>elst content: version/flags (4), count (4), per entry duration, media_time (v0: 4 each, v1: 8 each), rate (4).</summary>
     private static bool ClearSegmentDurations(Span<byte> elst)
     {
         if (elst.Length < 8) return false;
@@ -58,7 +58,7 @@ public static class FragmentedMp4
             var mediaTime = version == 1
                 ? BinaryPrimitives.ReadInt64BigEndian(entry[field..])
                 : BinaryPrimitives.ReadInt32BigEndian(entry[field..]);
-            if (mediaTime < 0) continue; // leeres Edit (Pause am Anfang) behält seine Dauer
+            if (mediaTime < 0) continue; // an empty edit (pause at the start) keeps its duration
             if (duration.IndexOfAnyExcept((byte)0) < 0) continue;
             duration.Clear();
             changed = true;
@@ -78,7 +78,7 @@ public static class FragmentedMp4
         return false;
     }
 
-    /// <summary>Inhaltsbereiche (ohne Kopf) aller vollständig enthaltenen Boxen eines Typs auf dieser Ebene.</summary>
+    /// <summary>Content ranges (without header) of all completely contained boxes of a type on this level.</summary>
     private static List<(int Start, int End)> Boxes(ReadOnlySpan<byte> data, string type)
     {
         var result = new List<(int, int)>();
@@ -93,8 +93,8 @@ public static class FragmentedMp4
                 size = (long)BinaryPrimitives.ReadUInt64BigEndian(data[(pos + 8)..]);
                 header = 16;
             }
-            else if (size == 0) size = data.Length - pos; // reicht bis zum Ende
-            if (size < header || pos + size > data.Length) break; // kaputt oder nicht ganz im Puffer
+            else if (size == 0) size = data.Length - pos; // reaches to the end
+            if (size < header || pos + size > data.Length) break; // broken or not completely in the buffer
 
             if (data[pos + 4] == type[0] && data[pos + 5] == type[1] && data[pos + 6] == type[2] && data[pos + 7] == type[3])
                 result.Add((pos + header, pos + (int)size));

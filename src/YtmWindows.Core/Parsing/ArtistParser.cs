@@ -3,13 +3,13 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.Core.Parsing;
 
-/// <summary>Künstler- und Profilseiten (browse UC…): Kopf und Regale.</summary>
+/// <summary>Artist and profile pages (browse UC…): header and shelves.</summary>
 public static partial class MusicParser
 {
     public static ArtistDetails ParseArtist(JsonElement root)
     {
         var shelves = ParseShelfPage(root).Shelves;
-        // Das einzige Listen-Regal der Seite ist „Top-Songs“, alles andere sind Karussells
+        // The only list shelf of the page is "Top songs", everything else is a carousel
         var songs = shelves.FirstOrDefault(s => s.Layout == ShelfLayout.List);
         return new ArtistDetails(ParseArtistHeader(root.P("header")), songs,
             songs is null ? shelves : shelves.Where(s => s != songs).ToList());

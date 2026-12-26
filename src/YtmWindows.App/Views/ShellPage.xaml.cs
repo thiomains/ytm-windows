@@ -41,7 +41,7 @@ public sealed partial class ShellPage : Page
 
     public ShellViewModel VM { get; } = App.Services.GetRequiredService<ShellViewModel>();
     public PlaybackService Playback => _playback;
-    private bool _queueBeforeNowPlaying; // Seiten-Panel war offen, bevor „Jetzt läuft“ aufging
+    private bool _queueBeforeNowPlaying; // the side panel was open before "Now playing" opened
     public static ShellPage? Current { get; private set; }
 
     public ShellPage()
@@ -104,13 +104,13 @@ public sealed partial class ShellPage : Page
         find.Invoked += (_, e) =>
         {
             e.Handled = true;
-            CloseNowPlaying(); // das Suchfeld liegt darunter
+            CloseNowPlaying(); // the search field is below it
             SearchBox.Focus(FocusState.Keyboard);
             Ui.FindDescendant<TextBox>(SearchBox)?.SelectAll();
         };
         KeyboardAccelerators.Add(find);
 
-        // Esc schließt „Jetzt läuft“ (das Suchfeld verbraucht Esc vorher selbst), davor die Seitenleiste darüber
+        // Esc closes "Now playing" (the search field handles Esc itself first), before that the side bar above it
         var escape = new KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
         escape.Invoked += (_, e) =>
         {
@@ -225,9 +225,9 @@ public sealed partial class ShellPage : Page
         }
     }
 
-    // ---------- Tastenkürzel (3A.9) ----------
+    // ---------- Keyboard shortcuts (3A.9) ----------
 
-    /// <summary>Alle Kürzel mit Beschreibung, für die Übersicht hinter F1.</summary>
+    /// <summary>All shortcuts with a description, for the overview behind F1.</summary>
     public static readonly (string Keys, string Action)[] Shortcuts =
     [
         (Loc.Get("Shortcut1.Keys"), Loc.Get("Shortcut1.Action")),
@@ -249,7 +249,7 @@ public sealed partial class ShellPage : Page
         const Windows.System.VirtualKeyModifiers ctrl = Windows.System.VirtualKeyModifiers.Control;
         const Windows.System.VirtualKeyModifiers shift = Windows.System.VirtualKeyModifiers.Shift;
         Key(Windows.System.VirtualKey.Space, default, () => _playback.TogglePlayPause());
-        Key(Windows.System.VirtualKey.Space, ctrl, () => _playback.TogglePlayPause(), whileTyping: true); // überall, auch im Suchfeld und bei fokussiertem Knopf
+        Key(Windows.System.VirtualKey.Space, ctrl, () => _playback.TogglePlayPause(), whileTyping: true); // everywhere, also in the search field and with a focused button
         Key(Windows.System.VirtualKey.Right, ctrl, () => _playback.Next(), withTrack: true);
         Key(Windows.System.VirtualKey.Left, ctrl, () => _playback.Previous(), withTrack: true);
         Key(Windows.System.VirtualKey.Right, shift, () => SeekBy(10), withTrack: true);
@@ -259,16 +259,16 @@ public sealed partial class ShellPage : Page
         Key(Windows.System.VirtualKey.M, default, _playback.ToggleMute);
         Key(Windows.System.VirtualKey.S, default, () => _playback.IsShuffle = !_playback.IsShuffle, withTrack: true);
         Key(Windows.System.VirtualKey.R, default, _playback.CycleRepeat, withTrack: true);
-        Key((Windows.System.VirtualKey)188, ctrl, OpenSettings, whileTyping: true); // Strg+, wie in Windows-Apps üblich
+        Key((Windows.System.VirtualKey)188, ctrl, OpenSettings, whileTyping: true); // Ctrl+, as usual in Windows apps
         Key(Windows.System.VirtualKey.M, ctrl | shift, MiniPlayerWindow.Toggle, whileTyping: true);
         Key(Windows.System.VirtualKey.F1, default, () => _ = ShowShortcutsAsync(), whileTyping: true);
         Key(Windows.System.VirtualKey.Left, Windows.System.VirtualKeyModifiers.Menu, GoBack); // Alt+Left as in browsers
     }
 
     /// <summary>
-    /// Ein Kürzel der ganzen Seite. Beim Tippen (Suchfeld) gehören Buchstaben, Leertaste und Pfeile (Wort springen,
-    /// markieren) dem Textfeld. Pfeile und Leertaste mit Strg oder Umschalt laufen zusätzlich über
-    /// <see cref="OnPreviewKeyDown"/>: Listen und Regler mit Fokus verbrauchen sie sonst vor dem Kürzel.
+    /// A shortcut for the whole page. While typing (search field), letters, space and arrows (jump by word,
+    /// select) belong to the text field. Arrows and space with Ctrl or Shift also go through
+    /// <see cref="OnPreviewKeyDown"/>: focused lists and sliders would otherwise handle them before the shortcut.
     /// </summary>
     private void Key(Windows.System.VirtualKey key, Windows.System.VirtualKeyModifiers modifiers, Action action,
         bool withTrack = false, bool whileTyping = false)
@@ -318,7 +318,7 @@ public sealed partial class ShellPage : Page
 
     private bool _shortcutsOpen;
 
-    /// <summary>F1: Übersicht aller Tastenkürzel.</summary>
+    /// <summary>F1: overview of all keyboard shortcuts.</summary>
     private async Task ShowShortcutsAsync()
     {
         if (_shortcutsOpen || PlaylistDialogs.IsOpen || XamlRoot is null) return;
@@ -516,7 +516,7 @@ public sealed partial class ShellPage : Page
     private void UpdateTitleBar()
     {
         CaptionColumn.Width = new GridLength(Math.Max(144, App.MainWindow.CaptionButtonsWidth));
-        // Erst nach dem Layout sind die Positionen gültig
+        // The positions are only valid after the layout
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
             () => App.MainWindow.SetPassthrough(_tall ? [MenuButton, BackButton, SearchBox, HistoryButton]
                 : [MenuButton, BackButton, SearchBox, HistoryButton, AccountButton]));
@@ -804,8 +804,8 @@ public sealed partial class ShellPage : Page
     }
 
     /// <summary>
-    /// Warteschlangen-Panel auf- oder zuklappen (Knopf rechts in der Player-Leiste). Bei offenem „Jetzt läuft“
-    /// schließt der Knopf die Ansicht und zeigt das Panel neben der Seite.
+    /// Expands or collapses the queue panel (button on the right of the player bar). While "Now playing" is open,
+    /// the button closes that view and shows the panel next to the page.
     /// </summary>
     public void ToggleQueue()
     {
@@ -838,7 +838,7 @@ public sealed partial class ShellPage : Page
         if (_tall) AlignSearch();
     }
 
-    // ---------- Jetzt läuft ----------
+    // ---------- Now playing ----------
 
     private bool _nowOpen;
     private readonly SlideMove _nowSlide;
@@ -876,7 +876,7 @@ public sealed partial class ShellPage : Page
         ResetDrawer();
     }
 
-    /// <summary>Klick aufs Cover im LCD: „Jetzt läuft“ öffnen bzw. wieder schließen.</summary>
+    /// <summary>Click on the cover in the LCD: opens "Now playing" or closes it again.</summary>
     public void ToggleNowPlaying()
     {
         if (IsNowPlayingOpen) CloseNowPlaying();
@@ -886,7 +886,7 @@ public sealed partial class ShellPage : Page
     private void OpenNowPlaying()
     {
         if (_playback.Current is null) return;
-        // Nur ein Panel auf einmal: das neben der Seite ruht, solange die Ansicht offen ist
+        // Only one panel at a time: the one next to the page rests while the view is open
         _queueBeforeNowPlaying = IsQueueOpen;
         if (IsQueueOpen) Player.ShowQueueOpen(false); // it goes unseen afterwards, so nothing jumps while the page comes
         ResetDrawer();
@@ -975,7 +975,7 @@ public sealed partial class ShellPage : Page
 
     public void ShowError(string message) => ShowBar(message, InfoBarSeverity.Error);
 
-    /// <summary>Kurze Bestätigung (z. B. „Link kopiert“) in derselben Leiste.</summary>
+    /// <summary>Short confirmation (e.g. "Link copied") in the same bar.</summary>
     public void ShowInfo(string message) => ShowBar(message, InfoBarSeverity.Success);
 
     private void ShowBar(string message, InfoBarSeverity severity, string? actionText = null, Action? action = null,
@@ -1012,7 +1012,7 @@ public sealed partial class ShellPage : Page
 
     private void RuntimeDetails_Opened(object? sender, EventArgs e) => ErrorDetails.FoldIn();
 
-    /// <summary>Erfolgsmeldung mit Knopf (z. B. „Rückgängig machen“).</summary>
+    /// <summary>Success message with a button (e.g. "Undo").</summary>
     public void ShowInfo(string message, string actionText, Action action) =>
         ShowBar(message, InfoBarSeverity.Success, actionText, action);
 
@@ -1027,14 +1027,14 @@ public sealed partial class ShellPage : Page
     private void OnLikeFailed(object? sender, LikeFailedEventArgs e) =>
         ShowError(Loc.Get("Error.RatingFailed", Ui.ErrorText(e.Error)));
 
-    // ---------- Suche ----------
+    // ---------- Search ----------
 
-    /// <summary>Getippter Text sucht nach 250 ms Pause Vorschläge (die vorige Anfrage wird abgebrochen).</summary>
+    /// <summary>Typed text looks for suggestions after a pause of 250 ms (the previous request is cancelled).</summary>
     private void SearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
         if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
         if (MusicLinks.Parse(sender.Text) is null) _ = VM.UpdateSuggestionsAsync(sender.Text);
-        else VM.CancelSuggestions(); // eine eingefügte Adresse braucht keine Vorschläge
+        else VM.CancelSuggestions(); // a pasted address needs no suggestions
     }
 
     /// <summary>Leeres Feld fokussiert: zuletzt gesuchte Begriffe zeigen.</summary>
@@ -1056,14 +1056,14 @@ public sealed partial class ShellPage : Page
     }
 
     /// <summary>
-    /// Enter oder Klick: ein direkter Treffer öffnet bzw. spielt wie jeder Regal-Eintrag (<see cref="Open"/>),
-    /// ein Textvorschlag sucht nach seiner Anfrage, sonst wird nach dem getippten Text gesucht.
+    /// Enter or click: a direct hit opens or plays like any shelf item (<see cref="Open"/>),
+    /// a text suggestion searches for its query, otherwise the typed text is searched for.
     /// </summary>
     private void SearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
         VM.CancelSuggestions();
         var chosen = args.ChosenSuggestion as SearchSuggestionViewModel;
-        // Eingefügte Adresse: direkt öffnen, ohne zu suchen (landet so auch nicht im Suchverlauf)
+        // Pasted address: open it directly without searching (so it does not end up in the search history either)
         if (chosen is null && MusicLinks.Parse(args.QueryText) is { } link)
         {
             sender.Text = "";
@@ -1081,8 +1081,8 @@ public sealed partial class ShellPage : Page
     }
 
     /// <summary>
-    /// Esc leert das Feld; ist es schon leer, geht der Fokus zurück an die Seite. Als PreviewKeyDown, weil die
-    /// AutoSuggestBox Esc sonst selbst verbraucht; eine offene Vorschlagsliste schließt sie aber weiter selbst.
+    /// Esc clears the field; if it is empty already, the focus goes back to the page. As PreviewKeyDown because the
+    /// AutoSuggestBox would otherwise handle Esc itself; it still closes an open suggestion list on its own.
     /// </summary>
     private void SearchBox_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -1098,8 +1098,8 @@ public sealed partial class ShellPage : Page
         ContentFrame.Navigate(typeof(TrackListPage), args, new SuppressNavigationTransitionInfo());
 
     /// <summary>
-    /// Zentrale Navigation für Regal-Einträge: Titel spielen (mit Mix dahinter), persönliche Mixe ohne eigene
-    /// Seite (Supermix & Co.) spielen über next, alle anderen Kacheln öffnen ihre Seite (<see cref="OpenPage"/>).
+    /// Central navigation for shelf items: play songs (followed by their mix), play personal mixes without a page
+    /// of their own (Supermix and the like) through next, all other tiles open their page (<see cref="OpenPage"/>).
     /// </summary>
     public void Open(ShelfItem item)
     {
@@ -1122,8 +1122,8 @@ public sealed partial class ShellPage : Page
     }
 
     /// <summary>
-    /// Seite einer Kachel: Künstler und Profile (UC…) zeigen die Künstlerseite; Album, Playlist, Mix (VL…, auch
-    /// „Als Liste öffnen“ bei Supermix & Co.) und Mediathek-Künstler (MPLA…, die gespeicherten Titel) die Titelliste.
+    /// Page of a tile: artists and profiles (UC…) show the artist page; album, playlist, mix (VL…, also
+    /// "Open as list" for Supermix and the like) and library artists (MPLA…, the saved songs) the song list.
     /// </summary>
     public void OpenPage(TileItem tile)
     {
@@ -1134,7 +1134,7 @@ public sealed partial class ShellPage : Page
     public void OpenArtist(string browseId, string? name = null) =>
         Navigate(typeof(ArtistPage), new ArtistArgs(browseId, name));
 
-    /// <summary>Ziel einer ins Suchfeld eingefügten Adresse: Titel und Mixe spielen, Seiten öffnen.</summary>
+    /// <summary>Target of an address pasted into the search field: play songs and mixes, open pages.</summary>
     private void OpenLink(MusicLink link)
     {
         switch (link)
@@ -1155,18 +1155,18 @@ public sealed partial class ShellPage : Page
     private async Task OpenLinkedPageAsync(string browseId)
     {
         try { browseId = await _api.ResolvePageAsync(browseId); }
-        catch (Exception ex) { Log.Error($"Could not resolve link to {browseId}", ex); } // die Seite meldet ihren Fehler selbst
+        catch (Exception ex) { Log.Error($"Could not resolve link to {browseId}", ex); } // the page reports its error itself
         OpenTrackList(new TrackListArgs(browseId));
     }
 
-    /// <summary>Klick auf einen Künstler- oder Albumnamen (<see cref="NameLinks"/>).</summary>
+    /// <summary>Click on an artist or album name (<see cref="NameLinks"/>).</summary>
     public void OpenName(string browseId, string name)
     {
         if (browseId.StartsWith("UC")) OpenArtist(browseId, name);
         else OpenTrackList(new TrackListArgs(browseId, name));
     }
 
-    /// <summary>Feeds mit „Mehr“-Ziel, die die App als Kachelraster zeigen kann (dazu alle MPAD…-Diskografien).</summary>
+    /// <summary>Feeds with a "More" target that the app can show as a tile grid (plus all MPAD… discographies).</summary>
     private static readonly string[] GridFeeds =
     [
         "FEmusic_mixed_for_you", "FEmusic_new_releases_albums", "FEmusic_moods_and_genres_category",
@@ -1180,22 +1180,22 @@ public sealed partial class ShellPage : Page
     private static bool IsGridPage(string browseId) => browseId.StartsWith("MPAD") || GridFeeds.Contains(browseId);
 
     /// <summary>
-    /// Ob die App eine Browse-Seite zeigen kann. Kachelraster (<see cref="IsGridPage"/>), Titellisten (VL…, auch mit
-    /// Params) und der Verlauf (bis 3C.4 als Titelliste) ja; Künstler-Unterseiten mit Params (Liveauftritte,
-    /// Playlists) liefern eine leere Antwort, die übrigen Website-Feeds (FEmusic_…) zeigt die App noch nicht.
+    /// Whether the app can show a browse page. Tile grids (<see cref="IsGridPage"/>), song lists (VL…, also with
+    /// params) and the history (a song list until 3C.4): yes; artist subpages with params (live performances,
+    /// playlists) return an empty response, and the app does not show the other website feeds (FEmusic_…) yet.
     /// </summary>
     public static bool CanOpenPage(string browseId, string? @params = null) =>
         IsGridPage(browseId) || browseId.StartsWith("VL") || browseId == YouTubeMusicApi.HistoryBrowseId
         || !browseId.StartsWith("FE") && @params is null;
 
-    /// <summary>Ob ein „Mehr“-Knopf etwas tun kann; sonst wird er ausgeblendet.</summary>
+    /// <summary>Whether a "More" button can do something; otherwise it is hidden.</summary>
     public static bool CanOpen(MoreLink more) => more.IsPlay || more.BrowseId is { } id && CanOpenPage(id, more.Params);
 
     /// <summary>
-    /// „Alle abspielen“ startet die Liste über next; „Mehr“, „Alle anzeigen“ und „Verlauf“ öffnen ein Kachelraster,
-    /// die Titelliste oder die Künstlerseite.
+    /// "Play all" starts the list through next; "More", "Show all" and "History" open a tile grid,
+    /// the song list or the artist page.
     /// </summary>
-    /// <param name="title">Überschrift des Regals, für die neue Seite.</param>
+    /// <param name="title">Heading of the shelf, for the new page.</param>
     public void OpenMore(MoreLink more, string? title = null)
     {
         if (!CanOpen(more)) return;
@@ -1216,8 +1216,8 @@ public sealed partial class ShellPage : Page
     }
 
     /// <summary>
-    /// Suchergebnis zeigen (ohne Params „Alle“, sonst Filterliste bzw. ursprüngliche Anfrage einer Korrektur).
-    /// <paramref name="replace"/>: ersetzt eine gerade gezeigte Suche im Verlauf (Filterwechsel).
+    /// Shows a search result (without params "All", otherwise a filter list or the original query of a correction).
+    /// <paramref name="replace"/>: replaces a search that is being shown in the history (change of filter).
     /// </summary>
     public void OpenSearch(SearchArgs args, bool replace = false)
     {
@@ -1232,8 +1232,8 @@ public sealed partial class ShellPage : Page
     }
 
     /// <summary>
-    /// Speichert ein Album oder eine Playlist in der Mediathek bzw. entfernt sie; bei Playlists lädt danach die
-    /// Seitenleiste neu. false, wenn es nicht geklappt hat (Fehler wird angezeigt).
+    /// Saves an album or a playlist to the library or removes it; for playlists the side bar then loads
+    /// again. false if it did not work (the error is shown).
     /// </summary>
     public async Task<bool> SetSavedAsync(string playlistId, bool save)
     {
@@ -1248,15 +1248,15 @@ public sealed partial class ShellPage : Page
             return false;
         }
         ShowInfo(Loc.Get(save ? "Info.SavedToLibrary" : "Info.RemovedFromLibrary"));
-        if (!playlistId.StartsWith("OLAK")) _ = VM.LoadPlaylistsAsync(); // Alben stehen nicht in der Seitenleiste
+        if (!playlistId.StartsWith("OLAK")) _ = VM.LoadPlaylistsAsync(); // albums are not in the side bar
         return true;
     }
 
     // ---------- Eigene Playlists (3B) ----------
 
     /// <summary>
-    /// „Neue Playlist“: fragt Titel, Beschreibung und Sichtbarkeit ab, legt sie an (optional gleich mit Titeln) und
-    /// setzt sie oben in die Seitenleiste. null bei Abbruch oder Fehler (Fehler wird angezeigt).
+    /// "New playlist": asks for title, description and visibility, creates it (optionally with songs) and
+    /// puts it at the top of the side bar. null if cancelled or on an error (the error is shown).
     /// </summary>
     public async Task<CreatedPlaylist?> CreatePlaylistAsync(IReadOnlyList<string>? videoIds = null, string? title = null)
     {
@@ -1266,7 +1266,7 @@ public sealed partial class ShellPage : Page
         try
         {
             var created = await _api.CreatePlaylistAsync(details.Title, details.Description, details.Privacy, videoIds);
-            // Die Mediathek kennt sie oft erst nach ein paar Sekunden; die Kachel aus der Antwort reicht
+            // The library often only knows it after a few seconds; the tile from the response will do
             var item = created.Item ?? new LibraryItem(LibraryItemKind.Playlist, details.Title, null,
                 "VL" + created.PlaylistId, []);
             VM.Playlists.Insert(0, item);
@@ -1286,8 +1286,8 @@ public sealed partial class ShellPage : Page
     }
 
     /// <summary>
-    /// „Zu Playlist hinzufügen“ (3B.2): Dialog mit den eigenen Playlists. „Musik, die ich mag“ ist ein Like; steht ein
-    /// Titel schon in der Playlist, fragt die App wie das Web nach („Trotzdem hinzufügen“).
+    /// "Add to playlist" (3B.2): dialog with the user's own playlists. "Liked music" is a like; if a
+    /// song is already in the playlist, the app asks back like the web ("Add anyway").
     /// </summary>
     public async Task AddToPlaylistAsync(IReadOnlyList<Track> tracks)
     {
@@ -1301,7 +1301,7 @@ public sealed partial class ShellPage : Page
             ShowError(Loc.Get("Error.PlaylistsFailed", Ui.ErrorText(ex)));
             return;
         }
-        // Mehrere Titel auf einmal „mögen“ gibt es im Web nicht
+        // The web has no way to like several songs at once
         if (ids.Count > 1) targets = targets.Where(t => !t.IsLikedMusic).ToList();
 
         switch (await PlaylistDialogs.PickPlaylistAsync(XamlRoot, targets))
@@ -1326,7 +1326,7 @@ public sealed partial class ShellPage : Page
             if (result.Status == PlaylistEditStatus.Duplicate)
             {
                 if (!await PlaylistDialogs.ConfirmDuplicateAsync(XamlRoot, result.Message, target.Title)) return;
-                // Blöcke vor dem abgelehnten sind schon drin; nur den Rest schicken, sonst stünden sie doppelt
+                // Blocks before the rejected one are in already; send only the rest, otherwise they would be in twice
                 var rest = result.NotAdded ?? ids;
                 if (rest.Count < ids.Count) PlaylistChanged?.Invoke(this, target.PlaylistId);
                 result = await _api.AddToPlaylistAsync(target.PlaylistId, rest, allowDuplicates: true);
@@ -1347,8 +1347,8 @@ public sealed partial class ShellPage : Page
     }
 
     /// <summary>
-    /// „Bearbeiten“ (3B.4): Dialog mit den bisherigen Angaben, schickt nur, was sich geändert hat, und benennt den
-    /// Eintrag in der Seitenleiste um. null bei Abbruch, ohne Änderung oder bei Fehler (Fehler wird angezeigt).
+    /// "Edit" (3B.4): dialog with the current details, sends only what has changed and renames the
+    /// entry in the side bar. null if cancelled, without a change or on an error (the error is shown).
     /// </summary>
     public async Task<EditedPlaylist?> EditPlaylistAsync(PlaylistEditInfo edit)
     {
@@ -1366,7 +1366,7 @@ public sealed partial class ShellPage : Page
                 ShowError(result.Message ?? Loc.Get("Error.PlaylistEditFailedShort"));
                 return null;
             }
-            // Der neue Kopf kommt mit der Antwort; ein Neuladen zeigt kurz noch die alten Angaben
+            // The new header comes with the response; loading again would still show the old details for a moment
             var changed = edit with { Title = after.Title, Description = after.Description, Privacy = after.Privacy };
             RenameInSidebar("VL" + edit.PlaylistId, after.Title);
             ShowInfo(Loc.Get("Info.PlaylistSaved"));
@@ -1380,7 +1380,7 @@ public sealed partial class ShellPage : Page
         }
     }
 
-    /// <summary>„Löschen“ (3B.4) mit Rückfrage; nimmt die Playlist aus der Seitenleiste und verlässt ihre Seite.</summary>
+    /// <summary>"Delete" (3B.4), asks first; takes the playlist out of the side bar and leaves its page.</summary>
     public async Task<bool> DeletePlaylistAsync(PlaylistEditInfo edit)
     {
         var dialog = new ContentDialog
@@ -1424,10 +1424,10 @@ public sealed partial class ShellPage : Page
             if (VM.Playlists[i].BrowseId == browseId) VM.Playlists[i] = VM.Playlists[i] with { Title = title };
     }
 
-    /// <summary>Eine eigene Playlist hat sich geändert (Playlist-ID); eine offene Seite dazu lädt neu.</summary>
+    /// <summary>One of the user's own playlists has changed (playlist ID); an open page for it loads again.</summary>
     public event EventHandler<string>? PlaylistChanged;
 
-    /// <summary>„Neue Playlist“ aus Seitenleiste oder Mediathek: anlegen und gleich öffnen.</summary>
+    /// <summary>"New playlist" from the side bar or library: create it and open it right away.</summary>
     public async Task NewPlaylistAsync()
     {
         if (await CreatePlaylistAsync() is not { } created) return;
@@ -1435,7 +1435,7 @@ public sealed partial class ShellPage : Page
             Navigate(typeof(TrackListPage), new TrackListArgs(item.BrowseId, item.Title, item.Thumbnails));
     }
 
-    /// <summary>„Mix starten“ für einen Regal-Eintrag: Song, Album, Playlist oder Künstler (Menüs folgen in 2G).</summary>
+    /// <summary>"Start mix" for a shelf item: song, album, playlist or artist (menus follow in 2G).</summary>
     public void StartMix(ShelfItem item)
     {
         switch (item)
@@ -1449,7 +1449,7 @@ public sealed partial class ShellPage : Page
         }
     }
 
-    /// <summary>„Mix starten“ für eine Seite (Album MPRE…, Playlist VL…, Künstler UC…/MPLA…).</summary>
+    /// <summary>"Start mix" for a page (album MPRE…, playlist VL…, artist UC…/MPLA…).</summary>
     public async Task StartMixAsync(string browseId, string? playPlaylistId = null)
     {
         try
@@ -1513,8 +1513,8 @@ public sealed partial class ShellPage : Page
         PlacePage();
         if (e.Content is not TrackListPage) WindowWash.Current?.Clear();
         if (e.Content is UIElement page) ShowPage(page, e.NavigationMode);
-        CloseNowPlaying(); // Namen und Kacheln in der Ansicht öffnen ihre Seite darunter
-        // Suchfeld zeigt die Anfrage der gezeigten Suche (auch nach „Zurück“), auf anderen Seiten ist es leer
+        CloseNowPlaying(); // names and tiles in the view open their page below it
+        // The search field shows the query of the shown search (also after "Back"), on other pages it is empty
         SearchBox.Text = e.Parameter is SearchArgs search ? search.Query : "";
         UpdateBackButton();
         MarkSidebar();

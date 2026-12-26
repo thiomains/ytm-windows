@@ -9,7 +9,7 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.App.Styles;
 
-/// <summary>Gemeinsame Vorlagen (Kacheln für Mediathek und Regale). Eigene Klasse, damit x:Bind darin geht.</summary>
+/// <summary>Shared templates (tiles for library and shelves). A class of its own so that x:Bind works in it.</summary>
 public sealed partial class Templates : TemplateHandlers
 {
     public Templates() => InitializeComponent();
@@ -78,7 +78,7 @@ public partial class TemplateHandlers : ResourceDictionary
     }
 }
 
-/// <summary>Künstler rund, Stimmungen und Genres als Knöpfe, alles andere eckig.</summary>
+/// <summary>Artists round, moods and genres as buttons, everything else square.</summary>
 public sealed partial class TileTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? Square { get; set; }

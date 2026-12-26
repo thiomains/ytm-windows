@@ -3,9 +3,9 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.Core;
 
 /// <summary>
-/// Seiten zum laufenden Titel aus den Tabs des Players (3A.6/3A.7). Die Browse-IDs stehen in der next-Antwort zum
-/// Titel; die Seiten werden erst geladen, wenn ein Tab sie zeigt, und bleiben für die letzten Titel im Speicher.
-/// Fehlgeschlagene Abrufe werden nicht gemerkt, der nächste Versuch fragt neu.
+/// Pages for the current song from the tabs of the player (3A.6/3A.7). The browse IDs are in the next response for the
+/// song; the pages are only loaded when a tab shows them and stay in memory for the last songs.
+/// Failed requests are not remembered, the next attempt asks again.
 /// </summary>
 public sealed class TrackPages(YouTubeMusicApi api, LrcLibClient lrclib)
 {
@@ -53,7 +53,7 @@ public sealed class TrackPages(YouTubeMusicApi api, LrcLibClient lrclib)
             ? await api.GetLyricsAsync(id).ConfigureAwait(false)
             : null);
 
-    /// <summary>Regale aus „Ähnliche Titel“ (Titel, Playlists, Künstler); null, wenn der Tab fehlt.</summary>
+    /// <summary>Shelves from "Related" (songs, playlists, artists); null if the tab is missing.</summary>
     public Task<ShelfPage?> GetRelatedAsync(string videoId) => Cached(_related, videoId, async () =>
         await TabsAsync(videoId).ConfigureAwait(false) is { RelatedBrowseId: { } id }
             ? await api.GetShelfPageAsync(id).ConfigureAwait(false)

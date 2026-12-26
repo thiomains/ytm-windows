@@ -8,12 +8,12 @@ namespace YtmWindows.Core;
 
 public enum LibrarySection { Playlists, Albums, Artists, Subscriptions }
 
-/// <summary>Höhere API über dem InnerTube-Client.</summary>
+/// <summary>Higher-level API on top of the InnerTube client.</summary>
 public sealed class YouTubeMusicApi(InnerTubeClient client)
 {
     public const string LikedMusicBrowseId = "VLLM";
 
-    /// <summary>„Titel“ der Mediathek: alle gespeicherten Titel (nicht nur die mit Daumen hoch).</summary>
+    /// <summary>"Songs" of the library: all saved songs (not only those with a thumbs up).</summary>
     public const string LibraryTitlesBrowseId = "FEmusic_liked_videos";
 
     public static string BrowseIdFor(LibrarySection section) => section switch
@@ -41,8 +41,8 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     }
 
     /// <summary>
-    /// Lädt alle Seiten eines Mediathek-Bereichs nacheinander. Mit <paramref name="sort"/> beginnt die erste Seite in
-    /// dieser Reihenfolge; die Seiten tragen <see cref="Page{T}.Sorts"/> (die erste ist die maßgebliche).
+    /// Loads all pages of a library section one after the other. With <paramref name="sort"/> the first page starts in
+    /// that order; the pages carry <see cref="Page{T}.Sorts"/> (the first one is authoritative).
     /// </summary>
     public async IAsyncEnumerable<Page<LibraryItem>> GetAllLibraryAsync(LibrarySection section, SortOption? sort = null,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
@@ -62,16 +62,16 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
             first = false;
             yield return page;
             next = page.Continuation;
-            if (next is not null && !seen.Add(next.Token)) break; // Schutz vor Endlosschleifen
+            if (next is not null && !seen.Add(next.Token)) break; // guard against endless loops
         } while (next is not null);
     }
 
     public const string HomeBrowseId = "FEmusic_home";
 
     /// <summary>
-    /// Startseite: Stimmungs-Chips, Regale und Fortsetzung. Mit <paramref name="chipParams"/> (aus
-    /// <see cref="Chip.Params"/>) den Feed eines Chips, mit <paramref name="continuation"/> die nächsten Regale.
-    /// Die Fortsetzung kennt den gewählten Chip selbst.
+    /// Start page: mood chips, shelves and continuation. With <paramref name="chipParams"/> (from
+    /// <see cref="Chip.Params"/>) the feed of a chip, with <paramref name="continuation"/> the next shelves.
+    /// The continuation knows the chosen chip itself.
     /// </summary>
     public async Task<ShelfPage> GetHomeAsync(string? chipParams = null, ContinuationToken? continuation = null,
         CancellationToken ct = default)
@@ -83,8 +83,8 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     }
 
     /// <summary>
-    /// Suche: ohne <paramref name="params"/> „Alle“ (Top-Ergebnis, Regale), mit den Params eines Filter-Chips
-    /// (<see cref="Chip.Params"/>) dessen Liste, mit denen einer Korrektur die ursprüngliche Anfrage.
+    /// Search: without <paramref name="params"/> "All" (top result, shelves), with the params of a filter chip
+    /// (<see cref="Chip.Params"/>) its list, with those of a correction the original query.
     /// </summary>
     public async Task<SearchPage> SearchAsync(string query, string? @params = null, CancellationToken ct = default)
     {
@@ -94,14 +94,14 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return MusicParser.ParseSearchPage(doc.RootElement);
     }
 
-    /// <summary>Weitere Treffer einer Filterliste (<see cref="Shelf.Continuation"/>).</summary>
+    /// <summary>More hits of a filter list (<see cref="Shelf.Continuation"/>).</summary>
     public async Task<Page<ShelfItem>> SearchMoreAsync(ContinuationToken continuation, CancellationToken ct = default)
     {
         using var doc = await client.ContinueAsync("search", continuation, ct).ConfigureAwait(false);
         return MusicParser.ParseSearchContinuation(doc.RootElement);
     }
 
-    /// <summary>Vorschläge beim Tippen; mit leerer Eingabe der eigene Suchverlauf.</summary>
+    /// <summary>Suggestions while typing; with empty input the user's search history.</summary>
     public async Task<SearchSuggestions> GetSearchSuggestionsAsync(string input, CancellationToken ct = default)
     {
         using var doc = await client.PostAsync("music/get_search_suggestions", new JsonObject { ["input"] = input }, ct: ct)
@@ -110,15 +110,15 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     }
 
     /// <summary>
-    /// Eintrag aus dem Suchverlauf entfernen (<see cref="SearchSuggestion.FeedbackToken"/>). true, wenn YouTube ihn
-    /// als verarbeitet meldet.
+    /// Removes an entry from the search history (<see cref="SearchSuggestion.FeedbackToken"/>). true if YouTube
+    /// reports it as processed.
     /// </summary>
     public Task<bool> RemoveSearchHistoryAsync(string feedbackToken, CancellationToken ct = default) =>
         SendFeedbackAsync(feedbackToken, ct);
 
     /// <summary>
-    /// Schickt ein Feedback-Token aus einem Menü (Kurzwahl anpinnen/lösen, Kein Interesse, Rückgängig). true, wenn
-    /// YouTube es als verarbeitet meldet.
+    /// Sends a feedback token from a menu (pin to/remove from speed dial, not interested, undo). true if
+    /// YouTube reports it as processed.
     /// </summary>
     public async Task<bool> SendFeedbackAsync(string feedbackToken, CancellationToken ct = default)
     {
@@ -129,14 +129,14 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
 
     public const string HistoryBrowseId = "FEmusic_history";
 
-    /// <summary>Künstler- oder Profilseite (UC…).</summary>
+    /// <summary>Artist or profile page (UC…).</summary>
     public async Task<ArtistDetails> GetArtistAsync(string browseId, CancellationToken ct = default)
     {
         using var doc = await client.BrowseAsync(browseId, ct).ConfigureAwait(false);
         return MusicParser.ParseArtist(doc.RootElement);
     }
 
-    /// <summary>„Mehr“-Seite (Alben, Singles, Mixe für dich …): Raster oder Regale.</summary>
+    /// <summary>"More" page (albums, singles, mixes for you …): grid or shelves.</summary>
     public async Task<ShelfPage> GetShelfPageAsync(string browseId, string? @params = null, CancellationToken ct = default)
     {
         using var doc = await client.BrowseAsync(browseId, @params, ct).ConfigureAwait(false);
@@ -146,8 +146,8 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     public const string ChartsBrowseId = "FEmusic_charts";
 
     /// <summary>
-    /// Charts. Ohne <paramref name="country"/> das Land des Kontos; sonst der <see cref="ChartCountry.Code"/>
-    /// („ZZ“ = Global). Die Auswahl geht wie im Web als formData mit.
+    /// Charts. Without <paramref name="country"/> the country of the account; otherwise the <see cref="ChartCountry.Code"/>
+    /// ("ZZ" = Global). The selection goes along as formData, as on the web.
     /// </summary>
     public async Task<ChartsPage> GetChartsAsync(string? country = null, CancellationToken ct = default)
     {
@@ -157,7 +157,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return MusicParser.ParseCharts(doc.RootElement);
     }
 
-    /// <summary>Abonniert einen Kanal oder beendet das Abo.</summary>
+    /// <summary>Subscribes to a channel or ends the subscription.</summary>
     public async Task SetSubscriptionAsync(ArtistSubscription subscription, bool subscribe, CancellationToken ct = default)
     {
         var body = new JsonObject { ["channelIds"] = new JsonArray(subscription.ChannelId) };
@@ -174,27 +174,27 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
             : MusicParser.ParseTrackListPage(doc.RootElement);
     }
 
-    /// <summary>Titelliste der Mediathek („Titel“) in einer anderen Reihenfolge (<see cref="TrackListPage.Sorts"/>).</summary>
+    /// <summary>Song list of the library ("Songs") in another order (<see cref="TrackListPage.Sorts"/>).</summary>
     public async Task<TrackListPage> GetTrackListSortedAsync(SortOption sort, CancellationToken ct = default)
     {
         using var doc = await client.ContinueAsync("browse", sort.Reload, ct).ConfigureAwait(false);
         return MusicParser.ParseTrackListPage(doc.RootElement);
     }
 
-    /// <summary>Verlauf, nach Gruppen (Heute, Gestern, …).</summary>
+    /// <summary>History by group (today, yesterday, …).</summary>
     public async Task<IReadOnlyList<HistoryGroup>> GetHistoryAsync(CancellationToken ct = default)
     {
         using var doc = await client.BrowseAsync(HistoryBrowseId, ct).ConfigureAwait(false);
         return MusicParser.ParseHistoryGroups(doc.RootElement);
     }
 
-    /// <summary>Entfernt einen Titel aus dem Verlauf (<see cref="Track.HistoryRemoveToken"/>).</summary>
+    /// <summary>Removes a song from the history (<see cref="Track.HistoryRemoveToken"/>).</summary>
     public Task<bool> RemoveFromHistoryAsync(string feedbackToken, CancellationToken ct = default) =>
         SendFeedbackAsync(feedbackToken, ct);
 
     /// <summary>
-    /// Alle Titel eines Albums oder einer Playlist samt Fortsetzungen, für „Als Nächstes abspielen“ und
-    /// „In die Wiedergabeliste“ im Kachel-Menü.
+    /// All songs of an album or a playlist including continuations, for "Play next" and
+    /// "Add to queue" in the tile menu.
     /// </summary>
     public async Task<IReadOnlyList<Track>> GetAllTracksAsync(string browseId, CancellationToken ct = default)
     {
@@ -212,8 +212,8 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     }
 
     /// <summary>
-    /// Wiedergabeliste ab einem Titel über den next-Endpunkt. Ohne <paramref name="playlistId"/> wird der
-    /// Mix zum Titel (RDAMVM + videoId) geladen. <paramref name="params"/> stammt aus Abspiel-Links der Antworten.
+    /// Playlist from a song on through the next endpoint. Without <paramref name="playlistId"/> the
+    /// mix for the song (RDAMVM + videoId) is loaded. <paramref name="params"/> comes from play links in the responses.
     /// </summary>
     public async Task<UpNext> GetUpNextAsync(string? videoId, string? playlistId = null, string? @params = null,
         CancellationToken ct = default)
@@ -225,7 +225,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return MusicParser.ParseUpNext(doc.RootElement);
     }
 
-    /// <summary>Songtext zu <see cref="UpNext.LyricsBrowseId"/>; null, wenn es keinen gibt.</summary>
+    /// <summary>Lyrics for <see cref="UpNext.LyricsBrowseId"/>; null if there are none.</summary>
     public async Task<Lyrics?> GetLyricsAsync(string browseId, CancellationToken ct = default)
     {
         using var doc = await client.BrowseAsync(browseId, ct).ConfigureAwait(false);
@@ -233,8 +233,8 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     }
 
     /// <summary>
-    /// Wiedergabeliste ohne Playlist, wie das Web sie für „Alle abspielen“ an Song-Rastern schickt:
-    /// nur der erste Titel und <paramref name="params"/> (enthält die Titel des Regals).
+    /// Playlist without a playlist ID, as the web sends it for "Play all" on song grids:
+    /// only the first song and <paramref name="params"/> (contains the songs of the shelf).
     /// </summary>
     public async Task<UpNext> GetQueueAsync(string videoId, string? @params, CancellationToken ct = default)
     {
@@ -244,7 +244,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return MusicParser.ParseUpNext(doc.RootElement);
     }
 
-    /// <summary>Weitere Titel einer Wiedergabeliste (Mixe sind endlos).</summary>
+    /// <summary>More songs of a playlist (mixes are endless).</summary>
     public async Task<UpNext> GetUpNextContinuationAsync(string? playlistId, ContinuationToken token,
         CancellationToken ct = default)
     {
@@ -255,9 +255,9 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     }
 
     /// <summary>
-    /// Ziel für „Mix starten“ zu einer Seite: Playlists (VL…) und Alben mit bekannter Playlist ohne Abruf,
-    /// sonst aus dem Kopf der Seite (Künstler: Mix-Knopf, Album: „Mix starten“ bzw. Abspiel-Knopf).
-    /// <paramref name="playPlaylistId"/> ist die Playlist hinter dem Abspiel-Knopf einer Kachel (bei Künstlern ignoriert).
+    /// Target for "Start mix" for a page: playlists (VL…) and albums with a known playlist without a request,
+    /// otherwise from the header of the page (artist: mix button, album: "Start mix" or play button).
+    /// <paramref name="playPlaylistId"/> is the playlist behind the play button of a tile (ignored for artists).
     /// </summary>
     public async Task<MixEndpoint?> GetMixAsync(string browseId, string? playPlaylistId = null, CancellationToken ct = default)
     {
@@ -266,20 +266,20 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
             return new MixEndpoint(MixIds.ForPlaylist(playPlaylistId), Params: MixIds.Params);
         if (browseId.StartsWith("VL")) return new MixEndpoint(MixIds.ForPlaylist(browseId), Params: MixIds.Params);
 
-        // Künstler aus der Mediathek (MPLA + Kanal-ID) haben den Mix-Knopf nur auf der Künstlerseite
+        // Artists from the library (MPLA + channel ID) have the mix button only on the artist page
         var id = browseId.StartsWith("MPLA") ? browseId[4..] : browseId;
         using var doc = await client.BrowseAsync(id, ct).ConfigureAwait(false);
         return MusicParser.ParseMixEndpoint(doc.RootElement);
     }
 
-    /// <summary>Statistik-URLs eines Titels aus dem player-Endpunkt (Streams kommen weiter von yt-dlp).</summary>
+    /// <summary>Statistics URLs of a song from the player endpoint (streams still come from yt-dlp).</summary>
     public async Task<PlaybackTracking?> GetPlaybackTrackingAsync(string videoId, CancellationToken ct = default)
     {
         using var doc = await client.PostAsync("player", new JsonObject { ["videoId"] = videoId }, ct: ct).ConfigureAwait(false);
         return MusicParser.ParsePlaybackTracking(doc.RootElement);
     }
 
-    /// <summary>Lautheit des Titels in dB (positiv = lauter als der Referenzpegel), null wenn unbekannt.</summary>
+    /// <summary>Loudness of the song in dB (positive = louder than the reference level), null if unknown.</summary>
     public async Task<double?> GetLoudnessDbAsync(string videoId, CancellationToken ct = default)
     {
         using var doc = await client.PostAsync("player", new JsonObject { ["videoId"] = videoId }, ct: ct).ConfigureAwait(false);
@@ -287,10 +287,10 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     }
 
     /// <summary>
-    /// Meldet eine Wiedergabe an YouTube, damit sie im Verlauf erscheint und Empfehlungen mitlernen: holt die
-    /// Statistik-URLs über player und ruft sie auf wie der Browser (Start + bisher gehörte Zeit).
+    /// Reports a playback to YouTube so that it appears in the history and recommendations learn from it: fetches the
+    /// statistics URLs through player and calls them like the browser (start + time listened so far).
     /// </summary>
-    /// <returns>false, wenn die player-Antwort keine Statistik-URLs enthielt.</returns>
+    /// <returns>false if the player response contained no statistics URLs.</returns>
     public async Task<bool> ReportPlaybackAsync(string videoId, double playedSeconds, CancellationToken ct = default)
     {
         if (await GetPlaybackTrackingAsync(videoId, ct).ConfigureAwait(false) is not { } tracking) return false;
@@ -314,7 +314,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return body;
     }
 
-    /// <summary>Bewertet einen Titel (Daumen hoch/runter) oder nimmt die Bewertung zurück.</summary>
+    /// <summary>Rates a song (thumbs up/down) or takes the rating back.</summary>
     public async Task RateAsync(string videoId, LikeStatus status, CancellationToken ct = default)
     {
         var endpoint = status switch
@@ -328,8 +328,8 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     }
 
     /// <summary>
-    /// Seite zu einer Browse-ID aus einem Link. Die Playlist eines Albums (VLOLAK5uy_…) liefert nur Titel ohne
-    /// Seitenkopf; dafür kommt die Albumseite (MPRE…) zurück, die in den Titelzeilen steht. Sonst die ID selbst.
+    /// Page for a browse ID from a link. The playlist of an album (VLOLAK5uy_…) only returns songs without a
+    /// page header; for it the album page (MPRE…) that is in the song rows is returned. Otherwise the ID itself.
     /// </summary>
     public async Task<string> ResolvePageAsync(string browseId, CancellationToken ct = default)
     {
@@ -339,7 +339,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
                ?? browseId;
     }
 
-    /// <summary>Speichert ein Album oder eine Playlist in der Mediathek bzw. entfernt sie wieder.</summary>
+    /// <summary>Saves an album or a playlist to the library or removes it again.</summary>
     public async Task SetSavedAsync(string playlistId, bool save, CancellationToken ct = default)
     {
         var body = new JsonObject { ["target"] = new JsonObject { ["playlistId"] = playlistId } };
@@ -348,12 +348,12 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
 
     // ---------- Eigene Playlists (3B) ----------
 
-    /// <summary>Titel pro Anfrage beim Anlegen und Hinzufügen; 160 auf einmal gingen im Test, die Grenze ist unbekannt.</summary>
+    /// <summary>Songs per request when creating and adding; 160 at once worked in a test, the limit is unknown.</summary>
     public const int PlaylistBatchSize = 100;
 
     /// <summary>
-    /// Legt eine Playlist an, optional gleich mit Titeln (z. B. die Warteschlange, Duplikate bleiben). Lange Listen
-    /// gehen in Blöcken zu <see cref="PlaylistBatchSize"/>.
+    /// Creates a playlist, optionally with songs right away (e.g. the queue, duplicates stay). Long lists
+    /// go in blocks of <see cref="PlaylistBatchSize"/>.
     /// </summary>
     public async Task<CreatedPlaylist> CreatePlaylistAsync(string title, string? description, PlaylistPrivacy privacy,
         IReadOnlyList<string>? videoIds = null, CancellationToken ct = default)
@@ -379,7 +379,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                // Die Playlist gibt es schon; das soll der Aufrufer wissen, statt „nicht angelegt“ zu melden
+                // The playlist exists already; the caller should know that instead of reporting "not created"
                 rest = new PlaylistEditResult(PlaylistEditStatus.Failed, ex.Message);
             }
             if (!rest.Succeeded)
@@ -388,7 +388,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return created;
     }
 
-    /// <summary>Eigene Playlists für den Dialog „Zu Playlist hinzufügen“ (zuerst „Musik, die ich mag“).</summary>
+    /// <summary>Own playlists for the "Add to playlist" dialog ("Liked music" first).</summary>
     public async Task<IReadOnlyList<PlaylistTarget>> GetPlaylistTargetsAsync(string videoId, CancellationToken ct = default)
     {
         var body = new JsonObject { ["videoIds"] = new JsonArray(videoId) };
@@ -397,9 +397,9 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     }
 
     /// <summary>
-    /// Hängt Titel an eine Playlist an. Steht einer schon drin, lehnt YouTube ab (<see cref="PlaylistEditStatus.Duplicate"/>);
-    /// mit <paramref name="allowDuplicates"/> kommt er trotzdem dazu (wie „Trotzdem hinzufügen“ im Web). Lange Listen
-    /// gehen in Blöcken; der erste abgelehnte Block beendet den Vorgang (<see cref="PlaylistEditResult.NotAdded"/>).
+    /// Appends songs to a playlist. If one is already in it, YouTube refuses (<see cref="PlaylistEditStatus.Duplicate"/>);
+    /// with <paramref name="allowDuplicates"/> it is added nevertheless (like "Add anyway" on the web). Long lists
+    /// go in blocks; the first rejected block ends the operation (<see cref="PlaylistEditResult.NotAdded"/>).
     /// </summary>
     public async Task<PlaylistEditResult> AddToPlaylistAsync(string playlistId, IReadOnlyList<string> videoIds,
         bool allowDuplicates = false, CancellationToken ct = default)
@@ -422,7 +422,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return (last ?? new PlaylistEditResult(PlaylistEditStatus.Succeeded)) with { AddedSetVideoIds = added };
     }
 
-    /// <summary>Entfernt einen Platz (<see cref="Track.SetVideoId"/>) aus einer Playlist.</summary>
+    /// <summary>Removes an entry (<see cref="Track.SetVideoId"/>) from a playlist.</summary>
     public Task<PlaylistEditResult> RemoveFromPlaylistAsync(string playlistId, string videoId, string setVideoId,
         CancellationToken ct = default) =>
         EditPlaylistAsync(playlistId, [new JsonObject
@@ -433,7 +433,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         }], ct);
 
     /// <summary>
-    /// Verschiebt einen Platz vor <paramref name="beforeSetVideoId"/>; ohne Nachfolger ans Ende der Playlist.
+    /// Moves an entry before <paramref name="beforeSetVideoId"/>; without a successor to the end of the playlist.
     /// </summary>
     public Task<PlaylistEditResult> MoveInPlaylistAsync(string playlistId, string setVideoId, string? beforeSetVideoId,
         CancellationToken ct = default)
@@ -443,7 +443,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return EditPlaylistAsync(playlistId, [action], ct);
     }
 
-    /// <summary>Ändert Titel, Beschreibung und Sichtbarkeit; was null ist, bleibt.</summary>
+    /// <summary>Changes title, description and visibility; what is null stays.</summary>
     public Task<PlaylistEditResult> EditPlaylistDetailsAsync(string playlistId, string? title, string? description,
         PlaylistPrivacy? privacy, CancellationToken ct = default)
     {
@@ -456,7 +456,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return EditPlaylistAsync(playlistId, actions, ct);
     }
 
-    /// <summary>Löscht eine eigene Playlist.</summary>
+    /// <summary>Deletes an own playlist.</summary>
     public async Task DeletePlaylistAsync(string playlistId, CancellationToken ct = default)
     {
         using var _ = await client.PostAsync("playlist/delete", new JsonObject { ["playlistId"] = playlistId }, ct: ct)

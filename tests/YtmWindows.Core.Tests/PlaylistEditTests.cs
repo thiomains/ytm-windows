@@ -6,7 +6,7 @@ using YtmWindows.Core.Parsing;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>Eigene Playlists (3B) gegen echte, gekürzte Antworten einer Test-Playlist.</summary>
+/// <summary>Own playlists (3B) against real, shortened responses of a test playlist.</summary>
 public class PlaylistEditTests
 {
     private static JsonDocument Fixture(string name) =>
@@ -37,7 +37,7 @@ public class PlaylistEditTests
         Assert.True(edit.CanReorder);
         Assert.Equal("ytm-windows Test", page.Header.Title);
 
-        // Derselbe Titel steht zweimal drin, jeweils mit eigenem Platz
+        // The same song is in it twice, each time as an entry of its own
         var tracks = page.Tracks.Items;
         Assert.Equal(4, tracks.Count);
         Assert.All(tracks, t => Assert.NotNull(t.SetVideoId));
@@ -201,14 +201,14 @@ public class PlaylistEditTests
     [Fact]
     public async Task Long_lists_go_in_batches()
     {
-        // Eine Antwort für beide Endpunkte: Anlegen (playlistId) und Nachschieben (status)
+        // One response for both endpoints: creating (playlistId) and adding more (status)
         var answer = "{\"status\":\"STATUS_SUCCEEDED\"," + FixtureText("playlist_create.json").TrimStart()[1..];
         var (api, handler) = Api(answer);
         var ids = Enumerable.Range(0, 250).Select(i => $"v{i}").ToList();
 
         await api.CreatePlaylistAsync("Lang", null, PlaylistPrivacy.Private, ids);
 
-        // anlegen mit 100, dann 100 + 50 nachschieben (ohne Duplikat-Prüfung: die Liste bleibt, wie sie ist)
+        // create with 100, then add 100 + 50 (without the check for duplicates: the list stays as it is)
         Assert.Equal(3, handler.Requests.Count);
         Assert.Equal(100, handler.Requests[0].Body.GetProperty("videoIds").GetArrayLength());
         var second = handler.Requests[1].Body.GetProperty("actions");
@@ -234,7 +234,7 @@ public class PlaylistEditTests
     [Fact]
     public async Task Rejected_later_batch_reports_only_the_rest()
     {
-        // Block 1 (0–99) geht durch, Block 2 (100–149) wird abgelehnt: nur der darf für „Trotzdem“ noch einmal raus
+        // Block 1 (0–99) goes through, block 2 (100–149) is rejected: only that one may be sent again for "Add anyway"
         var (api, handler) = Api(FixtureText("playlist_edit_add_duplicate.json"));
         handler.Then.Enqueue(FixtureText("playlist_edit_add.json"));
         var ids = Enumerable.Range(0, 150).Select(i => $"v{i}").ToList();

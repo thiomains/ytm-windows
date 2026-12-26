@@ -49,12 +49,12 @@ public sealed partial class MainWindow : Window
             App.Services.GetRequiredService<UpdateService>().ApplyOnExit();
         };
         DevSnapshot.Start(this);
-        // Zurück/Wiedergabe/Weiter in der Fenstervorschau der Taskleiste
+        // Previous/play/next in the window preview of the taskbar
         _taskbarButtons = new TaskbarButtons(Win32Interop.GetWindowFromWindowId(AppWindow.Id),
             App.Services.GetRequiredService<PlaybackService>());
     }
 
-    /// <summary>Beim Öffnen des Miniplayers ruht das Hauptfenster in der Taskleiste.</summary>
+    /// <summary>While the miniplayer opens, the main window goes to the taskbar.</summary>
     public void MinimizeForMiniPlayer()
     {
         if (AppWindow.Presenter is OverlappedPresenter p) p.Minimize();
@@ -68,7 +68,7 @@ public sealed partial class MainWindow : Window
 
     public double Scale => Content?.XamlRoot?.RasterizationScale ?? GetDpiForWindow(Win32Interop.GetWindowFromWindowId(AppWindow.Id)) / 96.0;
 
-    /// <summary>Rechter Rand, den die Fenster-Schaltflächen belegen (in DIPs).</summary>
+    /// <summary>Right margin taken up by the window buttons (in DIPs).</summary>
     public double CaptionButtonsWidth => Caption.ActualWidth;
 
     private void ConfigureWindow()
@@ -136,7 +136,7 @@ public sealed partial class MainWindow : Window
             catch (HttpRequestException ex)
             {
                 Log.Error("No connection at startup", ex);
-                ShowShell(null); // offline: Oberfläche trotzdem zeigen
+                ShowShell(null); // offline: show the interface anyway
                 return;
             }
             catch (Exception ex)
@@ -188,7 +188,7 @@ public sealed partial class MainWindow : Window
         catch (Exception ex) { Log.Error("Could not start yt-dlp ahead of time", ex); }
     }
 
-    /// <summary>Bereiche innerhalb der Titelleiste, die Klicks bekommen sollen (Knöpfe, Regler).</summary>
+    /// <summary>Areas within the title bar that should receive clicks (buttons, sliders).</summary>
     public void SetPassthrough(FrameworkElement[] elements) => Passthrough.Set(AppWindow, Scale, elements);
 
     [DllImport("user32.dll")]

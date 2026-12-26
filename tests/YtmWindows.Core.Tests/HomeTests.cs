@@ -4,7 +4,7 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>Startseite über <see cref="YouTubeMusicApi.GetHomeAsync"/> (2D.1).</summary>
+/// <summary>Start page through <see cref="YouTubeMusicApi.GetHomeAsync"/> (2D.1).</summary>
 public class HomeTests
 {
     private static (YouTubeMusicApi Api, InnerTubeClientTests.CapturingHandler Handler) Api(string? fixture, string? inline = null)
@@ -55,7 +55,7 @@ public class HomeTests
     [Fact]
     public async Task History_lists_all_groups_one_after_another()
     {
-        // Aufbau wie FEmusic_history: je Zeitraum ein musicShelfRenderer, kein Kopf
+        // Structure like FEmusic_history: one musicShelfRenderer per period, no header
         var (api, handler) = Api(null, """
             {"contents":{"singleColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"sectionListRenderer":{"contents":[
               {"musicShelfRenderer":{"title":{"runs":[{"text":"Heute"}]},"contents":[%ROW:aaaaaaaaaa1%]}},

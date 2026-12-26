@@ -16,14 +16,14 @@ public class InnerTubeException(string message, HttpStatusCode? status = null) :
 
 public sealed class AuthExpiredException() : InnerTubeException("The sign-in has expired.", HttpStatusCode.Unauthorized);
 
-/// <summary>Spricht die interne API von music.youtube.com (Client WEB_REMIX) an.</summary>
+/// <summary>Talks to the internal API of music.youtube.com (client WEB_REMIX).</summary>
 public sealed class InnerTubeClient(HttpClient http, SessionService session)
 {
     private const string BaseUrl = "https://music.youtube.com/youtubei/v1/";
     private const string UserAgent =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
 
-    /// <summary>Ordner, in den rohe Antworten geschrieben werden (nur zur Fehlersuche, Umgebungsvariable YTM_DUMP=1).</summary>
+    /// <summary>Folder that raw responses are written to (only for debugging, environment variable YTM_DUMP=1).</summary>
     public string? DumpDirectory { get; set; }
 
     public string Language { get; set; } = SystemLanguage;
@@ -31,7 +31,7 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
 
     private static string SystemLanguage => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
-    /// <summary>Sprache (hl) und Region (gl) der Inhalte; null = die des Systems. Gilt ab dem nächsten Aufruf.</summary>
+    /// <summary>Language (hl) and region (gl) of the content; null = those of the system. Applies from the next call on.</summary>
     public void SetLocale(string? language, string? region)
     {
         Language = language ?? SystemLanguage;
@@ -84,15 +84,15 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         if (res.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) throw new AuthExpiredException();
         if (!res.IsSuccessStatusCode)
         {
-            var msg = TryErrorMessage(bytes) ?? res.ReasonPhrase ?? "Unbekannter Fehler";
+            var msg = TryErrorMessage(bytes) ?? res.ReasonPhrase ?? "Unknown error";
             throw new InnerTubeException($"YouTube Music returned {(int)res.StatusCode}: {msg}", res.StatusCode);
         }
         return JsonDocument.Parse(bytes);
     }
 
     /// <summary>
-    /// GET an eine Statistik-URL (s.youtube.com) mit den Cookies der Sitzung, wie der Browser sie als Bild-Ping
-    /// sendet. Rotierende Cookies aus der Antwort werden gespeichert.
+    /// GET to a statistics URL (s.youtube.com) with the cookies of the session, as the browser sends it as an image
+    /// ping. Rotating cookies from the response are saved.
     /// </summary>
     public async Task PingAsync(string url, CancellationToken ct = default)
     {
@@ -112,7 +112,7 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
     public Task<JsonDocument> BrowseAsync(string browseId, CancellationToken ct = default) =>
         BrowseAsync(browseId, null, ct);
 
-    /// <summary>Browse mit <paramref name="params"/> aus der Antwort (Chips, „Mehr“-Links, Sortierung).</summary>
+    /// <summary>Browse with <paramref name="params"/> from the response (chips, "More" links, sort order).</summary>
     public Task<JsonDocument> BrowseAsync(string browseId, string? @params, CancellationToken ct = default)
     {
         var body = new JsonObject { ["browseId"] = browseId };
@@ -143,7 +143,7 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         ["user"] = new JsonObject(),
     };
 
-    // music.youtube.com akzeptiert datumsbasierte Versionen; ein paar Tage zurück ist sicher.
+    // music.youtube.com accepts date-based versions; a few days back is safe.
     internal static string ClientVersion { get; } = $"1.{DateTime.UtcNow.AddDays(-3):yyyyMMdd}.01.00";
 
     private static string SafeRegion()

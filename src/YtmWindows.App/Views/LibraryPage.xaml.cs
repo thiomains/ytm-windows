@@ -41,7 +41,7 @@ public sealed partial class LibraryPage : Page
     private void Grid_ItemClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is LibraryItemViewModel item)
-            ShellPage.Current?.OpenPage(new TileItem(item.Item)); // auch gespeicherte Mixe als Liste, wie im Web
+            ShellPage.Current?.OpenPage(new TileItem(item.Item)); // saved mixes as a list, too, as on the web
     }
 
     private void Grid_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);

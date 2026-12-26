@@ -52,7 +52,7 @@ public class PlaybackReportTests
         for (var pos = 0.0; pos <= 9.5; pos += 0.25) Assert.Null(l.Tick(pos, isPlaying: true));
         for (var pos = 9.75; pos <= 12 && reported is null; pos += 0.25) reported = l.Tick(pos, true);
         Assert.Equal("v", reported);
-        // danach nicht noch einmal
+        // not once more after that
         Assert.Null(l.Tick(30, true));
         Assert.Null(l.Tick(30.25, true));
     }
@@ -63,10 +63,10 @@ public class PlaybackReportTests
         var l = new ListenTracker();
         l.Begin("v", 300);
         l.Tick(0, true);
-        Assert.Null(l.Tick(120, true));          // vorgespult
-        for (var pos = 120.25; pos < 130; pos += 0.25) Assert.Null(l.Tick(pos, isPlaying: false)); // Pause bzw. Puffern
+        Assert.Null(l.Tick(120, true));          // seeked forward
+        for (var pos = 120.25; pos < 130; pos += 0.25) Assert.Null(l.Tick(pos, isPlaying: false)); // pause or buffering
         Assert.Equal(0, l.PlayedSeconds);
-        Assert.Null(l.Tick(60, true));           // zurückgespult
+        Assert.Null(l.Tick(60, true));           // seeked back
         Assert.Equal(0, l.PlayedSeconds);
     }
 
@@ -80,7 +80,7 @@ public class PlaybackReportTests
         Assert.Equal("short", first);
         Assert.InRange(l.PlayedSeconds, 4, 4.5);
 
-        l.Begin("short", 8); // Wiederholen von vorn
+        l.Begin("short", 8); // repeat from the start
         string? second = null;
         for (var pos = 0.0; pos <= 5 && second is null; pos += 0.25) second = l.Tick(pos, true);
         Assert.Equal("short", second);
@@ -139,11 +139,11 @@ public class PlaybackReportTests
         Assert.StartsWith("https://s.youtube.com/api/stats/playback?", playback.RequestUri!.ToString());
         Assert.StartsWith("https://s.youtube.com/api/stats/watchtime?", watch.RequestUri!.ToString());
         Assert.Contains("et=10.5", watch.RequestUri!.Query);
-        // gleiche Wiedergabe-ID in beiden Aufrufen
+        // same playback ID in both calls
         string Cpn(HttpRequestMessage r) => r.RequestUri!.Query.Split('&').Single(p => p.StartsWith("cpn="));
         Assert.Equal(Cpn(playback), Cpn(watch));
         Assert.Contains("SAPISID=abc", playback.Headers.GetValues("Cookie").Single());
-        // rotierter Cookie wird gespeichert und beim nächsten Aufruf benutzt
+        // the rotated cookie is saved and used for the next call
         Assert.Equal("neu", store.Saved!.Get("__Secure-1PSIDTS"));
         Assert.Contains("__Secure-1PSIDTS=neu", watch.Headers.GetValues("Cookie").Single());
     }

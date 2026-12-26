@@ -20,7 +20,7 @@ public class LyricsTests
         Assert.DoesNotContain('\r', lyrics.Text);
         var lines = lyrics.Text.Split('\n');
         Assert.Equal("Zeile 1.1", lines[0]);
-        Assert.Equal("", lines[4]); // Leerzeile zwischen Strophen bleibt
+        Assert.Equal("", lines[4]); // the empty line between verses stays
         Assert.Equal("Zeile 2.1", lines[5]);
         Assert.Equal("Zeile 3.7", lines[^1]);
     }
@@ -45,7 +45,7 @@ public class LyricsTests
 
 public class TrackPagesTests
 {
-    /// <summary>next → <see cref="Next"/>, browse MPLY… → lyrics.json; zählt die Anfragen je Endpunkt.</summary>
+    /// <summary>next → <see cref="Next"/>, browse MPLY… → lyrics.json; counts the requests per endpoint.</summary>
     private sealed class Handler : HttpMessageHandler
     {
         public string Next { get; set; } = "next.json";
@@ -212,7 +212,7 @@ public class RelatedTests
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "related.json")));
         var page = MusicParser.ParseShelfPage(doc.RootElement);
 
-        // „Über den Interpreten“ (Beschreibung) zeigt die Künstlerseite, hier fällt sie weg
+        // "About the artist" (description) is shown by the artist page, here it is dropped
         Assert.Equal(["Das könnte dir auch gefallen", "Empfohlene Playlists", "Weitere Auftritte", "Ähnliche Interpreten", "Coldplay"],
             page.Shelves.Select(s => s.Title));
         Assert.Equal(ShelfLayout.SongGrid, page.Shelves[0].Layout);

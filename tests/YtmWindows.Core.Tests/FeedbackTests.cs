@@ -6,7 +6,7 @@ using YtmWindows.Core.Parsing;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>Kurzwahl anpinnen und „Kein Interesse“ (3B.6) aus den Menüs der Startseite.</summary>
+/// <summary>Pin to speed dial and "Not interested" (3B.6) from the menus of the start page.</summary>
 public class FeedbackTests
 {
     private static ShelfPage Home()
@@ -37,7 +37,7 @@ public class FeedbackTests
     [Fact]
     public void Songs_in_song_mixes_can_also_be_pinned()
     {
-        // Wie im Web: auch Titel außerhalb der Kurzwahl lassen sich dort anpinnen
+        // As on the web: songs outside the speed dial can be pinned to it, too
         var songs = Home().Shelves.First(s => s.Title == "Song-Mixe").Items;
         Assert.NotEmpty(songs);
         Assert.All(songs, i => Assert.True(i.Feedback!.CanPin));

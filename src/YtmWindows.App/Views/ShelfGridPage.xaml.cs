@@ -7,7 +7,7 @@ using YtmWindows.App.ViewModels;
 
 namespace YtmWindows.App.Views;
 
-/// <summary>Kachelraster hinter einem „Mehr“-Knopf (2F.4). Zurück zur selben Seite lädt nicht neu.</summary>
+/// <summary>Tile grid behind a "More" button (2F.4). Going back to the same page does not load again.</summary>
 public sealed partial class ShelfGridPage : Page
 {
     public ShelfGridViewModel VM { get; } = App.Services.GetRequiredService<ShelfGridViewModel>();
@@ -22,7 +22,7 @@ public sealed partial class ShelfGridPage : Page
         };
     }
 
-    // Länderauswahl der Charts: das gewählte Land steht auf dem Knopf, die Wahl lädt die Charts neu
+    // Country selection of the charts: the button shows the chosen country, choosing one loads the charts again
     private void FillCountries()
     {
         CountryButton.Visibility = VM.Countries.Count > 0 ? Visibility.Visible : Visibility.Collapsed;

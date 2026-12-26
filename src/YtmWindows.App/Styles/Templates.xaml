@@ -138,7 +138,7 @@
         </Grid>
     </DataTemplate>
 
-    <!-- Stimmungen, Genres und Einstiege von Entdecken: Knopf mit farbigem Streifen links -->
+    <!-- Moods, genres and the entries of Explore: button with a coloured stripe on the left -->
     <DataTemplate x:Key="GenreTemplate" x:DataType="vm:ShelfItemViewModel">
         <Grid Width="210" Height="52" Margin="6" CornerRadius="{StaticResource YtmChipRadius}" Background="{StaticResource YtmFill10Brush}">
             <Border Style="{StaticResource GenreStripeStyle}" Background="{x:Bind GenreBrush}" />

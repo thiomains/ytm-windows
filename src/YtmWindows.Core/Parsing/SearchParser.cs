@@ -4,22 +4,22 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.Core.Parsing;
 
 /// <summary>
-/// Suche: „Alle“ (Top-Ergebnis-Karte, Regale und Einzeltreffer), Filterlisten mit Fortsetzung und Korrekturen.
-/// Die Regale selbst liest <see cref="ParseShelfPage"/>; Podcasts (Folgen, Sendungen) fallen dort schon weg.
+/// Search: "All" (top result card, shelves and single hits), filter lists with continuation and corrections.
+/// The shelves themselves are read by <see cref="ParseShelfPage"/>; podcasts (episodes, shows) are dropped there already.
 /// </summary>
 public static partial class MusicParser
 {
     public static SearchPage ParseSearchPage(JsonElement root)
     {
         var shelves = ParseShelfPage(root);
-        // Erster Tab = YouTube Music; die Tabs „Mediathek“ und „Uploads“ bleiben außen vor
+        // First tab = YouTube Music; the tabs "Library" and "Uploads" are left out
         var list = root.FindFirst("sectionListRenderer");
         var top = list.FindFirst("musicCardShelfRenderer") is { } card ? ParseTopResult(card) : null;
         var chips = shelves.Chips.Where(c => !IsPodcastFilter(c)).ToList();
         return new SearchPage(chips, top, shelves.Shelves, ParseCorrection(list));
     }
 
-    /// <summary>Weitere Einträge einer Filterliste (musicShelfContinuation).</summary>
+    /// <summary>More items of a filter list (musicShelfContinuation).</summary>
     public static Page<ShelfItem> ParseSearchContinuation(JsonElement root)
     {
         var scope = root.P("continuationContents").P("musicShelfContinuation");
@@ -29,8 +29,8 @@ public static partial class MusicParser
     }
 
     /// <summary>
-    /// Vorschläge (music/get_search_suggestions): Verlauf (historySuggestionRenderer), Textvorschläge
-    /// (searchSuggestionRenderer) und direkte Treffer als Listenzeilen. Bei leerer Eingabe nur der Verlauf.
+    /// Suggestions (music/get_search_suggestions): history (historySuggestionRenderer), text suggestions
+    /// (searchSuggestionRenderer) and direct hits as list rows. For empty input only the history.
     /// </summary>
     public static SearchSuggestions ParseSearchSuggestions(JsonElement root)
     {
@@ -53,7 +53,7 @@ public static partial class MusicParser
         return new SearchSuggestions(texts, items);
     }
 
-    /// <summary>Antwort auf feedback: jeder Eintrag in feedbackResponses muss isProcessed tragen.</summary>
+    /// <summary>Response to feedback: every entry in feedbackResponses must carry isProcessed.</summary>
     public static bool ParseFeedbackProcessed(JsonElement root)
     {
         var responses = root.P("feedbackResponses").Arr().ToList();
@@ -61,8 +61,8 @@ public static partial class MusicParser
     }
 
     /// <summary>
-    /// Filter „Folgen“ und „Podcasts“: Podcasts sind bewusst nicht geplant. Erkannt an den Filter-Params
-    /// (sprachunabhängig, wie ytmusicapi: EgWKAQ + JI = Folgen, JQ = Podcasts), zur Sicherheit auch am Titel.
+    /// Filters "Episodes" and "Podcasts": podcasts are deliberately not planned. Recognized by the filter params
+    /// (independent of the language, like ytmusicapi: EgWKAQ + JI = episodes, JQ = podcasts), to be safe also by the title.
     /// </summary>
     internal static bool IsPodcastFilter(Chip chip) =>
         chip.Params is { } p && (p.StartsWith("EgWKAQJI") || p.StartsWith("EgWKAQJQ"))
@@ -95,7 +95,7 @@ public static partial class MusicParser
         if (onTap.BrowseId() is { } browseId)
         {
             var kind = KindOf(onTap.PageType(), browseId);
-            // Abspiel-Playlist wie bei Kacheln (Album: OLAK…); bei Künstlern wäre es der Zufallsmix, den es als Knopf gibt
+            // Play playlist as for tiles (album: OLAK…); for artists it would be the shuffled mix, which exists as a button
             var play = kind == LibraryItemKind.Artist ? null
                 : PlayPlaylistId(c.P("thumbnailOverlay")) ?? buttons.Select(b => b.Endpoint.PlaylistId).FirstOrDefault(p => p is not null);
             target = new TileItem(new LibraryItem(kind, title, subtitle, browseId, thumbs), play);
@@ -109,7 +109,7 @@ public static partial class MusicParser
         }
         else return null;
 
-        // Einträge unter der Karte; ein messageRenderer davor ist ihre Überschrift („Mehr von YouTube“)
+        // Items below the card; a messageRenderer before them is their heading ("More from YouTube")
         string? itemsTitle = null;
         var items = new List<ShelfItem>();
         var artist = target is TileItem { Item: { Kind: LibraryItemKind.Artist } a } ? new ArtistRef(a.Title, a.BrowseId) : null;
@@ -117,7 +117,7 @@ public static partial class MusicParser
         {
             if (x.P("messageRenderer") is { } message) { itemsTitle ??= message.P("text").Text(); continue; }
             if (ParseShelfItem(x) is not { } item) continue;
-            // Top-Songs eines Künstlers tragen nur „Titel • 3:43“: der Künstler ist der der Karte
+            // Top songs of an artist only carry "Song • 3:43": the artist is that of the card
             if (artist is not null && item is SongItem { Track: var t } && t.Artists.All(r => r.BrowseId is null))
                 item = new SongItem(t with { Artists = [artist] });
             items.Add(item);
@@ -125,7 +125,7 @@ public static partial class MusicParser
         return new TopResult(title, subtitle, thumbs, target, buttons, items, itemsTitle);
     }
 
-    /// <summary>Knöpfe mit Wiedergabe-Ziel; „Speichern“ (addToPlaylistEndpoint) gehört in die Menüs (3B).</summary>
+    /// <summary>Buttons with a playback target; "Save" (addToPlaylistEndpoint) belongs in the menus (3B).</summary>
     private static List<TopResultButton> ParseTopResultButtons(JsonElement? buttons)
     {
         var result = new List<TopResultButton>();

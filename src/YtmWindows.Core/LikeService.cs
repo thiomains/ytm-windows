@@ -7,9 +7,9 @@ public sealed record LikeChangedEventArgs(string VideoId, LikeStatus Status);
 public sealed record LikeFailedEventArgs(string VideoId, LikeStatus Wanted, Exception Error);
 
 /// <summary>
-/// Bewertungen je Titel (Singleton). Änderungen erscheinen sofort (optimistisch); schlägt der Aufruf
-/// fehl, springt der Status zurück und <see cref="Failed"/> meldet den Fehler. Die Events kommen im
-/// Kontext des Aufrufers (in der App also auf dem UI-Thread).
+/// Ratings per song (singleton). Changes appear at once (optimistic); if the call
+/// fails, the status goes back and <see cref="Failed"/> reports the error. The events arrive in the
+/// context of the caller (in the app that is the UI thread).
 /// </summary>
 public sealed class LikeService(YouTubeMusicApi api)
 {
@@ -17,22 +17,22 @@ public sealed class LikeService(YouTubeMusicApi api)
     private readonly Dictionary<string, LikeStatus> _status = [];
     private readonly Dictionary<string, int> _versions = [];
     private readonly Dictionary<string, int> _inFlight = [];
-    // Titel, die in dieser Sitzung selbst bewertet wurden: ältere Antworten dürfen sie nicht überschreiben
+    // Songs rated by the user in this session: older responses must not overwrite them
     private readonly HashSet<string> _userSet = [];
     private readonly HashSet<string> _fetching = [];
 
     public event EventHandler<LikeChangedEventArgs>? Changed;
     public event EventHandler<LikeFailedEventArgs>? Failed;
 
-    /// <summary>Bekannter Status oder null, wenn noch keine Antwort ihn geliefert hat.</summary>
+    /// <summary>Known status, or null if no response has delivered it yet.</summary>
     public LikeStatus? Get(string videoId)
     {
         lock (_gate) return _status.TryGetValue(videoId, out var s) ? s : null;
     }
 
     /// <summary>
-    /// Status aus einer Antwort übernehmen (Titelliste, next). Eigene Bewertungen dieser Sitzung haben Vorrang,
-    /// weil Titel-Objekte aus früher geladenen Listen den alten Stand tragen.
+    /// Takes over the status from a response (song list, next). The user's ratings of this session take precedence,
+    /// because song objects from lists loaded earlier carry the old state.
     /// </summary>
     public void Remember(string videoId, LikeStatus? status)
     {
@@ -52,8 +52,8 @@ public sealed class LikeService(YouTubeMusicApi api)
     }
 
     /// <summary>
-    /// Holt den Status über den next-Endpunkt, falls er noch unbekannt ist (z. B. für den laufenden Titel aus
-    /// einer Liste ohne Bewertungen). Fehler werden nur protokolliert.
+    /// Fetches the status through the next endpoint if it is still unknown (e.g. for the current song from
+    /// a list without ratings). Errors are only logged.
     /// </summary>
     public async Task EnsureKnownAsync(string videoId, CancellationToken ct = default)
     {
@@ -74,15 +74,15 @@ public sealed class LikeService(YouTubeMusicApi api)
         }
     }
 
-    /// <summary>Daumen hoch an/aus.</summary>
+    /// <summary>Thumbs up on/off.</summary>
     public Task<bool> ToggleLikeAsync(string videoId) =>
         SetAsync(videoId, Get(videoId) == LikeStatus.Like ? LikeStatus.Indifferent : LikeStatus.Like);
 
-    /// <summary>Daumen runter an/aus.</summary>
+    /// <summary>Thumbs down on/off.</summary>
     public Task<bool> ToggleDislikeAsync(string videoId) =>
         SetAsync(videoId, Get(videoId) == LikeStatus.Dislike ? LikeStatus.Indifferent : LikeStatus.Dislike);
 
-    /// <summary>Setzt die Bewertung. Gibt false zurück, wenn YouTube sie nicht angenommen hat.</summary>
+    /// <summary>Sets the rating. Returns false if YouTube did not accept it.</summary>
     public async Task<bool> SetAsync(string videoId, LikeStatus status, CancellationToken ct = default)
     {
         LikeStatus previous;
@@ -112,7 +112,7 @@ public sealed class LikeService(YouTubeMusicApi api)
         lock (_gate)
         {
             if (--_inFlight[videoId] == 0) _inFlight.Remove(videoId);
-            // Nur zurücksetzen, wenn inzwischen kein neuerer Klick den Status bestimmt hat
+            // Only reset it if no newer click has set the status in the meantime
             if (error is not null && _versions[videoId] == version)
             {
                 _status[videoId] = previous;

@@ -14,8 +14,8 @@ using YtmWindows.Core.Settings;
 namespace YtmWindows.App;
 
 /// <summary>
-/// Kleines Fenster mit der Wiedergabesteuerung (4.3). Solange es offen ist, ruht das Hauptfenster minimiert;
-/// Schließen holt es zurück. Es gibt höchstens ein Miniplayer-Fenster.
+/// Small window with the playback controls (4.3). While it is open, the main window stays minimized;
+/// closing it brings the main window back. There is at most one miniplayer window.
 /// It has no title bar: all of it moves the window except for what can be clicked. The buttons show while the pointer is over it or
 /// it has the focus.
 /// </summary>
@@ -34,7 +34,7 @@ public sealed class MiniPlayerWindow : Window
 
     public static bool IsOpen => _instance is not null;
 
-    /// <summary>Öffnen, falls zu; sonst schließen (Tastenkürzel, Knopf in der Player-Leiste).</summary>
+    /// <summary>Opens it if closed, otherwise closes it (keyboard shortcut, button in the player bar).</summary>
     public static void Toggle()
     {
         if (_instance is null) Open();
@@ -60,7 +60,7 @@ public sealed class MiniPlayerWindow : Window
         ShellPage.Current?.FollowCover();
     }
 
-    /// <summary>Hauptfenster wird beendet: Miniplayer mitnehmen, ohne das Hauptfenster zurückzuholen.</summary>
+    /// <summary>The main window is closing: take the miniplayer along without bringing the main window back.</summary>
     public static void CloseSilently()
     {
         var window = _instance;

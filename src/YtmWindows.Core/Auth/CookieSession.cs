@@ -23,7 +23,7 @@ public sealed record SessionCookie(
     public bool IsExpired(DateTimeOffset now) => Expires is { } e && e <= now;
 }
 
-/// <summary>Die Google-Cookies eines angemeldeten Kontos.</summary>
+/// <summary>The Google cookies of a signed-in account.</summary>
 public sealed class CookieSession
 {
     public const string Origin = "https://music.youtube.com";
@@ -44,7 +44,7 @@ public sealed class CookieSession
             .Select(c => $"{c.Name}={c.Value}"));
     }
 
-    /// <summary>Authorization-Header im Format, das music.youtube.com im Browser sendet.</summary>
+    /// <summary>Authorization header in the format that music.youtube.com sends in the browser.</summary>
     public string? AuthorizationHeader(long? unixSeconds = null)
     {
         var ts = unixSeconds ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -56,7 +56,7 @@ public sealed class CookieSession
         return string.Join(' ', parts);
     }
 
-    /// <summary>Übernimmt Set-Cookie-Header, damit rotierende Google-Cookies aktuell bleiben.</summary>
+    /// <summary>Takes over Set-Cookie headers so that rotating Google cookies stay current.</summary>
     public bool Apply(IEnumerable<string> setCookieHeaders)
     {
         var changed = false;
@@ -88,7 +88,7 @@ public sealed class CookieSession
         return changed;
     }
 
-    /// <summary>Netscape-Format für yt-dlp (--cookies).</summary>
+    /// <summary>Netscape format for yt-dlp (--cookies).</summary>
     public string ToNetscapeFormat()
     {
         var sb = new StringBuilder("# Netscape HTTP Cookie File\n");
@@ -105,7 +105,7 @@ public sealed class CookieSession
         return sb.ToString();
     }
 
-    /// <summary>Erzeugt eine Sitzung aus einem kopierten Cookie-Header ("a=b; c=d").</summary>
+    /// <summary>Creates a session from a copied cookie header ("a=b; c=d").</summary>
     public static CookieSession FromCookieHeader(string header)
     {
         var text = header.Trim();

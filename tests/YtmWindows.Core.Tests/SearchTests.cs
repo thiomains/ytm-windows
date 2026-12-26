@@ -6,7 +6,7 @@ using YtmWindows.Core.Parsing;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>Suche über <see cref="YouTubeMusicApi.SearchAsync"/> gegen echte (gekürzte) Antworten (2E.1).</summary>
+/// <summary>Search through <see cref="YouTubeMusicApi.SearchAsync"/> against real (shortened) responses (2E.1).</summary>
 public class SearchTests
 {
     private static (YouTubeMusicApi Api, InnerTubeClientTests.CapturingHandler Handler) Api(string fixture)
@@ -29,7 +29,7 @@ public class SearchTests
         Assert.Equal("coldpaly", body.GetProperty("query").GetString());
         Assert.False(body.TryGetProperty("params", out _));
 
-        // Künstler-Karte: rundes Bild, Zufallsmix + Mix, drei Top-Songs mit dem Künstler der Karte
+        // Artist card: round image, shuffled mix + mix, three top songs with the artist of the card
         var top = Assert.IsType<TopResult>(page.Top);
         Assert.Equal("Coldplay", top.Title);
         Assert.Equal("Künstler • 498\u00a0Mio.\u00a0Zuschauer/Monat", top.Subtitle);
@@ -50,7 +50,7 @@ public class SearchTests
         Assert.Equal(TimeSpan.FromSeconds(3 * 60 + 48), song.Duration);
         Assert.Null(top.ItemsTitle);
 
-        // Darunter wie bisher: „Noch mal anhören“ und die gemischte Liste
+        // Below it as before: "Listen again" and the mixed list
         Assert.Equal(["Noch mal anhören", "Mehr Ergebnisse"], page.Shelves.Select(s => s.Title));
         Assert.Equal(8, page.Shelves[1].Items.Count);
     }
@@ -85,7 +85,7 @@ public class SearchTests
         Assert.Equal("Viva La Vida", track.Title);
         Assert.Equal("Coldplay", track.ArtistsText);
         Assert.Equal(TimeSpan.FromSeconds(4 * 60 + 3), track.Duration);
-        // „Speichern“ hat kein Wiedergabe-Ziel und fehlt
+        // "Save" has no playback target and is missing
         var play = Assert.Single(top.Buttons);
         Assert.Equal(new TopResultButton("Wiedergeben", TopResultAction.Play, new MixEndpoint(null, "ALsvdSA9tOU", "wAEB")), play);
         Assert.Equal("Mehr von YouTube", top.ItemsTitle);
@@ -111,7 +111,7 @@ public class SearchTests
         Assert.Equal(new MixEndpoint("OLAK5uy_mO6LoBQmkXq6ZPyLQ6snqEs_IBlmbZAao", "2XqpXmhM1Fc", "wAEB"), top.Buttons[0].Endpoint);
         Assert.Empty(top.Items);
 
-        // Ohne „Noch mal anhören“ stehen die Einzeltreffer in einer Liste ohne Titel
+        // Without "Listen again" the single hits are in a list without a title
         var list = Assert.Single(page.Shelves);
         Assert.Null(list.Title);
         Assert.Equal(ShelfLayout.List, list.Layout);
@@ -203,7 +203,7 @@ public class SearchTests
         Assert.EndsWith("/youtubei/v1/music/get_search_suggestions?prettyPrint=false", url);
         Assert.Equal("Coldplay", body.GetProperty("input").GetString());
 
-        // Verlauf zuerst (mit Token zum Entfernen), dann Textvorschläge
+        // History first (with a token for removal), then text suggestions
         Assert.Equal(new SearchSuggestion("coldplay", "coldplay", true, "TOKEN"), result.Texts[0]);
         Assert.Equal(
             ["coldplay viva la vida", "coldplay yellow", "coldplay clocks", "coldplay fix you", "coldplay christmas lights"],
@@ -211,7 +211,7 @@ public class SearchTests
         Assert.All(result.Texts.Skip(1), t => Assert.False(t.IsHistory));
         Assert.All(result.Texts.Skip(1), t => Assert.Null(t.FeedbackToken));
 
-        // Direkte Treffer: Künstler (rund, öffnet seine Seite) und Titel mit Cover
+        // Direct hits: artist (round, opens its page) and song with cover
         var artist = Assert.IsType<TileItem>(result.Items[0]);
         Assert.Equal(LibraryItemKind.Artist, artist.Item.Kind);
         Assert.Equal("Coldplay", artist.Item.Title);

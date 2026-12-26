@@ -14,7 +14,7 @@ using YtmWindows.Core.Streams;
 
 namespace YtmWindows.App.ViewModels;
 
-/// <param name="Params">Aus einem „Alle anzeigen“-Link (z. B. Sortierung der Top-Songs).</param>
+/// <param name="Params">From a "Show all" link (e.g. the sort order of the top songs).</param>
 public sealed record TrackListArgs(string BrowseId, string? Title = null, IReadOnlyList<Thumbnail>? Thumbnails = null,
     string? Params = null);
 
@@ -51,14 +51,14 @@ public abstract class HoverViewModel : ObservableObject
     }
 }
 
-/// <summary>Grundlage der Kachel-Vorlagen in Styles/Templates.xaml (Mediathek und Regale).</summary>
+/// <summary>Base of the tile templates in Styles/Templates.xaml (library and shelves).</summary>
 public abstract class TileViewModel : HoverViewModel
 {
     public abstract string Title { get; }
     public abstract string Subtitle { get; }
     public abstract bool IsArtist { get; }
     public abstract ImageSource? Cover { get; }
-    /// <summary>Symbol, solange kein Cover geladen ist.</summary>
+    /// <summary>Icon while no cover is loaded.</summary>
     public virtual string PlaceholderGlyph => "\uE8D6";
 
     protected override void OnHoverChanged() => OnPropertyChanged(nameof(HoverPlayVisible));
@@ -72,7 +72,7 @@ public abstract class TileViewModel : HoverViewModel
     /// <summary>Song to prepare while this is on screen; null for everything that is not one playable song.</summary>
     public virtual string? PreloadId => null;
 
-    /// <summary>Name der Kachel für Screenreader (sonst der Typname).</summary>
+    /// <summary>Name of the tile for screen readers (otherwise the type name).</summary>
     public override string ToString() => string.IsNullOrEmpty(Subtitle) ? Title : $"{Title}, {Subtitle}";
 }
 
@@ -86,16 +86,16 @@ public sealed class LibraryItemViewModel(LibraryItem item) : TileViewModel
     public override ImageSource? Cover => _cover ??= Ui.Image(Thumbnails.Best(Item.Thumbnails, 360), 180);
 }
 
-/// <summary>Eintrag eines Regals (<see cref="ShelfItem"/>): als Kachel oder als Zeile darstellbar.</summary>
+/// <summary>Item of a shelf (<see cref="ShelfItem"/>): can be shown as a tile or as a row.</summary>
 public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
 {
     private ImageSource? _cover, _smallCover, _largeCover;
     public ShelfItem Item { get; } = item;
 
-    /// <summary>In der Kurzwahl angepinnt (3B.6); ändert sich über das Menü.</summary>
+    /// <summary>Pinned to speed dial (3B.6); changes through the menu.</summary>
     public bool IsPinned { get; set; } = item.Feedback?.IsPinned ?? false;
 
-    /// <summary>Nimmt den Eintrag aus seinem Regal („Kein Interesse“) und gibt zurück, wie er wieder hineinkommt.</summary>
+    /// <summary>Takes the item out of its shelf ("Not interested") and returns how it gets back in.</summary>
     public Func<Action>? Hide { get; set; }
 
     private Track? Song => (Item as SongItem)?.Track;
@@ -104,7 +104,7 @@ public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
 
     public bool IsSong => Song is not null;
 
-    /// <summary>Stimmung, Genre oder Einstieg von Entdecken: ein Knopf mit Farbstreifen statt einer Kachel (3D).</summary>
+    /// <summary>Mood, genre or entry of Explore: a button with a colour stripe instead of a tile (3D).</summary>
     public bool IsGenre => Genre is not null;
 
     /// <summary>Entry at the top of Explore (no colour, with a symbol): drawn as a large tile (6D.9).</summary>
@@ -145,7 +145,7 @@ public sealed class ShelfItemViewModel(ShelfItem item) : TileViewModel
         _ => "",
     };
 
-    /// <summary>Farbstreifen des Knopfs; die Einstiege oben auf Entdecken (ohne Farbe) tragen das Rot der App.</summary>
+    /// <summary>Colour stripe of the button; the entries at the top of Explore (without a colour) have the red of the app.</summary>
     public Brush GenreBrush => Genre is { Color: not 0 } g
         ? new SolidColorBrush(Windows.UI.Color.FromArgb((byte)(g.Color >> 24), (byte)(g.Color >> 16), (byte)(g.Color >> 8), (byte)g.Color))
         : Ui.AppBrush("BrandBrush");
@@ -198,20 +198,20 @@ public sealed partial class TrackItemViewModel(Track track, int number) : HoverV
     private ImageSource? _cover;
     public Track Track { get; } = track;
 
-    /// <summary>Platz in der Liste (ab 1); ändert sich beim Entfernen und Umsortieren in eigenen Playlists.</summary>
+    /// <summary>Place in the list (from 1); changes on removing and reordering in own playlists.</summary>
     [ObservableProperty] public partial int Number { get; set; } = number;
 
-    /// <summary>„Aus Playlist entfernen“, nur in eigenen Playlists gesetzt (3B.3).</summary>
+    /// <summary>"Remove from playlist", only set in own playlists (3B.3).</summary>
     public Action? RemoveFromPlaylist { get; set; }
 
-    /// <summary>„Aus Verlauf entfernen“, nur auf der Verlaufsseite gesetzt (3C.4).</summary>
+    /// <summary>"Remove from history", only set on the history page (3C.4).</summary>
     public Action? RemoveFromHistory { get; set; }
     public string Title => Track.Title;
     public string Artists => Track.ArtistsText;
     public string? PreloadId => Track.PreloadId();
     public string Album => Track.Album?.Name ?? "";
 
-    /// <summary>Name der Zeile für Screenreader (sonst der Typname).</summary>
+    /// <summary>Name of the row for screen readers (otherwise the type name).</summary>
     public override string ToString() => Artists.Length > 0 ? $"{Title}, {Artists}" : Title;
     public string Duration => Ui.Duration(Track.Duration);
     public bool IsExplicit => Track.IsExplicit;
@@ -255,7 +255,7 @@ public sealed partial class TrackItemViewModel(Track track, int number) : HoverV
     public bool IsDisliked => Like == LikeStatus.Dislike;
     public bool IsLiked => Like == LikeStatus.Like;
 
-    /// <summary>Daumen nur beim Überfahren oder wenn der Titel geliked ist (wie im Web).</summary>
+    /// <summary>Thumbs only on hover or if the song is liked (as on the web).</summary>
     public bool LikeVisible => IsLiked || (IsHovered && Track.IsAvailable);
 }
 
@@ -269,7 +269,7 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
     public string AccountName => Account?.Name ?? "Offline";
     public string AccountHandle => Account?.Handle ?? "";
 
-    /// <summary>Nach dem Abmelden beim nächsten Login die WebView-Cookies löschen.</summary>
+    /// <summary>After signing out, delete the WebView cookies at the next login.</summary>
     public static bool ClearWebCookiesOnNextLogin { get; set; }
 
     partial void OnAccountChanged(Account? value)
@@ -279,16 +279,16 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
         OnPropertyChanged(nameof(AccountHandle));
     }
 
-    // ---------- Suchvorschläge (2E.5) ----------
+    // ---------- Search suggestions (2E.5) ----------
 
     private CancellationTokenSource? _suggestCts;
 
-    /// <summary>Vorschläge der AutoSuggestBox: Texte (Verlauf zuerst), danach direkte Treffer.</summary>
+    /// <summary>Suggestions of the AutoSuggestBox: texts (history first), then direct hits.</summary>
     public ObservableCollection<SearchSuggestionViewModel> Suggestions { get; } = [];
 
     /// <summary>
-    /// Wartet 250 ms auf eine Tipp-Pause, bricht die vorige Anfrage ab und füllt dann die Vorschläge; leere Eingabe
-    /// liefert den Suchverlauf. Fehler bleiben still (Vorschläge sind entbehrlich, Enter sucht trotzdem).
+    /// Waits 250 ms for a pause in typing, cancels the previous request and then fills the suggestions; empty input
+    /// gives the search history. Errors stay silent (suggestions are dispensable, Enter searches anyway).
     /// </summary>
     public async Task UpdateSuggestionsAsync(string input)
     {
@@ -297,7 +297,7 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
         input = input.Trim();
         try
         {
-            // Leeres Feld zeigt sofort den eigenen Suchverlauf, sonst erst nach einer Tipp-Pause
+            // An empty field shows the user's search history at once, otherwise only after a pause in typing
             if (input.Length > 0) await Task.Delay(250, cts.Token);
             var result = await api.GetSearchSuggestionsAsync(input, cts.Token);
             if (cts.IsCancellationRequested) return;
@@ -310,8 +310,8 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
     }
 
     /// <summary>
-    /// Verlaufseintrag entfernen: verschwindet sofort aus der Liste und kommt zurück, wenn YouTube ablehnt.
-    /// Gibt dann den Fehlertext zurück.
+    /// Removes a history entry: disappears from the list at once and returns if YouTube refuses.
+    /// In that case returns the error text.
     /// </summary>
     public async Task<string?> RemoveHistoryAsync(SearchSuggestionViewModel entry)
     {
@@ -329,7 +329,7 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
         return error is null ? null : Loc.Get("Error.SearchHistoryRemoveFailed", error);
     }
 
-    /// <summary>Nach dem Abschicken: ausstehende Vorschläge verwerfen, damit die Liste nicht wieder aufgeht.</summary>
+    /// <summary>After submitting: discard pending suggestions so that the list does not open again.</summary>
     public void CancelSuggestions()
     {
         _suggestCts?.Cancel();
@@ -338,7 +338,7 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
 
     private CancellationTokenSource? _playlistsCts;
 
-    /// <summary>Playlists der Seitenleiste (neu) laden, z. B. nach dem Speichern einer Playlist.</summary>
+    /// <summary>Loads the playlists of the side bar (again), e.g. after a playlist was saved.</summary>
     public async Task LoadPlaylistsAsync()
     {
         _playlistsCts?.Cancel();
@@ -377,10 +377,10 @@ public sealed partial class LibraryViewModel(YouTubeMusicApi api) : ObservableOb
     [ObservableProperty] public partial string? Error { get; set; }
     [ObservableProperty] public partial bool IsEmpty { get; set; }
 
-    /// <summary>Sortierungen des Bereichs (3C.3); die gewählte ist die, die YouTube am Konto gespeichert hat.</summary>
+    /// <summary>Sort orders of the section (3C.3); the chosen one is the one YouTube has stored with the account.</summary>
     [ObservableProperty] public partial IReadOnlyList<SortOption> Sorts { get; set; } = [];
 
-    /// <summary>Lädt den Bereich; mit <paramref name="sort"/> in dieser Reihenfolge (sie bleibt am Konto gespeichert).</summary>
+    /// <summary>Loads the section; with <paramref name="sort"/> in that order (it stays stored with the account).</summary>
     public async Task LoadAsync(LibrarySection section, SortOption? sort = null)
     {
         _cts?.Cancel();
@@ -419,8 +419,8 @@ public sealed partial class LibraryViewModel(YouTubeMusicApi api) : ObservableOb
 }
 
 /// <summary>
-/// Startseite: Stimmungs-Chips und Regale aus FEmusic_home, weitere Regale seitenweise beim Scrollen.
-/// Lebt so lange wie die (zwischengespeicherte) HomePage: Zurück und Seitenleiste laden nicht neu.
+/// Start page: mood chips and shelves from FEmusic_home, more shelves page by page on scrolling.
+/// Lives as long as the (cached) HomePage: going back and the side bar do not load it again.
 /// </summary>
 public sealed partial class HomeViewModel(YouTubeMusicApi api) : ObservableObject
 {
@@ -440,17 +440,17 @@ public sealed partial class HomeViewModel(YouTubeMusicApi api) : ObservableObjec
     public bool HasContent => Shelves.Count > 0;
     public bool HasMore => _continuation is not null;
 
-    /// <summary>Fehler beim Nachladen (die Seite zeigt ihn in der Fehlerleiste).</summary>
+    /// <summary>Error while loading more (the page shows it in the error bar).</summary>
     public event EventHandler<string>? LoadMoreFailed;
 
-    /// <summary>Lädt den Feed neu, mit dem zuletzt gewählten Chip.</summary>
+    /// <summary>Loads the feed again, with the chip chosen last.</summary>
     public Task LoadAsync() => LoadAsync(_chipParams);
 
-    /// <summary>Chip an- oder (erneuter Klick) abwählen; der Feed lädt dann neu.</summary>
+    /// <summary>Selects a chip or (second click) deselects it; the feed then loads again.</summary>
     public Task SelectChipAsync(Chip chip)
     {
         var select = !chip.IsSelected;
-        // Auswahl sofort zeigen, die Antwort bringt die Chips dann erneut mit
+        // Show the selection at once, the response then brings the chips again
         SetChips(Chips.Select(c => c with { IsSelected = select && c == chip }).ToList());
         return LoadAsync(select ? chip.Params : null);
     }
@@ -482,8 +482,8 @@ public sealed partial class HomeViewModel(YouTubeMusicApi api) : ObservableObjec
     }
 
     /// <summary>
-    /// Nächste Regale anhängen (Scrollen ans Ende). Läuft schon ein Abruf oder ist der Feed zu Ende, passiert
-    /// nichts; nach einem Fehler erst wieder nach ein paar Sekunden, damit das Scrollen keine Schleife auslöst.
+    /// Append the next shelves (scrolled to the end). If a request is running or the feed has ended, nothing
+    /// happens; after an error only after a few seconds, so that scrolling does not cause a loop.
     /// </summary>
     public async Task LoadMoreAsync()
     {
@@ -493,9 +493,9 @@ public sealed partial class HomeViewModel(YouTubeMusicApi api) : ObservableObjec
         try
         {
             var page = await api.GetHomeAsync(continuation: token, ct: cts.Token);
-            if (cts.IsCancellationRequested || _continuation != token) return; // inzwischen neu geladen
+            if (cts.IsCancellationRequested || _continuation != token) return; // reloaded in the meantime
             foreach (var shelf in page.Shelves) Shelves.Add(shelf);
-            // Schutz vor Endlosschleifen, falls YouTube dasselbe Token noch einmal liefert
+            // Guard against endless loops in case YouTube returns the same token again
             _continuation = page.Continuation is { } next && _seenTokens.Add(next.Token) ? next : null;
             _seenTokens.Add(token.Token);
         }
@@ -511,7 +511,7 @@ public sealed partial class HomeViewModel(YouTubeMusicApi api) : ObservableObjec
     private void SetChips(IReadOnlyList<Chip> chips)
     {
         Chips.Clear();
-        // Podcasts sind bewusst nicht geplant (docs/architecture.md); der Chip heißt auch auf Deutsch so
+        // Podcasts are deliberately not planned (docs/architecture.md); the chip has the same name in German
         foreach (var c in chips)
             if (!c.Title.Equals("Podcasts", StringComparison.OrdinalIgnoreCase)) Chips.Add(c);
     }
@@ -532,25 +532,25 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
     public string SaveText => IsSaved ? Loc.Get("Saved") : Loc.Get("Save");
     public string SaveGlyph => IsSaved ? "\uE73E" : "\uE710";
 
-    /// <summary>Speichern-Knopf des geladenen Albums bzw. der Playlist; null, wenn es keinen gibt.</summary>
+    /// <summary>Save button of the loaded album or playlist; null if there is none.</summary>
     public LibrarySave? Save { get; private set; }
 
     [ObservableProperty] public partial string? Author { get; set; }
     [ObservableProperty] public partial IReadOnlyList<ArtistRef> AuthorArtists { get; set; } = [];
 
-    /// <summary>Bearbeitbare Angaben, nur bei eigenen Playlists (3B).</summary>
+    /// <summary>Editable details, only for own playlists (3B).</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsOwn), nameof(CanReorder))]
     public partial PlaylistEditInfo? Edit { get; set; }
 
     /// <summary>
-    /// Ziehen zum Umsortieren (3B.5): nur in eigenen Playlists und erst, wenn alle Titel geladen sind (sonst
-    /// stimmen die Plätze nicht).
+    /// Drag to reorder (3B.5): only in own playlists and only once all songs are loaded (otherwise
+    /// the places are not right).
     /// </summary>
     public bool CanReorder => Edit is { CanReorder: true } && !IsLoading && !IsLoadingMore;
 
     public bool IsOwn => Edit is not null;
 
-    /// <summary>Eine Änderung an der Playlist ist fehlgeschlagen (Meldung für die Seite).</summary>
+    /// <summary>A change to the playlist failed (message for the page).</summary>
     public event EventHandler<string>? EditFailed;
     // Two grey lines under the title as on the web: "Album • 2023" and "10 songs • 29 minutes"
     [ObservableProperty] public partial string? Subtitle { get; set; }
@@ -570,7 +570,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
 
     public bool CanPlay => Tracks.Any(t => t.Track.IsAvailable);
 
-    /// <summary>Sortierungen der gespeicherten Titel (3C.3); sonst leer.</summary>
+    /// <summary>Sort orders of the saved songs (3C.3); otherwise empty.</summary>
     [ObservableProperty] public partial IReadOnlyList<SortOption> Sorts { get; set; } = [];
 
     public async Task LoadAsync(TrackListArgs args, SortOption? sort = null)
@@ -598,7 +598,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
                 ? await api.GetTrackListAsync(args.BrowseId, args.Params, cts.Token)
                 : await api.GetTrackListSortedAsync(sort, cts.Token);
             Sorts = page.Sorts;
-            // Eine gerade angelegte Playlist kennt YouTube erst nach ein, zwei Sekunden (Antwort ganz ohne Inhalt)
+            // YouTube only knows a playlist that was just created after a second or two (response without any content)
             for (var retry = 0; retry < 3 && page.Header is null && page.Tracks.Items.Count == 0
                                 && args.BrowseId.StartsWith("VLPL"); retry++)
             {
@@ -607,13 +607,13 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
             }
             if (page.Header is { } h)
             {
-                // Die Lieblingssongs gehören immer zur Mediathek
+                // The liked songs always belong to the library
                 Save = args.BrowseId == YouTubeMusicApi.LikedMusicBrowseId ? null : h.Save;
                 IsSaved = Save?.IsSaved ?? false;
                 CanSave = Save is not null;
                 Title = h.Title;
                 Author = h.Author;
-                // Ohne verlinkte Namen bleibt der Autor reiner Text
+                // Without linked names the author stays plain text
                 AuthorArtists = h.AuthorArtists.Count > 0 ? h.AuthorArtists
                     : h.Author is { } a ? new[] { new ArtistRef(a, null) } : Array.Empty<ArtistRef>();
                 SetMeta(h);
@@ -629,7 +629,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
             Add(page.Tracks.Items);
             IsLoading = false;
 
-            // Restliche Seiten im Hintergrund laden, damit "Abspielen"/"Zufall" die ganze Liste kennt
+            // Load the remaining pages in the background so that "Play"/"Shuffle" know the whole list
             var next = page.Tracks.Continuation;
             var seen = new HashSet<string>();
             IsLoadingMore = next is not null;
@@ -675,7 +675,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         OnPropertyChanged(nameof(CanPlay));
     }
 
-    /// <summary>Neue Angaben nach „Bearbeiten“ übernehmen (Titel, Sichtbarkeit im Untertitel).</summary>
+    /// <summary>Take over the new details after "Edit" (title, visibility in the subtitle).</summary>
     public void ApplyEdit(EditedPlaylist changed)
     {
         Edit = changed.Edit;
@@ -685,8 +685,8 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
     }
 
     /// <summary>
-    /// Die ListView hat <paramref name="row"/> von <paramref name="from"/> an ihren neuen Platz gezogen: YouTube
-    /// bekommt den Platz dahinter als Nachfolger (ohne Nachfolger ans Ende). Bei Fehler zurück an den alten Platz.
+    /// The ListView has dragged <paramref name="row"/> from <paramref name="from"/> to its new place: YouTube
+    /// gets the entry after it as successor (without a successor: to the end). On an error back to the old place.
     /// </summary>
     public async Task MoveAsync(TrackItemViewModel row, int from)
     {
@@ -709,15 +709,15 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
         EditFailed?.Invoke(this, Loc.Get("Error.OrderFailed", error));
     }
 
-    // Nummern folgen dem Platz in der Liste; „Abspielen ab“ nutzt sie als Index
+    // Numbers follow the place in the list; "Play from here" uses them as an index
     private void Renumber()
     {
         for (var i = 0; i < Tracks.Count; i++) Tracks[i].Number = i + 1;
     }
 
     /// <summary>
-    /// Entfernt einen Titel aus der eigenen Playlist (über seinen Platz, nicht die videoId: ein Titel kann mehrmals
-    /// drinstehen). Sofort sichtbar, bei Fehler wieder eingesetzt.
+    /// Removes a song from the user's playlist (by its place, not the videoId: a song can be in it several
+    /// times). Visible at once, put back on an error.
     /// </summary>
     public async Task RemoveAsync(TrackItemViewModel row)
     {
@@ -768,7 +768,7 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
     {
         playback.PropertyChanged += OnPlaybackChanged;
         likes.Changed += OnLikeChanged;
-        // Bewertungen, die sich geändert haben, während die Seite weg war (z. B. im Player)
+        // Ratings that changed while the page was away (e.g. in the player)
         foreach (var t in Tracks) t.Like = likes.Get(t.Track.VideoId) ?? t.Like;
     }
 
@@ -793,10 +793,10 @@ public sealed partial class TrackListViewModel(YouTubeMusicApi api, PlaybackServ
     }
 }
 
-/// <summary>Suchanfrage für die <see cref="Views.SearchPage"/>: ohne Params „Alle“, sonst Filterliste bzw. Korrektur.</summary>
+/// <summary>Search query for the <see cref="Views.SearchPage"/>: without params "All", otherwise a filter list or correction.</summary>
 public sealed record SearchArgs(string Query, string? Params = null);
 
-/// <summary>Knopf auf der Top-Ergebnis-Karte (Wiedergeben, Zufallsmix, Mix).</summary>
+/// <summary>Button on the top result card (play, shuffled mix, mix).</summary>
 public sealed class TopResultButtonViewModel(TopResultButton button, bool isPrimary)
 {
     public TopResultButton Button { get; } = button;
@@ -810,7 +810,7 @@ public sealed class TopResultButtonViewModel(TopResultButton button, bool isPrim
     };
 }
 
-/// <summary>Top-Ergebnis der Suche: Karte mit Bild, Knöpfen und den Einträgen daneben (Top-Songs, „Mehr von YouTube“).</summary>
+/// <summary>Top result of the search: card with image, buttons and the items next to it (top songs, "More from YouTube").</summary>
 public sealed class TopResultViewModel(TopResult top)
 {
     public TopResult Top { get; } = top;
@@ -827,8 +827,8 @@ public sealed class TopResultViewModel(TopResult top)
 }
 
 /// <summary>
-/// Suchergebnis für eine Anfrage: Top-Ergebnis und Regale („Alle“) bzw. eine Filterliste. Lebt so lange wie die
-/// (zwischengespeicherte) SearchPage; dieselbe Anfrage lädt beim Zurück nicht neu.
+/// Search result for a query: top result and shelves ("All") or a filter list. Lives as long as the
+/// (cached) SearchPage; the same query does not load again on going back.
 /// </summary>
 public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObject
 {
@@ -842,14 +842,14 @@ public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObj
 
     public SearchArgs? Args { get; private set; }
     [ObservableProperty] public partial string Query { get; set; } = "";
-    // x:Bind ruft Funktionen mit null-Argument nicht auf (die Karte bliebe stehen): Sichtbarkeit über HasTop
+    // x:Bind does not call functions with a null argument (the card would stay): visibility through HasTop
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasTop))] public partial TopResultViewModel? Top { get; set; }
     [ObservableProperty] public partial bool IsLoading { get; set; }
     [ObservableProperty] public partial string? Error { get; set; }
     [ObservableProperty] public partial string? EmptyText { get; set; }
     [ObservableProperty] public partial bool IsLoadingMore { get; set; }
 
-    /// <summary>Korrektur der Anfrage: angewandt („Ergebnisse für …, stattdessen suchen nach …“) oder nur vorgeschlagen.</summary>
+    /// <summary>Correction of the query: applied ("Results for …, search instead for …") or only suggested.</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasCorrection), nameof(IsCorrectionApplied), nameof(IsCorrectionSuggested),
         nameof(CorrectionLead), nameof(CorrectionQuery), nameof(OriginalQuery))]
     public partial SearchCorrection? Correction { get; set; }
@@ -861,7 +861,7 @@ public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObj
     public string CorrectionQuery => Correction?.Query ?? "";
     public string OriginalQuery => Correction?.OriginalQuery ?? "";
 
-    /// <summary>Suche, zu der die Korrektur führt: der Vorschlag bzw. (angewandt) die ursprüngliche Anfrage ohne Korrektur.</summary>
+    /// <summary>Search the correction leads to: the suggestion or (if applied) the original query without correction.</summary>
     public SearchArgs? CorrectionTarget => Correction switch
     {
         { IsApplied: false } c => new SearchArgs(c.Query),
@@ -873,12 +873,12 @@ public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObj
     public bool HasContent => Top is not null || Shelves.Count > 0;
     public bool HasMore => _continuation is not null;
 
-    /// <summary>Fehler beim Nachladen (die Seite zeigt ihn in der Fehlerleiste).</summary>
+    /// <summary>Error while loading more (the page shows it in the error bar).</summary>
     public event EventHandler<string>? LoadMoreFailed;
 
     /// <summary>
-    /// Anfrage für einen Filter-Chip: Auswahl zeigt dessen Liste, erneuter Klick auf den gewählten Chip führt zurück
-    /// zu „Alle“. Die Auswahl erscheint sofort; die Antwort bringt die Chips dann erneut mit.
+    /// Query for a filter chip: selecting it shows its list, a second click on the chosen chip leads back
+    /// to "All". The selection appears at once; the response then brings the chips again.
     /// </summary>
     public SearchArgs SelectChip(Chip chip)
     {
@@ -914,7 +914,7 @@ public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObj
             {
                 if (shelf.Continuation is { } token && _listItems is null)
                 {
-                    // Filterliste: Einträge beobachtbar, damit Nachgeladenes in derselben Liste erscheint
+                    // Filter list: observable items so that what is loaded later appears in the same list
                     _listItems = new ObservableCollection<ShelfItem>(shelf.Items);
                     _continuation = token;
                     _seenTokens.Add(token.Token);
@@ -929,7 +929,7 @@ public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObj
         finally { if (!cts.IsCancellationRequested) IsLoading = false; }
     }
 
-    /// <summary>Weitere Treffer der Filterliste anhängen (Scrollen ans Ende); nach einem Fehler erst nach 5 s wieder.</summary>
+    /// <summary>Appends more hits of the filter list (scrolled to the end); after an error only after 5 s.</summary>
     public async Task LoadMoreAsync()
     {
         if (IsLoading || IsLoadingMore || _continuation is not { } token || _listItems is not { } items
@@ -939,9 +939,9 @@ public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObj
         try
         {
             var page = await api.SearchMoreAsync(token, cts.Token);
-            if (cts.IsCancellationRequested || _continuation != token) return; // inzwischen neu gesucht
+            if (cts.IsCancellationRequested || _continuation != token) return; // searched again in the meantime
             foreach (var item in page.Items) items.Add(item);
-            // Schutz vor Endlosschleifen, falls YouTube dasselbe Token noch einmal liefert
+            // Guard against endless loops in case YouTube returns the same token again
             _continuation = page.Continuation is { } next && _seenTokens.Add(next.Token) ? next : null;
         }
         catch (OperationCanceledException) { }
@@ -960,7 +960,7 @@ public sealed partial class SearchViewModel(YouTubeMusicApi api) : ObservableObj
     }
 }
 
-/// <summary>Eintrag der Vorschlagsliste: Textvorschlag (Lupe, Verlauf mit Uhr) oder direkter Treffer mit Cover.</summary>
+/// <summary>Entry of the suggestion list: text suggestion (magnifier, history with a clock) or direct hit with cover.</summary>
 public sealed class SearchSuggestionViewModel
 {
     public SearchSuggestionViewModel(SearchSuggestion suggestion) => Suggestion = suggestion;
@@ -975,7 +975,7 @@ public sealed class SearchSuggestionViewModel
     public string Glyph => Suggestion is { IsHistory: true } ? "\uE81C" : "\uE721";
     public string Title => Suggestion?.Text ?? Hit?.Title ?? "";
 
-    /// <summary>Art des Treffers vorne, wie im Web („Titel • Coldplay • Viva La Vida“).</summary>
+    /// <summary>Kind of hit in front, as on the web ("Song • Coldplay • Viva La Vida").</summary>
     public string Subtitle => Hit switch
     {
         null => "",
@@ -988,7 +988,7 @@ public sealed class SearchSuggestionViewModel
     public string PlaceholderGlyph => Hit?.PlaceholderGlyph ?? "";
     public ImageSource? Cover => Hit?.SmallCover;
 
-    // Vorleser und Barrierefreiheit lesen ToString()
+    // Screen readers and accessibility tools read ToString()
     public override string ToString() => Suggestion?.Query ?? Title;
 
     private static string Join(string kind, string rest) => string.IsNullOrEmpty(rest) ? kind : $"{kind} • {rest}";

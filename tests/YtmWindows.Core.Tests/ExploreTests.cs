@@ -4,7 +4,7 @@ using YtmWindows.Core.Parsing;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>Entdecken (3D): Einstiege, Neuerscheinungen, Charts mit Ländern, Stimmungen &amp; Genres.</summary>
+/// <summary>Explore (3D): entries, new releases, charts with countries, moods &amp; genres.</summary>
 public class ExploreTests
 {
     private static JsonDocument Load(string name) =>
@@ -24,7 +24,7 @@ public class ExploreTests
         Assert.Equal(["FEmusic_new_releases", "FEmusic_charts", "FEmusic_moods_and_genres"], entries.Select(e => e.BrowseId));
         Assert.All(entries, e => Assert.NotNull(e.Icon));
         Assert.Equal(0u, entries[0].Color);
-        // Charts öffnen mit den Params des Webs (Herkunft „explore“)
+        // Charts open with the params of the web (origin "explore")
         Assert.NotNull(entries[1].Params);
     }
 
@@ -95,7 +95,7 @@ public class ExploreTests
         Assert.Equal(3, page.Shelves.Count);
         var titles = page.Shelves.Select(s => s.Title!).ToList();
         Assert.Equal("Für dich", titles[0]);
-        Assert.StartsWith("Stimmungen", titles[1]); // mit geschütztem Leerzeichen vor „&“
+        Assert.StartsWith("Stimmungen", titles[1]); // with a non-breaking space before "&"
         Assert.Equal("Genres", titles[2]);
         Assert.All(page.Shelves, s => Assert.Equal(ShelfLayout.Grid, s.Layout));
         Assert.All(page.Shelves.SelectMany(s => s.Items), i =>

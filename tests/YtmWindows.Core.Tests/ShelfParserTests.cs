@@ -4,7 +4,7 @@ using YtmWindows.Core.Parsing;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>Regal-Parser gegen echte (gekürzte) Antworten von music.youtube.com.</summary>
+/// <summary>Shelf parser against real (shortened) responses from music.youtube.com.</summary>
 public class ShelfParserTests
 {
     private static ShelfPage Parse(string name)
@@ -27,7 +27,7 @@ public class ShelfParserTests
 
         Assert.Equal([ShelfLayout.QuickPicks, ShelfLayout.Carousel, ShelfLayout.SongGrid], page.Shelves.Select(s => s.Layout));
 
-        // Kurzwahl (lockupViewModel): Kacheln und Titel gemischt, „Verlauf“ als Knopf
+        // Speed dial (lockupViewModel): tiles and songs mixed, "History" as a button
         var quick = page.Shelves[0];
         Assert.Equal("Kurzwahl", quick.Title);
         Assert.Equal(new MoreLink("Verlauf", "FEmusic_history"), quick.More);
@@ -40,7 +40,7 @@ public class ShelfParserTests
         var song = Assert.IsType<SongItem>(quick.Items[2]);
         Assert.Equal("vid00000001", song.Track.VideoId);
 
-        // Karussell mit Strapline, verlinktem Titel und „Mehr“
+        // Carousel with strapline, linked title and "More"
         var library = page.Shelves[1];
         Assert.Equal("Aus deiner Mediathek", library.Title);
         Assert.Equal("EINSCHLIESSLICH DEINER IMPORTIERTEN PLAYLISTS", library.Strapline);
@@ -52,7 +52,7 @@ public class ShelfParserTests
         Assert.Equal("Max Muster • 101\u00a0Titel", tile.Item.Subtitle);
         Assert.Equal("PLeigene000", tile.PlayPlaylistId);
 
-        // Song-Raster mit „Alle abspielen“
+        // Song grid with "Play all"
         var grid = page.Shelves[2];
         Assert.Equal("Coverversionen und Remixe", grid.Title);
         Assert.True(grid.More!.IsPlay);
@@ -75,11 +75,11 @@ public class ShelfParserTests
         var mix = Assert.IsType<TileItem>(page.Shelves[0].Items[0]);
         Assert.Equal("Mein Supermix", mix.Item.Title);
         Assert.Equal("RDTMAK5uy_list000008", mix.PlayPlaylistId);
-        // Persönlicher Mix ohne eigene Seite: Klick spielt ihn, als Liste öffnet ihn die VL-Browse-ID
+        // Personal mix without a page of its own: a click plays it, the VL browse ID opens it as a list
         Assert.Equal("RDTMAK5uy_list000008", mix.MixPlaylistId);
         Assert.Equal("VLRDTMAK5uy_list000008", mix.Item.BrowseId);
 
-        // Einzelner Titel als Kachel (musicTwoRowItemRenderer mit watchEndpoint)
+        // Single song as a tile (musicTwoRowItemRenderer with watchEndpoint)
         var song = Assert.IsType<SongItem>(page.Shelves[1].Items[^1]);
         Assert.Equal("vid00000012", song.Track.VideoId);
         Assert.Equal("Beispiel 7", song.Track.ArtistsText);
@@ -93,8 +93,8 @@ public class ShelfParserTests
         static TileItem Tile(string browseId, string? play) =>
             new(new LibraryItem(LibraryItemKind.Playlist, "x", null, browseId, []), play);
 
-        Assert.Equal("RDTMAK5uy_a", Tile("VLRDTMAK5uy_a", null).MixPlaylistId); // Kurzwahl ohne Abspiel-Knopf
-        Assert.Null(Tile("VLRDCLAK5uy_b", "RDCLAK5uy_b").MixPlaylistId);          // offizielle Playlist
+        Assert.Equal("RDTMAK5uy_a", Tile("VLRDTMAK5uy_a", null).MixPlaylistId); // speed dial without a play button
+        Assert.Null(Tile("VLRDCLAK5uy_b", "RDCLAK5uy_b").MixPlaylistId);          // official playlist
         Assert.Null(Tile("VLLM", "LM").MixPlaylistId);
         Assert.Null(Tile("MPREb_x", "OLAK5uy_x").MixPlaylistId);
     }
@@ -130,7 +130,7 @@ public class ShelfParserTests
         Assert.Equal(LibraryItemKind.Album, album.Item.Kind);
         Assert.StartsWith("OLAK5uy_", album.PlayPlaylistId);
 
-        // Videos sind Titel (watchEndpoint), keine Kacheln
+        // Videos are songs (watchEndpoint), not tiles
         Assert.All(page.Shelves[3].Items, i => Assert.IsType<SongItem>(i));
         Assert.All(page.Shelves[^1].Items, i => Assert.Equal(LibraryItemKind.Artist, ((TileItem)i).Item.Kind));
     }
@@ -165,7 +165,7 @@ public class ShelfParserTests
     [Fact]
     public void Podcast_shows_and_episodes_are_left_out()
     {
-        // Aufbau wie „Sendungen für dich“ auf der Startseite (gekürzt)
+        // Structure like "Shows for you" on the start page (shortened)
         using var doc = JsonDocument.Parse("""
             {"contents":{"sectionListRenderer":{"contents":[
               {"musicCarouselShelfRenderer":{"header":{"musicCarouselShelfBasicHeaderRenderer":{"title":{"runs":[{"text":"Sendungen für dich"}]}}},"contents":[

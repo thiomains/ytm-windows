@@ -6,10 +6,10 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.App.ViewModels;
 
-/// <summary>„Mehr“-Seite (Alben, Singles, Mixe für dich …). Title ist die Regal-Überschrift, auf die geklickt wurde.</summary>
+/// <summary>"More" page (albums, singles, mixes for you …). Title is the shelf heading that was clicked.</summary>
 public sealed record ShelfGridArgs(string BrowseId, string? Params = null, string? Title = null);
 
-/// <summary>Lädt eine „Mehr“-Seite als Regale (meist ein einziges Kachelraster).</summary>
+/// <summary>Loads a "More" page as shelves (usually a single tile grid).</summary>
 public sealed partial class ShelfGridViewModel(YouTubeMusicApi api) : ObservableObject
 {
     private CancellationTokenSource? _cts;
@@ -18,19 +18,19 @@ public sealed partial class ShelfGridViewModel(YouTubeMusicApi api) : Observable
     public ObservableCollection<Shelf> Shelves { get; } = [];
 
     [ObservableProperty] public partial string Title { get; set; } = "";
-    /// <summary>Überschrift der Antwort (z. B. der Künstler), falls sie etwas anderes sagt als der Regaltitel.</summary>
+    /// <summary>Heading of the response (e.g. the artist) if it says something other than the shelf title.</summary>
     [ObservableProperty] public partial string Subtitle { get; set; } = "";
     [ObservableProperty] public partial bool HasSubtitle { get; set; }
     [ObservableProperty] public partial bool IsLoading { get; set; }
     [ObservableProperty] public partial string? Error { get; set; }
     [ObservableProperty] public partial bool IsEmpty { get; set; }
 
-    /// <summary>Länder der Charts (3D.3); bei allen anderen Seiten leer.</summary>
+    /// <summary>Countries of the charts (3D.3); empty on all other pages.</summary>
     [ObservableProperty] public partial IReadOnlyList<ChartCountry> Countries { get; set; } = [];
 
     public bool HasContent => Shelves.Count > 0;
 
-    /// <param name="country">Nur Charts: <see cref="ChartCountry.Code"/> des gewählten Landes (sonst das des Kontos).</param>
+    /// <param name="country">Charts only: <see cref="ChartCountry.Code"/> of the chosen country (otherwise that of the account).</param>
     public async Task LoadAsync(ShelfGridArgs args, string? country = null)
     {
         _cts?.Cancel();
@@ -64,7 +64,7 @@ public sealed partial class ShelfGridViewModel(YouTubeMusicApi api) : Observable
 
     public void Detach()
     {
-        // Weg, bevor die Antwort da war: abbrechen und beim nächsten Besuch neu laden
+        // Left before the response was there: cancel and load again on the next visit
         if (!IsLoading) return;
         _cts?.Cancel();
         IsLoading = false;

@@ -2,25 +2,25 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.Core.Playback;
 
-/// <summary>Eine Wiedergabeliste aus dem next-Endpunkt (Mix, Radio), die seitenweise nachgeladen wird.</summary>
+/// <summary>A playlist from the next endpoint (mix, radio) that is loaded page by page.</summary>
 public sealed class MixSource(string? videoId, string? playlistId, string? @params = null)
 {
     private ContinuationToken? _continuation;
 
-    /// <summary>Titel, zu dem der Mix gehört; seine Bewertung kommt mit der ersten Seite.</summary>
+    /// <summary>Song the mix belongs to; its rating comes with the first page.</summary>
     public string? VideoId { get; } = videoId;
-    /// <summary>Playlist der Liste; null, solange nur videoId + params sie beschreiben.</summary>
+    /// <summary>Playlist of the list; null while only videoId + params describe it.</summary>
     public string? PlaylistId { get; private set; } = playlistId;
     public string? Params { get; } = @params;
     public bool HasStarted { get; private set; }
     public bool IsExhausted => HasStarted && _continuation is null;
 
-    /// <summary>Mix zu einem Titel, wie ihn music.youtube.com nach einem einzeln gestarteten Song spielt.</summary>
+    /// <summary>Mix for a song, as music.youtube.com plays it after a song that was started on its own.</summary>
     public static MixSource ForSong(string videoId) => new(videoId, MixIds.ForSong(videoId));
 
     public static MixSource From(MixEndpoint mix) => new(mix.VideoId, mix.PlaylistId, mix.Params);
 
-    /// <summary>Nächste Seite oder null, wenn die Liste zu Ende ist.</summary>
+    /// <summary>Next page, or null if the list has ended.</summary>
     public async Task<UpNext?> LoadNextPageAsync(YouTubeMusicApi api, CancellationToken ct = default)
     {
         if (IsExhausted) return null;
@@ -34,31 +34,31 @@ public sealed class MixSource(string? videoId, string? playlistId, string? @para
     }
 }
 
-/// <summary>Playlist-IDs, unter denen music.youtube.com Mixe abspielt.</summary>
+/// <summary>Playlist IDs under which music.youtube.com plays mixes.</summary>
 public static class MixIds
 {
-    /// <summary>params, die das Web bei „Mix starten“ mitschickt.</summary>
+    /// <summary>params that the web sends along with "Start mix".</summary>
     public const string Params = "wAEB";
 
-    /// <summary>params von „Zufallsmix abspielen“: dieselbe Liste in zufälliger Reihenfolge.</summary>
+    /// <summary>params of "Shuffle play": the same list in random order.</summary>
     public const string ShuffleParams = "wAEB8gECKAE%3D";
 
-    /// <summary>Mix zu einem Titel („Mix starten“ am Song, Mix nach einem Einzelsong).</summary>
+    /// <summary>Mix for a song ("Start mix" on the song, mix after a single song).</summary>
     public static string ForSong(string videoId) => "RDAMVM" + videoId;
 
-    /// <summary>Mix zu einer Playlist oder einem Album (OLAK5uy_…); ein VL vorn (Browse-ID) fällt weg.</summary>
+    /// <summary>Mix for a playlist or an album (OLAK5uy_…); a leading VL (browse ID) is dropped.</summary>
     public static string ForPlaylist(string playlistId) =>
         "RDAMPL" + (playlistId.StartsWith("VL") ? playlistId[2..] : playlistId);
 }
 
 /// <summary>
-/// Hält die Warteschlange gefüllt, sobald nur noch wenige Titel folgen: lädt beim Mix die nächsten Seiten
-/// nach, und am Ende einer eigenen Liste hängt Autoplay ähnliche Titel an (Mix zum letzten Titel, wie der
-/// Autoplay-Bereich im Web). Arbeitet ohne MediaPlayer, Ergebnisse kommen im Kontext des Aufrufers (UI-Thread).
+/// Keeps the queue filled as soon as only a few songs are left: loads the next pages of a
+/// mix, and at the end of the user's own list autoplay adds similar songs (mix for the last song, like the
+/// autoplay section on the web). Works without a MediaPlayer, results arrive in the context of the caller (UI thread).
 /// </summary>
 public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueue queue)
 {
-    /// <summary>Nachladen, sobald höchstens so viele Titel nach dem aktuellen folgen.</summary>
+    /// <summary>Load more as soon as at most this many songs follow the current one.</summary>
     public const int Lookahead = 2;
 
     private MixSource? _source;
@@ -66,20 +66,20 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
     private Task<bool>? _loading;
     private bool _autoplay = true;
 
-    /// <summary>Zählt jeden Neustart der Warteschlange; Antworten für eine alte Liste werden verworfen.</summary>
+    /// <summary>Counts every restart of the queue; responses for an old list are discarded.</summary>
     public int Generation { get; private set; }
 
     private int _chipRequest;
 
     public MixSource? Source => _source;
 
-    /// <summary>Chips der laufenden Liste (Mix oder Autoplay), leer ohne.</summary>
+    /// <summary>Chips of the current list (mix or autoplay), empty without one.</summary>
     public IReadOnlyList<QueueChip> Chips { get; private set; } = [];
     public bool IsAutoplaySource => _sourceIsAutoplay;
 
     /// <summary>
-    /// Autoplay (Standard an): Am Ende der eigenen Liste geht es mit ähnlichen Titeln weiter. Ausschalten
-    /// entfernt die noch nicht gespielten Autoplay-Titel.
+    /// Autoplay (on by default): at the end of the user's own list, similar songs go on playing. Switching it off
+    /// removes the autoplay songs that have not been played yet.
     /// </summary>
     public bool Autoplay
     {
@@ -94,7 +94,7 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
         }
     }
 
-    /// <summary>Eigene Liste gestartet: kein Mix und kein Autoplay der alten Liste mehr dahinter.</summary>
+    /// <summary>The user started a list: no mix and no autoplay of the old list after it any more.</summary>
     public void Reset()
     {
         Generation++;
@@ -104,7 +104,7 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
         Chips = [];
     }
 
-    /// <summary>Hinter der Warteschlange läuft ab jetzt diese Liste weiter.</summary>
+    /// <summary>From now on this list goes on after the queue.</summary>
     public void Begin(MixSource source)
     {
         Reset();
@@ -112,10 +112,10 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
     }
 
     /// <summary>
-    /// „Mix starten“: lädt die erste Seite des Mixes und ersetzt damit die Warteschlange (ohne Zufall).
-    /// Bis die Antwort da ist, läuft die alte Liste weiter. Fehler beim Abruf gehen an den Aufrufer.
+    /// "Start mix": loads the first page of the mix and replaces the queue with it (without shuffle).
+    /// Until the response is there, the old list goes on. Errors of the request go to the caller.
     /// </summary>
-    /// <returns>false, wenn der Mix leer ist oder inzwischen eine andere Liste gestartet wurde.</returns>
+    /// <returns>false if the mix is empty or another list was started in the meantime.</returns>
     public async Task<bool> StartAsync(MixSource source, CancellationToken ct = default)
     {
         Begin(source);
@@ -132,12 +132,12 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
         queue.Current is not null && queue.Repeat == RepeatMode.Off && queue.Remaining <= Lookahead
         && (_source is { IsExhausted: false } || (_autoplay && !_sourceIsAutoplay));
 
-    /// <summary>Lädt nach, falls nötig. Läuft schon ein Abruf, wird auf ihn gewartet.</summary>
-    /// <returns>true, wenn neue Titel in der Warteschlange stehen.</returns>
+    /// <summary>Loads more if needed. If a request is already running, it is awaited.</summary>
+    /// <returns>true if there are new songs in the queue.</returns>
     public Task<bool> FillAsync(CancellationToken ct = default)
     {
-        // Nur ein laufender Abruf zählt: Endet er auf einem anderen Thread, bevor er unten gemerkt wird,
-        // bliebe sonst ein fertiger Task stehen und jeder spätere Aufruf bekäme dessen alte Antwort.
+        // Only a running request counts: if it ends on another thread before it is remembered below,
+        // a finished task would stay and every later call would get its old response.
         if (_loading is { IsCompleted: false } running) return running;
         if (!NeedsMore) return Task.FromResult(false);
         var task = FillCoreAsync(Generation, ct);
@@ -150,13 +150,13 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
         try
         {
             var source = CurrentOrAutoplaySource();
-            // Seiten ohne neue Titel (alles schon in der Liste) überspringen, aber nicht endlos
+            // Skip pages without new songs (everything already in the list), but not endlessly
             for (var attempt = 0; attempt < 3; attempt++)
             {
                 var first = !source.HasStarted;
                 var page = await source.LoadNextPageAsync(api, ct);
                 if (generation != Generation || _source != source || page is null) return false;
-                // Bewertung des Starttitels gleich übernehmen, statt sie extra über next zu holen
+                // Take over the rating of the first song right away instead of fetching it separately through next
                 if (first && source.VideoId is { } seed) likes.Remember(seed, page.CurrentLike);
                 if (first) Chips = page.Chips ?? [];
 
@@ -182,10 +182,10 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
     }
 
     /// <summary>
-    /// Chip gewählt: Die kommenden vorgeschlagenen Titel kommen ab jetzt aus seiner Liste (die auch nachlädt).
-    /// Fehler beim Abruf gehen an den Aufrufer.
+    /// A chip was chosen: the upcoming suggested songs now come from its list (which also loads more).
+    /// Errors of the request go to the caller.
     /// </summary>
-    /// <returns>false, wenn nichts Neues kam oder inzwischen etwas anderes gewählt wurde.</returns>
+    /// <returns>false if nothing new came or something else was chosen in the meantime.</returns>
     public async Task<bool> SelectChipAsync(QueueChip chip, CancellationToken ct = default)
     {
         var generation = Generation;
@@ -201,16 +201,16 @@ public sealed class QueueFeeder(YouTubeMusicApi api, LikeService likes, PlayQueu
             Chips = before;
             return false;
         }
-        _source = source; // eine noch laufende Antwort der alten Liste wird damit verworfen
+        _source = source; // this discards a response of the old list that is still on its way
         _loading = null;
         return true;
     }
 
-    // Ein Mix oder Radio (RD…) schlägt vor; offizielle Playlists (RDCLAK…) und Alben sind ausgesuchte Listen
+    // A mix or radio (RD…) makes suggestions; official playlists (RDCLAK…) and albums are chosen lists
     private static bool IsMix(MixSource source) =>
         source.PlaylistId is { } id && id.StartsWith("RD") && !id.StartsWith("RDCLAK");
 
-    /// <summary>Laufender Mix oder, wenn die Liste zu Ende geht, Autoplay zum letzten eigenen Titel.</summary>
+    /// <summary>Current mix or, when the list comes to its end, autoplay for the last song of the user's own.</summary>
     private MixSource CurrentOrAutoplaySource()
     {
         if (_source is { IsExhausted: false }) return _source;

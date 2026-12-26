@@ -23,7 +23,7 @@ public class NextParserTests
         Assert.Equal(0, next.SelectedIndex);
         Assert.Equal(5, next.Tracks.Count);
 
-        // Nur die Titel-Fassung, nicht die Video-Fassung (counterpart) des Wrappers
+        // Only the song version, not the video version (counterpart) of the wrapper
         Assert.Equal(["vid00000016", "vid00000017", "vid00000019", "vid00000021", "vid00000022"], next.Tracks.Select(t => t.VideoId));
         var first = next.Tracks[0];
         Assert.Equal("Beispiel 78", first.Title);

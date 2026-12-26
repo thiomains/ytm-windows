@@ -11,8 +11,8 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.App.Views;
 
 /// <summary>
-/// Suchergebnis (2E): Top-Ergebnis-Karte und Regale aus der Antwort, Klicks über <see cref="ShellPage.Open"/>.
-/// Die Seite bleibt zwischengespeichert: Zurück zur selben Anfrage lädt nicht neu und behält die Scrollposition.
+/// Search result (2E): top result card and shelves from the response, clicks through <see cref="ShellPage.Open"/>.
+/// The page stays cached: going back to the same query does not load again and keeps the scroll position.
 /// </summary>
 public sealed partial class SearchPage : Page
 {
@@ -25,7 +25,7 @@ public sealed partial class SearchPage : Page
         NavigationCacheMode = NavigationCacheMode.Enabled;
     }
 
-    /// <summary>So nah am Ende (in Pixeln) werden weitere Treffer geladen.</summary>
+    /// <summary>This close to the end (in pixels) more hits are loaded.</summary>
     private const double LoadMoreDistance = 800;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -49,7 +49,7 @@ public sealed partial class SearchPage : Page
 
     private void Scroller_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs e) => LoadMoreIfNearEnd();
 
-    // Auch wenn die ersten Treffer das Fenster noch nicht füllen oder gerade welche dazukamen
+    // Also if the first hits do not fill the window yet or some were just added
     private void Content_SizeChanged(object sender, SizeChangedEventArgs e) => LoadMoreIfNearEnd();
 
     private void LoadMoreIfNearEnd()
@@ -58,13 +58,13 @@ public sealed partial class SearchPage : Page
         if (Scroller.ScrollableHeight - Scroller.VerticalOffset < LoadMoreDistance) _ = VM.LoadMoreAsync();
     }
 
-    /// <summary>Filter wechseln ersetzt den Eintrag im Verlauf, „Zurück“ führt also nicht durch alle Filter.</summary>
+    /// <summary>Changing the filter replaces the history entry, so "Back" does not lead through all filters.</summary>
     private void Chip_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is Chip chip) ShellPage.Current?.OpenSearch(VM.SelectChip(chip), replace: true);
     }
 
-    /// <summary>„Meintest du“ sucht nach dem Vorschlag, „Stattdessen suchen nach“ nach der ursprünglichen Anfrage.</summary>
+    /// <summary>"Did you mean" searches for the suggestion, "Search instead for" for the original query.</summary>
     private void Correction_Click(object sender, RoutedEventArgs e)
     {
         if (VM.CorrectionTarget is { } args) ShellPage.Current?.OpenSearch(args);
@@ -76,8 +76,8 @@ public sealed partial class SearchPage : Page
     }
 
     /// <summary>
-    /// „Wiedergeben“ bei einem Titel spielt ihn wie jeden Titel mit Mix dahinter; Album/Playlist, Zufallsmix und Mix
-    /// laufen über next mit dem Ziel des Knopfs.
+    /// "Play" on a song plays it like any song, followed by its mix; album/playlist, shuffled mix and mix
+    /// go through next with the target of the button.
     /// </summary>
     private void TopButton_Click(object sender, RoutedEventArgs e)
     {

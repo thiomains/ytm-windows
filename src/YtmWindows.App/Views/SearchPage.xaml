@@ -26,7 +26,7 @@
                     </ItemsControl.ItemTemplate>
                 </c:ChipLine>
 
-                <!-- Korrektur: „Ergebnisse für coldplay · Stattdessen suchen nach coldpaly“ bzw. „Meintest du: adele hello“ -->
+                <!-- Correction: "Results for coldplay · Search instead for coldpaly" or "Did you mean: adele hello" -->
                 <StackPanel Margin="6,0,0,24" Spacing="2" Visibility="{x:Bind h:Ui.Visible(VM.HasCorrection), Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="{x:Bind VM.CorrectionLead, Mode=OneWay}" VerticalAlignment="Center"
@@ -49,7 +49,7 @@
 
                 <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Rows" h:PageLayout.Centered="False" Padding="0" />
 
-                <!-- Top-Ergebnis: Karte links, Einträge (Top-Songs, „Mehr von YouTube“) rechts -->
+                <!-- Top result: card on the left, items (top songs, "More from YouTube") on the right -->
                 <StackPanel h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}" Spacing="10" Margin="0,0,0,30" Visibility="{x:Bind h:Ui.Visible(VM.HasTop), Mode=OneWay}">
                     <TextBlock x:Uid="TopResult" Style="{StaticResource ShelfTitleStyle}" Margin="6,0,0,0" />
                     <Grid ColumnSpacing="24">
@@ -102,7 +102,7 @@
                     </Grid>
                 </StackPanel>
 
-                <!-- Regale bzw. Filterliste (kein ItemsRepeater, siehe HomePage) -->
+                <!-- Shelves or filter list (no ItemsRepeater, see HomePage) -->
                 <ItemsControl h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}" ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -116,7 +116,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Weitere Treffer der Filterliste werden geladen (Scrollen ans Ende) -->
+                <!-- More hits of the filter list are loading (scrolled to the end) -->
                 <ProgressRing IsActive="{x:Bind VM.IsLoadingMore, Mode=OneWay}" Width="28" Height="28" Margin="0,24,0,0"
                               Visibility="{x:Bind h:Ui.Visible(VM.IsLoadingMore), Mode=OneWay}" />
                 <c:PlayerSpace />

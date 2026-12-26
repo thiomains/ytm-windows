@@ -7,7 +7,7 @@ using YtmWindows.Core.Settings;
 
 namespace YtmWindows.Core.Streams;
 
-/// <summary>Lädt yt-dlp.exe von den offiziellen GitHub-Releases, prüft die SHA-256-Summe und hält es aktuell.</summary>
+/// <summary>Downloads yt-dlp.exe from the official GitHub releases, checks the SHA-256 sum and keeps it up to date.</summary>
 public sealed class YtDlpManager(HttpClient http, string binDirectory)
 {
     private const string ReleaseBase = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/";
@@ -41,7 +41,7 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
         {
             if (!File.Exists(ExePath))
             {
-                Status?.Invoke(this, "yt-dlp wird heruntergeladen …");
+                Status?.Invoke(this, "Downloading yt-dlp …");
                 await DownloadAsync(ct).ConfigureAwait(false);
             }
             return ExePath;
@@ -61,7 +61,7 @@ public sealed class YtDlpManager(HttpClient http, string binDirectory)
         File.WriteAllText(path, code);
     }
 
-    /// <summary>Höchstens einmal am Tag "yt-dlp -U" ausführen.</summary>
+    /// <summary>Runs "yt-dlp -U" at most once a day.</summary>
     public async Task UpdateIfDueAsync(CancellationToken ct = default)
     {
         if (!File.Exists(ExePath)) return;
@@ -109,8 +109,8 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
     Func<string>? formatProvider = null)
     : IStreamResolver, IBackgroundStreamResolver
 {
-    // WebM/Opus zuerst: klingt bei gleicher Größe besser. Das fragmentierte DASH-m4a (z. B. bei Uploads in
-    // YouTube Music, die es nur als m4a gibt) spielt Media Foundation erst nach FragmentedMp4.FixEditLists.
+    // WebM/Opus first: sounds better at the same size. The fragmented DASH m4a (e.g. for uploads in
+    // YouTube Music that only exist as m4a) is only played by Media Foundation after FragmentedMp4.FixEditLists.
     internal const string Format = "bestaudio[ext=webm]/bestaudio[acodec=opus]/bestaudio";
 
     // tv_downgraded is the client yt-dlp takes the Premium formats from. The web page only adds metadata here.

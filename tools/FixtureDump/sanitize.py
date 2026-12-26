@@ -1,10 +1,10 @@
-"""Kürzt rohe InnerTube-Mitschnitte zu Test-Fixtures und entfernt persönliche Daten.
+"""Shortens raw InnerTube recordings to test fixtures and removes personal data.
 
-Aufruf: python sanitize.py <Rohordner> <Fixture-Ordner> [Fixture-Name ...]
-Erwartet im Rohordner die Dateien des Dump-Tools, darunter _account.json und
-_library_playlists.json (nur zum Erkennen persönlicher Daten, werden nie geschrieben).
-Mit Namen (z. B. search_all.json) werden nur diese Fixtures geschrieben; fehlende Rohdateien
-der Startseite werden dann beim Erkennen eigener Playlists übersprungen.
+Usage: python sanitize.py <raw folder> <fixture folder> [fixture name ...]
+Expects the files of the dump tool in the raw folder, including _account.json and
+_library_playlists.json (only for recognizing personal data, they are never written).
+With names (e.g. search_all.json) only these fixtures are written; missing raw files
+of the start page are then skipped when recognizing the user's own playlists.
 """
 import json, re, sys
 from pathlib import Path
@@ -32,7 +32,7 @@ def text(o):
         if 'content' in o: return o['content']
     return ''
 
-# ---------- persönliche Daten erkennen ----------
+# ---------- recognize personal data ----------
 acc = find_all(load('_account.json'), 'activeAccountHeaderRenderer')[0]
 name = text(acc['accountName'])
 handle = text(acc.get('channelHandle', {}))
@@ -66,7 +66,7 @@ DROP = {
     'playerParams', 'serializedShareEntity', 'onLongPress',
     'playlistEditParams', 'queueNavigationEndpoint', 'shuffleToggleButton', 'contentsMultiSelectable',
     'multiSelectCheckbox', 'musicQueueConfig', 'menuButton',
-    # Optik des Abspiel-Knopfs, für Tests ohne Belang
+    # Look of the play button, irrelevant for tests
     'playIcon', 'pauseIcon', 'playingIcon', 'iconColor', 'backgroundColor', 'activeBackgroundColor',
     'loadingIndicatorColor', 'iconLoadingColor', 'activeScaleFactor', 'buttonSize', 'rippleTarget',
 }
@@ -84,7 +84,7 @@ def placeholder_cont(v):
         cont_map[v] = f'CONT_{cont_counter[0]}'
     return cont_map[v]
 
-keep_menus = [False]  # Menüs behalten (Feedback-Fixture der Startseite)
+keep_menus = [False]  # keep menus (feedback fixture of the start page)
 
 def clean(o, limit, key=None):
     if isinstance(o, dict):
@@ -96,7 +96,7 @@ def clean(o, limit, key=None):
             if k == 'continuation' and isinstance(v, str): res[k] = placeholder_cont(v); continue
             if k == 'token' and isinstance(v, str): res[k] = placeholder_cont(v); continue
             if k == 'menuRenderer' and not keep_menus[0]:
-                # Menüeinträge sind sehr groß; nur Knöpfe oben (Like) behalten
+                # Menu entries are very large; keep only the buttons at the top (like)
                 res[k] = clean({'topLevelButtons': v.get('topLevelButtons', [])}, limit, k); continue
             if k == 'thumbnails' and isinstance(v, list) and len(v) > 2:
                 v = [v[0], v[-1]]
@@ -131,7 +131,7 @@ def section_list(d):
     return find_all(d, 'sectionListRenderer') or find_all(d, 'sectionListContinuation')
 
 def rename_own_playlists(data):
-    # Selbst vergebene Playlist-Namen durch neutrale Titel ersetzen
+    # Replace playlist names chosen by the user with neutral titles
     for r in find_all(data, 'musicTwoRowItemRenderer') + find_all(data, 'musicResponsiveListItemRenderer'):
         bid = find_all(r.get('navigationEndpoint', {}), 'browseId') or find_all(r, 'browseId')
         if bid and bid[0][2:] in own_playlists:
@@ -146,10 +146,10 @@ def write(name, data, limit=4):
     rename_own_playlists(data)
     data = clean(data, limit)
     s = json.dumps(data, ensure_ascii=False, indent=1)
-    # Letzte Kontrolle: nichts Persönliches darf übrig sein
+    # Final check: nothing personal may be left
     for bad in [name_ for name_ in (acc_name_check, handle) if name_] + list(own_channels) + list(own_playlists) + list(photo_ids):
-        assert bad not in s, f'{name}: enthält noch {bad!r}'
-    assert not re.search(r'[\w.+-]+@(gmail|googlemail|outlook|hotmail|icloud|gmx|web)\.', s), f'{name}: E-Mail?'
+        assert bad not in s, f'{name}: still contains {bad!r}'
+    assert not re.search(r'[\w.+-]+@(gmail|googlemail|outlook|hotmail|icloud|gmx|web)\.', s), f'{name}: email address?'
     (out / name).write_text(s + '\n', encoding='utf-8')
     print(f'{name}: {len(s)//1024} KB')
 
@@ -161,12 +161,12 @@ def keep_sections(d, pred):
             sl['contents'] = [c for i, c in enumerate(sl['contents']) if pred(i, c)]
     return d
 
-# Startseite: Kurzwahl + zwei Regale
+# Start page: speed dial + two shelves
 if wanted('home.json'): write('home.json', keep_sections(load('home.json'), lambda i, c: i < 3), limit=6)
 if wanted('home_continuation.json'): write('home_continuation.json', keep_sections(load('home_continuation.json'), lambda i, c: i < 2), limit=3)
 if wanted('home_chip.json'): write('home_chip.json', keep_sections(load('home_chip.json'), lambda i, c: i < 3), limit=3)
 
-# Suche „Alle“: Profile/Podcasts fremder Leute weglassen, nur einige Einzeltreffer
+# Search "All": leave out profiles/podcasts of other people, only a few single hits
 def search_pred():
     seen = [0]
     def pred(i, c):
@@ -183,8 +183,8 @@ if wanted('search_all.json'): write('search_all.json', keep_sections(load('searc
 if wanted('search_songs.json'): write('search_songs.json', load('search_songs.json'), limit=4)
 if wanted('artist.json'): write('artist.json', load('artist.json'), limit=3)
 
-# ---------- Suche (2E) ----------
-# Im Verlauf nur die eigenen Testbegriffe behalten, frühere Suchen des Kontos fallen weg
+# ---------- Search (2E) ----------
+# Keep only the test terms in the history, earlier searches of the account are dropped
 TEST_QUERIES = {'coldplay', 'colplay yelow', 'coldpaly', 'coldplay parachutes album', 'viva la vida coldplay',
                 'adel helo', 'metalica enter sandman', 'beatels', 'linkin prak numb'}
 def only_test_history(d):
@@ -203,7 +203,7 @@ for f, raw_name in [('search_filter_titel.json', None), ('search_filter_titel_co
                     ('search_filter_communityplaylists.json', None), ('search_filter_angesagteplaylists.json', None)]:
     if wanted(f): write(f, load(raw_name or f), limit=3)
 
-# Profile fremder Leute: Namen und Handles neutralisieren, nur zwei Einträge
+# Profiles of other people: neutralize names and handles, only two entries
 def neutral_profiles(d):
     n = 0
     for r in find_all(d, 'musicResponsiveListItemRenderer'):
@@ -221,11 +221,11 @@ def neutral_profiles(d):
     return d
 if wanted('search_filter_profile.json'): write('search_filter_profile.json', neutral_profiles(load('search_filter_profile.json')), limit=2)
 
-# ---------- Künstlerseite (2F) ----------
-# „Mehr“-Seite Alben eines öffentlichen Künstlers (aus `dumps browse more_albums MPAD… <params>`)
+# ---------- Artist page (2F) ----------
+# "More" page with the albums of a public artist (from `dumps browse more_albums MPAD… <params>`)
 if wanted('artist_albums.json'): write('artist_albums.json', load('more_albums.json'), limit=6)
 
-# Profil eines fremden Kontos: Name, Kanal, Bilder und Playlist-Namen neutralisieren
+# Profile of someone else's account: neutralize name, channel, images and playlist names
 def neutral_profile(d):
     header = d['header']['musicVisualHeaderRenderer']
     who = text(header['title'])
@@ -241,10 +241,10 @@ def neutral_profile(d):
     return d
 if wanted('profile.json'): write('profile.json', neutral_profile(load('profile1.json')), limit=3)
 
-# Albumkopf mit dem Speichern-Knopf („In Mediathek“), Album eines öffentlichen Künstlers
+# Album header with the save button ("In library"), album of a public artist
 if wanted('album_save.json'): write('album_save.json', load('album_save.json'), limit=2)
 
-# Playlist eines Albums (playlist?list=OLAK…): Titel ohne Seitenkopf
+# Playlist of an album (playlist?list=OLAK…): songs without a page header
 if wanted('album_playlist.json'): write('album_playlist.json', load('linkalbum.json'), limit=2)
 
 if wanted('next.json'):
@@ -255,8 +255,8 @@ if wanted('next.json'):
 if wanted('next_continuation.json'): write('next_continuation.json', load('next_continuation.json'), limit=3)
 if wanted('playlist_liked.json'): write('playlist_liked.json', load('playlist_liked.json'), limit=3)
 
-# ---------- Songtext und Ähnliche Titel (3A.6/3A.7, aus `dumps track <videoId>`) ----------
-# Der Songtext ist urheberrechtlich geschützt: nur Platzhalter-Zeilen, Aufbau (\r\n, Leerzeilen) und Quelle bleiben
+# ---------- Lyrics and related songs (3A.6/3A.7, from `dumps track <videoId>`) ----------
+# The lyrics are protected by copyright: only placeholder lines, structure (\r\n, empty lines) and source stay
 def placeholder_lyrics(d):
     for r in find_all(d, 'musicDescriptionShelfRenderer'):
         for run in r['description']['runs']:
@@ -265,7 +265,7 @@ def placeholder_lyrics(d):
                                          for s, st in enumerate(stanzas[:3]))
     return d
 if wanted('lyrics.json'): write('lyrics.json', placeholder_lyrics(load('lyrics.json')), limit=3)
-# Community-Playlists fremder Leute: Titel, Ersteller und Bilder neutralisieren
+# Community playlists of other people: neutralize titles, creators and images
 def neutral_community(d):
     n = 0
     for shelf in find_all(d, 'musicCarouselShelfRenderer'):
@@ -284,7 +284,7 @@ def neutral_community(d):
             for pl in set(re.findall(r'PL[\w-]{16,}', json.dumps(r))): replacements[pl] = f'PLfremd{n:03d}'
     return d
 if wanted('related.json'): write('related.json', neutral_community(load('related.json')), limit=3)
-# Titel ohne Songtext (Instrumental): Tab „Songtext“ ist unselectable, die Seite eine Meldung
+# Song without lyrics (instrumental): the "Lyrics" tab is unselectable, the page is a message
 if wanted('lyrics_none.json'): write('lyrics_none.json', load('lyrics_none.json'))
 if wanted('next_no_lyrics.json'):
   nxt = load('next_no_lyrics.json')
@@ -292,9 +292,9 @@ if wanted('next_no_lyrics.json'):
       if 'sectionListRenderer' in tab.get('content', {}): tab.pop('content')  # Kommentare
   write('next_no_lyrics.json', nxt, limit=2)
 
-# ---------- Playlists verwalten (3B, aus `dumps playlists`) ----------
-# Die Test-Playlist ist danach gelöscht; ihre ID trotzdem ersetzen. Im Dialog stehen alle eigenen Playlists:
-# Titel und Cover verraten den Musikgeschmack und werden neutralisiert, nur „Musik, die ich mag“ bleibt.
+# ---------- Manage playlists (3B, from `dumps playlists`) ----------
+# The test playlist is deleted afterwards; replace its ID anyway. The dialog contains all of the user's playlists:
+# titles and covers reveal the taste in music and are neutralized, only "Liked music" stays.
 if (raw / 'playlist_create.json').exists():
     replacements[load('playlist_create.json')['playlistId']] = 'PLtestliste01'
 def neutral_targets(d):
@@ -306,7 +306,7 @@ def neutral_targets(d):
         for run in r.get('title', {}).get('runs', []): run['text'] = f'Playlist {n}'
         for t in find_all(r, 'thumbnails'):
             for x in t: x['url'] = f'https://i.ytimg.com/PLAYLIST{n}=s120'
-    # „Neueste“ oben im Dialog: dieselben Playlists noch einmal als Kacheln
+    # "Recent" at the top of the dialog: the same playlists once more as tiles
     for top in find_all(d, 'topShelf'):
         for m, r in enumerate(find_all(top, 'musicTwoRowItemRenderer'), 1):
             for run in r.get('title', {}).get('runs', []): run['text'] = f'Neueste {m}'
@@ -318,9 +318,9 @@ for f in ['playlist_create.json', 'playlist_own.json', 'playlist_edit_add.json',
           'playlist_edit_meta.json']:
     if wanted(f): write(f, load(f), limit=6)
 
-# ---------- Kurzwahl anpinnen, Kein Interesse (3B.6, aus `dumps browse home_now FEmusic_home`) ----------
-# Menüs bleiben; Titel, Untertitel, Bilder und alle IDs der Einträge werden neutralisiert (Musikgeschmack),
-# Feedback-Tokens bekommen unterscheidbare Platzhalter.
+# ---------- Pin to speed dial, not interested (3B.6, from `dumps browse home_now FEmusic_home`) ----------
+# Menus stay; titles, subtitles, images and all IDs of the items are neutralized (taste in music),
+# feedback tokens get distinguishable placeholders.
 def neutral_home_feedback(d):
     d = keep_sections(d, lambda i, c: i < 3)
     for m, h in enumerate(find_all(d, 'musicCarouselShelfBasicHeaderRenderer'), 1):
@@ -330,7 +330,7 @@ def neutral_home_feedback(d):
     return neutralize_items(d)
 
 def neutralize_items(d):
-    """Titel, Untertitel, Bilder, IDs, Feedback-Tokens und ID-tragende params aller Einträge durch Platzhalter ersetzen."""
+    """Replaces titles, subtitles, images, IDs, feedback tokens and params that carry IDs with placeholders in all items."""
     n = 0
     for key in ('lockupViewModel', 'musicTwoRowItemRenderer', 'musicResponsiveListItemRenderer'):
         for r in find_all(d, key):
@@ -357,7 +357,7 @@ def neutralize_items(d):
     tokens = {}
     params = {}
     def carries_ids(v):
-        # params sind base64-Protobuf; „Alle abspielen“ und „Album anzeigen“ tragen darin echte Video-/Album-IDs
+        # params are base64 protobuf; "Play all" and "Go to album" carry real video/album IDs in them
         import base64, re
         try: raw = base64.urlsafe_b64decode(v.replace('%3D', '=') + '=' * (-len(v.replace('%3D', '=')) % 4))
         except Exception: return False
@@ -378,17 +378,17 @@ if wanted('home_feedback.json'):
     write('home_feedback.json', neutral_home_feedback(load('home_now.json')), limit=3)
     keep_menus[0] = False
 
-# ---------- Mediathek, Verlauf, Entdecken (Session 10) ----------
-# Mediathek und Verlauf zeigen den Musikgeschmack des Kontos: Titel, Namen, Bilder, IDs und Tokens werden
-# neutralisiert (neutralize_items). Charts, Stimmungen und Entdecken sind öffentlich, werden aber genauso behandelt;
-# die Namen der Stimmungs-Knöpfe („Workout“, „Chillig“) bleiben.
+# ---------- Library, history, Explore (session 10) ----------
+# Library and history show the account's taste in music: titles, names, images, IDs and tokens are
+# neutralized (neutralize_items). Charts, moods and Explore are public but are treated the same way;
+# the names of the mood buttons ("Workout", "Chill") stay.
 def audit(name, raw_data, out_text):
-    """Kein Titel, Name oder keine ID aus der Rohaufnahme darf im Fixture überleben (nur Bedienelemente)."""
+    """No title, name or ID from the raw recording may survive in the fixture (only controls)."""
     import base64
     bad = set()
     for key in ('musicTwoRowItemRenderer', 'musicResponsiveListItemRenderer'):
         for r in find_all(raw_data, key):
-            if not find_all(r, 'browseId') and not find_all(r, 'videoId'): continue  # z. B. Kachel „Neue Playlist“
+            if not find_all(r, 'browseId') and not find_all(r, 'videoId'): continue  # e.g. the "New playlist" tile
             parts = {k: v for k, v in r.items() if k not in ('menu', 'overlay', 'thumbnailOverlay', 'menuButton')}
             for runs in find_all(parts, 'runs'):
                 for run in runs:
@@ -402,7 +402,7 @@ def audit(name, raw_data, out_text):
         if isinstance(t, str): bad.add(t)
     UI = {'Zufallsmix', 'Neue Playlist', 'Alle abspielen', 'Wiedergabe', 'Mix', 'Abspielen', 'Single', 'Album', 'Playlist', 'Video', 'Musikvideo', 'Charts'}
     leaks = sorted(b for b in bad if b in out_text and b not in UI)
-    assert not leaks, f'{name}: Rohdaten im Fixture: {leaks[:5]}'
+    assert not leaks, f'{name}: raw data in the fixture: {leaks[:5]}'
 
 def neutral_library(d, limit_shelves=None):
     return neutralize_items(d)
@@ -425,7 +425,7 @@ write_neutral('library_playlists_sorted.json', 'sort_az.json')
 write_neutral('library_subscriptions.json', 'subs.json')
 write_neutral('history.json', 'history.json', limit=3, shelves=3, menus=True)
 
-# Entdecken (3D): aus `dumps browse explore FEmusic_explore`, `newrel FEmusic_new_releases`, `moods FEmusic_moods_and_genres`,
+# Explore (3D): from `dumps browse explore FEmusic_explore`, `newrel FEmusic_new_releases`, `moods FEmusic_moods_and_genres`,
 # `mood_cat FEmusic_moods_and_genres_category <params>`, `post charts_zz browse {"browseId":"FEmusic_charts","formData":…}`
 write_neutral('explore.json', 'explore.json')
 write_neutral('new_releases.json', 'newrel.json')
@@ -433,7 +433,7 @@ write_neutral('new_releases_videos.json', 'newrel_videos.json', limit=4)
 write_neutral('moods_and_genres.json', 'moods.json', limit=4)
 write_neutral('mood_category.json', 'mood_cat.json')
 def few_countries(d):
-    # 70 Länder sind sehr viel Text: das gewählte, Global und zwei weitere reichen
+    # 70 countries are a lot of text: the chosen one, Global and two more are enough
     for menu in find_all(d, 'musicMultiSelectMenuRenderer'):
         keep = []
         for o in menu.get('options', []):

@@ -384,7 +384,7 @@ public sealed partial class TrackListPage : Page, IReflows
         {
             _args = args;
             SetLibraryMode(args.BrowseId == YouTubeMusicApi.LibraryTitlesBrowseId);
-            // Zum Verlauf und zu allen gespeicherten Titeln gibt es keinen Mix
+            // There is no mix for the history and for all saved songs
             MixButton.Visibility = args.BrowseId is YouTubeMusicApi.HistoryBrowseId or YouTubeMusicApi.LibraryTitlesBrowseId
                 ? Visibility.Collapsed : Visibility.Visible;
             _ = VM.LoadAsync(args);
@@ -420,7 +420,7 @@ public sealed partial class TrackListPage : Page, IReflows
 
     private void OnEditFailed(object? sender, string message) => ShellPage.Current?.ShowError(message);
 
-    // Titel wurden über den Dialog hinzugefügt: die gezeigte Playlist neu laden
+    // Songs were added through the dialog: load the shown playlist again
     private void OnPlaylistChanged(object? sender, string playlistId)
     {
         if (_args is not null && _args.BrowseId == "VL" + playlistId) _ = VM.LoadAsync(_args);
@@ -439,7 +439,7 @@ public sealed partial class TrackListPage : Page, IReflows
         _dragFrom = VM.Tracks.IndexOf(row);
     }
 
-    // Die ListView hat die Zeile schon verschoben; YouTube zieht nach
+    // The ListView has already moved the row; YouTube follows
     private void List_DragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args)
     {
         if (args.Items is [TrackItemViewModel row] && _dragFrom >= 0) _ = VM.MoveAsync(row, _dragFrom);
@@ -457,7 +457,7 @@ public sealed partial class TrackListPage : Page, IReflows
 
     private void List_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        // Entf entfernt in eigenen Playlists den markierten Titel (wie im Warteschlangen-Panel)
+        // Delete removes the selected song in own playlists (as in the queue panel)
         if (e.Key != VirtualKey.Delete || List.SelectedItem is not TrackItemViewModel { RemoveFromPlaylist: { } remove }) return;
         remove();
         e.Handled = true;
@@ -489,7 +489,7 @@ public sealed partial class TrackListPage : Page, IReflows
             ContextMenus.ShowAtButton(ContextMenus.ForRow(item), sender);
     }
 
-    // Doppelklick auf einen Knopf der Zeile soll den Titel nicht abspielen
+    // A double click on a button of the row should not play the song
     private void Like_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) => e.Handled = true;
 
     private void Mix_Click(object sender, RoutedEventArgs e)

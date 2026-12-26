@@ -18,8 +18,8 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.App.Views;
 
 /// <summary>
-/// Künstlerseite (2F) bzw. Profil: Kopfbild, Zufallsmix und Mix, darunter Top-Songs und Regale. Bleibt im
-/// Frame zwischengespeichert, „Zurück“ zum selben Künstler lädt nicht neu.
+/// Artist page (2F) or profile: header image, shuffled mix and mix, below them top songs and shelves. Stays
+/// cached in the frame, going back to the same artist does not load again.
 /// </summary>
 public sealed partial class ArtistPage : Page
 {
@@ -69,14 +69,14 @@ public sealed partial class ArtistPage : Page
         Head.MinHeight = VM.BannerUrl is null ? 300 : Math.Clamp(ActualHeight * 0.45, 340, 520);
 
     /// <summary>
-    /// Kopfbild über die Komposition, weil nur sie eine Deckkraft-Maske kann: das Bild wird nach unten
-    /// durchsichtig und läuft so ins Mica aus.
+    /// Header image through composition, because only that has an opacity mask: the image becomes transparent
+    /// towards the bottom and so fades into the Mica.
     /// </summary>
     private void SetBanner(string? url)
     {
         var compositor = ElementCompositionPreview.GetElementVisual(BannerHost).Compositor;
-        // Das Visual bleibt angehängt und bekommt nur ein anderes Bild: SetElementChildVisual(…, null) entfernt es
-        // nicht, das Bild des vorigen Künstlers bliebe stehen.
+        // The visual stays attached and only gets another image: SetElementChildVisual(…, null) does not remove it,
+        // the image of the previous artist would stay.
         if (_banner is null)
         {
             _banner = compositor.CreateSpriteVisual();
@@ -138,7 +138,7 @@ public sealed partial class ArtistPage : Page
         if (endpoint is not null) _ = _playback.PlayMixAsync(endpoint);
     }
 
-    /// <summary>Abonnieren sofort, Abbestellen nach Rückfrage (wie im Web).</summary>
+    /// <summary>Subscribes at once, unsubscribes after asking (as on the web).</summary>
     private void Subscribe_Click(object sender, RoutedEventArgs e)
     {
         if (!VM.IsSubscribed)

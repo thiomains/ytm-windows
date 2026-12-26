@@ -8,12 +8,12 @@ using YtmWindows.Core.Auth;
 namespace YtmWindows.App.Services;
 
 /// <summary>
-/// Erneuert die Sitzung ohne Anmeldebildschirm: ein unsichtbarer Anmeldebrowser (derselbe Profilordner wie die
-/// Anmeldeseite) durchläuft den Google-Anmeldeweg; ist das Google-Konto dort noch angemeldet, liefert er frische Cookies.
+/// Renews the session without a sign-in screen: an invisible sign-in browser (same profile folder as the
+/// sign-in page) goes through the Google sign-in; if the Google account is still signed in there, it delivers fresh cookies.
 /// </summary>
 public static class SilentSignIn
 {
-    // Derselbe Weg wie der Anmelden-Knopf auf music.youtube.com (siehe LoginPage)
+    // Same way as the sign-in button on music.youtube.com (see LoginPage)
     public const string LoginUrl =
         "https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&passive=true" +
         "&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Ddesktop" +
@@ -29,7 +29,7 @@ public static class SilentSignIn
             c.IsSecure, c.IsHttpOnly)).ToList(),
     };
 
-    /// <summary>Läuft auf dem Oberflächen-Thread; null, wenn das Google-Konto im Browser nicht mehr angemeldet ist.</summary>
+    /// <summary>Runs on the UI thread; null if the Google account is no longer signed in in the browser.</summary>
     public static Task<CookieSession?> RunAsync(DispatcherQueue ui, Func<Panel?> host)
     {
         var tcs = new TaskCompletionSource<CookieSession?>();

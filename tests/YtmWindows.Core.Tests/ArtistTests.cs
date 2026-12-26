@@ -7,7 +7,7 @@ using YtmWindows.Core.Parsing;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>Künstler-, Profil- und „Mehr“-Seiten gegen echte (gekürzte) Antworten.</summary>
+/// <summary>Artist, profile and "More" pages against real (shortened) responses.</summary>
 public class ArtistTests
 {
     private static JsonDocument Fixture(string name) =>
@@ -45,7 +45,7 @@ public class ArtistTests
         Assert.All(songs.Items, i => Assert.IsType<SongItem>(i));
         Assert.StartsWith("VLOLAK5uy_", songs.More!.BrowseId);
         Assert.NotNull(songs.More.Params);
-        // Bewertung aus dem Menü der Zeile
+        // Rating from the menu of the row
         Assert.All(songs.Items, i => Assert.NotNull(((SongItem)i).Track.Like));
 
         var titles = artist.Shelves.Select(s => s.Title).ToList();
@@ -115,7 +115,7 @@ public class ArtistTests
         using var doc = Fixture("playlist.json");
         var first = MusicParser.ParseTrackListPage(doc.RootElement).Tracks;
 
-        // Die Fortsetzung der Fixture hat selbst wieder ein Token (dasselbe): die Schleife muss enden
+        // The continuation of the fixture has a token itself (the same one): the loop must end
         var all = await api.GetAllTracksAsync("VLPL1");
 
         Assert.NotNull(first.Continuation);

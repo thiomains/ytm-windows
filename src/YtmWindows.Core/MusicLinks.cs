@@ -2,19 +2,19 @@ using System.Text.RegularExpressions;
 
 namespace YtmWindows.Core;
 
-/// <summary>Ziel einer eingefügten Adresse (<see cref="MusicLinks.Parse"/>).</summary>
+/// <summary>Target of a pasted address (<see cref="MusicLinks.Parse"/>).</summary>
 public abstract record MusicLink;
 
-/// <summary>Ein Titel (watch?v=…).</summary>
+/// <summary>A song (watch?v=…).</summary>
 public sealed record SongLink(string VideoId) : MusicLink;
 
-/// <summary>Eine Seite: Album (MPRE…), Playlist (VL…) oder Künstler (UC…).</summary>
+/// <summary>A page: album (MPRE…), playlist (VL…) or artist (UC…).</summary>
 public sealed record PageLink(string BrowseId) : MusicLink;
 
-/// <summary>Ein Mix ohne eigene Seite (playlist?list=RD…).</summary>
+/// <summary>A mix without a page of its own (playlist?list=RD…).</summary>
 public sealed record MixLink(string PlaylistId) : MusicLink;
 
-/// <summary>Adressen auf music.youtube.com, wie „Teilen“ sie liefert (2G).</summary>
+/// <summary>Addresses on music.youtube.com as "Share" gives them (2G).</summary>
 public static partial class MusicLinks
 {
     private const string Base = "https://music.youtube.com/";
@@ -22,8 +22,8 @@ public static partial class MusicLinks
     public static string ForTrack(string videoId) => $"{Base}watch?v={videoId}";
 
     /// <summary>
-    /// Album, Playlist oder Künstler. <paramref name="playlistId"/> ist die Playlist eines Albums (OLAK5uy_…),
-    /// die das Web beim Teilen bevorzugt.
+    /// Album, playlist or artist. <paramref name="playlistId"/> is the playlist of an album (OLAK5uy_…),
+    /// which the web prefers for sharing.
     /// </summary>
     public static string ForPage(string browseId, string? playlistId = null)
     {
@@ -34,8 +34,8 @@ public static partial class MusicLinks
     }
 
     /// <summary>
-    /// Ziel einer eingefügten music.youtube.com-Adresse (auch ohne „https://“); null für alles andere,
-    /// also für gewöhnliche Suchbegriffe. Zusätze wie si= oder die Liste hinter watch?v= zählen nicht.
+    /// Target of a pasted music.youtube.com address (also without "https://"); null for everything else,
+    /// so for ordinary search terms. Extras such as si= or the list after watch?v= do not count.
     /// </summary>
     public static MusicLink? Parse(string? text)
     {
@@ -58,7 +58,7 @@ public static partial class MusicLinks
                 return Id(query.GetValueOrDefault("v")) is { } video ? new SongLink(video) : null;
             case ["playlist"]:
                 if (Id(query.GetValueOrDefault("list")) is not { } list) return null;
-                // RD… sind Mixe; nur die redaktionellen Playlists (RDCLAK…) haben eine Seite
+                // RD… are mixes; only the editorial playlists (RDCLAK…) have a page
                 return list.StartsWith("RD") && !list.StartsWith("RDCLAK") ? new MixLink(list) : new PageLink("VL" + list);
             case ["channel", var channel]:
                 return Id(channel) is { } c ? new PageLink(c) : null;

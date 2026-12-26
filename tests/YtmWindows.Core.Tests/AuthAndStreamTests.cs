@@ -116,7 +116,7 @@ public class StreamTests
         await Task.WhenAll(a, b);
         Assert.Equal(1, inner.Calls);
 
-        time.Now = time.Now.AddHours(5).AddMinutes(55); // innerhalb der Sicherheitsmarge vor Ablauf
+        time.Now = time.Now.AddHours(5).AddMinutes(55); // within the safety margin before expiry
         await cache.ResolveAsync("x");
         Assert.Equal(2, inner.Calls);
     }

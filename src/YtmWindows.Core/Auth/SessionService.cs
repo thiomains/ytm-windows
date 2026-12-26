@@ -11,7 +11,7 @@ public interface ISessionStore
     void Delete();
 }
 
-/// <summary>Speichert die Cookies mit DPAPI verschlüsselt (nur für diesen Windows-Benutzer lesbar).</summary>
+/// <summary>Stores the cookies encrypted with DPAPI (only readable for this Windows user).</summary>
 [SupportedOSPlatform("windows")]
 public sealed class DpapiSessionStore(string path) : ISessionStore
 {
@@ -46,7 +46,7 @@ public sealed class DpapiSessionStore(string path) : ISessionStore
     }
 }
 
-/// <summary>Hält die aktuelle Sitzung und speichert Änderungen.</summary>
+/// <summary>Holds the current session and saves changes.</summary>
 public sealed class SessionService(ISessionStore store)
 {
     private readonly Lock _gate = new();
@@ -54,15 +54,15 @@ public sealed class SessionService(ISessionStore store)
 
     public event EventHandler? SignedOut;
 
-    /// <summary>Holt eine frische Sitzung ohne Zutun des Nutzers (z. B. aus dem Anmeldebrowser); null = nicht möglich.</summary>
+    /// <summary>Gets a fresh session without the user's help (e.g. from the sign-in browser); null = not possible.</summary>
     public Func<Task<CookieSession?>>? Refresher { get; set; }
 
     private Task<bool>? _refreshing;
     private DateTimeOffset _lastFailure = DateTimeOffset.MinValue;
 
     /// <summary>
-    /// Versucht, die abgelaufene Sitzung still zu erneuern. Gleichzeitige Aufrufer teilen sich einen Versuch;
-    /// nach einem Fehlschlag wird eine Minute lang nicht erneut versucht.
+    /// Tries to renew the expired session silently. Simultaneous callers share one attempt;
+    /// after a failure there is no new attempt for a minute.
     /// </summary>
     public Task<bool> TryRefreshAsync()
     {
@@ -76,7 +76,7 @@ public sealed class SessionService(ISessionStore store)
 
     private async Task<bool> RunAsync(Func<Task<CookieSession?>> refresher)
     {
-        await Task.Yield(); // _refreshing ist gesetzt, bevor der Versuch endet
+        await Task.Yield(); // _refreshing is set before the attempt ends
         try
         {
             if (await refresher().ConfigureAwait(false) is { HasAuthCookies: true } fresh)

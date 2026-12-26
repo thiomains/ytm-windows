@@ -46,17 +46,17 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        // Datenordner aus der Zeit vor der Umbenennung übernehmen (Sitzung, WebView2-Profil, yt-dlp)
+        // Take over the data folder from before the rename (session, WebView2 profile, yt-dlp)
         var oldData = Path.Combine(Path.GetDirectoryName(DataDirectory)!, "YTMusic");
         if (Directory.Exists(oldData) && !Directory.Exists(DataDirectory))
         {
             try { Directory.Move(oldData, DataDirectory); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // alte App läuft noch: neu anfangen
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // old app is still running: start afresh
         }
         Directory.CreateDirectory(DataDirectory);
         Log.FilePath = Path.Combine(DataDirectory, "log.txt");
         Log.Info($"Start {Version}");
-        // Eigener WebView2-Profilordner statt neben der EXE
+        // A WebView2 profile folder of our own instead of one next to the EXE
         Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", Path.Combine(DataDirectory, "WebView2"));
 
         Services = ConfigureServices();

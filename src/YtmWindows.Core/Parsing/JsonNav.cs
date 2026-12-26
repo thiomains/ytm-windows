@@ -4,8 +4,8 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.Core.Parsing;
 
 /// <summary>
-/// Fehlertolerante Navigation durch InnerTube-JSON. Jede Abfrage liefert null statt zu werfen,
-/// weil sich die Struktur der Antworten jederzeit ändern kann.
+/// Fault-tolerant navigation through InnerTube JSON. Every query returns null instead of throwing,
+/// because the structure of the responses can change at any time.
 /// </summary>
 internal static class JsonNav
 {
@@ -26,7 +26,7 @@ internal static class JsonNav
     public static IEnumerable<JsonElement> Arr(this JsonElement? e) =>
         e is { ValueKind: JsonValueKind.Array } x ? x.EnumerateArray() : [];
 
-    /// <summary>Text aus einem "runs"- oder "simpleText"-Objekt.</summary>
+    /// <summary>Text from a "runs" or "simpleText" object.</summary>
     public static string? Text(this JsonElement? e)
     {
         if (e is not { } x) return null;
@@ -37,7 +37,7 @@ internal static class JsonNav
         return text.Length == 0 ? null : text;
     }
 
-    /// <summary>Alle Werte mit diesem Schlüssel in Dokumentreihenfolge (ohne in Treffer abzusteigen).</summary>
+    /// <summary>All values with this key in document order (without descending into matches).</summary>
     public static List<JsonElement> FindAll(this JsonElement root, string key)
     {
         var acc = new List<JsonElement>();
@@ -81,7 +81,7 @@ internal static class JsonNav
         return false;
     }
 
-    /// <summary>Erstes "thumbnails"-Array unterhalb des Elements.</summary>
+    /// <summary>First "thumbnails" array below the element.</summary>
     public static IReadOnlyList<Thumbnail> Thumbs(this JsonElement? e)
     {
         var arr = e.FindFirst("thumbnails");

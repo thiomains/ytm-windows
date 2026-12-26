@@ -3,10 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace YtmWindows.Core.Settings;
 
-/// <summary>Audioqualität der Streams (yt-dlp-Formatwahl). Hoch ist beim Premium-Konto Opus mit ~290 kbit/s.</summary>
+/// <summary>Audio quality of the streams (yt-dlp format choice). High is Opus with ~290 kbit/s on a premium account.</summary>
 public enum AudioQuality { High, Normal, Low }
 
-/// <summary>Seite, die nach der Anmeldung zuerst erscheint.</summary>
+/// <summary>Page that appears first after signing in.</summary>
 public enum StartView { Home, Explore, Playlists, Liked, History }
 
 /// <summary>Look of the app. Each name is a file in Styles/Designs of the app project.</summary>
@@ -33,7 +33,7 @@ public static class PreloadLevels
 
 public static class AudioQualityFormats
 {
-    // WebM/Opus bleibt überall vor m4a bevorzugt (klingt bei gleicher Größe besser).
+    // WebM/Opus stays preferred over m4a everywhere (sounds better at the same size).
     public static string YtDlpFormat(this AudioQuality quality) => quality switch
     {
         AudioQuality.Normal => "bestaudio[ext=webm][abr<=160]/bestaudio[abr<=160]/bestaudio[ext=webm]/bestaudio",
@@ -42,26 +42,26 @@ public static class AudioQualityFormats
     };
 }
 
-/// <summary>Einstellungen der App. Null bei Sprache/Region heißt: die des Systems.</summary>
+/// <summary>Settings of the app. Null for language/region means: those of the system.</summary>
 public sealed record AppSettings
 {
     public AudioQuality Quality { get; init; } = AudioQuality.High;
     public string? Language { get; init; }
     public string? Region { get; init; }
-    /// <summary>Sprache der Oberfläche als BCP-47-Tag ("en-US", "de-DE"). Null heißt: die von Windows, sonst Englisch.</summary>
+    /// <summary>Language of the interface as a BCP 47 tag ("en-US", "de-DE"). Null means: that of Windows, otherwise English.</summary>
     public string? UiLanguage { get; init; }
     public StartView Start { get; init; } = StartView.Home;
     public AppDesign Design { get; init; } = AppDesign.YouTube;
-    /// <summary>Lautstärke der Titel angleichen: laute Titel leiser stellen (wie im Web, nie lauter).</summary>
+    /// <summary>Normalize the volume of the songs: turn loud songs down (as on the web, never up).</summary>
     public bool NormalizeVolume { get; init; } = true;
-    /// <summary>Gehörte Titel an YouTube melden (Verlauf, Empfehlungen).</summary>
+    /// <summary>Report played songs to YouTube (history, recommendations).</summary>
     public bool ReportPlayback { get; init; } = true;
     public bool Autoplay { get; init; } = true;
     /// <summary>Look up time-stamped lyrics on LRCLIB (sends artist, title and length there). Off: only YouTube's plain text.</summary>
     public bool SyncedLyrics { get; init; } = true;
     /// <summary>
-    /// „In die Wiedergabeliste“ spielt vor dem Rest von Album, Playlist oder Mix (an) oder erst nach deren Ende,
-    /// vor Autoplay (aus, Standard).
+    /// "Add to queue" plays before the rest of the album, playlist or mix (on) or only after its end,
+    /// before autoplay (off, default).
     /// </summary>
     public bool QueueBeforeList { get; init; }
     /// <summary>Prepare the songs on screen, so that they start at once.</summary>
@@ -74,7 +74,7 @@ public sealed record AppSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? PrefetchHome { get; init; }
     public double Volume { get; init; } = 80;
-    /// <summary>Miniplayer liegt über anderen Fenstern.</summary>
+    /// <summary>The miniplayer stays above other windows.</summary>
     public bool MiniPlayerOnTop { get; init; } = true;
     /// <summary>Look for new releases in the background and download them (installed app only).</summary>
     public bool AutoUpdate { get; init; } = true;
@@ -85,7 +85,7 @@ public sealed record AppSettings
     /// <summary>The questions of the first start are still open. Set by the app itself, so an existing user never sees them.</summary>
     public bool Onboarding { get; init; }
 
-    /// <summary>Ungültige Werte (z. B. aus einer von Hand bearbeiteten Datei) auf Standard zurücksetzen.</summary>
+    /// <summary>Resets invalid values (e.g. from a file edited by hand) to the default.</summary>
     public AppSettings Sanitized() => this with
     {
         Quality = Enum.IsDefined(Quality) ? Quality : AudioQuality.High,
@@ -104,7 +104,7 @@ public sealed record AppSettings
         code is { Length: 2 or 3 } c && c.All(char.IsAsciiLetter) ? c : null;
 }
 
-/// <summary>Liest und schreibt <see cref="AppSettings"/> als JSON im Datenordner.</summary>
+/// <summary>Reads and writes <see cref="AppSettings"/> as JSON in the data folder.</summary>
 public sealed class SettingsStore(string path)
 {
     private static readonly JsonSerializerOptions Json = new()
@@ -120,7 +120,7 @@ public sealed class SettingsStore(string path)
     /// <summary>There was no file when <see cref="Load"/> ran: a new installation, or nothing was ever changed.</summary>
     public bool IsNew { get; private set; }
 
-    /// <summary>Nach jeder Änderung (im Kontext des Aufrufers von <see cref="Update"/>).</summary>
+    /// <summary>After every change (in the context of the caller of <see cref="Update"/>).</summary>
     public event Action<AppSettings>? Changed;
 
     public AppSettings Load()
@@ -168,13 +168,13 @@ public sealed class SettingsStore(string path)
     }
 }
 
-/// <summary>Lautstärke angleichen: laute Titel leiser, nie lauter (der Player kann über 100 % nicht hinaus).</summary>
+/// <summary>Normalize volume: loud songs quieter, never louder (the player cannot go beyond 100 %).</summary>
 public static class Loudness
 {
     /// <summary>What YouTube Music compares songs with (loudnessTargetLkfs in its player answer).</summary>
     public const double TargetLkfs = -7;
 
-    /// <summary>Faktor 0…1 für die Lautstärke; <paramref name="loudnessDb"/> positiv = lauter als der Referenzpegel.</summary>
+    /// <summary>Factor 0…1 for the volume; <paramref name="loudnessDb"/> positive = louder than the reference level.</summary>
     public static double Gain(double? loudnessDb) =>
         loudnessDb is { } db && double.IsFinite(db) ? Math.Clamp(Math.Pow(10, -db / 20), 0.05, 1) : 1;
 }

@@ -44,7 +44,7 @@ public class InnerTubeClientTests
     {
         public List<(string Url, JsonElement Body)> Requests { get; } = [];
 
-        /// <summary>Antworten der Reihe nach; ist die Folge leer, kommt immer die Antwort aus dem Konstruktor.</summary>
+        /// <summary>Responses in sequence; if the sequence is empty, the response from the constructor is always returned.</summary>
         public Queue<string> Then { get; } = new();
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)

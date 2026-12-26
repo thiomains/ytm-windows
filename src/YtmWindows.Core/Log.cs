@@ -1,6 +1,6 @@
 namespace YtmWindows.Core;
 
-/// <summary>Minimales Datei-Log unter %LOCALAPPDATA%\YtmWindows\log.txt.</summary>
+/// <summary>Minimal file log at %LOCALAPPDATA%\YtmWindows\log.txt.</summary>
 public static class Log
 {
     private static readonly Lock Gate = new();

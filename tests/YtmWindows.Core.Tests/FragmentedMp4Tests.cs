@@ -5,7 +5,7 @@ namespace YtmWindows.Core.Tests;
 
 public class FragmentedMp4Tests
 {
-    /// <summary>ftyp + moov eines echten DASH-m4a von YouTube Music (Upload, nur mp4a.40.2), Dauer 214 s.</summary>
+    /// <summary>ftyp + moov of a real DASH m4a from YouTube Music (upload, only mp4a.40.2), duration 214 s.</summary>
     internal static byte[] DashHead() =>
         File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "dash_m4a_head.bin"));
 
@@ -23,10 +23,10 @@ public class FragmentedMp4Tests
         Assert.True(FragmentedMp4.FixEditLists(head));
 
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32BigEndian(head.AsSpan(elst + 16)));
-        Assert.Equal(1600, BinaryPrimitives.ReadInt32BigEndian(head.AsSpan(elst + 20))); // Encoder-Vorlauf bleibt
+        Assert.Equal(1600, BinaryPrimitives.ReadInt32BigEndian(head.AsSpan(elst + 20))); // encoder delay stays
         var changed = Enumerable.Range(0, head.Length).Where(i => head[i] != original[i]).ToArray();
         Assert.All(changed, i => Assert.InRange(i, elst + 16, elst + 19));
-        Assert.False(FragmentedMp4.FixEditLists(head)); // zweiter Aufruf ändert nichts mehr
+        Assert.False(FragmentedMp4.FixEditLists(head)); // a second call changes nothing more
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public class FragmentedMp4Tests
         byte[] webm = [0x1A, 0x45, 0xDF, 0xA3, 0x9F, 0x42, 0x86, 0x81, 0x01, 0x42, 0xF7, 0x81, 0x01];
         Assert.False(FragmentedMp4.FixEditLists(webm));
 
-        var cut = DashHead()[..300]; // moov reicht über das Pufferende hinaus
+        var cut = DashHead()[..300]; // moov reaches beyond the end of the buffer
         var before = (byte[])cut.Clone();
         Assert.False(FragmentedMp4.FixEditLists(cut));
         Assert.Equal(before, cut);
@@ -58,7 +58,7 @@ public class FragmentedMp4Tests
     [Fact]
     public void Handles_version_1_edit_list()
     {
-        // ftyp + moov(mvex, trak(edts(elst v1 mit einem Eintrag)))
+        // ftyp + moov(mvex, trak(edts(elst v1 with one entry)))
         var elst = new byte[8 + 8 + 8 + 8 + 4];
         BinaryPrimitives.WriteUInt32BigEndian(elst, (uint)elst.Length);
         "elst"u8.CopyTo(elst.AsSpan(4));

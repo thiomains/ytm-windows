@@ -100,7 +100,7 @@
                                 <TextBlock Text="{x:Bind Subtitle}" FontSize="12" TextTrimming="CharacterEllipsis"
                                            Style="{StaticResource SecondaryTextStyle}" Visibility="{x:Bind h:Ui.VisibleIf(Subtitle)}" />
                             </StackPanel>
-                            <!-- Verlaufseintrag entfernen; nimmt den Fokus nicht, damit die Liste offen bleibt -->
+                            <!-- Remove a history entry; does not take the focus so that the list stays open -->
                             <Button x:Uid="RemoveFromSearchHistory" Grid.Column="2" Style="{StaticResource FlatButtonStyle}" Padding="6"
                                     AllowFocusOnInteraction="False" Click="RemoveSuggestion_Click"
                                     Visibility="{x:Bind h:Ui.Visible(CanRemove)}"
@@ -218,8 +218,8 @@
         <c:QueuePanel x:Name="Queue" Grid.Row="1" Grid.RowSpan="{StaticResource YtmContentRowSpan}" Grid.Column="2" Width="360"
                       HorizontalAlignment="Left" Margin="{StaticResource YtmQueueMargin}" Visibility="Collapsed" />
 
-        <!-- „Jetzt läuft“ (3A.8): über Seitenleiste und Seite, großes Cover links, Tabs rechts. Die Seite darunter
-             bleibt, wie sie war. -->
+        <!-- "Now playing" (3A.8): over side bar and page, large cover on the left, tabs on the right. The page below
+             stays as it was. -->
         <!-- 6D.6: black, slides up from the player bar; closed with ▼ in the bar or Esc -->
         <Grid x:Name="NowPlaying" Grid.Row="1" Style="{StaticResource NowPlayingStyle}" Visibility="Collapsed">
             <Grid.RenderTransform>
@@ -243,7 +243,7 @@
                      Margin="{StaticResource YtmPlayerBarMargin}" MaxWidth="{StaticResource YtmPlayerBarMaxWidth}"
                      Visibility="{x:Bind h:Ui.Visible(Playback.HasTrack), Mode=OneWay}" />
 
-        <!-- Meldungen über allem, auch über „Jetzt läuft“ -->
+        <!-- Messages above everything, also above "Now playing" -->
         <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Canvas.ZIndex="4" VerticalAlignment="Top" HorizontalAlignment="Center"
                     MaxWidth="640" Margin="16" Spacing="8">
             <InfoBar x:Name="UpdateBar" Severity="Informational" IsClosable="True">

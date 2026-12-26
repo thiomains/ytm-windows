@@ -4,26 +4,26 @@ using System.Text.Json.Nodes;
 using YtmWindows.Core.Auth;
 using YtmWindows.Core.InnerTube;
 
-// Nicht ausgeliefertes Dev-Tool (nicht in der Lösung): schneidet InnerTube-Antworten mit der
-// gespeicherten Sitzung der App mit. Die Sitzung wird nur gelesen (Save ist ein No-op), rotierende
-// Cookies landen nicht auf Platte. Rohdaten enthalten persönliche Daten und bleiben in dumps/
-// (gitignored); Fixtures entstehen daraus mit sanitize.py.
+// Dev tool that is not shipped (not in the solution): records InnerTube responses with the
+// stored session of the app. The session is only read (Save is a no-op), rotating
+// cookies do not end up on the disk. Raw data contains personal data and stays in dumps/
+// (gitignored); fixtures are made from it with sanitize.py.
 //
-//   dotnet run -- dumps [all [Suchbegriff]]     alle Endpunkte für die Fixtures
-//   dotnet run -- dumps nextcont <videoId>      next + eine Fortsetzung
-//   dotnet run -- dumps search                  Suche: Top-Karten, Korrekturen, Filter, Verlauf
-//   dotnet run -- dumps track <videoId>         Songtext und „Ähnliche Titel“ eines Titels
-//   dotnet run -- dumps playlists               Test-Playlist anlegen, bearbeiten, löschen (3B)
-//   dotnet run -- dumps query <Name> <Suchbegriff> [params]   eine einzelne Suche (landet im Suchverlauf!)
-//   dotnet run -- dumps forget <Suchbegriff>    Suchbegriff wieder aus dem Suchverlauf entfernen
-//   dotnet run -- dumps browse <Name> <browseId> [params]     eine einzelne Seite (Künstler, „Mehr“, Profil, Album)
-//   dotnet run -- dumps post <Name> <Endpoint> <JSON-Body>   beliebige Anfrage (z. B. Charts mit formData)
-//   dotnet run -- dumps cont <Name> <Token>     Fortsetzung bzw. Sortierung (reloadContinuationData) per Browse
+//   dotnet run -- dumps [all [search term]]     all endpoints for the fixtures
+//   dotnet run -- dumps nextcont <videoId>      next + one continuation
+//   dotnet run -- dumps search                  search: top cards, corrections, filters, history
+//   dotnet run -- dumps track <videoId>         lyrics and "Related" of a song
+//   dotnet run -- dumps playlists               create, edit and delete a test playlist (3B)
+//   dotnet run -- dumps query <name> <search term> [params]   a single search (ends up in the search history!)
+//   dotnet run -- dumps forget <search term>    remove a search term from the search history again
+//   dotnet run -- dumps browse <name> <browseId> [params]     a single page (artist, "More", profile, album)
+//   dotnet run -- dumps post <name> <endpoint> <JSON body>   any request (e.g. charts with formData)
+//   dotnet run -- dumps cont <name> <token>     continuation or sort order (reloadContinuationData) through browse
 var outDir = args.Length > 0 ? args[0] : "dumps";
 Directory.CreateDirectory(outDir);
 var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YtmWindows");
 var session = new SessionService(new ReadOnlyStore(new DpapiSessionStore(Path.Combine(data, "session.bin"))));
-if (session.Load() is null) { Console.WriteLine("Keine Sitzung"); return 1; }
+if (session.Load() is null) { Console.WriteLine("No session"); return 1; }
 var http = new HttpClient(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All, UseCookies = false });
 var c = new InnerTubeClient(http, session) { DumpDirectory = Path.Combine(outDir, "_dump"), Language = "de", Region = "DE" };
 
@@ -60,7 +60,7 @@ if (mode == "nextcont")
 }
 if (mode == "track")
 {
-    // Songtext und „Ähnliche Titel“ (3A.6/3A.7): next für den Titel, dann die beiden Browse-Seiten aus den Tabs
+    // Lyrics and "Related" (3A.6/3A.7): next for the song, then the two browse pages from the tabs
     var vid = args[2];
     var next = await Save("_track_next", "next", new() { ["videoId"] = vid, ["isAudioOnly"] = true });
     foreach (var tab in Find(next, "tabRenderer"))
@@ -75,7 +75,7 @@ if (mode == "track")
 }
 if (mode == "forget")
 {
-    // Testanfrage wieder aus dem Suchverlauf des Kontos nehmen (query landet dort wie im Web)
+    // Take the test query out of the account's search history again (query ends up there as on the web)
     using var sugg = await c.PostAsync("music/get_search_suggestions", new() { ["input"] = "" });
     var removed = 0;
     foreach (var h in Find(sugg.RootElement, "historySuggestionRenderer"))
@@ -85,13 +85,13 @@ if (mode == "forget")
             using var _ = await c.PostAsync("feedback", new() { ["feedbackTokens"] = new JsonArray(fb) });
             removed++;
         }
-    Console.WriteLine($"entfernt: {removed}");
+    Console.WriteLine($"removed: {removed}");
     return 0;
 }
 if (mode == "playlists")
 {
-    // Playlists verwalten (3B): legt eine private Test-Playlist an, bearbeitet sie und löscht sie wieder.
-    // Titel aus der Coldplay-Suche, nichts aus dem eigenen Geschmack.
+    // Manage playlists (3B): creates a private test playlist, edits it and deletes it again.
+    // Songs from the search for Coldplay, nothing from the user's own taste.
     string[] vids = ["rqCP4Invnrs", "JXmyDJpZhAw", "6nHdfxH-M88", "WioZjEkRxkg"];
     await Save("_account", "account/account_menu", new());
     await Save("_library_playlists", "browse", new() { ["browseId"] = "FEmusic_liked_playlists" });
@@ -112,7 +112,7 @@ if (mode == "playlists")
         var page = await Save("playlist_own", "browse", new() { ["browseId"] = "VL" + pid });
         var sets = Find(page, "playlistSetVideoId").Select(x => x.GetString()!).Distinct().ToList();
         var ids = Find(page, "playlistItemData").Select(x => x.GetProperty("videoId").GetString()!).ToList();
-        Console.WriteLine($"Zeilen: {sets.Count}");
+        Console.WriteLine($"rows: {sets.Count}");
         if (sets.Count >= 3)
         {
             await Save("playlist_edit_move", "browse/edit_playlist", Edit(A(("action", "ACTION_MOVE_VIDEO_BEFORE"), ("setVideoId", sets[2]), ("movedSetVideoIdSuccessor", sets[0]))));
@@ -134,7 +134,7 @@ if (mode == "playlists")
 }
 if (mode == "bigcreate")
 {
-    // 3A.5: Wie viele Titel nimmt playlist/create bzw. edit_playlist auf einmal? Wegwerf-Playlist, danach gelöscht.
+    // 3A.5: how many songs does playlist/create or edit_playlist take at once? Throwaway playlist, deleted afterwards.
     var n = int.Parse(args[2]);
     var ids = new List<string>();
     using (var liked = await c.PostAsync("browse", new() { ["browseId"] = "VLLM" }))
@@ -149,7 +149,7 @@ if (mode == "bigcreate")
         }
     }
     ids = ids.Distinct().Take(n).ToList();
-    Console.WriteLine($"Titel: {ids.Count}");
+    Console.WriteLine($"songs: {ids.Count}");
     string? pid = null;
     try
     {
@@ -161,20 +161,20 @@ if (mode == "bigcreate")
         using (var page = await c.PostAsync("browse", new() { ["browseId"] = "VL" + pid }))
         {
             count = Find(page.RootElement, "playlistItemData").Count();
-            Console.WriteLine("Untertitel: " + string.Join(" | ", Find(page.RootElement, "secondSubtitle").Select(x => x.GetRawText()[..Math.Min(120, x.GetRawText().Length)])));
+            Console.WriteLine("subtitle: " + string.Join(" | ", Find(page.RootElement, "secondSubtitle").Select(x => x.GetRawText()[..Math.Min(120, x.GetRawText().Length)])));
         }
-        Console.WriteLine($"create: erste Seite {count} Zeilen");
+        Console.WriteLine($"create: first page {count} rows");
     }
     catch (Exception ex) { Console.WriteLine("create: " + ex.Message); }
     finally
     {
-        if (pid is not null) { using var _ = await c.PostAsync("playlist/delete", new() { ["playlistId"] = pid }); Console.WriteLine("gelöscht"); }
+        if (pid is not null) { using var _ = await c.PostAsync("playlist/delete", new() { ["playlistId"] = pid }); Console.WriteLine("deleted"); }
     }
     return 0;
 }
 if (mode == "dedupecheck")
 {
-    // Block mit einem neuen und einem schon enthaltenen Titel: kommt der neue trotz STATUS_FAILED hinein?
+    // Block with a new song and one that is already in it: does the new one get in despite STATUS_FAILED?
     using var created = await c.PostAsync("playlist/create", new() { ["title"] = "ytm-windows Dedupe", ["privacyStatus"] = "PRIVATE",
         ["videoIds"] = new JsonArray("rqCP4Invnrs") });
     var pid = created.RootElement.GetProperty("playlistId").GetString()!;
@@ -188,16 +188,16 @@ if (mode == "dedupecheck")
         {
             Console.WriteLine("status: " + First(edit.RootElement, "status"));
             File.WriteAllText(Path.Combine(outDir, "dedupe_mixed.json"), edit.RootElement.GetRawText());
-            Console.WriteLine("Skip-Knopf schickt: " + string.Join(",", Find(edit.RootElement, "addedVideoId").Select(x => x.GetString())));
+            Console.WriteLine("skip button sends: " + string.Join(",", Find(edit.RootElement, "addedVideoId").Select(x => x.GetString())));
         }
         await Task.Delay(3000);
         using var page = await c.PostAsync("browse", new() { ["browseId"] = "VL" + pid });
-        Console.WriteLine("Zeilen: " + string.Join(",", Find(page.RootElement, "playlistItemData").Select(x => x.GetProperty("videoId").GetString())));
+        Console.WriteLine("rows: " + string.Join(",", Find(page.RootElement, "playlistItemData").Select(x => x.GetProperty("videoId").GetString())));
     }
     finally
     {
         using var _ = await c.PostAsync("playlist/delete", new() { ["playlistId"] = pid });
-        Console.WriteLine("gelöscht");
+        Console.WriteLine("deleted");
     }
     return 0;
 }
@@ -222,7 +222,7 @@ if (mode == "browse")
 {
     var body = new JsonObject { ["browseId"] = args[3] };
     if (args.Length > 4) body["params"] = args[4];
-    // Zum Erkennen persönlicher Daten braucht sanitize.py Konto und eigene Playlists
+    // To recognize personal data, sanitize.py needs the account and the user's own playlists
     if (!File.Exists(Path.Combine(outDir, "_account.json"))) await Save("_account", "account/account_menu", new());
     if (!File.Exists(Path.Combine(outDir, "_library_playlists.json")))
         await Save("_library_playlists", "browse", new() { ["browseId"] = "FEmusic_liked_playlists" });
@@ -231,7 +231,7 @@ if (mode == "browse")
 }
 if (mode == "search")
 {
-    // Suche (2E): Top-Karten verschiedener Art, „Meintest du“, alle Filterlisten, Fortsetzung, Verlauf
+    // Search (2E): top cards of various kinds, "Did you mean", all filter lists, continuation, history
     await Save("_account", "account/account_menu", new());
     await Save("_library_playlists", "browse", new() { ["browseId"] = "FEmusic_liked_playlists" });
     var all = await Save("search_all", "search", new() { ["query"] = "Coldplay" });
@@ -265,7 +265,7 @@ if (mode == "search")
 var home = await Save("home", "browse", new() { ["browseId"] = "FEmusic_home" });
 var token = Find(home, "continuationCommand").Select(x => x.GetProperty("token").GetString()).FirstOrDefault()
             ?? Find(home, "nextContinuationData").Select(x => x.GetProperty("continuation").GetString()).FirstOrDefault();
-Console.WriteLine("home continuation: " + (token is null ? "-" : "ja"));
+Console.WriteLine("home continuation: " + (token is null ? "-" : "yes"));
 if (token is not null) await Save("home_continuation", "browse", new() { ["continuation"] = token });
 var chip = Find(home, "chipCloudChipRenderer").Skip(1).FirstOrDefault();
 if (chip.ValueKind == JsonValueKind.Object)
@@ -278,7 +278,7 @@ if (chip.ValueKind == JsonValueKind.Object)
 }
 var q = args.Length > 2 ? args[2] : "Coldplay";
 var search = await Save("search_all", "search", new() { ["query"] = q });
-// Filter "Titel" aus den Chips der Antwort
+// Filter "Songs" from the chips of the response
 foreach (var ch in Find(search, "chipCloudChipRenderer"))
 {
     var label = First(ch, "text");

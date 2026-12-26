@@ -6,8 +6,8 @@ using YtmWindows.Core;
 namespace YtmWindows.App.Helpers;
 
 /// <summary>
-/// Zurück, Wiedergabe/Pause und Weiter in der Fenstervorschau der Taskleiste (4.4): ITaskbarList3-Schaltflächen,
-/// Klicks kommen als WM_COMMAND/THBN_CLICKED beim Fenster an. Die Symbole werden ohne Bilddateien selbst gezeichnet.
+/// Previous, play/pause and next in the window preview of the taskbar (4.4): ITaskbarList3 buttons,
+/// clicks arrive at the window as WM_COMMAND/THBN_CLICKED. The icons are drawn in code, without image files.
 /// </summary>
 public sealed class TaskbarButtons : IDisposable
 {
@@ -19,7 +19,7 @@ public sealed class TaskbarButtons : IDisposable
 
     private readonly IntPtr _hwnd;
     private readonly PlaybackService _playback;
-    private readonly SubclassProc _proc; // Referenz halten, sonst räumt der GC den Rückruf ab
+    private readonly SubclassProc _proc; // keep a reference, otherwise the GC collects the callback
     private readonly uint _buttonCreatedMessage = RegisterWindowMessage("TaskbarButtonCreated");
     private ITaskbarList3? _taskbar;
     private IntPtr _iconPrevious, _iconPlay, _iconPause, _iconNext;
@@ -32,7 +32,7 @@ public sealed class TaskbarButtons : IDisposable
         _proc = WndProc;
         SetWindowSubclass(hwnd, _proc, SubclassId, 0);
         playback.PropertyChanged += OnPlaybackChanged;
-        TryAdd(); // das Fenster ist meist schon in der Taskleiste; sonst kommt TaskbarButtonCreated
+        TryAdd(); // the window is usually in the taskbar already; otherwise TaskbarButtonCreated follows
     }
 
     private void OnPlaybackChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -125,7 +125,7 @@ public sealed class TaskbarButtons : IDisposable
         catch (Exception ex) when (ex is System.Security.SecurityException or IOException) { return false; }
     }
 
-    /// <summary>Einfarbiges Symbol aus bis zu zwei Rechtecken und einem Dreieck, 4×4-fach geglättet.</summary>
+    /// <summary>Single-colour icon made of up to two rectangles and a triangle, smoothed 4×4 times.</summary>
     private static IntPtr Icon(int size, bool dark, (double X0, double Y0, double X1, double Y1)? rect,
         (double X, double Y)[]? triangle, (double X0, double Y0, double X1, double Y1)? rect2 = null)
     {
@@ -145,7 +145,7 @@ public sealed class TaskbarButtons : IDisposable
                     }
                 var alpha = (byte)(hit * 255 / (sub * sub));
                 var i = (y * size + x) * 4;
-                pixels[i] = pixels[i + 1] = pixels[i + 2] = color; // BGRA, nicht vormultipliziert
+                pixels[i] = pixels[i + 1] = pixels[i + 2] = color; // BGRA, not premultiplied
                 pixels[i + 3] = alpha;
             }
         var color32 = CreateBitmap(size, size, 1, 32, pixels);
@@ -207,7 +207,7 @@ public sealed class TaskbarButtons : IDisposable
     [ComImport, Guid("56FDF344-FD6D-11d0-958A-006097C9A090")]
     private class CTaskbarList;
 
-    // Reihenfolge der Methoden ist die der vtable (ITaskbarList bis ITaskbarList3), nicht ändern
+    // The methods are in the order of the vtable (ITaskbarList to ITaskbarList3), do not change it
     [ComImport, Guid("ea1afb91-9e28-4b86-90e9-9e9f8a5eefaf"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface ITaskbarList3
     {

@@ -12,7 +12,7 @@ namespace YtmWindows.App.Views;
 
 public sealed partial class LoginPage : Page
 {
-    // Derselbe Weg wie der Anmelden-Knopf auf music.youtube.com: setzt auch die youtube.com-Cookies.
+    // Same way as the sign-in button on music.youtube.com: also sets the youtube.com cookies.
     private const string LoginUrl =
         "https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&passive=true" +
         "&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Ddesktop" +
@@ -89,7 +89,7 @@ public sealed partial class LoginPage : Page
                 c.IsSession ? null : DateTimeOffset.FromUnixTimeMilliseconds((long)(c.Expires * 1000)),
                 c.IsSecure, c.IsHttpOnly)).ToList(),
         };
-        if (!session.HasAuthCookies) return; // noch nicht angemeldet
+        if (!session.HasAuthCookies) return; // not signed in yet
         await CompleteAsync(session);
     }
 

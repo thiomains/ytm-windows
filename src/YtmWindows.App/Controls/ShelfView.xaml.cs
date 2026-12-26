@@ -12,8 +12,8 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.App.Controls;
 
 /// <summary>
-/// Ein Regal wie auf music.youtube.com: Titelzeile mit „Alle anzeigen“ und darunter die Einträge
-/// im vorgegebenen Layout (Karussell mit Pfeilen, Kurzwahl, Song-Raster, Liste, Kachelraster).
+/// A shelf as on music.youtube.com: a title row with "Show all" and the items below it
+/// in the given layout (carousel with arrows, speed dial, song grid, list, tile grid).
 /// </summary>
 public sealed partial class ShelfView : UserControl
 {
@@ -37,12 +37,12 @@ public sealed partial class ShelfView : UserControl
 
     public ObservableCollection<ShelfItemViewModel> Items { get; private set; } = [];
 
-    /// <summary>Klick auf einen Eintrag (oder auf einen verlinkten Regaltitel). Ohne Abonnenten
-    /// übernimmt <see cref="ShellPage.Open"/>.</summary>
+    /// <summary>Click on an item (or on a linked shelf title). Without subscribers,
+    /// <see cref="ShellPage.Open"/> takes over.</summary>
     public event EventHandler<ShelfItem>? ItemInvoked;
 
-    /// <summary>Klick auf „Alle anzeigen“ bzw. „Alle abspielen“. Ohne Abonnenten übernimmt
-    /// <see cref="ShellPage.OpenMore"/>.</summary>
+    /// <summary>Click on "Show all" or "Play all". Without subscribers,
+    /// <see cref="ShellPage.OpenMore"/> takes over.</summary>
     public event EventHandler<MoreLink>? MoreInvoked;
 
     /// <summary>The pointer came onto an entry (its cover or row, where the play button shows).</summary>
@@ -52,13 +52,13 @@ public sealed partial class ShelfView : UserControl
     {
         var shelf = Shelf;
         Items = new ObservableCollection<ShelfItemViewModel>(shelf?.Items.Select(Wrap) ?? []);
-        // Nachgeladene Einträge (z. B. Suchfilter-Liste) anhängen, ohne die Liste neu aufzubauen
+        // Append items loaded later (e.g. a search filter list) without rebuilding the list
         if (_observedItems is not null) _observedItems.CollectionChanged -= OnShelfItemsChanged;
         _observedItems = shelf?.Items as INotifyCollectionChanged;
         if (_observedItems is not null) _observedItems.CollectionChanged += OnShelfItemsChanged;
 
         var title = shelf?.Title ?? "";
-        // Titel, die auf Seiten zeigen, die es in der App (noch) nicht gibt, bleiben reiner Text
+        // Titles that point to pages the app does not have (yet) stay plain text
         var linked = shelf?.TitleBrowseId is { } titleId
             && (MoreFor(shelf) is { } titleMore ? ShellPage.CanOpen(titleMore) : ShellPage.CanOpenPage(titleId));
         TitleText.Text = title;
@@ -123,7 +123,7 @@ public sealed partial class ShelfView : UserControl
         }
     }
 
-    // „Kein Interesse“ blendet den Eintrag aus; „Rückgängig machen“ setzt ihn an dieselbe Stelle zurück
+    // "Not interested" hides the item; "Undo" puts it back in the same place
     private ShelfItemViewModel Wrap(ShelfItem item)
     {
         var vm = new ShelfItemViewModel(item);
@@ -133,7 +133,7 @@ public sealed partial class ShelfView : UserControl
         };
         vm.Hide = () =>
         {
-            var items = Items; // erst jetzt lesen: beim Erzeugen ist die neue Liste noch nicht zugewiesen
+            var items = Items; // read only now: on creation the new list is not assigned yet
             var at = items.IndexOf(vm);
             items.Remove(vm);
             return () =>
@@ -255,7 +255,7 @@ public sealed partial class ShelfView : UserControl
     private void Prev_Click(object sender, RoutedEventArgs e) => Page(-1);
     private void Next_Click(object sender, RoutedEventArgs e) => Page(+1);
 
-    /// <summary>Blättert um knapp eine Fensterbreite, damit die letzte Kachel als Anschluss sichtbar bleibt.</summary>
+    /// <summary>Scrolls by a little less than the visible width so that the last tile stays in view as a connection.</summary>
     private void Page(int direction)
     {
         if (Hero is { } hero)
@@ -279,10 +279,10 @@ public sealed partial class ShelfView : UserControl
         else ShellPage.Current?.Open(item);
     }
 
-    /// <summary>Song- bzw. Kachel-Menü (2G) zum Eintrag unter dem Zeiger.</summary>
+    /// <summary>Song or tile menu (2G) for the item under the pointer.</summary>
     private void Items_ContextRequested(UIElement sender, ContextRequestedEventArgs e) => ContextMenus.Handle(e);
 
-    /// <summary>Zeigt der Titel auf dasselbe Ziel wie „Mehr“? Dann gilt dessen Link mit Params.</summary>
+    /// <summary>Does the title point to the same target as "More"? Then the link with params applies.</summary>
     private static MoreLink? MoreFor(Shelf shelf) =>
         shelf.More is { } more && more.BrowseId == shelf.TitleBrowseId ? more : null;
 

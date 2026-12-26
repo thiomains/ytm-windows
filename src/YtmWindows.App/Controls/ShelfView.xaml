@@ -7,7 +7,7 @@
     xmlns:h="using:YtmWindows.App.Helpers">
 
     <UserControl.Resources>
-        <!-- Waagerechte Reihen: Spalten werden von oben nach unten gefüllt, gescrollt wird nur über die Pfeile -->
+        <!-- Horizontal rows: columns fill from top to bottom, scrolling is only done with the arrows -->
         <ItemsPanelTemplate x:Key="OneRowPanel">
             <ItemsWrapGrid Orientation="Vertical" MaximumRowsOrColumns="1" />
         </ItemsPanelTemplate>
@@ -38,7 +38,7 @@
             <Setter Property="MinHeight" Value="0" />
         </Style>
 
-        <!-- Zeilen im Song-Raster mit fester Breite, damit mehrere Spalten nebeneinander passen -->
+        <!-- Rows in the song grid have a fixed width so that several columns fit side by side -->
         <Style x:Key="SongGridItemStyle" TargetType="GridViewItem" BasedOn="{StaticResource DefaultGridViewItemStyle}">
             <Setter Property="Width" Value="380" />
             <Setter Property="Margin" Value="0,0,10,0" />
@@ -48,7 +48,7 @@
     </UserControl.Resources>
 
     <StackPanel Spacing="6">
-        <!-- Kopf: Strapline, Titel, „Alle anzeigen“ und Pfeile -->
+        <!-- Header: strapline, title, "Show all" and arrows -->
         <Grid ColumnSpacing="8" Margin="6,0,6,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -91,7 +91,7 @@
             ScrollViewer.VerticalScrollBarVisibility="Disabled"
             Loaded="RowView_Loaded" />
 
-        <!-- Senkrechte Liste -->
+        <!-- Vertical list -->
         <ListView
             x:Name="ListView"
             SelectionMode="None"
@@ -109,7 +109,7 @@
             </ListView.Resources>
         </ListView>
 
-        <!-- Kachelraster über die ganze Breite -->
+        <!-- Tile grid across the full width -->
         <GridView
             x:Name="WrapView"
             h:Reflow.Tiles="True"

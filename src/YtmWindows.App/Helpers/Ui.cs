@@ -10,7 +10,7 @@ using YtmWindows.Core.Streams;
 
 namespace YtmWindows.App.Helpers;
 
-/// <summary>Funktionen für x:Bind (statt Konvertern).</summary>
+/// <summary>Functions for x:Bind (instead of converters).</summary>
 public static class Ui
 {
     public static Visibility Visible(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
@@ -27,7 +27,7 @@ public static class Ui
     public static string Owner(string? subtitle) => subtitle?.Split(" • ")[0].Trim() ?? "";
 
     public static Visibility OwnerVisibility(string? subtitle) => VisibleIf(Owner(subtitle));
-    /// <summary>Unsichtbar, aber weiter klickbar (z. B. Daumen, der erst beim Überfahren erscheint).</summary>
+    /// <summary>Invisible but still clickable (e.g. thumbs that only appear on hover).</summary>
     public static double Opacity(bool visible) => visible ? 1 : 0;
 
     /// <summary>
@@ -55,13 +55,13 @@ public static class Ui
     public static Brush ChipForeground(bool selected) =>
         AppBrush(selected ? "ChipSelectedTextBrush" : "TextFillColorPrimaryBrush");
 
-    /// <summary>Erster Knopf einer Karte in Akzentfarbe, die übrigen schlicht.</summary>
+    /// <summary>First button of a card in the accent colour, the others plain.</summary>
     public static Style CardButtonStyle(bool primary) =>
         (Style)Application.Current.Resources[primary ? "PillPrimaryButtonStyle" : "PillButtonStyle"];
 
     public static Brush AppBrush(string key) => (Brush)Application.Current.Resources[key];
 
-    /// <summary>Künstlerbilder rund, Cover leicht abgerundet.</summary>
+    /// <summary>Artist images round, covers slightly rounded.</summary>
     public static CornerRadius CoverRadius(bool round, double size) =>
         round ? new(size / 2) : Designs.Get<CornerRadius>(size switch
         {
@@ -73,7 +73,7 @@ public static class Ui
     /// <summary>The mark of the app, where it has another size than in the header.</summary>
     public static CornerRadius MarkRadius(double size) => new(size * Designs.Get<double>("YtmMarkRoundness"));
 
-    /// <summary>Erstes Element vom Typ <typeparamref name="T"/> im visuellen Baum (z. B. ScrollViewer einer GridView).</summary>
+    /// <summary>First element of type <typeparamref name="T"/> in the visual tree (e.g. the ScrollViewer of a GridView).</summary>
     public static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
@@ -184,7 +184,7 @@ public static class Ui
         return new BitmapImage(uri) { DecodePixelWidth = decodeSize, DecodePixelType = DecodePixelType.Logical };
     }
 
-    /// <summary>Verständliche Fehlermeldung; abgelaufene Anmeldung führt zurück zum Login.</summary>
+    /// <summary>Understandable error message; an expired sign-in leads back to the login.</summary>
     public static string ErrorText(Exception ex)
     {
         switch (ex)

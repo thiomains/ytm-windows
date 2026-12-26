@@ -1,7 +1,7 @@
-"""Zeichnet das App-Symbol (roter Kreis mit weißem Wiedergabe-Dreieck) und schreibt Assets/AppIcon.ico.
+"""Draws the app icon (red circle with a white play triangle) and writes Assets/AppIcon.ico.
 
-Aufruf: python tools/make_icon.py
-Reines Python (nur Standardbibliothek); die PNG-Bilder liegen komprimiert in der ICO-Datei.
+Usage: python tools/make_icon.py
+Pure Python (standard library only); the PNG images are stored compressed in the ICO file.
 """
 import struct
 import zlib
@@ -10,7 +10,7 @@ from pathlib import Path
 SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 RED = (0xFF, 0x00, 0x33)
 RED_DARK = (0xD6, 0x00, 0x2B)
-SUB = 4  # 4x4 Unterabtastung für glatte Kanten
+SUB = 4  # 4x4 subsampling for smooth edges
 
 
 def in_triangle(p, a, b, c):
@@ -24,10 +24,10 @@ def render(size):
     rows = []
     cx = cy = 0.5
     radius = 0.47
-    # Dreieck, optisch mittig (etwas nach rechts verschoben)
+    # Triangle, optically centred (moved slightly to the right)
     tri = ((0.40, 0.30), (0.40, 0.70), (0.72, 0.50))
     for y in range(size):
-        row = bytearray([0])  # PNG-Filter „keiner“
+        row = bytearray([0])  # PNG filter "none"
         for x in range(size):
             r = g = b = a = 0
             for sy in range(SUB):
@@ -36,7 +36,7 @@ def render(size):
                     v = (y + (sy + 0.5) / SUB) / size
                     if (u - cx) ** 2 + (v - cy) ** 2 > radius ** 2:
                         continue
-                    t = v  # leichter Verlauf von oben (hell) nach unten (dunkel)
+                    t = v  # slight gradient from the top (light) to the bottom (dark)
                     base = tuple(RED[i] + (RED_DARK[i] - RED[i]) * t for i in range(3))
                     col = (255, 255, 255) if in_triangle((u, v), *tri) else base
                     r += col[0]; g += col[1]; b += col[2]; a += 255

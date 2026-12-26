@@ -6,7 +6,7 @@ namespace YtmWindows.Core.Tests;
 
 public class RangedHttpStreamTests
 {
-    /// <summary>Verhält sich wie googlevideo: Range-Header verboten, "range"-Query erlaubt.</summary>
+    /// <summary>Behaves like googlevideo: range header forbidden, "range" query allowed.</summary>
     private sealed class FakeGoogleVideo(byte[] data) : HttpMessageHandler
     {
         public readonly List<string> Ranges = [];
@@ -55,7 +55,7 @@ public class RangedHttpStreamTests
         using var stream = new RangedHttpStream(new HttpClient(new FakeGoogleVideo(data)),
             new Uri("https://x.googlevideo.com/videoplayback?id=1"), data.Length);
 
-        var pos = RangedHttpStream.FirstBlockSize + RangedHttpStream.BlockSize - 10; // über eine Blockgrenze lesen
+        var pos = RangedHttpStream.FirstBlockSize + RangedHttpStream.BlockSize - 10; // read across a block boundary
         stream.Seek(pos, SeekOrigin.Begin);
         var buf = new byte[20];
         var read = await stream.ReadAsync(buf);

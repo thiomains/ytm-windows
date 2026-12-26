@@ -17,7 +17,7 @@
                                    Visibility="{x:Bind h:Ui.Visible(VM.HasSubtitle), Mode=OneWay}" />
                         <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" />
                     </StackPanel>
-                    <!-- Charts: Land wählen (3D.3) -->
+                    <!-- Charts: choose a country (3D.3) -->
                     <DropDownButton x:Name="CountryButton" Style="{StaticResource PillDropDownButtonStyle}" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" />
                 </Grid>
 

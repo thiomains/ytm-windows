@@ -22,7 +22,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <!-- Stimmungs-Chips: Auswahl lädt den Feed neu, erneuter Klick wählt ab -->
+                    <!-- Mood chips: selecting one loads the feed again, a second click deselects it -->
                     <c:ChipLine ItemsSource="{x:Bind VM.Chips}" Style="{StaticResource ChipLineStyle}" IsTabStop="False" VerticalAlignment="Center">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="m:Chip">
@@ -42,7 +42,7 @@
 
                 <c:LoadingSkeleton IsActive="{x:Bind VM.IsLoading, Mode=OneWay}" Kind="Shelves" h:PageLayout.Centered="False" Padding="0" />
 
-                <!-- Regale, wie music.youtube.com sie liefert (kein ItemsRepeater: verschieden hohe Regale ließen ihn endlos neu messen) -->
+                <!-- Shelves as music.youtube.com delivers them (no ItemsRepeater: shelves of different heights made it measure endlessly) -->
                 <ItemsControl h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}" ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -56,7 +56,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Weitere Regale werden geladen (Scrollen ans Ende) -->
+                <!-- More shelves are loading (scrolled to the end) -->
                 <ProgressRing IsActive="{x:Bind VM.IsLoadingMore, Mode=OneWay}" Width="28" Height="28" Margin="0,24,0,0"
                               Visibility="{x:Bind h:Ui.Visible(VM.IsLoadingMore), Mode=OneWay}" />
                 <c:PlayerSpace />

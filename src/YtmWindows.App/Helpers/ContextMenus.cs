@@ -15,13 +15,13 @@ using YtmWindows.Core.Playback;
 
 namespace YtmWindows.App.Helpers;
 
-/// <summary>Kontextmenüs wie im Web (2G): Rechtsklick oder Menütaste auf Titel und Kacheln.</summary>
+/// <summary>Context menus as on the web (2G): right click or menu key on songs and tiles.</summary>
 public static class ContextMenus
 {
     private static PlaybackService Playback => App.Services.GetRequiredService<PlaybackService>();
     private static LikeService Likes => App.Services.GetRequiredService<LikeService>();
 
-    /// <summary>Handler für ContextRequested an Listen und Karten: Menü zum Eintrag unter dem Zeiger.</summary>
+    /// <summary>Handler for ContextRequested on lists and cards: menu for the item under the pointer.</summary>
     public static void Handle(ContextRequestedEventArgs e)
     {
         if (e.OriginalSource is not FrameworkElement target) return;
@@ -73,7 +73,7 @@ public static class ContextMenus
         if (row is ShelfItemViewModel { VideoId: { } id } song) song.Like = Likes.Get(id) ?? LikeStatus.Indifferent;
     }
 
-    /// <summary>Menü zu einem Eintrag aus einer Liste; null, wenn es keines gibt.</summary>
+    /// <summary>Menu for an item of a list; null if there is none.</summary>
     public static MenuFlyout? For(object? item) => item switch
     {
         TrackItemViewModel row => ForRow(row),
@@ -88,7 +88,7 @@ public static class ContextMenus
         _ => null,
     };
 
-    // Zeile bzw. Kachel: Inhalt des umgebenden Containers, sonst (Karten) der DataContext
+    // Row or tile: content of the surrounding container, otherwise (cards) the DataContext
     private static object? ItemAt(FrameworkElement source) =>
         ContainerOf(source) is { } container ? container.Content : source.DataContext;
 
@@ -127,7 +127,7 @@ public static class ContextMenus
         }
     }
 
-    /// <summary>Song-Menü (2G.1), auch hinter dem „⋯“ der Player-Leiste.</summary>
+    /// <summary>Song menu (2G.1), also behind the "⋯" of the player bar.</summary>
     public static MenuFlyout ForTrack(Track track)
     {
         var id = track.VideoId;
@@ -163,28 +163,28 @@ public static class ContextMenus
         return menu;
     }
 
-    /// <summary>Song-Menü einer Titelzeile; in eigenen Playlists zusätzlich „Aus Playlist entfernen“ (3B.3), im Verlauf „Aus Verlauf entfernen“ (3C.4).</summary>
+    /// <summary>Song menu of a song row; in own playlists also "Remove from playlist" (3B.3), in the history "Remove from history" (3C.4).</summary>
     public static MenuFlyout ForRow(TrackItemViewModel row)
     {
         var menu = ForTrack(row.Track);
-        // Hinter „Zu Playlist hinzufügen“, vor dem ersten Trennstrich
+        // After "Add to playlist", before the first separator
         var at = menu.Items.IndexOf(menu.Items.OfType<MenuFlyoutSeparator>().First());
         if (row.RemoveFromPlaylist is { } remove) menu.Items.Insert(at, Item(Loc.Get("Menu.RemoveFromPlaylist"), "\uE74D", remove));
         if (row.RemoveFromHistory is { } forget) menu.Items.Insert(at, Item(Loc.Get("Menu.RemoveFromHistory"), "\uE74D", forget));
         return menu;
     }
 
-    /// <summary>Song-Menü einer Zeile im Warteschlangen-Panel: zusätzlich „Aus Warteschlange entfernen“.</summary>
+    /// <summary>Song menu of a row in the queue panel: also "Remove from queue".</summary>
     public static MenuFlyout ForQueued(QueueEntry entry)
     {
         var menu = ForTrack(entry.Track);
-        if (ReferenceEquals(entry, Playback.CurrentEntry)) return menu; // der laufende Titel bleibt
+        if (ReferenceEquals(entry, Playback.CurrentEntry)) return menu; // the current song stays
         menu.Items.Insert(0, Item(Loc.Get("Menu.RemoveFromQueue"), "\uE74D", () => Playback.Remove(entry)));
         menu.Items.Insert(1, new MenuFlyoutSeparator());
         return menu;
     }
 
-    /// <summary>Kachel-Menü (2G.2) für Album, Playlist oder Künstler; was nicht passt, fehlt.</summary>
+    /// <summary>Tile menu (2G.2) for an album, playlist or artist; what does not apply is left out.</summary>
     public static MenuFlyout ForTile(TileItem tile)
     {
         var (browseId, title) = (tile.Item.BrowseId, tile.Item.Title);
@@ -192,7 +192,7 @@ public static class ContextMenus
         if (tile.Item.Kind == LibraryItemKind.Artist)
         {
             var channel = browseId.StartsWith("MPLA") ? browseId[4..] : browseId;
-            // Profile von Nutzern haben keine Mixe
+            // Profiles of users have no mixes
             if (tile.Item.Subtitle?.StartsWith("Profil") != true)
             {
                 menu.Items.Add(Item(Loc.Get("Menu.ShuffleMix"), "\uE8B1", () => Run(() => ShuffleArtistAsync(channel))));
@@ -211,7 +211,7 @@ public static class ContextMenus
         [
             Item(Loc.Get("Menu.PlayNext"), "\uE893", () => Run(async () => Playback.PlayNext(await PlayableAsync(browseId)))),
             Item(Loc.Get("Menu.AddToQueue"), "\uE710", () => Run(async () => Playback.AddToQueue(await PlayableAsync(browseId)))),
-            SaveItem(menu, browseId), // in derselben Gruppe: fällt er weg, bleibt kein doppelter Trennstrich
+            SaveItem(menu, browseId), // in the same group: if it is left out, no double separator remains
         ]);
         if (tile.MixPlaylistId is not null)
             Group(menu, [Item(Loc.Get("Menu.OpenAsList"), "\uEA37", () => ShellPage.Current?.OpenPage(tile))]);
@@ -219,7 +219,7 @@ public static class ContextMenus
         return menu;
     }
 
-    // Startseite (3B.6): An Kurzwahl anpinnen/lösen und „Kein Interesse“, wie das Web sie anbietet
+    // Start page (3B.6): pin to or remove from speed dial and "Not interested", as the web offers them
     private static MenuFlyout? WithFeedback(MenuFlyout? menu, ShelfItemViewModel entry)
     {
         if (menu is null || entry.Item.Feedback is not { } feedback) return menu;
@@ -244,7 +244,7 @@ public static class ContextMenus
             return;
         }
         entry.IsPinned = pin;
-        // Die Kurzwahl ordnet sich erst beim nächsten Laden der Startseite neu
+        // The speed dial only gets its new order the next time the start page loads
         ShellPage.Current?.ShowInfo(Loc.Get(pin ? "Info.Pinned" : "Info.Unpinned"));
     }
 
@@ -277,7 +277,7 @@ public static class ContextMenus
         }));
     }
 
-    // Ob schon gespeichert ist, steht nur im Kopf der Seite: beim Öffnen holen, bis dahin ausgegraut
+    // Whether it is already saved is only in the header of the page: fetch it on opening, greyed out until then
     private static MenuFlyoutItem SaveItem(MenuFlyout menu, string browseId)
     {
         LibrarySave? state = null;
@@ -310,7 +310,7 @@ public static class ContextMenus
         return item;
     }
 
-    // Wie der Abspiel-Knopf im Web über next; ohne Playlist (selten bei Alben) aus der Titelliste
+    // Like the play button on the web through next; without a playlist (rare for albums) from the song list
     private static async Task PlayPageAsync(string browseId, string? playlistId, bool shuffle)
     {
         if (playlistId is not null)
@@ -345,7 +345,7 @@ public static class ContextMenus
         }
     }
 
-    // Daumen runter auf den laufenden Titel springt wie in der Player-Leiste weiter
+    // Thumbs down on the current song skips ahead, as in the player bar
     /// <summary>Thumbs down in a row or the player: toggles the dislike and skips the track if it is playing.</summary>
     public static void Dislike(string videoId)
     {

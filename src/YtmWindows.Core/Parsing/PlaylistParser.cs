@@ -3,10 +3,10 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.Core.Parsing;
 
-/// <summary>Eigene Playlists (3B): Bearbeiten-Kopf, Dialog „Zu Playlist hinzufügen“, Antworten auf Änderungen.</summary>
+/// <summary>Own playlists (3B): edit header, "Add to playlist" dialog, responses to changes.</summary>
 public static partial class MusicParser
 {
-    // Nur eigene Playlists haben den Bearbeiten-Kopf; „Lieblingssongs“ (LM) und fremde Listen nicht
+    // Only own playlists have the edit header; "Liked songs" (LM) and lists of others do not
     private static PlaylistEditInfo? ParseEditInfo(JsonElement root, JsonElement? shelf)
     {
         var edit = root.FindFirst("musicPlaylistEditHeaderRenderer");
@@ -31,7 +31,7 @@ public static partial class MusicParser
         _ => "PRIVATE",
     };
 
-    /// <summary>Playlists aus dem Dialog „Zu Playlist hinzufügen“ (playlist/get_add_to_playlist), wie das Web sie ordnet.</summary>
+    /// <summary>Playlists from the "Add to playlist" dialog (playlist/get_add_to_playlist), in the order of the web.</summary>
     public static IReadOnlyList<PlaylistTarget> ParseAddToPlaylist(JsonElement root)
     {
         var list = new List<PlaylistTarget>();
@@ -45,7 +45,7 @@ public static partial class MusicParser
         return list;
     }
 
-    /// <summary>Antwort von browse/edit_playlist: Erfolg, Duplikat (Hinweis des Webs) oder Fehler.</summary>
+    /// <summary>Response of browse/edit_playlist: success, duplicate (message from the web) or error.</summary>
     public static PlaylistEditResult ParsePlaylistEdit(JsonElement root)
     {
         var added = root.FindAll("playlistEditVideoAddedResultData")
@@ -54,7 +54,7 @@ public static partial class MusicParser
         if (root.P("status").Str() == "STATUS_SUCCEEDED")
             return new PlaylistEditResult(PlaylistEditStatus.Succeeded, null, added, newHeader);
 
-        // Der Hinweis samt „Trotzdem hinzufügen“ steht in einem Toast; dessen Knopf schickt DEDUPE_OPTION_SKIP
+        // The message and "Add anyway" are in a toast; its button sends DEDUPE_OPTION_SKIP
         var toast = root.FindFirst("notificationActionRenderer");
         var message = toast.P("responseText").Text();
         var duplicate = toast.FindFirst("playlistEditEndpoint").FindAll("dedupeOption")
@@ -62,7 +62,7 @@ public static partial class MusicParser
         return new PlaylistEditResult(duplicate ? PlaylistEditStatus.Duplicate : PlaylistEditStatus.Failed, message);
     }
 
-    /// <summary>Antwort von playlist/create: neue Playlist-ID und die fertige Kachel.</summary>
+    /// <summary>Response of playlist/create: new playlist ID and the finished tile.</summary>
     public static CreatedPlaylist? ParseCreatedPlaylist(JsonElement root)
     {
         if (root.P("playlistId").Str() is not { } id) return null;

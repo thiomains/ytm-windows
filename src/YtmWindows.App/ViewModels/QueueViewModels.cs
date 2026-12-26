@@ -7,7 +7,7 @@ using YtmWindows.Core.Playback;
 
 namespace YtmWindows.App.ViewModels;
 
-/// <summary>Trennzeile vor den Autoplay-Titeln, mit dem Schalter.</summary>
+/// <summary>Divider before the autoplay songs, with the switch.</summary>
 public sealed partial class AutoplayHeaderViewModel(PlaybackService playback) : ObservableObject
 {
     public PlaybackService Playback { get; } = playback;
@@ -19,7 +19,7 @@ public sealed partial class AutoplayHeaderViewModel(PlaybackService playback) : 
     public override string ToString() => Loc.Get("Autoplay.Text");
 }
 
-/// <summary>Eine Zeile im Warteschlangen-Panel.</summary>
+/// <summary>A row in the queue panel.</summary>
 public sealed partial class QueueRowViewModel(QueueEntry entry) : HoverViewModel
 {
     private ImageSource? _cover;
@@ -34,7 +34,7 @@ public sealed partial class QueueRowViewModel(QueueEntry entry) : HoverViewModel
     public string Duration => Ui.Duration(Track.Duration);
     public ImageSource? Cover => _cover ??= Ui.Image(Thumbnails.Best(Track.Thumbnails, 80), 40);
 
-    /// <summary>Der laufende Platz (derselbe Titel kann mehrfach in der Liste stehen).</summary>
+    /// <summary>The current entry (the same song can be in the list several times).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowDuration), nameof(CanRemove))]
     public partial bool IsCurrent { get; set; }

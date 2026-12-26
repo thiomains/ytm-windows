@@ -4,8 +4,8 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.Core.Parsing;
 
 /// <summary>
-/// Regale (Startseite, Künstlerseite, Suche, „Mehr“-Seiten). Erkennt die Regal-Renderer auf oberster
-/// Ebene einer sectionList; Unbekanntes (Beschreibung, Hinweise, Top-Ergebnis-Karte) wird still übersprungen.
+/// Shelves (start page, artist page, search, "More" pages). Recognizes the shelf renderers at the top
+/// level of a sectionList; anything unknown (description, notes, top result card) is skipped silently.
 /// </summary>
 public static partial class MusicParser
 {
@@ -21,7 +21,7 @@ public static partial class MusicParser
         foreach (var section in sl.P("contents").Arr()) AddSection(section, shelves);
         shelves.RemoveAll(s => s.Items.Count == 0);
 
-        // Die Seiten-Fortsetzung hängt an der sectionList selbst, nicht an einzelnen Regalen
+        // The page continuation belongs to the sectionList itself, not to single shelves
         var continuation = sl.P("continuations") is { } c ? FindContinuation(c) : null;
         var title = root.P("header").P("musicHeaderRenderer").P("title").Text();
         return new ShelfPage(chips, shelves, continuation, title);
@@ -48,7 +48,7 @@ public static partial class MusicParser
                         ParseShelfItems(v.P("items")), null, null, FindContinuation(v)));
                     break;
                 case "itemSectionRenderer":
-                    // Suche „Alle“: Regale oder einzelne Treffer, jeweils in eigener itemSection
+                    // Search "All": shelves or single hits, each in an itemSection of its own
                     foreach (var inner in v.P("contents").Arr())
                     {
                         if (ParseShelfItem(inner) is { } loose) AddLooseItem(loose, shelves);
@@ -59,7 +59,7 @@ public static partial class MusicParser
         }
     }
 
-    /// <summary>Einzeltreffer ohne eigenes Regal gehören zur vorangehenden Liste (z. B. „Mehr Ergebnisse“).</summary>
+    /// <summary>Single hits without a shelf of their own belong to the list before them (e.g. "More results").</summary>
     private static void AddLooseItem(ShelfItem item, List<Shelf> shelves)
     {
         if (shelves.Count > 0 && shelves[^1].Layout == ShelfLayout.List)
@@ -73,7 +73,7 @@ public static partial class MusicParser
         var header = FirstChild(v.P("header"));
         var title = header.P("title");
         var items = ParseShelfItems(v.P("contents"));
-        // Titel als Listenzeilen in Spalten (numItemsPerColumn) = Song-Raster, sonst Kacheln
+        // Songs as list rows in columns (numItemsPerColumn) = song grid, otherwise tiles
         var layout = v.P("contents").Arr().Any(i => i.P("musicResponsiveListItemRenderer") is not null)
             ? ShelfLayout.SongGrid
             : items.Count > 0 && items.All(i => i is GenreItem) ? ShelfLayout.ButtonRows : ShelfLayout.Carousel;
@@ -81,7 +81,7 @@ public static partial class MusicParser
             ParseButton(header.P("moreContentButton")), FirstRunBrowseId(title));
     }
 
-    /// <summary>„Kurzwahl“: neues ViewModel-Format mit lockupViewModel-Kacheln.</summary>
+    /// <summary>"Speed dial": new ViewModel format with lockupViewModel tiles.</summary>
     private static Shelf ParseGridCarouselViewModel(JsonElement v)
     {
         var title = v.P("header").FindFirst("headline").P("content").Str();
@@ -108,8 +108,8 @@ public static partial class MusicParser
     }
 
     /// <summary>
-    /// Ein Regal-Eintrag aus seinem Hüllobjekt ({"musicTwoRowItemRenderer": …} usw.). Podcasts (Sendungen
-    /// MPSP…, Folgen) sind bewusst nicht geplant und fallen weg; ein Regal nur aus Podcasts verschwindet ganz.
+    /// A shelf item from its wrapper object ({"musicTwoRowItemRenderer": …} etc.). Podcasts (shows
+    /// MPSP…, episodes) are deliberately not planned and are dropped; a shelf of podcasts only disappears completely.
     /// </summary>
     internal static ShelfItem? ParseShelfItem(JsonElement wrapper)
     {
@@ -123,7 +123,7 @@ public static partial class MusicParser
         };
     }
 
-    // Menüeinträge am Symbol erkennen (sprachunabhängig): KEEP = An Kurzwahl anpinnen, NOT_INTERESTED = Kein Interesse
+    // Recognize menu entries by their icon (independent of the language): KEEP = pin to speed dial, NOT_INTERESTED = not interested
     private static ItemFeedback? ParseFeedback(JsonElement wrapper)
     {
         string? pin = null, unpin = null, notInterested = null, undo = null, message = null;
@@ -161,7 +161,7 @@ public static partial class MusicParser
         }
         if (wrapper.P("musicResponsiveListItemRenderer") is { } row)
         {
-            // Zeile mit Browse-Ziel = Album/Playlist/Künstler, sonst ein Titel
+            // Row with a browse target = album/playlist/artist, otherwise a song
             ShelfItem? item = row.P("navigationEndpoint").BrowseId() is not null
                 ? ParseTile(row) is { } tile ? new TileItem(tile, PlayPlaylistId(row.P("overlay"))) : null
                 : ParseTrack(row) is { } t ? new SongItem(t) : null;
@@ -212,7 +212,7 @@ public static partial class MusicParser
         return null;
     }
 
-    /// <summary>Titel oder Video als Kachel (z. B. „Videos“ auf der Künstlerseite).</summary>
+    /// <summary>Song or video as a tile (e.g. "Videos" on the artist page).</summary>
     private static Track? ParseTwoRowTrack(JsonElement r)
     {
         var videoId = r.P("navigationEndpoint").P("watchEndpoint").P("videoId").Str();
@@ -243,7 +243,7 @@ public static partial class MusicParser
         return (artists, album);
     }
 
-    /// <summary>Playlist hinter dem Abspiel-Knopf einer Kachel (Overlay).</summary>
+    /// <summary>Playlist behind the play button of a tile (overlay).</summary>
     private static string? PlayPlaylistId(JsonElement? overlay)
     {
         foreach (var key in new[] { "watchPlaylistEndpoint", "watchEndpoint" })
@@ -269,7 +269,7 @@ public static partial class MusicParser
         return chips;
     }
 
-    /// <summary>„Mehr“/„Alle abspielen“ aus buttonRenderer oder buttonViewModel.</summary>
+    /// <summary>"More"/"Play all" from buttonRenderer or buttonViewModel.</summary>
     private static MoreLink? ParseButton(JsonElement? button)
     {
         if (button.P("buttonRenderer") is { } br)
@@ -297,7 +297,7 @@ public static partial class MusicParser
     private static JsonElement? FirstChild(JsonElement? e) =>
         e is { ValueKind: JsonValueKind.Object } x ? x.EnumerateObject().Select(p => (JsonElement?)p.Value).FirstOrDefault() : null;
 
-    /// <summary>Bilder im ViewModel-Format ("sources" statt "thumbnails").</summary>
+    /// <summary>Images in the ViewModel format ("sources" instead of "thumbnails").</summary>
     private static IReadOnlyList<Thumbnail> Sources(JsonElement? sources) =>
         sources.Arr()
             .Select(s => (url: s.P("url").Str(), w: s.P("width"), h: s.P("height")))
@@ -309,7 +309,7 @@ public static partial class MusicParser
 
     // ---------- Charts ----------
 
-    /// <summary>Charts-Seite. Die Länder stehen im Auswahl-Knopf oben; das Land steckt im Schlüssel jeder Option.</summary>
+    /// <summary>Charts page. The countries are in the selection button at the top; the country is in the key of every option.</summary>
     public static ChartsPage ParseCharts(JsonElement root)
     {
         var countries = new List<ChartCountry>();
@@ -320,12 +320,12 @@ public static partial class MusicParser
             var name = option.P("title").Text();
             var code = option.P("formItemEntityKey").Str() is { } key ? CountryCode(key) : null;
             if (name is not null && code is not null && countries.All(c => c.Code != code))
-                countries.Add(new ChartCountry(name, code, name == current)); // das gewählte Land steht oben und noch einmal in der Liste
+                countries.Add(new ChartCountry(name, code, name == current)); // the chosen country is at the top and once more in the list
         }
         return new ChartsPage(ParseShelfPage(root), countries);
     }
 
-    // Der Schlüssel ist URL-codiertes Base64 von „…explore_charts_country_menu_<Zahl><Land> …“ (DE, ZZ = Global)
+    // The key is URL-encoded base64 of "…explore_charts_country_menu_<number><country> …" (DE, ZZ = Global)
     private static string? CountryCode(string entityKey)
     {
         try

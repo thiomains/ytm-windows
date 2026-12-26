@@ -9,8 +9,8 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.App.Views;
 
 /// <summary>
-/// Startseite (FEmusic_home): Chips, Regale über <see cref="Controls.ShelfView"/>, Nachladen beim Scrollen.
-/// Die Seite bleibt im Frame zwischengespeichert (Zurück lädt nicht neu); „Aktualisieren“ lädt neu.
+/// Start page (FEmusic_home): chips, shelves through <see cref="Controls.ShelfView"/>, loading more on scrolling.
+/// The page stays cached in the frame (going back does not load again); "Refresh" loads again.
 /// </summary>
 public sealed partial class HomePage : Page
 {
@@ -25,7 +25,7 @@ public sealed partial class HomePage : Page
     public HomePage()
     {
         InitializeComponent();
-        // Eine Instanz je Shell: Zurück und erneuter Klick in der Seitenleiste laden nicht neu
+        // One instance per shell: going back and another click in the side bar do not load again
         NavigationCacheMode = NavigationCacheMode.Required;
         // A wash behind the window belongs to albums and the player page; the start page stays plain
         if (Designs.Get<bool>("YtmCoverWash") && !Designs.Get<bool>("YtmWindowWash")) AddWash();
@@ -73,7 +73,7 @@ public sealed partial class HomePage : Page
         _ => null,
     }, 60);
 
-    /// <summary>So nah am Ende (in Pixeln) werden die nächsten Regale geladen.</summary>
+    /// <summary>This close to the end (in pixels) the next shelves are loaded.</summary>
     private const double LoadMoreDistance = 800;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -94,7 +94,7 @@ public sealed partial class HomePage : Page
 
     private void Scroller_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs e) => LoadMoreIfNearEnd();
 
-    // Auch wenn die Regale den Bildschirm noch nicht füllen (großes Fenster) oder gerade welche dazukamen
+    // Also if the shelves do not fill the screen yet (large window) or some were just added
     private void Content_SizeChanged(object sender, SizeChangedEventArgs e) => LoadMoreIfNearEnd();
 
     private void LoadMoreIfNearEnd()

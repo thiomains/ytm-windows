@@ -8,15 +8,15 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.App.ViewModels;
 
-/// <summary>Überschrift einer Gruppe im Verlauf („Heute“, „Gestern“ …).</summary>
+/// <summary>Heading of a group in the history ("Today", "Yesterday" …).</summary>
 public sealed record HistoryHeaderRow(string Title)
 {
-    public override string ToString() => Title; // Name für Screenreader
+    public override string ToString() => Title; // name for screen readers
 }
 
 /// <summary>
-/// Verlauf (3C.4): Gruppen mit Überschrift, darunter die Titel. Eine flache Liste aus <see cref="HistoryHeaderRow"/>
-/// und <see cref="TrackItemViewModel"/>, damit die ListView virtualisieren kann.
+/// History (3C.4): groups with a heading and the songs below. A flat list of <see cref="HistoryHeaderRow"/>
+/// and <see cref="TrackItemViewModel"/>, so that the ListView can virtualize.
 /// </summary>
 public sealed partial class HistoryViewModel(YouTubeMusicApi api, PlaybackService playback, LikeService likes) : ObservableObject
 {
@@ -29,7 +29,7 @@ public sealed partial class HistoryViewModel(YouTubeMusicApi api, PlaybackServic
 
     public bool HasContent => Rows.Count > 0;
 
-    /// <summary>Ein Entfernen ist fehlgeschlagen (Meldung für die Seite); die Zeile ist schon zurückgekehrt.</summary>
+    /// <summary>A removal failed (message for the page); the row is already back.</summary>
     public event EventHandler<string>? RemoveFailed;
 
     public async Task LoadAsync()
@@ -69,8 +69,8 @@ public sealed partial class HistoryViewModel(YouTubeMusicApi api, PlaybackServic
     }
 
     /// <summary>
-    /// „Aus Verlauf entfernen“: Die Zeile verschwindet sofort (mit ihrer Überschrift, wenn die Gruppe leer wird)
-    /// und kommt an ihren Platz zurück, wenn YouTube ablehnt.
+    /// "Remove from history": the row disappears at once (with its heading if the group becomes empty)
+    /// and returns to its place if YouTube refuses.
     /// </summary>
     public async Task RemoveAsync(TrackItemViewModel row)
     {

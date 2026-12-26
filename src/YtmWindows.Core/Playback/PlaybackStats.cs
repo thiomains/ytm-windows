@@ -5,15 +5,15 @@ using YtmWindows.Core.Models;
 namespace YtmWindows.Core.Playback;
 
 /// <summary>
-/// Baut die Statistik-Aufrufe, mit denen music.youtube.com eine Wiedergabe meldet (wie yt-dlp --mark-watched,
-/// ergänzt um Client-Angaben von WEB_REMIX): Start-Ping auf videostatsPlaybackUrl, danach Hörzeit auf
-/// videostatsWatchtimeUrl. Beide teilen eine zufällige Wiedergabe-ID (cpn).
+/// Builds the statistics calls with which music.youtube.com reports a playback (like yt-dlp --mark-watched,
+/// plus client details of WEB_REMIX): start ping to videostatsPlaybackUrl, then listening time to
+/// videostatsWatchtimeUrl. Both share a random playback ID (cpn).
 /// </summary>
 public static class PlaybackStats
 {
     private const string CpnAlphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
 
-    /// <summary>Zufällige Wiedergabe-ID (16 Zeichen), wie der Web-Player sie je Wiedergabe erzeugt.</summary>
+    /// <summary>Random playback ID (16 characters), as the web player creates one for each playback.</summary>
     public static string NewCpn(Random? random = null)
     {
         var r = random ?? Random.Shared;
@@ -26,7 +26,7 @@ public static class PlaybackStats
     public static string PlaybackUrl(PlaybackTracking tracking, string cpn) =>
         tracking.PlaybackUrl + Common(cpn) + "&cmt=0";
 
-    /// <summary>Hörzeit von 0 bis <paramref name="playedSeconds"/>; null, wenn die Antwort keine URL hatte.</summary>
+    /// <summary>Listening time from 0 to <paramref name="playedSeconds"/>; null if the response had no URL.</summary>
     public static string? WatchtimeUrl(PlaybackTracking tracking, string cpn, double playedSeconds)
     {
         if (tracking.WatchtimeUrl is null) return null;
@@ -39,12 +39,12 @@ public static class PlaybackStats
 }
 
 /// <summary>
-/// Zählt, wie lange ein Titel wirklich gelaufen ist (Spulen zählt nicht), und sagt einmal je Wiedergabe,
-/// wann sie gemeldet werden soll. Ohne Timer und MediaPlayer, damit testbar.
+/// Counts how long a song has really been playing (seeking does not count) and says once per playback
+/// when it should be reported. Without a timer and MediaPlayer, so that it is testable.
 /// </summary>
 public sealed class ListenTracker
 {
-    /// <summary>Gemeldet wird nach so vielen Sekunden echter Wiedergabe (bei sehr kurzen Titeln nach der Hälfte).</summary>
+    /// <summary>Reported after this many seconds of real playback (after half of it for very short songs).</summary>
     public const double ReportAfterSeconds = 10;
 
     private string? _videoId;
@@ -54,7 +54,7 @@ public sealed class ListenTracker
 
     public double PlayedSeconds { get; private set; }
 
-    /// <summary>Neue Wiedergabe (neuer Titel oder Wiederholung von vorn).</summary>
+    /// <summary>New playback (new song or repeat from the start).</summary>
     public void Begin(string videoId, double? durationSeconds = null)
     {
         _videoId = videoId;
@@ -64,14 +64,14 @@ public sealed class ListenTracker
         _reported = false;
     }
 
-    /// <summary>Im Takt des Positions-Timers aufrufen.</summary>
-    /// <returns>Die videoId, sobald die Wiedergabe gemeldet werden soll (einmal je <see cref="Begin"/>), sonst null.</returns>
+    /// <summary>Call at the interval of the position timer.</summary>
+    /// <returns>The videoId as soon as the playback should be reported (once per <see cref="Begin"/>), otherwise null.</returns>
     public string? Tick(double positionSeconds, bool isPlaying)
     {
         var delta = positionSeconds - _lastPosition;
         _lastPosition = positionSeconds;
         if (_videoId is null || _reported) return null;
-        // Nur kleine Schritte vorwärts sind gehörte Zeit; Sprünge (Spulen, Titelwechsel) zählen nicht
+        // Only small steps forward are listening time; jumps (seeking, change of song) do not count
         if (isPlaying && delta is > 0 and < 2) PlayedSeconds += delta;
         if (PlayedSeconds < _threshold) return null;
         _reported = true;

@@ -150,7 +150,7 @@ public sealed partial class PlayerBar : UserControl
 
     private void Seek_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
     {
-        // Tastatur: sofort springen. Maus: erst beim Loslassen (EndDrag).
+        // Keyboard: seek at once. Mouse: only on release (EndDrag).
         if (_updatingSlider || _dragging) return;
         if (Math.Abs(e.NewValue - Player.PositionSeconds) > 1.5) Player.Seek(e.NewValue);
     }
@@ -275,7 +275,7 @@ public sealed partial class PlayerBar : UserControl
         if (Player.Current is { } t) _ = _likes.ToggleLikeAsync(t.VideoId);
     }
 
-    /// <summary>Daumen runter springt wie im Web gleich zum nächsten Titel.</summary>
+    /// <summary>Thumbs down skips to the next song right away, as on the web.</summary>
     private void Dislike_Click(object sender, RoutedEventArgs e)
     {
         if (Player.Current is not { } t) return;

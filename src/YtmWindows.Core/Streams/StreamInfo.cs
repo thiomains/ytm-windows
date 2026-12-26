@@ -44,18 +44,18 @@ public sealed record StreamInfo(
         }
     }
 
-    /// <summary>Dateigröße aus dem "clen"-Parameter der URL.</summary>
+    /// <summary>File size from the "clen" parameter of the URL.</summary>
     public static long? LengthFromUrl(Uri url) =>
         long.TryParse(HttpUtility.ParseQueryString(url.Query)["clen"], NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n > 0
             ? n : null;
 
-    /// <summary>Liest den "expire"-Parameter der googlevideo-URL (Unix-Sekunden), sonst 5 Stunden.</summary>
+    /// <summary>Reads the "expire" parameter of the googlevideo URL (Unix seconds), otherwise 5 hours.</summary>
     public static DateTimeOffset ExpiryFromUrl(Uri url, DateTimeOffset now)
     {
         var expire = HttpUtility.ParseQueryString(url.Query)["expire"];
         if (expire is null)
         {
-            // Manche URLs tragen Parameter im Pfad: /expire/1700000000/...
+            // Some URLs carry parameters in the path: /expire/1700000000/...
             var segs = url.AbsolutePath.Split('/');
             var i = Array.IndexOf(segs, "expire");
             if (i >= 0 && i + 1 < segs.Length) expire = segs[i + 1];
@@ -79,8 +79,8 @@ public interface IBackgroundStreamResolver
 }
 
 /// <summary>
-/// Cacht aufgelöste Stream-URLs bis kurz vor Ablauf und bündelt gleichzeitige Anfragen,
-/// sodass Vorladen und Abspielen desselben Titels nur einen yt-dlp-Aufruf kosten.
+/// Caches resolved stream URLs until shortly before they expire and bundles simultaneous requests,
+/// so that preloading and playing the same song only cost one yt-dlp call.
 /// </summary>
 public sealed class StreamUrlCache : IStreamResolver
 {
@@ -106,8 +106,8 @@ public sealed class StreamUrlCache : IStreamResolver
     /// <summary>When YouTube last refused a song because of too many requests.</summary>
     public DateTimeOffset? RateLimitedAt { get; private set; }
 
-    /// <param name="file">Optional: gemerkte Adressen überstehen einen Neustart.</param>
-    /// <param name="key">Welche Einstellung die Adressen prägt (z. B. das yt-dlp-Format); bei Änderung gelten alte nicht mehr.</param>
+    /// <param name="file">Optional: remembered addresses survive a restart.</param>
+    /// <param name="key">Which setting shapes the addresses (e.g. the yt-dlp format); when it changes, old ones no longer apply.</param>
     public StreamUrlCache(IStreamResolver inner, TimeProvider? time = null, StreamCacheFile? file = null, Func<string>? key = null)
     {
         _inner = inner;
@@ -167,7 +167,7 @@ public sealed class StreamUrlCache : IStreamResolver
         finally { _background.TryRemove(videoId, out _); }
     }
 
-    /// <summary>Löst im Hintergrund auf, Fehler werden ignoriert.</summary>
+    /// <summary>Resolves in the background, errors are ignored.</summary>
     public async Task<StreamInfo?> PrefetchAsync(string videoId)
     {
         try { return await ResolveAsync(videoId).ConfigureAwait(false); }
@@ -178,7 +178,7 @@ public sealed class StreamUrlCache : IStreamResolver
         }
     }
 
-    /// <summary>Alles vergessen, z. B. nach einem Wechsel der Audioqualität.</summary>
+    /// <summary>Forget everything, e.g. after a change of the audio quality.</summary>
     public void Clear()
     {
         Interlocked.Increment(ref _generation);
@@ -202,7 +202,7 @@ public sealed class StreamUrlCache : IStreamResolver
         try
         {
             if (await FromBackground(videoId).ConfigureAwait(false) is { } ready) return ready;
-            // Eigenes Token: ein abgebrochener Aufrufer soll das Vorladen für andere nicht abbrechen.
+            // A token of its own: a caller that cancels should not cancel the preloading for others.
             var info = await _inner.ResolveAsync(videoId, CancellationToken.None).ConfigureAwait(false);
             return info;
         }
@@ -238,7 +238,7 @@ public sealed class StreamUrlCache : IStreamResolver
     }
 }
 
-/// <summary>Speichert aufgelöste Stream-Adressen als JSON, damit der erste Titel nach einem Neustart sofort startet.</summary>
+/// <summary>Saves resolved stream addresses as JSON so that the first song starts at once after a restart.</summary>
 public sealed class StreamCacheFile(string path)
 {
     private readonly Lock _gate = new();
@@ -277,7 +277,7 @@ public sealed class StreamCacheFile(string path)
         try
         {
             var content = new Content(key, infos.Select(i => new Entry(i.VideoId, i.Url.AbsoluteUri, i.Extension, i.Codec,
-                i.Duration?.TotalSeconds, i.ExpiresAt, i.HttpHeaders.Where(h => h.Key == "User-Agent").ToDictionary(h => h.Key, h => h.Value), // nur das nutzt der Player
+                i.Duration?.TotalSeconds, i.ExpiresAt, i.HttpHeaders.Where(h => h.Key == "User-Agent").ToDictionary(h => h.Key, h => h.Value), // the player uses only this
                 i.ContentLength, i.LoudnessDb)).ToList());
             lock (_gate)
             {

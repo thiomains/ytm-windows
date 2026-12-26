@@ -5,7 +5,7 @@ using YtmWindows.App.Helpers;
 
 namespace YtmWindows.App.Controls;
 
-/// <summary>Ordnet Elemente nebeneinander an und bricht um, wenn die Zeile voll ist (z. B. Stimmungs-Chips).</summary>
+/// <summary>Places elements side by side and wraps when the row is full (e.g. mood chips).</summary>
 public sealed partial class WrapPanel : Panel, IReflows
 {
     public double HorizontalSpacing { get; set; } = Designs.Get<double>("YtmChipSpacing");

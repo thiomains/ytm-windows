@@ -9,7 +9,7 @@ using YtmWindows.App.ViewModels;
 
 namespace YtmWindows.App.Views;
 
-/// <summary>Verlauf (3C.4): Titel nach Gruppen, Entfernen über Menü und Entf.</summary>
+/// <summary>History (3C.4): songs by group, removal through the menu and Delete.</summary>
 public sealed partial class HistoryPage : Page
 {
     public HistoryViewModel VM { get; } = App.Services.GetRequiredService<HistoryViewModel>();
@@ -24,7 +24,7 @@ public sealed partial class HistoryPage : Page
     {
         VM.Attach();
         VM.RemoveFailed += OnRemoveFailed;
-        _ = VM.LoadAsync(); // der Verlauf ändert sich ständig: bei jedem Besuch neu
+        _ = VM.LoadAsync(); // the history changes all the time: load it again on every visit
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -92,7 +92,7 @@ public sealed partial class HistoryPage : Page
     private void Retry_Click(object sender, RoutedEventArgs e) => _ = VM.LoadAsync();
 }
 
-/// <summary>Überschrift einer Gruppe oder Titelzeile.</summary>
+/// <summary>Heading of a group or song row.</summary>
 public sealed partial class HistoryTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? Header { get; set; }

@@ -5,7 +5,7 @@ using static YtmWindows.Core.Tests.PlayQueueTests;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>Was das Warteschlangen-Panel mit der Liste macht (3A).</summary>
+/// <summary>What the queue panel does with the list (3A).</summary>
 public class QueueEditTests
 {
     private static string Ids(PlayQueue q) => string.Join(",", q.Entries.Select(e => e.Track.VideoId));
@@ -90,11 +90,11 @@ public class QueueEditTests
         var queue = Queue(1, "a", "b", "c", "d");
         var current = queue.CurrentEntry;
 
-        Assert.True(queue.Move(queue.Entries[3], 0)); // d ganz nach vorn
+        Assert.True(queue.Move(queue.Entries[3], 0)); // d to the very front
         Assert.Equal("d,a,b,c", Ids(queue));
         Assert.Equal(2, queue.Index);
 
-        Assert.True(queue.Move(current!, 0)); // der laufende selbst
+        Assert.True(queue.Move(current!, 0)); // the current one itself
         Assert.Equal("b,d,a,c", Ids(queue));
         Assert.Same(current, queue.CurrentEntry);
         Assert.False(queue.Move(current!, 0));
@@ -122,11 +122,11 @@ public class QueueEditTests
         var queue = Queue(0, "a", "b");
         queue.AppendAutoplay([T("x"), T("y"), T("z")]);
 
-        queue.Move(queue.Entries[3], 1); // Vorschlag y in die eigene Liste gezogen
+        queue.Move(queue.Entries[3], 1); // suggestion y dragged into the user's own list
         Assert.Equal("a,y,b,x,z", Ids(queue));
         Assert.Equal(2, queue.AutoplayCount);
 
-        queue.Move(queue.Entries[1], 4); // eigener Titel y ganz ans Ende
+        queue.Move(queue.Entries[1], 4); // own song y to the very end
         Assert.Equal("a,b,x,z,y", Ids(queue));
         Assert.Equal(0, queue.AutoplayCount);
     }
@@ -137,9 +137,9 @@ public class QueueEditTests
         var queue = Queue(0, "a", "b");
         queue.AppendAutoplay([T("x"), T("y")]);
 
-        Assert.True(queue.Move(queue.Entries[1], 1, autoplay: true)); // b unter die Trennzeile, gleiche Stelle
+        Assert.True(queue.Move(queue.Entries[1], 1, autoplay: true)); // b below the divider, same place
         Assert.Equal(3, queue.AutoplayCount);
-        Assert.True(queue.Move(queue.Entries[3], 1, autoplay: false)); // y darüber
+        Assert.True(queue.Move(queue.Entries[3], 1, autoplay: false)); // y above it
         Assert.Equal("a,y,b,x", Ids(queue));
         Assert.Equal(2, queue.AutoplayCount);
 
@@ -179,7 +179,7 @@ public class QueueEditTests
         var (rows, log) = Synced(k);
         var first = rows[0];
 
-        Sync(rows, [k[1], k[2], k[3], k[0], k[4]]); // erste Zeile nach unten gezogen
+        Sync(rows, [k[1], k[2], k[3], k[0], k[4]]); // first row dragged down
         Assert.Equal(NotifyCollectionChangedAction.Move, Assert.Single(log));
         Assert.Same(first, rows[3]);
 

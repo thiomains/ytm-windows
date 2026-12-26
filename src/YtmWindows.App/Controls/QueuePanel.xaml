@@ -12,7 +12,7 @@
         <!-- Everything that scrolls lies below the tabs, away from the upper corners of the pane; for designs whose scroll
              bars keep out of the corners -->
         <x:Double x:Key="ScrollBarTopGap">4</x:Double>
-        <!-- Abgesetzt wie im Web: was darunter steht, hängt Autoplay an -->
+        <!-- Set apart as on the web: what is below was added by autoplay -->
         <DataTemplate x:Key="AutoplayTemplate" x:DataType="vm:AutoplayHeaderViewModel">
             <Grid ColumnSpacing="10" Padding="0,14,0,8" Background="{StaticResource QueueHeadingBrush}"
                   BorderThickness="0,1,0,0" BorderBrush="{StaticResource YtmFill10Brush}">
@@ -72,7 +72,7 @@
                 <TextBlock Text="{x:Bind Playback.SourceTitle, Mode=OneWay}" FontSize="15" FontWeight="Medium"
                            TextTrimming="CharacterEllipsis" MaxLines="1" />
             </StackPanel>
-            <!-- Warteschlange als Playlist speichern (3A.5): eigene Titel, ohne Autoplay -->
+            <!-- Save the queue as a playlist (3A.5): the user's own songs, without autoplay -->
             <Button x:Uid="SaveAsPlaylist" x:Name="SaveQueueButton" Grid.Column="1" VerticalAlignment="Center"
                     Style="{StaticResource SaveQueueButtonStyle}" Click="SaveQueue_Click">
                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -82,7 +82,7 @@
             </Button>
         </Grid>
 
-        <!-- Chips eines Mixes („Alle“, „Beliebt“, …), waagerecht scrollbar -->
+        <!-- Chips of a mix ("All", "Popular", …), scroll horizontally -->
         <ScrollViewer x:Name="ChipBar" Visibility="Collapsed" Margin="0,0,0,6"
                       HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto"
                       VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
@@ -103,7 +103,7 @@
         </ScrollViewer>
         </StackPanel>
 
-        <!-- ListView (virtualisiert): Lieblingssongs haben tausende Titel -->
+        <!-- ListView (virtualized): liked songs can have thousands of entries -->
         <ListView x:Name="List" Grid.Row="2" Padding="8,0,8,16" SelectionMode="Single" IsItemClickEnabled="True"
                   CanReorderItems="True" CanDragItems="True" AllowDrop="True"
                   DragItemsStarting="List_DragItemsStarting" DragItemsCompleted="List_DragItemsCompleted"
@@ -174,7 +174,7 @@
         <TextBlock x:Uid="QueueEmpty" x:Name="EmptyText" Grid.Row="2" HorizontalAlignment="Center"
                    VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
 
-        <!-- „Ähnliche Titel“: Regale wie auf der Startseite, Titel als Liste (das Panel ist schmal) -->
+        <!-- "Related": shelves as on the start page, songs as a list (the panel is narrow) -->
         <Grid x:Name="RelatedView" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
             <ScrollViewer x:Name="RelatedScroll" Padding="{StaticResource YtmRelatedPadding}">
                 <StackPanel>

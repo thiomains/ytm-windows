@@ -64,7 +64,7 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- Top-Songs: fünf Zeilen, Klick spielt den Titel mit Mix dahinter -->
+                <!-- Top songs: five rows, a click plays the song followed by its mix -->
                 <StackPanel h:PageLayout.Centered="True">
                 <StackPanel Margin="0,8,0,30" Visibility="{x:Bind h:Ui.Visible(VM.HasTopSongs), Mode=OneWay}">
                     <Grid Margin="6,0,0,6">
@@ -139,7 +139,7 @@
                     </ListView>
                 </StackPanel>
 
-                <!-- Alben, Singles & EPs, Videos, Liveauftritte, „Fans mögen auch“ … (kein ItemsRepeater, siehe HomePage) -->
+                <!-- Albums, singles & EPs, videos, live performances, "Fans might also like" … (no ItemsRepeater, see HomePage) -->
                 <ItemsControl h:Fade.Loading="{x:Bind VM.IsLoading, Mode=OneWay}" ItemsSource="{x:Bind VM.Shelves}" IsTabStop="False">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>

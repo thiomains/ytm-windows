@@ -13,7 +13,7 @@ public class QueueFeederTests
     private static string Fixture(string name) =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
 
-    /// <summary>Erste next-Anfrage → next.json, Fortsetzungen → next_continuation.json (oder eigene Antworten).</summary>
+    /// <summary>First next request → next.json, continuations → next_continuation.json (or responses of the test).</summary>
     internal sealed class NextHandler : HttpMessageHandler
     {
         public List<JsonElement> Requests { get; } = [];
@@ -22,15 +22,15 @@ public class QueueFeederTests
         public bool Fail { get; set; }
 
         /// <summary>
-        /// Hält jede Antwort zurück, bis der Test das Tor öffnet. Ohne Tor kommt die Antwort sofort nach einem
-        /// Task.Yield; unter xUnit (mehrere Threads im Synchronisationskontext) kann sie dann schon da sein,
-        /// bevor der Test seinen nächsten Schritt macht. Tests, die eine späte Antwort brauchen, nehmen das Tor.
+        /// Holds back every response until the test opens the gate. Without a gate the response comes right after a
+        /// Task.Yield; under xUnit (several threads in the synchronization context) it can then be there already
+        /// before the test takes its next step. Tests that need a late response use the gate.
         /// </summary>
         public TaskCompletionSource? Gate { get; set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
-            await Task.Yield(); // wie ein echter Netzaufruf: Antwort kommt später
+            await Task.Yield(); // like a real network call: the response comes later
             if (Gate is { } gate) await gate.Task;
             var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct)).RootElement.Clone();
             Requests.Add(body);
@@ -61,13 +61,13 @@ public class QueueFeederTests
 
         Assert.True(await feeder.FillAsync());
 
-        // Starttitel steht in next.json an erster Stelle und kommt nicht doppelt
+        // The first song is at the top of next.json and does not come twice
         Assert.Equal("vid00000016,vid00000017,vid00000019,vid00000021,vid00000022", Ids(queue));
         Assert.Same(song, queue.Current);
         var body = Assert.Single(handler.Requests);
         Assert.Equal("RDAMVMvid00000016", body.GetProperty("playlistId").GetString());
         Assert.Equal("vid00000016", body.GetProperty("videoId").GetString());
-        // Bewertung des Starttitels aus derselben Antwort
+        // Rating of the first song from the same response
         Assert.Equal(LikeStatus.Indifferent, likes.Get("vid00000016"));
     }
 
@@ -79,7 +79,7 @@ public class QueueFeederTests
         feeder.Begin(MixSource.ForSong("vid00000016"));
         await feeder.FillAsync();
 
-        // 4 Titel folgen: noch nichts zu tun
+        // 4 songs follow: nothing to do yet
         Assert.False(await feeder.FillAsync());
         queue.MoveNext();
         queue.MoveNext();
@@ -119,7 +119,7 @@ public class QueueFeederTests
         feeder.Begin(MixSource.ForSong("vid00000016"));
         var pending = feeder.FillAsync();
 
-        // Nutzer startet eine eigene Liste, bevor die Antwort da ist
+        // The user starts a list before the response is there
         feeder.Reset();
         queue.Start([T("own1"), T("own2")]);
         handler.Gate.SetResult();
@@ -167,7 +167,7 @@ public class QueueFeederTests
         queue.PlayNext([T("own")]);
         var chip = feeder.Chips.Single(c => c.Title == "Beliebt");
 
-        handler.First = handler.Continuation; // die Liste des Chips
+        handler.First = handler.Continuation; // the list of the chip
         Assert.True(await feeder.SelectChipAsync(chip));
 
         var body = handler.Requests[^1];
@@ -227,7 +227,7 @@ public class QueueFeederTests
         queue.Start([T("own1"), T("own2"), T("own3"), T("own4")]);
         feeder.Reset();
 
-        Assert.False(feeder.NeedsMore); // 3 Titel folgen noch
+        Assert.False(feeder.NeedsMore); // 3 songs still follow
         queue.MoveNext();
         Assert.True(await feeder.FillAsync());
 
@@ -244,17 +244,17 @@ public class QueueFeederTests
     public async Task Autoplay_continues_with_continuation_and_skips_known_titles()
     {
         var (feeder, queue, _, handler) = Create();
-        // Titel aus dem Mix stehen schon in der eigenen Liste
+        // Songs from the mix are already in the user's own list
         queue.Start([T("own1"), T("vid00000017")]);
         feeder.Reset();
         await feeder.FillAsync();
-        Assert.Equal(4, queue.AutoplayCount); // vid00000017 nicht doppelt
+        Assert.Equal(4, queue.AutoplayCount); // vid00000017 not twice
 
         while (queue.Remaining > FeederLookahead) queue.MoveNext();
         Assert.True(await feeder.FillAsync());
         var cont = handler.Requests[^1];
         Assert.Equal("CONT_7", cont.GetProperty("continuation").GetString());
-        Assert.Equal("RDAMVMvid00000016", cont.GetProperty("playlistId").GetString()); // aus der Antwort
+        Assert.Equal("RDAMVMvid00000016", cont.GetProperty("playlistId").GetString()); // from the response
         Assert.Equal("Beispiel 96", queue.Entries[^3].Track.Title);
         Assert.True(queue.Entries[^1].IsAutoplay);
     }
@@ -268,7 +268,7 @@ public class QueueFeederTests
         queue.Start([T("own1")]);
         feeder.Reset();
         await feeder.FillAsync();
-        queue.MoveNext(); // ein Autoplay-Titel läuft schon
+        queue.MoveNext(); // an autoplay song is already playing
 
         feeder.Autoplay = false;
         Assert.Equal("own1,vid00000016", string.Join(",", queue.Entries.Select(e => e.Track.VideoId)));
@@ -336,9 +336,9 @@ public class QueueFeederTests
         queue.Start([T("a")]);
         feeder.Begin(MixSource.ForSong("a"));
 
-        Assert.False(await feeder.FillAsync()); // Mix leer
-        Assert.True(feeder.NeedsMore);           // Autoplay ist noch nicht versucht
-        Assert.False(await feeder.FillAsync()); // Autoplay ebenfalls leer
+        Assert.False(await feeder.FillAsync()); // mix empty
+        Assert.True(feeder.NeedsMore);           // autoplay has not been tried yet
+        Assert.False(await feeder.FillAsync()); // autoplay empty as well
         Assert.False(feeder.NeedsMore);
         Assert.Equal(2, handler.Requests.Count);
     }

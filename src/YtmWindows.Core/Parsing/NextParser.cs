@@ -4,12 +4,12 @@ using YtmWindows.Core.Playback;
 
 namespace YtmWindows.Core.Parsing;
 
-/// <summary>Wiedergabeliste aus dem next-Endpunkt (erste Antwort und Fortsetzungen).</summary>
+/// <summary>Playlist from the next endpoint (first response and continuations).</summary>
 public static partial class MusicParser
 {
     public static UpNext ParseUpNext(JsonElement root)
     {
-        // Fortsetzungen liefern playlistPanelContinuation, die erste Antwort playlistPanelRenderer
+        // Continuations return playlistPanelContinuation, the first response playlistPanelRenderer
         var panel = root.P("continuationContents").FindFirst("playlistPanelContinuation")
                     ?? root.FindFirst("playlistPanelRenderer");
 
@@ -17,7 +17,7 @@ public static partial class MusicParser
         var selected = -1;
         foreach (var entry in panel.P("contents").Arr())
         {
-            // Wrapper enthalten neben dem Titel (primaryRenderer) die Video-Fassung (counterpart)
+            // Besides the song (primaryRenderer), wrappers contain the video version (counterpart)
             var r = entry.P("playlistPanelVideoWrapperRenderer").P("primaryRenderer").P("playlistPanelVideoRenderer")
                     ?? entry.P("playlistPanelVideoRenderer");
             if (r is not { } video || ParsePanelTrack(video) is not { } track) continue;
@@ -28,7 +28,7 @@ public static partial class MusicParser
         string? lyrics = null, related = null;
         foreach (var tab in root.FindFirst("watchNextTabbedResultsRenderer").FindAll("tabRenderer"))
         {
-            // Ohne Songtext (Instrumental) steht der Tab mit Browse-ID da, ist aber nicht wählbar
+            // Without lyrics (instrumental) the tab is there with a browse ID but cannot be selected
             if (tab.P("unselectable") is { ValueKind: JsonValueKind.True }) continue;
             var endpoint = tab.P("endpoint");
             switch (endpoint.PageType())
@@ -43,7 +43,7 @@ public static partial class MusicParser
             ParseQueueChips(root));
     }
 
-    /// <summary>Songtext-Seite (MPLY…); null, wenn sie statt des Texts nur „Kein Songtext verfügbar“ meldet.</summary>
+    /// <summary>Lyrics page (MPLY…); null if it only reports "Lyrics not available" instead of the text.</summary>
     public static Lyrics? ParseLyrics(JsonElement root)
     {
         var shelf = root.FindFirst("musicDescriptionShelfRenderer");
@@ -81,7 +81,7 @@ public static partial class MusicParser
 
     private static ContinuationToken? PanelContinuation(JsonElement? panel)
     {
-        // Mixe: nextRadioContinuationData; Playlists: nextContinuationData. Beide gehen im Body mit.
+        // Mixes: nextRadioContinuationData; playlists: nextContinuationData. Both go in the body.
         foreach (var key in new[] { "nextRadioContinuationData", "nextContinuationData" })
             if (panel.P("continuations").FindFirst(key).P("continuation").Str() is { } token)
                 return new ContinuationToken(token, IsLegacy: false);
@@ -89,9 +89,9 @@ public static partial class MusicParser
     }
 
     /// <summary>
-    /// „Mix starten“ aus dem Kopf einer Seite: Mix-Knopf der Künstlerseite (RDEM…), „Mix starten“ im Menü von
-    /// Album und Playlist (RDAMPL…) oder, falls das Menü fehlt, abgeleitet aus der Playlist des Abspiel-Knopfs.
-    /// Regale unter dem Kopf (andere Alben) zählen nicht.
+    /// "Start mix" from the header of a page: mix button of the artist page (RDEM…), "Start mix" in the menu of
+    /// albums and playlists (RDAMPL…) or, if the menu is missing, derived from the playlist of the play button.
+    /// Shelves below the header (other albums) do not count.
     /// </summary>
     public static MixEndpoint? ParseMixEndpoint(JsonElement root)
     {
@@ -115,7 +115,7 @@ public static partial class MusicParser
         return ep.P("playlistId").Str() is { } id ? new MixEndpoint(id, ep.P("videoId").Str(), ep.P("params").Str()) : null;
     }
 
-    /// <summary>Statistik-URLs aus der player-Antwort (playbackTracking), null wenn sie fehlen.</summary>
+    /// <summary>Statistics URLs from the player response (playbackTracking), null if they are missing.</summary>
     public static PlaybackTracking? ParsePlaybackTracking(JsonElement root)
     {
         var tracking = root.P("playbackTracking");
@@ -124,8 +124,8 @@ public static partial class MusicParser
     }
 
     /// <summary>
-    /// Lautheit des Titels in dB gegenüber dem Referenzpegel von YouTube (playerConfig.audioConfig.loudnessDb);
-    /// positiv = lauter als der Referenzpegel. Null, wenn die Antwort sie nicht enthält.
+    /// Loudness of the song in dB relative to YouTube's reference level (playerConfig.audioConfig.loudnessDb);
+    /// positive = louder than the reference level. Null if the response does not contain it.
     /// </summary>
     public static double? ParseLoudnessDb(JsonElement root) =>
         root.P("playerConfig").P("audioConfig").P("loudnessDb") is { ValueKind: JsonValueKind.Number } n

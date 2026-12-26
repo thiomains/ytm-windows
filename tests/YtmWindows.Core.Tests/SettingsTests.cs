@@ -6,7 +6,7 @@ using YtmWindows.Core.Streams;
 
 namespace YtmWindows.Core.Tests;
 
-/// <summary>Einstellungen (4.1) und alles, was daran hängt.</summary>
+/// <summary>Settings (4.1) and everything that depends on them.</summary>
 public class SettingsTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "ytm-settings-" + Guid.NewGuid().ToString("N"));
@@ -22,7 +22,7 @@ public class SettingsTests : IDisposable
         Assert.Equal(AudioQuality.High, s.Quality);
         Assert.True(s.ReportPlayback);
         Assert.True(s.SyncedLyrics);
-        Assert.False(s.QueueBeforeList); // eingereihte Titel standardmäßig erst nach der Liste
+        Assert.False(s.QueueBeforeList); // queued songs only after the list by default
         Assert.False(s.SidebarCollapsed); // full side bar until the user folds it
         Assert.Equal(AppDesign.YouTube, s.Design);
         Assert.False(s.DiscordPresence); // others see it, so only when asked for
@@ -45,7 +45,7 @@ public class SettingsTests : IDisposable
         Assert.True(again.SidebarCollapsed);
         Assert.True(again.DiscordPresence);
         Assert.Equal(AppDesign.Islands, again.Design);
-        Assert.Contains("\"Low\"", File.ReadAllText(FilePath)); // lesbar, nicht als Zahl
+        Assert.Contains("\"Low\"", File.ReadAllText(FilePath)); // readable, not as a number
         Assert.False(File.Exists(FilePath + ".tmp"));
     }
 
@@ -87,7 +87,7 @@ public class SettingsTests : IDisposable
     {
         Directory.CreateDirectory(_dir);
         File.WriteAllText(FilePath, """{"Quality":"Bogus","Start":99,"Language":"de-DE-x","Region":"1","Volume":400}""");
-        // Unbekannter Name → Fehler beim Lesen → Standard; gültige Namen mit krummen Werten werden bereinigt
+        // Unknown name → error on reading → default; valid names with odd values are cleaned up
         Assert.Equal(new AppSettings(), new SettingsStore(FilePath).Load());
 
         File.WriteAllText(FilePath, """{"Quality":"Normal","Language":"de-DE-x","Region":"1","Volume":400}""");
@@ -115,9 +115,9 @@ public class SettingsTests : IDisposable
         Assert.Null(MusicParser.ParseLoudnessDb(JsonDocument.Parse("{}").RootElement));
 
         Assert.Equal(1, Loudness.Gain(null));
-        Assert.Equal(1, Loudness.Gain(-6.0));            // leiser als der Referenzpegel: nicht anheben
-        Assert.Equal(0.5, Loudness.Gain(6.02), 2);        // +6 dB → halbe Lautstärke
-        Assert.Equal(0.05, Loudness.Gain(80));            // nie ganz stumm
+        Assert.Equal(1, Loudness.Gain(-6.0));            // quieter than the reference level: do not raise
+        Assert.Equal(0.5, Loudness.Gain(6.02), 2);        // +6 dB → half the volume
+        Assert.Equal(0.05, Loudness.Gain(80));            // never completely silent
         Assert.Equal(1, Loudness.Gain(double.NaN));
     }
 
@@ -155,11 +155,11 @@ public class SettingsTests : IDisposable
 
         var second = new StreamUrlCache(new CountingResolver(() => calls++), file: file, key: () => "high");
         var info = await second.ResolveAsync("a");
-        Assert.Equal(1, calls); // kein zweiter Aufruf
+        Assert.Equal(1, calls); // no second call
         Assert.Equal("webm", info.Extension);
         Assert.Equal("https://example.test/a", info.Url.AbsoluteUri);
 
-        // Anderes Format → Adressen gelten nicht
+        // Another format → the addresses do not apply
         var other = new StreamUrlCache(new CountingResolver(() => calls++), file: file, key: () => "low");
         await other.ResolveAsync("a");
         Assert.Equal(2, calls);
@@ -181,7 +181,7 @@ public class SettingsTests : IDisposable
         Assert.Equal(1234, fresh.ContentLength);
         Assert.Equal(1.5, fresh.LoudnessDb);
         Assert.Equal("x", fresh.HttpHeaders["User-Agent"]);
-        Assert.False(fresh.HttpHeaders.ContainsKey("Cookie")); // nichts Zugangsähnliches auf die Platte
+        Assert.False(fresh.HttpHeaders.ContainsKey("Cookie")); // nothing like credentials on the disk
         Assert.DoesNotContain("geheim", File.ReadAllText(path));
         Assert.Equal(TimeSpan.FromSeconds(200), fresh.Duration);
 

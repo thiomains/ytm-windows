@@ -3,9 +3,9 @@ using System.Collections.ObjectModel;
 namespace YtmWindows.Core.Playback;
 
 /// <summary>
-/// Gleicht eine angezeigte Liste an eine Zielreihenfolge an, ohne sie neu aufzubauen: Vorhandene Zeilen bleiben
-/// (samt Scrollposition), nur Fehlendes wird eingefügt, Überzähliges entfernt, Umgestelltes verschoben.
-/// Schlüssel werden nach Identität verglichen, damit derselbe Titel mehrfach vorkommen darf.
+/// Brings a displayed list in line with a target order without rebuilding it: existing rows stay
+/// (including the scroll position), only what is missing is inserted, what is surplus removed, what has moved is moved.
+/// Keys are compared by identity so that the same song may occur several times.
 /// </summary>
 public static class ListSync
 {
@@ -18,7 +18,7 @@ public static class ListSync
         foreach (var row in rows)
             if (wanted.Contains(keyOf(row))) kept++;
 
-        // Andere Liste gestartet: einmal leeren ist schneller als tausend einzelne Löschungen
+        // Another list was started: clearing it once is faster than a thousand single removals
         if (kept == 0) rows.Clear();
         else
             for (var i = rows.Count - 1; i >= 0; i--)
@@ -33,7 +33,7 @@ public static class ListSync
                 rows.Insert(i, create(target[i]));
                 continue;
             }
-            // Eine einzelne Zeile ist nach unten gewandert: sie selbst verschieben, nicht alle nach ihr
+            // A single row has moved down: move that row, not all the ones after it
             if (i + 1 < rows.Count && ReferenceEquals(keyOf(rows[i + 1]), target[i]))
             {
                 var moved = keyOf(rows[i]);

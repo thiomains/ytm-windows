@@ -65,9 +65,9 @@ public class LikeServiceTests
     public async Task Toggles_switch_between_states()
     {
         var (likes, handler) = Create(HttpStatusCode.OK);
-        await likes.ToggleLikeAsync("v");      // an
-        await likes.ToggleDislikeAsync("v");   // Daumen runter ersetzt Daumen hoch
-        await likes.ToggleDislikeAsync("v");   // wieder neutral
+        await likes.ToggleLikeAsync("v");      // on
+        await likes.ToggleDislikeAsync("v");   // thumbs down replaces thumbs up
+        await likes.ToggleDislikeAsync("v");   // neutral again
         Assert.Equal(LikeStatus.Indifferent, likes.Get("v"));
         Assert.Equal(["like/like", "like/dislike", "like/removelike"],
             handler.Urls.Select(u => u.Split("/v1/")[1].Split('?')[0]));
@@ -92,7 +92,7 @@ public class LikeServiceTests
         var (likes, _) = Create(HttpStatusCode.OK);
         likes.Remember("v", LikeStatus.Indifferent);
         await likes.ToggleLikeAsync("v");
-        likes.Remember("v", LikeStatus.Indifferent); // Titel aus einer vorher geladenen Liste
+        likes.Remember("v", LikeStatus.Indifferent); // song from a list loaded before
         Assert.Equal(LikeStatus.Like, likes.Get("v"));
     }
 

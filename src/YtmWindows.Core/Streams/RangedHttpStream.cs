@@ -3,11 +3,11 @@ using System.Collections.Concurrent;
 namespace YtmWindows.Core.Streams;
 
 /// <summary>
-/// Lesbarer, spulbarer Stream über eine googlevideo-URL. YouTube lehnt für manche Clients
-/// den HTTP-Range-Header ab (403), akzeptiert den Bereich aber als Query-Parameter "range=a-b".
-/// Der Stream lädt deshalb Blöcke über diesen Parameter, liest ein paar Blöcke voraus
-/// und behält geladene Blöcke im Speicher (Audiodateien sind nur wenige MB groß).
-/// Im ersten Block wird der Kopf fragmentierter MP4-Dateien korrigiert (<see cref="FragmentedMp4"/>).
+/// Readable, seekable stream over a googlevideo URL. For some clients YouTube rejects
+/// the HTTP range header (403) but accepts the range as the query parameter "range=a-b".
+/// So the stream loads blocks through this parameter, reads a few blocks ahead
+/// and keeps loaded blocks in memory (audio files are only a few MB in size).
+/// In the first block the header of fragmented MP4 files is corrected (<see cref="FragmentedMp4"/>).
 /// </summary>
 public sealed class RangedHttpStream : Stream
 {
@@ -125,7 +125,7 @@ public sealed class RangedHttpStream : Stream
     {
         if (StartOf(index) >= Length) return Task.FromResult(Array.Empty<byte>());
         var task = _blocks.GetOrAdd(index, Fetch);
-        if (task.IsFaulted) // fehlgeschlagene Blöcke beim nächsten Zugriff erneut laden
+        if (task.IsFaulted) // load failed blocks again on the next access
         {
             _blocks.TryRemove(new KeyValuePair<long, Task<byte[]>>(index, task));
             task = _blocks.GetOrAdd(index, Fetch);
@@ -156,13 +156,13 @@ public sealed class RangedHttpStream : Stream
                 if (!res.IsSuccessStatusCode)
                     throw new IOException($"googlevideo returned {(int)res.StatusCode} for bytes {start}-{end}");
                 var bytes = await res.Content.ReadAsByteArrayAsync(_disposeCts.Token).ConfigureAwait(false);
-                // Dateikopf von DASH-m4a korrigieren, sonst meldet Media Foundation sofort "Ende"
+                // Correct the file header of DASH m4a, otherwise Media Foundation reports the end at once
                 if (index == 0 && FragmentedMp4.FixEditLists(bytes)) Log.Info("Fixed edit list in fragmented MP4");
                 return bytes;
             }
             catch (Exception ex) when (attempt < 6 && !_disposeCts.IsCancellationRequested && ex is HttpRequestException or IOException)
             {
-                // Frisch aufgelöste URLs liefern manchmal kurz 403, bevor sie gelten
+                // Freshly resolved URLs sometimes return 403 for a moment before they are valid
                 await Task.Delay(250 * attempt, _disposeCts.Token).ConfigureAwait(false);
             }
         }

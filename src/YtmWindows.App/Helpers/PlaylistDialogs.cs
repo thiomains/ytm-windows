@@ -7,21 +7,21 @@ using YtmWindows.Core.Models;
 
 namespace YtmWindows.App.Helpers;
 
-/// <summary>Titel, Beschreibung und Sichtbarkeit einer Playlist, wie der Nutzer sie im Dialog eingibt.</summary>
+/// <summary>Title, description and visibility of a playlist as the user enters them in the dialog.</summary>
 public sealed record PlaylistDetails(string Title, string Description, PlaylistPrivacy Privacy);
 
-/// <summary>Ergebnis von „Bearbeiten“: neue Angaben und, falls mitgeschickt, der neue Seitenkopf.</summary>
+/// <summary>Result of "Edit": the new details and, if sent along, the new page header.</summary>
 public sealed record EditedPlaylist(PlaylistEditInfo Edit, TrackListHeader? Header);
 
 /// <summary>
-/// Dialoge für eigene Playlists (3B). WinUI zeigt nur einen ContentDialog zur Zeit: <see cref="ShowAsync"/> gibt
-/// <see cref="ContentDialogResult.None"/> zurück, wenn schon einer offen ist.
+/// Dialogs for own playlists (3B). WinUI shows only one ContentDialog at a time: <see cref="ShowAsync"/> returns
+/// <see cref="ContentDialogResult.None"/> if one is already open.
 /// </summary>
 public static class PlaylistDialogs
 {
     private static bool _open;
 
-    /// <summary>Zeigt einen Dialog, falls gerade keiner offen ist.</summary>
+    /// <summary>Shows a dialog unless one is open already.</summary>
     public static async Task<ContentDialogResult> ShowAsync(ContentDialog dialog)
     {
         if (_open) return ContentDialogResult.None;
@@ -70,8 +70,8 @@ public static class PlaylistDialogs
     }
 
     /// <summary>
-    /// Fragt Titel, Beschreibung und Sichtbarkeit ab (Neue Playlist, Bearbeiten). null bei Abbruch.
-    /// Neue Playlists sind wie im Web zunächst privat.
+    /// Asks for title, description and visibility (New playlist, Edit). null if cancelled.
+    /// New playlists are private at first, as on the web.
     /// </summary>
     public static async Task<PlaylistDetails?> AskDetailsAsync(XamlRoot root, string heading, string primaryText,
         PlaylistDetails? initial = null)
@@ -127,12 +127,12 @@ public static class PlaylistDialogs
         _ => Loc.Get("Privacy.PrivateHint"),
     };
 
-    /// <summary>Was im Dialog „Zu Playlist hinzufügen“ gewählt wurde: eine Playlist oder „Neue Playlist“.</summary>
+    /// <summary>What was chosen in the "Add to playlist" dialog: a playlist or "New playlist".</summary>
     public sealed record AddChoice(PlaylistTarget? Target, bool CreateNew);
 
     /// <summary>
-    /// Dialog „Zu Playlist hinzufügen“: Liste der eigenen Playlists (Cover, Titel, Anzahl) und „Neue Playlist“.
-    /// Ein Klick wählt und schließt. null bei Abbruch.
+    /// "Add to playlist" dialog: list of the user's own playlists (cover, title, count) and "New playlist".
+    /// A click chooses and closes. null if cancelled.
     /// </summary>
     public static async Task<AddChoice?> PickPlaylistAsync(XamlRoot root, IReadOnlyList<PlaylistTarget> targets)
     {
@@ -206,7 +206,7 @@ public static class PlaylistDialogs
         return row;
     }
 
-    /// <summary>Rückfrage, wenn der Titel schon in der Playlist steht (Hinweis des Webs). true = trotzdem hinzufügen.</summary>
+    /// <summary>Asks back if the song is already in the playlist (message from the web). true = add anyway.</summary>
     public static async Task<bool> ConfirmDuplicateAsync(XamlRoot root, string? message, string playlistTitle)
     {
         var dialog = new ContentDialog
