@@ -90,12 +90,9 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Grid Grid.ColumnSpan="4" Margin="{StaticResource YtmRowHoverMargin}" CornerRadius="{StaticResource YtmRowRadius}"
-                  Background="{x:Bind h:Ui.HoverFill(IsHovered), Mode=OneWay}">
-                <Grid.BackgroundTransition>
-                    <BrushTransition Duration="0:0:0.1" />
-                </Grid.BackgroundTransition>
-            </Grid>
+            <!-- No BrushTransition: it always takes its time, also when the pointer only rushes past -->
+            <Border Grid.ColumnSpan="4" Margin="{StaticResource YtmRowHoverMargin}" CornerRadius="{StaticResource YtmRowRadius}"
+                    Background="{StaticResource YtmFill10Brush}" h:Fade.Shown="{x:Bind IsHovered, Mode=OneWay}" Visibility="Collapsed" />
             <Border Grid.ColumnSpan="4" Style="{StaticResource RowLineStyle}" />
             <!-- Charts: place with the trend below (▲ green, ▼ red, • grey) -->
             <StackPanel Width="28" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="{x:Bind h:Ui.VisibleIf(Rank)}">

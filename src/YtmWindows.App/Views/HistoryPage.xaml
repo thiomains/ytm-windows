@@ -56,9 +56,15 @@
                     <TextBlock h:NameLinks.Artists="{x:Bind Track.Artists}" FontSize="14" HorizontalAlignment="Left"
                                Style="{StaticResource SecondaryTextStyle}" Visibility="{x:Bind h:Ui.Visible(IsAlbumRow)}" />
                 </StackPanel>
+                <!-- The thumb of a liked song in the place of ⋮. One of its own: the one among the buttons moves when they come and go -->
+                <Button Grid.Column="2" Style="{StaticResource RowIconButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        IsHitTestVisible="False" IsTabStop="False" AutomationProperties.AccessibilityView="Raw"
+                        h:Fade.After="True" h:Fade.Seen="{x:Bind LikeMarkVisible, Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}">
+                    <c:ThumbIcon IsOn="{x:Bind IsLiked, Mode=OneWay}" />
+                </Button>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Uid="LikeButton" Style="{StaticResource RowIconButtonStyle}"
-                            h:Fade.Seen="{x:Bind LikeVisible, Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
+                            h:Fade.Seen="{x:Bind ActionsVisible, Mode=OneWay}" IsEnabled="{x:Bind Track.IsAvailable}"
                             Click="Like_Click" DoubleTapped="Like_DoubleTapped">
                         <c:ThumbIcon IsOn="{x:Bind IsLiked, Mode=OneWay}" />
                     </Button>

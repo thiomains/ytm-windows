@@ -329,6 +329,9 @@ a second. With "Animation effects" of Windows off (`Motion.IsOn`) nothing moves 
   Until a picture has loaded it is invisible, because WinUI draws it before it raises `ImageOpened`; one that is loaded already shows
   at once. `h:Fade.KeepLast` keeps the last picture below until then, `h:Fade.Late` holds back the symbol that stands in for it and
   takes it away below a finished picture, or it would shine through while the page fades.
+  Rows and tiles the pointer leaves within 100 ms do not fade out, or they would draw a trail behind it (`Fade.Leave`, called by
+  `HoverViewModel.IsPointerOver`). So no `BrushTransition` for a hover fill: its time is fixed.
+  `h:Fade.After` waits with `h:Fade.Seen` until what was in its place is gone: the thumb of a liked song and ⋮ share one.
 - **What is chosen** (`Helpers/Marks`): `h:Marks.Slides` on the mark of a tab, `h:Marks.Fill` behind a button that can be on. In Islands the
   places of the side bar open from the middle (`h:Marks.Grows`) and connected buttons turn their corners (`Helpers/Connected`).
 - **Side bar and queue** (`ShellPage.MoveFrame`): the page gets its new width frame by frame, and nothing on it may jump, least of all

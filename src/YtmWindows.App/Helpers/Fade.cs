@@ -8,8 +8,9 @@ namespace YtmWindows.App.Helpers;
 
 /// <summary>
 /// Soft transitions of the YouTube Music look (6E.1):
-/// <c>h:Fade.Shown</c> takes the place of Visibility for what comes and goes with the pointer (100 ms in both directions; such
-/// an element starts with <c>Visibility="Collapsed"</c>); <c>h:Fade.Seen</c> is the same for what keeps its room and its clicks;
+/// <c>h:Fade.Shown</c> takes the place of Visibility for what comes and goes with the pointer (such an element starts with
+/// <c>Visibility="Collapsed"</c>); <c>h:Fade.Seen</c> is the same for what keeps its room and its clicks. Both take 100 ms, but less
+/// or no time at all when the pointer leaves again soon (<see cref="Leave"/>);
 /// <c>h:Fade.Toggle="True"</c> fades an element in when somebody else makes it visible;
 /// <c>h:Fade.Loading</c> fades content in once it has loaded, instead of putting it in the place of the skeleton at once;
 /// <c>h:Fade.Late="True"</c> is for the symbol in the place of a picture, which only shows when that takes a while or is missing;
@@ -26,6 +27,7 @@ namespace YtmWindows.App.Helpers;
 public static class Fade
 {
     private static readonly TimeSpan Hover = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan RushedPast = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan ImageIn = TimeSpan.FromMilliseconds(200);
     private static readonly TimeSpan PageIn = TimeSpan.FromMilliseconds(150);
     private static readonly TimeSpan LateBy = TimeSpan.FromMilliseconds(500);
@@ -76,12 +78,35 @@ public static class Fade
         {
             if (d is not FrameworkElement element) return;
             var opacity = e.NewValue is true ? 1 : 0;
-            if (element.IsLoaded) To(element, opacity, Hover);
+            var time = _leaving ?? Hover;
+            if (element.IsLoaded) To(element, opacity, time, opacity > 0 && GetAfter(element) ? time : default);
             else element.Opacity = opacity;
         }));
 
     public static bool GetSeen(UIElement element) => (bool)element.GetValue(SeenProperty);
     public static void SetSeen(UIElement element, bool value) => element.SetValue(SeenProperty, value);
+
+    /// <summary>With <c>h:Fade.Seen</c>: comes in only when what was in its place has faded out.</summary>
+    public static readonly DependencyProperty AfterProperty = DependencyProperty.RegisterAttached(
+        "After", typeof(bool), typeof(Fade), new PropertyMetadata(false));
+
+    public static bool GetAfter(UIElement element) => (bool)element.GetValue(AfterProperty);
+    public static void SetAfter(UIElement element, bool value) => element.SetValue(AfterProperty, value);
+
+    // How long the fades take that start right now, while the pointer leaves something
+    private static TimeSpan? _leaving;
+
+    /// <summary>
+    /// For what changes when the pointer leaves a row or tile: the longer it was there, the softer the fade. Rows that the pointer
+    /// only rushed past are back at once; fading out one after the other they would draw a trail behind it.
+    /// </summary>
+    /// <param name="stay">How long the pointer was there.</param>
+    public static void Leave(TimeSpan stay, Action change)
+    {
+        _leaving = TimeSpan.FromTicks(Math.Clamp((stay - RushedPast).Ticks, 0, Hover.Ticks));
+        try { change(); }
+        finally { _leaving = null; }
+    }
 
     // Below a picture that is there the symbol goes: it would shine through while the page with both of them fades
     private static void ShowStandIn(Image image, bool show)
@@ -118,7 +143,7 @@ public static class Fade
         }
         var from = element.Visibility == Visibility.Visible ? element.Opacity : 0;
         element.Visibility = Visibility.Visible;
-        Run(element, from, Hover, shown ? 1 : 0, () =>
+        Run(element, from, _leaving ?? Hover, shown ? 1 : 0, () =>
         {
             if (GetShown(element)) return;
             element.Visibility = Visibility.Collapsed;
@@ -281,7 +306,7 @@ public static class Fade
     {
         Stop(element);
         element.Opacity = to; // what stays when the animation is over; until then it lies over this value
-        if (!Motion.IsOn)
+        if (!Motion.IsOn || duration + delay <= TimeSpan.Zero)
         {
             done?.Invoke();
             return;

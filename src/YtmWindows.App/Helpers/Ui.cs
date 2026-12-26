@@ -45,9 +45,6 @@ public static class Ui
         }
     }
 
-    /// <summary>Light fill of a hovered row (song rows in shelves draw their own hover).</summary>
-    public static Brush HoverFill(bool hovered) => AppBrush(hovered ? "YtmFill10Brush" : "TransparentBrush");
-
     /// <summary>"›" after the title of an album or playlist in the quick picks.</summary>
     public static string CollectionMark(bool collection) => collection ? " \u203A" : "";
 

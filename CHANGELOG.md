@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - When a long playlist was created without some of its songs, the message contained a German sentence in every language.
+- Rows and covers no longer leave a trail behind a fast mouse. Those it only rushes past are back at once; the others still fade.
+- The thumb of a liked song no longer jumps when the pointer comes to its row or leaves it. It fades out and in again in its place.
 
 ## [0.7.1] - 2026-12-26
 

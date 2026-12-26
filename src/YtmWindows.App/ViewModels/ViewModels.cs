@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -22,6 +23,7 @@ public sealed record TrackListArgs(string BrowseId, string? Title = null, IReadO
 public abstract class HoverViewModel : ObservableObject
 {
     private bool _pointerOver, _menuOpen;
+    private long _pointerCame;
 
     public bool IsHovered => _pointerOver || _menuOpen;
 
@@ -29,7 +31,16 @@ public abstract class HoverViewModel : ObservableObject
     public bool IsPointerOver
     {
         get => _pointerOver;
-        set => Set(ref _pointerOver, value);
+        set
+        {
+            if (value == _pointerOver) return;
+            if (value)
+            {
+                _pointerCame = Stopwatch.GetTimestamp();
+                Set(ref _pointerOver, true);
+            }
+            else Fade.Leave(Stopwatch.GetElapsedTime(_pointerCame), () => Set(ref _pointerOver, false));
+        }
     }
 
     /// <summary>Set by <see cref="ContextMenus"/>; the pointer leaves the row for the menu, which would hide its button.</summary>
@@ -223,13 +234,13 @@ public sealed partial class TrackItemViewModel(Track track, int number) : HoverV
     public partial bool IsPlaying { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsLiked), nameof(IsDisliked), nameof(LikeVisible))]
+    [NotifyPropertyChangedFor(nameof(IsLiked), nameof(IsDisliked), nameof(LikeMarkVisible))]
     public partial LikeStatus Like { get; set; }
 
     protected override void OnHoverChanged()
     {
-        OnPropertyChanged(nameof(LikeVisible));
         OnPropertyChanged(nameof(ActionsVisible));
+        OnPropertyChanged(nameof(LikeMarkVisible));
         OnPropertyChanged(nameof(ShowNumber));
         OnPropertyChanged(nameof(ShowHoverPlay));
     }
@@ -249,14 +260,14 @@ public sealed partial class TrackItemViewModel(Track track, int number) : HoverV
     /// <summary>▶ over the cover or number while the pointer is on the row (not on the playing row).</summary>
     public bool ShowHoverPlay => IsHovered && !IsPlaying && Track.IsAvailable;
 
-    /// <summary>Dislike and menu buttons: only while the pointer is on the row or its menu is open.</summary>
+    /// <summary>Thumbs and menu button: only while the pointer is on the row or its menu is open.</summary>
     public bool ActionsVisible => IsHovered && Track.IsAvailable;
 
     public bool IsDisliked => Like == LikeStatus.Dislike;
     public bool IsLiked => Like == LikeStatus.Like;
 
-    /// <summary>Thumbs only on hover or if the song is liked (as on the web).</summary>
-    public bool LikeVisible => IsLiked || (IsHovered && Track.IsAvailable);
+    /// <summary>A liked song keeps its thumb when the buttons are gone (as on the web).</summary>
+    public bool LikeMarkVisible => IsLiked && !ActionsVisible;
 }
 
 public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService session) : ObservableObject
