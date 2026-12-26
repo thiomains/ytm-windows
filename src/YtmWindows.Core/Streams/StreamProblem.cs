@@ -12,6 +12,8 @@ public enum StreamProblem
     Private,
     Unavailable,
     TimedOut,
+    /// <summary>yt-dlp unpacks itself into the temp folder for every run, which fails on a full disk.</summary>
+    NoSpace,
 }
 
 /// <param name="problem">Only if it is known better than <paramref name="message"/> says it.</param>
@@ -27,6 +29,7 @@ public class StreamResolveException(string message, StreamProblem? problem = nul
     internal static StreamProblem Classify(string message)
     {
         bool Has(string text) => message.Contains(text, StringComparison.OrdinalIgnoreCase);
+        if (Has("No space left on device") || Has("Failed to extract entry")) return StreamProblem.NoSpace;
         if (Has("rate-limit") || Has("rate limit") || Has("HTTP Error 429") || Has("not a bot")) return StreamProblem.RateLimited;
         if (Has("Private video")) return StreamProblem.Private;
         if (Has("Video unavailable") || Has("not available in your country")) return StreamProblem.Unavailable;
@@ -43,7 +46,8 @@ public class StreamResolveException(string message, StreamProblem? problem = nul
         var main = failures.LastOrDefault(f => f.SignedIn).Error ?? failures[^1].Error;
         StreamProblem? First(StreamProblem problem) => failures.Any(f => f.Error.Problem == problem) ? problem : null;
 
-        var problem = First(StreamProblem.RateLimited)
+        var problem = First(StreamProblem.NoSpace) // then nothing else could be tried
+            ?? First(StreamProblem.RateLimited)
             ?? (wasSignedIn ? runtime.State switch
             {
                 JsRuntimeState.Missing => StreamProblem.NoJsRuntime,
@@ -55,8 +59,16 @@ public class StreamResolveException(string message, StreamProblem? problem = nul
 
         var details = failures.Select(f => $"{f.Attempt}{(f.SignedIn ? ", signed in" : ", not signed in")}: {WithoutAdvice(f.Error.Message)}")
             .Prepend($"Song: {videoId}")
-            .Append($"JavaScript runtime: {runtime}");
+            .Append($"JavaScript runtime: {runtime}")
+            .Append($"Free space for temporary files: {FreeTempSpace()}");
         return new StreamResolveException(main.Message, problem, string.Join('\n', details));
+    }
+
+    /// <summary>Without the path, which contains the name of the user.</summary>
+    private static string FreeTempSpace()
+    {
+        try { return $"{new DriveInfo(Path.GetTempPath()).AvailableFreeSpace / 1024 / 1024} MB"; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return "unknown"; }
     }
 
     /// <summary>yt-dlp explains its command line options at length, which are of no use here.</summary>

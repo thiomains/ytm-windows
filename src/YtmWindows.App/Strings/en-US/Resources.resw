@@ -409,6 +409,7 @@ Then come back to this window. The app checks again by itself, a restart is not 
   <data name="Problem_Private" xml:space="preserve"><value>This song is private, and YouTube did not release it for your account. If it is your own upload, the reason may be an account without Premium.</value></data>
   <data name="Problem_Unavailable" xml:space="preserve"><value>YouTube does not offer this song, perhaps only in your country.</value></data>
   <data name="Problem_TimedOut" xml:space="preserve"><value>YouTube took too long to answer. Try again.</value></data>
+  <data name="Problem_NoSpace" xml:space="preserve"><value>This PC has probably run out of disk space. New songs need room in the temp folder of Windows, usually on drive C:.</value></data>
   <data name="Problem_Other" xml:space="preserve"><value>YouTube did not deliver any audio that can be played. Try again later.</value></data>
   <data name="Onboarding_Title" xml:space="preserve"><value>Welcome! Pick a look</value></data>
   <data name="OnboardingLookHint.Text" xml:space="preserve"><value>Click through them, the app changes right away. You can switch at any time in the settings.</value></data>

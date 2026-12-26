@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- When new songs do not play because the disk is full, the app says so instead of blaming YouTube. The details name the free space.
 - *Islands* goes back to the colours of the open page when the miniplayer is closed with Alt+F4 or from the taskbar.
 
 ## [0.7.0] - 2026-12-24

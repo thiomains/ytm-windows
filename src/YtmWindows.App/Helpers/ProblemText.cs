@@ -23,6 +23,7 @@ public static class ProblemText
         StreamProblem.Private => "Problem_Private",
         StreamProblem.Unavailable => "Problem_Unavailable",
         StreamProblem.TimedOut => "Problem_TimedOut",
+        StreamProblem.NoSpace => "Problem_NoSpace",
         _ => "Problem_Other",
     });
 }

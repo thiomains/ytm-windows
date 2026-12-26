@@ -298,8 +298,15 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
         // Written only now: the session may have been renewed since the process was started
         if (run.CookieFile is { } file && session.Current is { } s)
         {
-            Directory.CreateDirectory(tempDirectory);
-            await File.WriteAllTextAsync(file, s.ToNetscapeFormat(), ct).ConfigureAwait(false);
+            try
+            {
+                Directory.CreateDirectory(tempDirectory);
+                await File.WriteAllTextAsync(file, s.ToNetscapeFormat(), ct).ConfigureAwait(false);
+            }
+            catch (IOException ex) when (IsDiskFull(ex))
+            {
+                throw new StreamResolveException("The cookies for yt-dlp could not be saved: the disk is full.", StreamProblem.NoSpace);
+            }
         }
         var url = $"https://{attempt.Host}.youtube.com/watch?v={videoId}";
         var r = await run.Process.RunAsync(url, attempt.Timeout, ct).ConfigureAwait(false);
@@ -307,6 +314,9 @@ public sealed class YtDlpResolver(YtDlpManager manager, SessionService session, 
             throw new StreamResolveException(ErrorLine(r.StdErr) ?? $"yt-dlp exited with code {r.ExitCode}");
         return Parse(videoId, r.StdOut, DateTimeOffset.UtcNow);
     }
+
+    /// <summary>ERROR_HANDLE_DISK_FULL and ERROR_DISK_FULL.</summary>
+    internal static bool IsDiskFull(IOException ex) => ex.HResult is unchecked((int)0x80070027) or unchecked((int)0x80070070);
 
     /// <summary>Starts a process for the next song, unless a suitable one is already waiting.</summary>
     private void Prepare(string exe)

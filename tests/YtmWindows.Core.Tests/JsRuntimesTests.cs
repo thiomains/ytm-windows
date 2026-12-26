@@ -77,6 +77,8 @@ public sealed class JsRuntimesTests : IDisposable
     [InlineData("[youtube] x: Private video. Please sign in", StreamProblem.Private)]
     [InlineData("[youtube] x: Video unavailable. This video is not available", StreamProblem.Unavailable)]
     [InlineData("yt-dlp timed out.", StreamProblem.TimedOut)]
+    [InlineData(@"[PYI-54164:ERROR] Failed to extract entry: Cryptodome\Cipher\_ARC4.pyd.", StreamProblem.NoSpace)]
+    [InlineData("[Errno 28] No space left on device", StreamProblem.NoSpace)]
     [InlineData("Requested format is not available", StreamProblem.Other)]
     public void Messages_of_ytdlp_are_understood(string message, StreamProblem expected) =>
         Assert.Equal(expected, new StreamResolveException(message).Problem);

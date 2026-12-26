@@ -409,6 +409,7 @@ Komm danach in dieses Fenster zurück. Die App prüft von selbst noch einmal, ei
   <data name="Problem_Private" xml:space="preserve"><value>Dieser Titel ist privat, und YouTube hat ihn für dein Konto nicht freigegeben. Ist es dein eigener Upload, kann es an einem Konto ohne Premium liegen.</value></data>
   <data name="Problem_Unavailable" xml:space="preserve"><value>YouTube bietet diesen Titel nicht an, vielleicht nur in deinem Land nicht.</value></data>
   <data name="Problem_TimedOut" xml:space="preserve"><value>YouTube hat zu lange nicht geantwortet. Versuch es noch einmal.</value></data>
+  <data name="Problem_NoSpace" xml:space="preserve"><value>Auf diesem PC ist vermutlich kein Speicherplatz mehr frei. Neue Titel brauchen Platz im Temp-Ordner von Windows, meist auf Laufwerk C:.</value></data>
   <data name="Problem_Other" xml:space="preserve"><value>YouTube hat keinen abspielbaren Ton geliefert. Versuch es später noch einmal.</value></data>
   <data name="Onboarding_Title" xml:space="preserve"><value>Willkommen! Such dir ein Design aus</value></data>
   <data name="OnboardingLookHint.Text" xml:space="preserve"><value>Klick dich durch, die App ändert sich sofort mit. In den Einstellungen kannst du jederzeit wechseln.</value></data>

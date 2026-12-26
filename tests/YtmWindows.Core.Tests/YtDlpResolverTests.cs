@@ -186,6 +186,23 @@ public sealed class YtDlpResolverTests : IDisposable
     }
 
     [Fact]
+    public async Task A_full_disk_comes_before_a_missing_runtime_and_details_name_the_free_space()
+    {
+        // yt-dlp could not unpack itself: no "ERROR:" line of its own
+        var resolver = Create((_, _) => new(-1, "", @"[PYI-1:ERROR] Failed to extract entry: Cryptodome\Cipher\_ARC4.pyd."), js: null);
+        var ex = await Assert.ThrowsAsync<StreamResolveException>(() => resolver.ResolveAsync("a"));
+        Assert.Equal(StreamProblem.NoSpace, ex.Problem);
+        Assert.Matches(@"Free space for temporary files: \d+ MB", ex.Details);
+    }
+
+    [Theory]
+    [InlineData(0x80070027, true)]
+    [InlineData(0x80070070, true)]
+    [InlineData(0x80070020, false)] // used by another process
+    public void A_full_disk_is_told_from_other_errors(uint code, bool full) =>
+        Assert.Equal(full, YtDlpResolver.IsDiskFull(new IOException("x", unchecked((int)code))));
+
+    [Fact]
     public async Task Without_sign_in_the_runtime_is_not_blamed()
     {
         var resolver = Create((_, _) => Error("Private video."), signedIn: false, js: null);
