@@ -22,7 +22,7 @@ public class SettingsTests : IDisposable
         Assert.Equal(AudioQuality.High, s.Quality);
         Assert.True(s.ReportPlayback);
         Assert.True(s.SyncedLyrics);
-        Assert.False(s.QueueBeforeList); // queued songs only after the list by default
+        Assert.True(s.QueueBeforeList); // as in the app on phones
         Assert.False(s.SidebarCollapsed); // full side bar until the user folds it
         Assert.Equal(AppDesign.YouTube, s.Design);
         Assert.False(s.DiscordPresence); // others see it, so only when asked for

@@ -60,10 +60,10 @@ public sealed record AppSettings
     /// <summary>Look up time-stamped lyrics on LRCLIB (sends artist, title and length there). Off: only YouTube's plain text.</summary>
     public bool SyncedLyrics { get; init; } = true;
     /// <summary>
-    /// "Add to queue" plays before the rest of the album, playlist or mix (on) or only after its end,
-    /// before autoplay (off, default).
+    /// "Add to queue" plays before the rest of the album, playlist or mix (on, default, as in the YouTube Music app on phones)
+    /// or only after its end, before autoplay (off).
     /// </summary>
-    public bool QueueBeforeList { get; init; }
+    public bool QueueBeforeList { get; init; } = true;
     /// <summary>Prepare the songs on screen, so that they start at once.</summary>
     public PreloadLevel Preload { get; init; } = PreloadLevel.Medium;
     /// <summary>Disk space for the beginnings of songs in MB, see <see cref="CacheSizes"/>.</summary>

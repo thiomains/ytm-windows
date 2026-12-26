@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- *Play your queue before the rest of the list* is on for new installations, as in the YouTube Music app on phones. Settings that
+  are already saved stay as they are.
 - Songs that change their place in the queue glide there, and the others make room. After shuffle the new order fades in.
 - In *Islands* a small pill with a note stands in the lyrics during an instrumental part. The large shape that kept turning there
   looked as if something was loading.
