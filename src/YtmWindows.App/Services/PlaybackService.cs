@@ -53,6 +53,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     /// <summary>The song plays from its saved beginning, the URL for the rest is still being fetched.</summary>
     private bool _waitingForUrl;
     private bool _disposed;
+    private double _startAt; // where the song that is being opened begins
 
     public PlaybackService(StreamUrlCache streams, StreamHeads heads, YtDlpManager ytDlp, HttpClient http, LikeService likes,
         YouTubeMusicApi api, SettingsStore settings)
@@ -97,6 +98,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
                 if (!_waitingForUrl) _consecutiveErrors = 0; // otherwise only the saved beginning is known to work
                 IsResolving = false;
                 if (d > TimeSpan.Zero) DurationSeconds = d.TotalSeconds;
+                if (_startAt > 0) Seek(_startAt);
+                _startAt = 0;
             });
         };
         _player.MediaEnded += (s, _) =>
@@ -335,7 +338,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     [ObservableProperty] public partial string? SourceTitle { get; private set; }
 
     /// <summary>Plays a list. startIndex &lt; 0 with shuffle: random start.</summary>
-    public void PlayList(IReadOnlyList<Track> tracks, int startIndex = 0, bool shuffle = false, string? source = null)
+    /// <param name="startAt">Seconds into the first song, for one that was playing on a phone.</param>
+    public void PlayList(IReadOnlyList<Track> tracks, int startIndex = 0, bool shuffle = false, string? source = null, double startAt = 0)
     {
         if (!_queue.Start(tracks, startIndex, shuffle)) return;
         SourceTitle = source;
@@ -344,7 +348,22 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         IsShuffle = shuffle;
         _suppressShuffleReorder = false;
         StartPlayback();
+        _startAt = startAt; // the start itself clears it
     }
+
+    /// <summary>The phone has changed its list, see <see cref="PlayQueue.Follow"/>.</summary>
+    public void FollowQueue(IReadOnlyList<string> before, IReadOnlyList<Track> after, bool asListed)
+    {
+        _queue.Follow(before, after, asListed);
+        _suppressShuffleReorder = true;
+        IsShuffle = _queue.IsShuffle;
+        _suppressShuffleReorder = false;
+        PrefetchNext();
+        _ = FillAsync();
+    }
+
+    /// <summary>The song after this one is known, or Autoplay will find one.</summary>
+    public bool HasNext => _queue.PeekNext() is not null || _feeder.NeedsMore;
 
     /// <summary>
     /// Single song as on the web: starts at once, then the mix for the song (RDAMVM…) carries on.
@@ -432,6 +451,14 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         else _player.Play();
     }
 
+    /// <summary>Continues; unlike <see cref="TogglePlayPause"/> it never pauses.</summary>
+    public void Resume()
+    {
+        if (!IsPlaying && !IsResolving) TogglePlayPause();
+    }
+
+    public void Pause() => _player.Pause();
+
     public void Next(bool automatic = false)
     {
         if (_queue.IsEmpty) return;
@@ -462,7 +489,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         PositionSeconds = seconds;
     }
 
-    /// <summary>One step louder (+1) or quieter (-1), the same for the shortcuts and the mouse wheel.</summary>
+    /// <summary>One step louder (+1) or quieter (-1), the same for the shortcuts, the mouse wheel and the buttons of a phone.</summary>
     public void StepVolume(int steps) => Volume = Math.Clamp(Volume + steps * 5, 0, 100);
 
     private double _volumeBeforeMute = 80;
@@ -519,6 +546,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _listen.Begin(track.VideoId, track.Duration?.TotalSeconds);
         // _gain stays until the new song starts: the old one is still heard for a moment and would jump to the full volume
         PositionSeconds = 0;
+        _startAt = 0;
         DurationSeconds = track.Duration?.TotalSeconds ?? 0;
         IsResolving = true;
         _waitingForUrl = false;

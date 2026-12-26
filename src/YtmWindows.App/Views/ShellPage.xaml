@@ -118,6 +118,35 @@
             </Grid>
 
             <StackPanel x:Name="HeadActions" Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <!-- Only while a phone controls the player: everybody in the network can, so it should not go unnoticed -->
+            <Button x:Name="PhoneButton" Style="{StaticResource IconButtonStyle}" Visibility="Collapsed"
+                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Grid>
+                    <FontIcon Glyph="&#xE8EA;" FontSize="18" />
+                    <!-- For some seconds when a phone comes or goes; crossed out when it goes -->
+                    <Grid x:Name="PhoneGlow" Opacity="0" IsHitTestVisible="False" Background="{StaticResource YtmPrimaryBrush}"
+                          CornerRadius="{StaticResource YtmIconButtonRadius}">
+                        <FontIcon Glyph="&#xE8EA;" FontSize="18" Foreground="{StaticResource YtmOnPrimaryBrush}" />
+                        <Grid x:Name="PhoneGone" Width="22" Height="22" Visibility="Collapsed">
+                            <Path Data="M1,1 L21,21" StrokeThickness="6" Stroke="{StaticResource YtmPrimaryBrush}" />
+                            <Path Data="M1,1 L21,21" StrokeThickness="2" Stroke="{StaticResource YtmOnPrimaryBrush}"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuFlyoutItem x:Name="PhoneNames" Style="{StaticResource AccountNameItemStyle}" IsEnabled="False" />
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem x:Uid="PhoneOffMenuItem" Click="PhoneOff_Click">
+                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE711;" /></MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem x:Uid="SettingsMenuFlyoutItem" Click="Settings_Click">
+                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE713;" /></MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
             <!-- History as a clock in the header, only on the library (as on the web, 6D.10) -->
             <Button x:Name="HistoryButton" x:Uid="HistoryTip" Style="{StaticResource IconButtonStyle}" Visibility="Collapsed"
                     Click="History_Click">

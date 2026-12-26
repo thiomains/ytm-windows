@@ -53,6 +53,9 @@ public sealed class PlayQueue(Random? random = null)
     public Track? Current => CurrentEntry?.Track;
     public bool IsEmpty => _order.Count == 0;
     public bool IsShuffle { get; private set; }
+
+    /// <summary>The order comes from the device that <see cref="Follow"/> speaks of, and its changes refer to it.</summary>
+    private bool _shuffledThere;
     public RepeatMode Repeat { get; set; }
 
     /// <summary>
@@ -90,10 +93,123 @@ public sealed class PlayQueue(Random? random = null)
 
         _original = entries;
         IsShuffle = shuffle;
+        _shuffledThere = false;
         _order = shuffle ? Shuffled(start) : [.. entries];
         _index = _order.IndexOf(start);
         Changed?.Invoke();
         return true;
+    }
+
+    /// <summary>
+    /// Another device has changed its copy of the list from <paramref name="before"/> to <paramref name="after"/>: does the
+    /// same here. Only the difference counts, so that shuffle, autoplay and the songs queued on this computer stay. The
+    /// current song plays on in any case.
+    /// </summary>
+    /// <param name="asListed">
+    /// The whole list was sent anew. In another order it was shuffled there: that is the order to play in, and the one here
+    /// comes back when shuffle ends. With other songs it is another list, without shuffle.
+    /// </param>
+    public void Follow(IReadOnlyList<string> before, IReadOnlyList<Track> after, bool asListed = false)
+    {
+        if (CurrentEntry is not { } current) return;
+        var playable = after.Where(t => t.IsAvailable).ToList();
+        if (asListed && !before.SequenceEqual(after.Select(t => t.VideoId)))
+        {
+            if (before.Order().SequenceEqual(after.Select(t => t.VideoId).Order()))
+            {
+                if (IsShuffle && !_shuffledThere) _order = [.. _original];
+                IsShuffle = _shuffledThere = true;
+            }
+            else SetShuffle(false);
+        }
+        after = playable;
+        // The order that corresponds to the list there; without shuffle both are the same
+        var list = _shuffledThere || !IsShuffle ? _order : _original;
+
+        // Which entry is which song of the old list; the same song can be in it twice
+        var free = list.Where(e => !e.IsAutoplay).GroupBy(e => e.Track.VideoId).ToDictionary(g => g.Key, g => new Queue<QueueEntry>(g));
+        var old = before.Select(id => free.TryGetValue(id, out var q) && q.TryDequeue(out var e) ? e : null).ToArray();
+        // YouTube puts a song that only this computer had into the list by itself as soon as it plays: that one is here already
+        QueueEntry? Played(string id) => free.TryGetValue(id, out var q) && q.TryPeek(out var e) && _order.IndexOf(e) <= _index ? q.Dequeue() : null;
+        if (old.All(e => e is null))
+        {
+            // Something else was started here in the meantime: only new songs matter
+            var known = before.ToHashSet();
+            AddToQueue([.. after.Where(t => !known.Contains(t.VideoId) && Played(t.VideoId) is null)]);
+            return;
+        }
+
+        var kept = Common(before, [.. after.Select(t => t.VideoId)]);
+        var placed = new QueueEntry?[after.Count];
+        foreach (var (from, to) in kept) placed[to] = old[from];
+        var stays = kept.Select(k => k.From).ToHashSet();
+        var goes = kept.Select(k => k.To).ToHashSet();
+        var taken = old.Where((e, i) => e is not null && !stays.Contains(i)).Select(e => e!).ToList();
+        var wasAt = list.IndexOf(current);
+        list.RemoveAll(taken.Contains);
+        var next = new HashSet<QueueEntry> { current };
+
+        for (var i = 0; i < after.Count; i++)
+        {
+            if (goes.Contains(i)) continue;
+            var id = after[i].VideoId;
+            var entry = taken.Find(e => e.Track.VideoId == id);
+            var isNew = entry is null;
+            if (entry is not null) taken.Remove(entry);
+            else if (before.Contains(id) && before.Count(x => x == id) >= after.Count(t => t.VideoId == id)) continue; // moved there, removed here
+            else if (Played(id) is { } played)
+            {
+                placed[i] = played;
+                continue;
+            }
+            entry ??= new QueueEntry(after[i]);
+            var previous = placed[..i].LastOrDefault(e => e is not null);
+            placed[i] = entry;
+            list.Insert(previous is null ? 0 : list.IndexOf(previous) + 1, entry);
+            if (!IsShuffle) continue;
+            if (_shuffledThere)
+            {
+                if (isNew) _original.Insert(previous is null ? 0 : _original.IndexOf(previous) + 1, entry);
+                continue;
+            }
+            // In the shuffled order only "next" has a meaning; other new songs go anywhere, others that moved stay
+            var isNext = previous is not null && next.Contains(previous) && next.Add(entry);
+            if (ReferenceEquals(entry, current) || !isNew && !isNext) continue;
+            if (!isNew)
+            {
+                _order.Remove(entry);
+                _index = _order.IndexOf(current);
+            }
+            _order.Insert(isNext ? _order.IndexOf(previous!) + 1 : _random.Next(_index + 1, FirstAutoplay(_order) + 1), entry);
+        }
+        if (taken.Remove(current)) list.Insert(Math.Min(wasAt, list.Count), current);
+        if (!IsShuffle) _original = [.. _order];
+        else (_shuffledThere ? _original : _order).RemoveAll(taken.Contains);
+        if (_shuffledThere && _order.SequenceEqual(_original)) IsShuffle = _shuffledThere = false; // back in order
+        _index = _order.IndexOf(current);
+        Changed?.Invoke();
+    }
+
+    /// <summary>The longest part that both lists have in common, in the same order: pairs of places.</summary>
+    private static List<(int From, int To)> Common(IReadOnlyList<string> a, IReadOnlyList<string> b)
+    {
+        var pairs = new List<(int, int)>();
+        int start = 0, endA = a.Count, endB = b.Count;
+        while (start < endA && start < endB && a[start] == b[start]) { pairs.Add((start, start)); start++; }
+        while (endA > start && endB > start && a[endA - 1] == b[endB - 1]) pairs.Add((--endA, --endB));
+        int n = endA - start, m = endB - start;
+        if (n == 0 || m == 0 || (long)n * m > 4_000_000) return pairs; // too large: everything between counts as moved
+        var length = new int[n + 1, m + 1];
+        for (var i = n - 1; i >= 0; i--)
+            for (var j = m - 1; j >= 0; j--)
+                length[i, j] = a[start + i] == b[start + j] ? length[i + 1, j + 1] + 1 : Math.Max(length[i + 1, j], length[i, j + 1]);
+        for (int i = 0, j = 0; i < n && j < m;)
+        {
+            if (a[start + i] == b[start + j]) pairs.Add((start + i++, start + j++));
+            else if (length[i + 1, j] >= length[i, j + 1]) i++;
+            else j++;
+        }
+        return pairs;
     }
 
     public void Clear()
@@ -112,6 +228,7 @@ public sealed class PlayQueue(Random? random = null)
     {
         if (IsShuffle == on) return;
         IsShuffle = on;
+        _shuffledThere = false;
         if (CurrentEntry is not { } cur) return;
         _order = on ? Shuffled(cur) : [.. _original];
         _index = Math.Max(0, _order.IndexOf(cur));

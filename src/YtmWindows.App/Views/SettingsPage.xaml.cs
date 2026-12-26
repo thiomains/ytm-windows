@@ -3,6 +3,8 @@ using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
 using YtmWindows.App.Helpers;
 using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
@@ -53,6 +55,7 @@ public sealed partial class SettingsPage : Page
 
     private readonly SettingsStore _settings = App.Services.GetRequiredService<SettingsStore>();
     private readonly DiscordPresenceService _discord = App.Services.GetRequiredService<DiscordPresenceService>();
+    private readonly PhoneRemoteService _phone = App.Services.GetRequiredService<PhoneRemoteService>();
     private bool _loading;
 
     public SettingsPage()
@@ -68,11 +71,15 @@ public sealed partial class SettingsPage : Page
         foreach (var d in DesignChoices) DesignBox.Items.Add(d.Name);
         foreach (var u in UiLanguages) UiLanguageBox.Items.Add(u.Name);
         Show(_settings.Current);
+        PhoneNameBox.MaxLength = AppSettings.MaxPhoneName;
+        PhoneNameBox.PlaceholderText = PhoneRemoteService.DefaultName;
         DataPath.Text = App.DataDirectory;
         VersionText.Text = Loc.Get("Settings_Version", App.Version);
         ShowUpdateState();
         Loaded += (_, _) => { _discord.StatusChanged += ShowDiscordState; ShowDiscordState(); };
         Unloaded += (_, _) => _discord.StatusChanged -= ShowDiscordState;
+        Loaded += (_, _) => { _phone.StatusChanged += ShowPhoneState; ShowPhoneState(); };
+        Unloaded += (_, _) => _phone.StatusChanged -= ShowPhoneState;
         AccountText.Text = App.Services.GetRequiredService<ShellViewModel>().Account?.Name is { Length: > 0 } name
             ? Loc.Get("Settings_SignedInAs", name) : Loc.Get("Settings_Account");
         _loading = false;
@@ -101,6 +108,17 @@ public sealed partial class SettingsPage : Page
         OnTopSwitch.IsOn = s.MiniPlayerOnTop;
         AutoUpdateSwitch.IsOn = s.AutoUpdate;
         DiscordSwitch.IsOn = s.DiscordPresence;
+        PhoneSwitch.IsOn = s.PhoneRemote;
+        PhoneNameBox.Text = s.PhoneName ?? "";
+    }
+
+    private void ShowPhoneState()
+    {
+        PhoneSwitch.IsOn = _settings.Current.PhoneRemote; // the menu in the header can turn it off
+        PhoneState.Visibility = _settings.Current.PhoneRemote ? Visibility.Visible : Visibility.Collapsed;
+        PhoneState.Text = _phone.Phones.Count > 0 ? Loc.Get("Phone_Connected", _phone.PhoneNames)
+            : _phone.IsReady ? Loc.Get("Phone_Ready", _phone.ScreenName)
+            : Loc.Get("Phone_Waiting");
     }
 
     private void ShowDiscordState()
@@ -221,6 +239,30 @@ public sealed partial class SettingsPage : Page
     {
         Change(s => s with { DiscordPresence = DiscordSwitch.IsOn });
         if (!_loading) ShowDiscordState();
+    }
+
+    private void Phone_Toggled(object sender, RoutedEventArgs e)
+    {
+        Change(s => s with { PhoneRemote = PhoneSwitch.IsOn });
+        if (!_loading) ShowPhoneState();
+    }
+
+    /// <summary>Only once the name is finished: every new one connects again. An empty box means the default.</summary>
+    private void SavePhoneName()
+    {
+        var name = PhoneNameBox.Text.Trim();
+        Change(s => s with { PhoneName = name == PhoneRemoteService.DefaultName ? null : name });
+        PhoneNameBox.Text = _settings.Current.PhoneName ?? "";
+        ShowPhoneState();
+    }
+
+    private void PhoneName_LostFocus(object sender, RoutedEventArgs e) => SavePhoneName();
+
+    private void PhoneName_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Enter) return;
+        e.Handled = true;
+        SavePhoneName();
     }
 
     private void OnTop_Toggled(object sender, RoutedEventArgs e) => Change(s => s with { MiniPlayerOnTop = OnTopSwitch.IsOn });

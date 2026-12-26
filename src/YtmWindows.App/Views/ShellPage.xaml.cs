@@ -30,6 +30,7 @@ public sealed partial class ShellPage : Page
     private readonly YouTubeMusicApi _api = App.Services.GetRequiredService<YouTubeMusicApi>();
     private readonly UpdateService _updates = App.Services.GetRequiredService<UpdateService>();
     private readonly SettingsStore _settings = App.Services.GetRequiredService<SettingsStore>();
+    private readonly PhoneRemoteService _phone = App.Services.GetRequiredService<PhoneRemoteService>();
     private readonly YtDlpManager _ytDlp = App.Services.GetRequiredService<YtDlpManager>();
     private readonly DispatcherQueueTimer _errorTimer;
     private bool _checkingRuntime;
@@ -79,6 +80,10 @@ public sealed partial class ShellPage : Page
             if (comes) _barMove.Go(1);
         });
         UpdatePlayerSpace();
+        _phoneGlow = DispatcherQueue.CreateTimer();
+        _phoneGlow.Interval = TimeSpan.FromSeconds(3);
+        _phoneGlow.IsRepeating = false;
+        _phoneGlow.Tick += (_, _) => OnGlowEnds();
         _errorTimer = DispatcherQueue.CreateTimer();
         _errorTimer.Tick += (_, _) =>
         {
@@ -394,6 +399,8 @@ public sealed partial class ShellPage : Page
         FollowCover();
         _likes.Failed += OnLikeFailed;
         _updates.UpdateReady += OnUpdateReady;
+        _phone.StatusChanged += OnPhones;
+        ShowPhone(news: false);
         if (_updates.ReadyVersion is { } ready) ShowUpdate(ready);
         UpdateTitleBar();
         App.MainWindow.Activated += OnWindowActivated;
@@ -495,6 +502,8 @@ public sealed partial class ShellPage : Page
         _playback.PropertyChanged -= OnPlaybackChanged;
         _likes.Failed -= OnLikeFailed;
         _updates.UpdateReady -= OnUpdateReady;
+        _phone.StatusChanged -= OnPhones;
+        _phoneGlow.Stop();
         VM.Playlists.CollectionChanged -= OnPlaylistsChanged;
         if (Current == this) Current = null;
     }
@@ -503,6 +512,7 @@ public sealed partial class ShellPage : Page
     public void StopTimers()
     {
         _errorTimer.Stop();
+        _phoneGlow.Stop();
         _sideMove.Stop();
         _queueMove.Stop();
         _barMove.Stop();
@@ -513,13 +523,74 @@ public sealed partial class ShellPage : Page
 
     private void History_Click(object sender, RoutedEventArgs e) => Show("history");
 
+    private readonly DispatcherQueueTimer _phoneGlow;
+    private int _phones;
+
+    private void OnPhones() => ShowPhone(news: true);
+
+    /// <summary>The mark in the header that a phone controls the player; its menu names the phone and ends that.</summary>
+    /// <param name="news">It lights up for a while, also when the phone goes, so that it catches the eye.</param>
+    private void ShowPhone(bool news)
+    {
+        var before = _phones;
+        _phones = _phone.Phones.Count;
+        if (_phones == 0 && before == 0) return;
+        if (_phones == 0)
+        {
+            PhoneButton.Flyout.Hide();
+            PhoneButton.IsHitTestVisible = false;
+            PhoneGone.Visibility = Visibility.Visible;
+            Glow();
+            return;
+        }
+        var text = Loc.Get("Phone_Connected", _phone.PhoneNames);
+        PhoneNames.Text = text;
+        ToolTipService.SetToolTip(PhoneButton, text);
+        AutomationProperties.SetName(PhoneButton, text);
+        PhoneButton.IsHitTestVisible = true;
+        PhoneGone.Visibility = Visibility.Collapsed;
+        if (PhoneButton.Visibility == Visibility.Collapsed) PlacePhone(Visibility.Visible);
+        if (before == 0) Fade.To(PhoneButton, 1);
+        if (news && _phones > before) Glow();
+    }
+
+    private void Glow()
+    {
+        Fade.To(PhoneGlow, 1);
+        _phoneGlow.Stop();
+        _phoneGlow.Start();
+    }
+
+    private void OnGlowEnds()
+    {
+        if (_phones > 0) Fade.To(PhoneGlow, 0, TimeSpan.FromMilliseconds(400));
+        else Fade.To(PhoneButton, 0, done: () => { if (_phones == 0) PlacePhone(Visibility.Collapsed); });
+    }
+
+    private void PlacePhone(Visibility visibility)
+    {
+        // The search may stand in the way
+        GlideSearch(() =>
+        {
+            PhoneButton.Visibility = visibility;
+            PhoneButton.Opacity = 0; // fades in from there
+            Fade.Halt(PhoneGlow);
+            PhoneGlow.Opacity = 0;
+            HeadActions.UpdateLayout();
+        });
+        AlignSearch();
+        UpdateTitleBar();
+    }
+
+    private void PhoneOff_Click(object sender, RoutedEventArgs e) => _settings.Update(s => s with { PhoneRemote = false });
+
     private void UpdateTitleBar()
     {
         CaptionColumn.Width = new GridLength(Math.Max(144, App.MainWindow.CaptionButtonsWidth));
         // The positions are only valid after the layout
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
-            () => App.MainWindow.SetPassthrough(_tall ? [MenuButton, BackButton, SearchBox, HistoryButton]
-                : [MenuButton, BackButton, SearchBox, HistoryButton, AccountButton]));
+            () => App.MainWindow.SetPassthrough(_tall ? [MenuButton, BackButton, SearchBox, PhoneButton, HistoryButton]
+                : [MenuButton, BackButton, SearchBox, PhoneButton, HistoryButton, AccountButton]));
     }
 
     // ---------- Side bar (6B.5–6B.8) ----------

@@ -244,6 +244,19 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         return MusicParser.ParseUpNext(doc.RootElement);
     }
 
+    /// <summary>Titles, artists and covers for IDs that come without them (from a phone).</summary>
+    public async Task<IReadOnlyList<Track>> GetTracksAsync(IEnumerable<string> videoIds, CancellationToken ct = default)
+    {
+        var tracks = new List<Track>();
+        foreach (var part in videoIds.Distinct().Chunk(100))
+        {
+            var body = new JsonObject { ["videoIds"] = new JsonArray([.. part.Select(id => (JsonNode)id)]) };
+            using var doc = await client.PostAsync("music/get_queue", body, ct: ct).ConfigureAwait(false);
+            tracks.AddRange(MusicParser.ParseQueueTracks(doc.RootElement));
+        }
+        return tracks;
+    }
+
     /// <summary>More songs of a playlist (mixes are endless).</summary>
     public async Task<UpNext> GetUpNextContinuationAsync(string? playlistId, ContinuationToken token,
         CancellationToken ct = default)

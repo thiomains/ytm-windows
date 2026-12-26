@@ -17,10 +17,7 @@ public static partial class MusicParser
         var selected = -1;
         foreach (var entry in panel.P("contents").Arr())
         {
-            // Besides the song (primaryRenderer), wrappers contain the video version (counterpart)
-            var r = entry.P("playlistPanelVideoWrapperRenderer").P("primaryRenderer").P("playlistPanelVideoRenderer")
-                    ?? entry.P("playlistPanelVideoRenderer");
-            if (r is not { } video || ParsePanelTrack(video) is not { } track) continue;
+            if (PanelVideo(entry) is not { } video || ParsePanelTrack(video) is not { } track) continue;
             if (video.P("selected") is { ValueKind: JsonValueKind.True } && selected < 0) selected = tracks.Count;
             tracks.Add(track);
         }
@@ -42,6 +39,20 @@ public static partial class MusicParser
         return new UpNext(panel.P("playlistId").Str(), tracks, selected, PanelContinuation(panel), like, lyrics, related,
             ParseQueueChips(root));
     }
+
+    /// <summary>Songs of <c>music/get_queue</c>, in the order they were asked for. Unknown IDs are missing.</summary>
+    public static List<Track> ParseQueueTracks(JsonElement root)
+    {
+        var tracks = new List<Track>();
+        foreach (var entry in root.P("queueDatas").Arr())
+            if (PanelVideo(entry.P("content")) is { } video && ParsePanelTrack(video) is { } track) tracks.Add(track);
+        return tracks;
+    }
+
+    // Besides the song (primaryRenderer), wrappers contain the video version (counterpart)
+    private static JsonElement? PanelVideo(JsonElement? entry) =>
+        entry.P("playlistPanelVideoWrapperRenderer").P("primaryRenderer").P("playlistPanelVideoRenderer")
+        ?? entry.P("playlistPanelVideoRenderer");
 
     /// <summary>Lyrics page (MPLY…); null if it only reports "Lyrics not available" instead of the text.</summary>
     public static Lyrics? ParseLyrics(JsonElement root)

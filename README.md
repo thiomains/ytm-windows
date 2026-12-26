@@ -27,6 +27,7 @@ the language and region of Windows, or the ones you choose in the settings.
 - Mini player, taskbar buttons, media keys, volume normalisation and audio quality settings
 - Reports playback to your YouTube history, so recommendations keep learning
 - Shows the playing song on your Discord profile, if you turn it on
+- The YouTube Music app on your phone as a remote control, if you turn it on (test)
 - Installer with automatic updates
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
@@ -141,6 +142,7 @@ Everything stays on your computer in `%LOCALAPPDATA%\YtmWindows`:
 | `WebView2\` | Browser profile used for signing in |
 | `bin\` | yt-dlp and the app's small plugin for it |
 | `settings.json` | Your settings |
+| `screen.bin` | The ID under which phones find the app, encrypted with Windows DPAPI (only with phone control on) |
 | `streams.json` | Cached stream URLs (no cookies) |
 | `songs\` | The first seconds of songs, so that they start at once (up to 1 GB, adjustable) |
 | `log.txt` | Log file |
@@ -150,6 +152,13 @@ If you turn on **Settings → Playback → Show the playing song on Discord** (o
 title, artist, album, cover address and song link of what is playing to the Discord app on your computer.
 Discord then shows them to the people who can see your activity. Nothing else is sent, and you do not sign in
 to Discord.
+
+If you turn on **Settings → Playback → Control with your phone (test)** (off by default), the YouTube Music app on a
+phone in the same network lists your computer in its cast menu and controls the playback. While it is on, everyone in
+your network can do that. The app signs in to YouTube as a television, without your account; the commands, the playing
+song and the name in the cast menu go through YouTube's servers. That name is *YTM* and the name of your computer until
+you type in another one below the switch. YouTube does not document this, so it can stop working at any time. The
+ordinary YouTube app cannot connect.
 
 Synced lyrics come from [LRCLIB](https://lrclib.net), a free community database. While the lyrics tab is
 open, the app sends it the artist, title and length of the current song, and nothing about you or your
@@ -181,14 +190,18 @@ Done in 0.3.0:
 - [x] Synced lyrics
 - [x] Show the playing song on Discord
 
+Done in 0.8.0:
+
+- [x] Control the app with the YouTube Music app on a phone (test, tried with an iPhone)
+- [x] Translate the remaining German code comments into English
+
 Next:
 
 - [ ] Signed installer and app, so SmartScreen no longer warns
 - [ ] Publish on winget
 - [ ] More languages (translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md))
-- [ ] Translate the remaining German code comments into English
 
-Not planned: podcasts, comments, uploads, casting, account switching and a video view.
+Not planned: podcasts, comments, uploads, casting to other devices, account switching and a video view.
 
 Have an idea? [Open an issue](https://github.com/thiomains/ytm-windows/issues) and describe it.
 

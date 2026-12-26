@@ -174,6 +174,16 @@
   <data name="MiniPlayerTip.ToolTipService.ToolTip" xml:space="preserve"><value>Miniplayer (Strg+Umschalt+M)</value></data>
   <data name="Mix.Text" xml:space="preserve"><value>Mix</value></data>
   <data name="More.Content" xml:space="preserve"><value>Mehr</value></data>
+  <data name="PhoneHint.Text" xml:space="preserve"><value>Der Computer erscheint unter dem Namen unten im Streamen-Menü der YouTube-Music-App; YouTube erfährt den Namen auch. Handy und Computer müssen im selben WLAN sein, und jeder dort kann die Wiedergabe steuern. Beim ersten Mal fragt Windows, ob die App im Netzwerk erreichbar sein darf.</value></data>
+  <data name="PhoneNameBox.Header" xml:space="preserve"><value>Name im Streamen-Menü</value></data>
+  <data name="PhoneOffMenuItem.Text" xml:space="preserve"><value>Handysteuerung ausschalten</value></data>
+  <data name="PhoneSetting.Header" xml:space="preserve"><value>Mit dem Handy steuern (Test)</value></data>
+  <data name="PhoneSetting.OffContent" xml:space="preserve"><value>Aus</value></data>
+  <data name="PhoneSetting.OnContent" xml:space="preserve"><value>An</value></data>
+  <data name="Phone_Connected" xml:space="preserve"><value>Verbunden: {0}</value></data>
+  <data name="Phone_NoName" xml:space="preserve"><value>Handy</value></data>
+  <data name="Phone_Ready" xml:space="preserve"><value>Bereit. Am Handy „{0}“ auswählen.</value></data>
+  <data name="Phone_Waiting" xml:space="preserve"><value>Verbindet sich mit YouTube …</value></data>
   <data name="PlayTile.AutomationProperties.Name" xml:space="preserve"><value>Abspielen</value></data>
   <data name="PlayTile.ToolTipService.ToolTip" xml:space="preserve"><value>Abspielen</value></data>
   <data name="MoreActions.AutomationProperties.Name" xml:space="preserve"><value>Weitere Aktionen</value></data>

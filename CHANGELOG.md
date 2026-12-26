@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The YouTube Music app on a phone can control the playback, over its cast menu. This is a test and off by default; turn it on
+  under *Settings → Playback → Control with your phone (test)*. While it is on, everyone in the same network can control the app.
+  Shuffle, repeat and changes to the queue work from the phone as well, a thumbs up on the phone shows up here after a moment, and
+  a phone in the title bar lights up when one connects or leaves.
+
 ### Changed
 
 - *Play your queue before the rest of the list* is on for new installations, as in the YouTube Music app on phones. Settings that

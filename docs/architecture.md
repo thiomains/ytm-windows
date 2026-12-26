@@ -102,6 +102,23 @@
 - `DiscordIpcClient` connects only while there is something to show and retries after 0.5 seconds, doubling up to a minute.
 - Demo mode never talks to Discord. `YTM_DISCORD_PIPE=<name>` uses another pipe name, to test against a server of your own (also in demo mode).
 
+## Phone remote (prototype)
+
+- With `PhoneRemote` on, the YouTube Music app on a phone lists this computer in its cast menu and controls the player. This is not Google Cast, which needs a certificate from Google, but the older way of televisions. Nothing of it is documented by YouTube, so it can break at any time. The open source project yt-cast-receiver (MIT) and its issue 11 show the current state.
+- `DialServer` (Core) answers the search of the phone (SSDP, port 1900) and takes its pairing code on a small web server on a free port. It only answers private addresses and refuses requests of web pages (`Origin`, host names). It is written from the DIAL specification; the library behind yt-cast-receiver is not free for every use.
+- `LoungeConnection` (Core) joins YouTube's lounge as an anonymous screen, without the cookies of the account. All commands and answers go through it, not through the home network. The screen ID and its secret are kept encrypted in `screen.bin`. Without the secret YouTube Music connects but shows nothing.
+- `RemoteReceiver` (Core) turns commands into calls of `IRemotePlayer` and tells the phone what has changed. `PhoneRemoteService` (App) looks twice a second and gets title and cover for the bare IDs from `music/get_queue`.
+- Only YouTube Music is taken (`theme=m` or `topic=music`), not the YouTube app: a screen belongs to one of the two.
+- `YTM_REMOTE_LOCAL=1` stays on 127.0.0.1, so that tests do not make the firewall ask; the port is in the log. Demo mode never connects.
+- The name in the cast menu is `PhoneName`, or `YTM` and the name of the computer. A new name opens a new connection, so connected phones have to choose the computer again.
+- Shuffle and repeat are `setPlaylistMode` (on and off only) and `setLoopMode` (also "repeat one"), answered with `onPlaylistModeChanged` and `onLoopModeChanged`. YouTube passes `setLoopMode` on only when both sides name the capability `mlm`. The names come from YouTube's public script for televisions.
+- The iPhone does not use `setPlaylistMode` for shuffle. It shuffles its list and sends all of it again (`setPlaylist`) with the playing song in front. `PhoneRemoteService` lets the song play on then, and `PlayQueue` takes the new order over as shuffled, so that turning shuffle off here brings the old one back. Whether the iPhone shows `onLoopModeChanged` is open.
+- Ratings do not go through the lounge. While a phone is connected and a song plays, `LikeService.RefreshAsync` asks for its rating every 20 seconds.
+- The volume buttons of the iPhone come as `setVolume` with a `delta` of 5 or -5. They count as one step of `PlaybackService.StepVolume`, like a notch of the mouse wheel.
+- The log names every command from the phone (`From the phone: …`) and what a new phone can do, without songs and names.
+- The list of the phone lives at YouTube. The app gets all of it after every change, but `PlayQueue.Follow` applies only the difference, so that songs queued on the computer, shuffle and autoplay stay. In the other direction YouTube takes no changes from a screen. It only adds a song that `nowPlaying` names and the list lacks, so the phone sees songs of the computer once they play.
+- `ShellPage.ShowPhone` shows a phone in the header while one is connected, lit up for three seconds when it comes or goes. `YTM_DEMO_PHONE=<name>` shows it in demo mode.
+
 ## Demo mode
 
 `YTM_DEMO=<folder>` runs the app without a Google account and without network access to YouTube: `DemoHandler`

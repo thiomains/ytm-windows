@@ -72,6 +72,7 @@ public partial class App : Application
         if (Program.Restarted) Foreground.Take(MainWindow);
         _ = MainWindow.StartAsync();
         Services.GetRequiredService<DiscordPresenceService>().Start();
+        Services.GetRequiredService<PhoneRemoteService>().Start();
         _ = Services.GetRequiredService<UpdateService>().RunAsync(CancellationToken.None);
     }
 
@@ -139,6 +140,7 @@ public partial class App : Application
         });
         s.AddSingleton<PlaybackService>();
         s.AddSingleton<DiscordPresenceService>();
+        s.AddSingleton<PhoneRemoteService>();
 
         s.AddSingleton<ShellViewModel>();
         s.AddTransient<HomeViewModel>();

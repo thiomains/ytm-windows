@@ -121,6 +121,18 @@
                                AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <ToggleSwitch x:Uid="PhoneSetting" x:Name="PhoneSwitch"
+                                  Toggled="Phone_Toggled" />
+                    <TextBlock x:Uid="PhoneHint"
+                               FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="4" />
+                    <TextBox x:Uid="PhoneNameBox" x:Name="PhoneNameBox" Margin="0,12,0,0" Width="320" HorizontalAlignment="Left"
+                             IsSpellCheckEnabled="False" LostFocus="PhoneName_LostFocus" KeyDown="PhoneName_KeyDown" />
+                    <TextBlock x:Name="PhoneState" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Border>
 
             <TextBlock x:Uid="Appearance" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
             <Border Style="{StaticResource CardStyle}">

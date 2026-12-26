@@ -26,6 +26,7 @@ public class SettingsTests : IDisposable
         Assert.False(s.SidebarCollapsed); // full side bar until the user folds it
         Assert.Equal(AppDesign.YouTube, s.Design);
         Assert.False(s.DiscordPresence); // others see it, so only when asked for
+        Assert.False(s.PhoneRemote); // opens the computer to the network
     }
 
     [Fact]
@@ -80,6 +81,27 @@ public class SettingsTests : IDisposable
         Directory.CreateDirectory(_dir);
         File.WriteAllText(FilePath, "{ das ist kein JSON");
         Assert.Equal(new AppSettings(), new SettingsStore(FilePath).Load());
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("  ", null)]
+    [InlineData(" Küche & Bad ", "Küche & Bad")]
+    [InlineData("a\r\nb\0", "ab")]
+    public void The_name_for_phones_is_one_line_or_the_default(string? typed, string? saved)
+    {
+        var store = new SettingsStore(FilePath);
+        store.Update(s => s with { PhoneName = typed, Volume = 1 });
+        Assert.Equal(saved, store.Current.PhoneName);
+        Assert.Equal(saved, new SettingsStore(FilePath).Load().PhoneName);
+    }
+
+    [Fact]
+    public void A_long_name_for_phones_is_cut_between_characters()
+    {
+        Assert.Equal("YTM my-pc", AppSettings.DefaultPhoneName("my-pc"));
+        var name = (new AppSettings { PhoneName = string.Concat(Enumerable.Repeat("🎵", 60)) }).Sanitized().PhoneName!;
+        Assert.Equal(string.Concat(Enumerable.Repeat("🎵", AppSettings.MaxPhoneName)), name);
     }
 
     [Fact]

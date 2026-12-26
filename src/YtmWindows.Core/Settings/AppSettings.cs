@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -81,6 +82,13 @@ public sealed record AppSettings
     public bool AutoUpdate { get; init; } = true;
     /// <summary>Show the playing song on the Discord profile. Off by default: other people see it.</summary>
     public bool DiscordPresence { get; init; }
+    /// <summary>Let phones in the same network control the player with the YouTube Music app. Off by default: anyone there can.</summary>
+    public bool PhoneRemote { get; init; }
+    /// <summary>What phones list in their cast menu. Null means: <see cref="DefaultPhoneName"/>.</summary>
+    public string? PhoneName { get; init; }
+    public const int MaxPhoneName = 40;
+
+    public static string DefaultPhoneName(string computer) => CleanName($"YTM {computer}")!;
     /// <summary>Side bar shown as the narrow strip (icons over text) in wide windows; narrow windows always use it.</summary>
     public bool SidebarCollapsed { get; init; }
     /// <summary>The questions of the first start are still open. Set by the app itself, so an existing user never sees them.</summary>
@@ -97,9 +105,18 @@ public sealed record AppSettings
         SongCacheMegabytes = Math.Clamp(SongCacheMegabytes, CacheSizes[0], CacheSizes[^1]),
         Language = Clean(Language),
         Region = Clean(Region),
+        PhoneName = CleanName(PhoneName),
         UiLanguage = UiLanguage is { Length: >= 2 and <= 12 } u && u.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ? u : null,
         Volume = double.IsFinite(Volume) ? Math.Clamp(Volume, 0, 100) : 80,
     };
+
+    /// <summary>One line without odd characters, as it also goes into the answer to the search of the phone.</summary>
+    private static string? CleanName(string? name)
+    {
+        if (name is null) return null;
+        var text = string.Concat(name.EnumerateRunes().Where(r => !Rune.IsControl(r) && r != Rune.ReplacementChar).Take(MaxPhoneName)).Trim();
+        return text.Length > 0 ? text : null;
+    }
 
     private static string? Clean(string? code) =>
         code is { Length: 2 or 3 } c && c.All(char.IsAsciiLetter) ? c : null;

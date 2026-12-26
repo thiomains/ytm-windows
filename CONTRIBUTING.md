@@ -13,7 +13,7 @@ All project text is in English: code, comments, UI strings, documentation, commi
 - Look through the existing issues first.
 - For anything bigger than a small fix, open an issue and describe the idea before you write code. This saves you work if the change does not fit the project.
 - Read [docs/architecture.md](docs/architecture.md). It explains the layout of the code and the pitfalls we already know.
-- Out of scope: podcasts, comments, uploads, casting, account switching and a video view (see the [roadmap](README.md#roadmap)).
+- Out of scope: podcasts, comments, uploads, casting to other devices, account switching and a video view (see the [roadmap](README.md#roadmap)).
 
 ## Set up
 

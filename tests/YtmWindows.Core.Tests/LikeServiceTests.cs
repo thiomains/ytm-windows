@@ -127,6 +127,43 @@ public class LikeServiceTests
         Assert.Empty(handler.Requests);
     }
 
+    [Fact]
+    public async Task A_rating_from_another_device_is_taken_over()
+    {
+        var gate = new GateHandler(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "next.json"))); // not rated
+        var likes = new LikeService(new YouTubeMusicApi(
+            new InnerTubeClient(new HttpClient(gate), new SessionService(new InnerTubeClientTests.NullStore()))));
+        gate.Open.SetResult();
+        await likes.SetAsync("v", LikeStatus.Like);
+        var changed = 0;
+        likes.Changed += (_, _) => changed++;
+        await likes.RefreshAsync("v");
+        await likes.RefreshAsync("v");
+        Assert.Equal(LikeStatus.Indifferent, likes.Get("v"));
+        Assert.Equal(1, changed);
+        likes.Remember("v", LikeStatus.Like); // from an old list
+        Assert.Equal(LikeStatus.Indifferent, likes.Get("v"));
+
+        // A click while the question is on its way
+        gate.Open = new();
+        var refresh = likes.RefreshAsync("v");
+        var click = likes.SetAsync("v", LikeStatus.Dislike);
+        gate.Open.SetResult();
+        await Task.WhenAll(refresh, click);
+        Assert.Equal(LikeStatus.Dislike, likes.Get("v"));
+    }
+
+    private sealed class GateHandler(string answer) : HttpMessageHandler
+    {
+        public TaskCompletionSource Open { get; set; } = new();
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            await Open.Task;
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(answer) };
+        }
+    }
+
     private sealed class StatusHandler(HttpStatusCode status) : HttpMessageHandler
     {
         public List<string> Urls { get; } = [];

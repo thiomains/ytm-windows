@@ -74,6 +74,38 @@ public sealed class LikeService(YouTubeMusicApi api)
         }
     }
 
+    /// <summary>
+    /// Asks again, because the song may have been rated on another device in the meantime. A click here while the answer is on
+    /// its way counts more. Errors are only logged.
+    /// </summary>
+    public async Task RefreshAsync(string videoId, CancellationToken ct = default)
+    {
+        int version;
+        lock (_gate)
+        {
+            if (_inFlight.ContainsKey(videoId) || !_fetching.Add(videoId)) return;
+            version = _versions.GetValueOrDefault(videoId);
+        }
+        try
+        {
+            if ((await api.GetUpNextAsync(videoId, ct: ct)).CurrentLike is not { } status) return;
+            lock (_gate)
+            {
+                if (_versions.GetValueOrDefault(videoId) != version) return;
+                if (_status.TryGetValue(videoId, out var old) && old == status) return;
+                _status[videoId] = status;
+                _userSet.Add(videoId); // newer than any list
+            }
+            Changed?.Invoke(this, new LikeChangedEventArgs(videoId, status));
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { Log.Error($"Could not refresh rating of {videoId}", ex); }
+        finally
+        {
+            lock (_gate) _fetching.Remove(videoId);
+        }
+    }
+
     /// <summary>Thumbs up on/off.</summary>
     public Task<bool> ToggleLikeAsync(string videoId) =>
         SetAsync(videoId, Get(videoId) == LikeStatus.Like ? LikeStatus.Indifferent : LikeStatus.Like);
