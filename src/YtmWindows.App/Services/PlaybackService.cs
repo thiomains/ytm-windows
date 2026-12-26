@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
@@ -48,6 +49,9 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
     // Lautheit je Titel (dB), damit sie beim Start schon da ist; Fehlschläge werden nicht gemerkt
     private readonly Dictionary<string, Task<double?>> _loudness = [];
     private double _gain = 1;
+    private readonly MixerVolume _mixer;
+    private int _syncingMixer;
+    private bool _mixerFailed;
     private DispatcherQueueTimer? _saveVolumeTimer;
     private RangedHttpStream? _currentStream;
     /// <summary>The song plays from its saved beginning, the URL for the rest is still being fetched.</summary>
@@ -65,6 +69,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _likes = likes;
         _api = api;
         _feeder = new QueueFeeder(api, likes, _queue);
+        _mixer = new MixerVolume(settings.Current.MixerVolume);
         Volume = settings.Current.Volume;
         Autoplay = settings.Current.Autoplay;
         _queue.QueueBeforeList = settings.Current.QueueBeforeList;
@@ -113,6 +118,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             if (Current is null) return;
             var position = _player.PlaybackSession.Position.TotalSeconds;
             PositionSeconds = position;
+            if (IsPlaying) _ = Task.Run(SyncMixer); // off the UI thread: Windows asks every output device
             if (_settings.Current.ReportPlayback && _listen.Tick(position, IsPlaying) is { } videoId)
                 _ = ReportPlaybackAsync(videoId, position);
         };
@@ -239,6 +245,39 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
 
     /// <summary>Lautstärke des Reglers mal Angleichung (nur leiser, siehe <see cref="Loudness"/>).</summary>
     private void ApplyVolume() => _player.Volume = Math.Clamp(Volume, 0, 100) / 100.0 * _gain;
+
+    /// <summary>Restores or saves the volume of the app in the mixer of Windows, see <see cref="MixerVolume"/>.</summary>
+    /// <returns>false while the player has no audio session yet.</returns>
+    private bool SyncMixer()
+    {
+        if (Interlocked.Exchange(ref _syncingMixer, 1) == 1) return false;
+        try
+        {
+            var before = _mixer.Volume;
+            var found = _mixer.Sync(AudioSessions.OfThisProcess());
+            var volume = _mixer.Volume;
+            if (volume != before) Post(() => _settings.Update(x => x with { MixerVolume = volume }));
+            return found;
+        }
+        catch (Exception ex) when (ex is COMException or InvalidCastException)
+        {
+            // e.g. a device that was just unplugged; the next call tries again
+            if (!_mixerFailed) Log.Error("Could not read the volume mixer", ex);
+            _mixerFailed = true;
+            return false;
+        }
+        finally { Volatile.Write(ref _syncingMixer, 0); }
+    }
+
+    /// <summary>
+    /// The audio session appears shortly before the first sound of the first song. Waiting for the next tick of the timer
+    /// would let the song start at 100 %.
+    /// </summary>
+    private async Task RestoreMixerAsync(CancellationToken ct)
+    {
+        for (var waited = 0; waited < 1000 && !ct.IsCancellationRequested && !SyncMixer(); waited++)
+            await Task.Delay(10, CancellationToken.None).ConfigureAwait(false);
+    }
 
     private void OnSettingsChanged(AppSettings s)
     {
@@ -595,6 +634,7 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
             var item = new MediaPlaybackItem(create());
             ApplyDisplayProperties(item, track);
             _player.Source = item;
+            _ = Task.Run(() => RestoreMixerAsync(cts.Token));
             oldStream?.Dispose(); // erst nach dem Umschalten, damit der alte Titel nicht mitten im Lesen abbricht
             if (autoplay) _player.Play();
             return true;
@@ -712,7 +752,8 @@ public sealed partial class PlaybackService : ObservableObject, IDisposable
         _saveVolumeTimer?.Stop();
         _loadCts?.Cancel();
         _settings.Changed -= OnSettingsChanged;
-        _settings.Update(x => x with { Volume = Volume });
+        SyncMixer(); // a change since the last tick, or while the song was paused
+        _settings.Update(x => x with { Volume = Volume, MixerVolume = _mixer.Volume });
         _player.Dispose();
         _currentStream?.Dispose();
     }
