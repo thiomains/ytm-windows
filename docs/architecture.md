@@ -622,6 +622,8 @@ other desktop; on the usual one none of 200 did, read out in the same way. Run i
 - `Parent` of a `ScrollViewer`'s content is not reliable. To move an element between hosts, clear every host first.
 - A focused list or slider handles arrow keys (also with Ctrl or Shift) and Space before any `KeyboardAccelerator`
   of the page runs. `ShellPage.Key` therefore also routes these shortcuts through `OnPreviewKeyDown`.
+- A clicked button keeps the focus and takes the next Space as another click. After a click Space goes to the player instead
+  (`ShellPage.IsSpaceForPlayer`), until a key has moved the focus (`FocusFrame.IsLeftByPointer`).
 - A `ListView` marks Enter as handled, so `KeyDown` in XAML never sees it. `Helpers/RowKeys` listens with
   `handledEventsToo`.
 - XAML also draws the focus frame when a program sets the focus. `Helpers/FocusFrame` keeps it for the keyboard: Tab, arrow

@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- After a click Space pauses and resumes the music, also after coming back from another program. Before, it pressed again what was clicked last,
+  for example started the playlist from the beginning. A button that was reached with the keyboard still takes Space.
 - After opening an album or an artist with the keyboard, the focus is on the new page and no longer at the other end of the window; on the way
   back it returns to the entry. The page below the open player page no longer takes the focus.
 - Moving a song in the queue with the keyboard changed only the list and not what plays next. Del removes the song with the focus

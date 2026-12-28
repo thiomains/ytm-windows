@@ -398,8 +398,23 @@ public sealed partial class ShellPage : Page
     protected override void OnPreviewKeyDown(KeyRoutedEventArgs e)
     {
         base.OnPreviewKeyDown(e);
-        if (!e.Handled && _previewKeys.TryGetValue((e.Key, PressedModifiers()), out var run)) e.Handled = run();
+        if (e.Handled) return;
+        var modifiers = PressedModifiers();
+        if (_previewKeys.TryGetValue((e.Key, modifiers), out var run)) e.Handled = run();
+        else if (e.Key == Windows.System.VirtualKey.Space && modifiers == default && IsSpaceForPlayer())
+        {
+            if (!e.KeyStatus.WasKeyDown) _playback.TogglePlayPause(); // not again and again while it is held
+            e.Handled = true;
+        }
     }
+
+    /// <summary>
+    /// What was clicked keeps the focus and would take Space as another click: the playlist starts again, the queue closes. After a
+    /// click Space therefore belongs to the player. Whoever has moved the focus with a key presses what has it, as everywhere.
+    /// </summary>
+    private bool IsSpaceForPlayer() =>
+        FocusFrame.IsLeftByPointer && _playback.Current is not null && XamlRoot is { } root
+        && FocusManager.GetFocusedElement(root) is not (TextBox or PasswordBox or RichEditBox or ComboBoxItem);
 
     private static Windows.System.VirtualKeyModifiers PressedModifiers()
     {
