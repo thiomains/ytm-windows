@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - While the page of an artist loads, its placeholder has the shape of that page instead of a list of songs.
 - A virus scanner that still looks at yt-dlp or Deno right after the download no longer makes the whole download fail. The app waits
   for it for a moment.
+- Some time after the start playlists and the library could be empty and songs were missing in the YouTube history. YouTube had ended the
+  sign-in without an error, and the app only noticed at the next start. It now renews the sign-in at once.
 
 ## [0.9.0] - 2026-12-27
 

@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using YtmWindows.Core.Auth;
 using YtmWindows.Core.Models;
+using YtmWindows.Core.Parsing;
 
 namespace YtmWindows.Core.InnerTube;
 
@@ -38,19 +39,30 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         Region = region ?? SafeRegion();
     }
 
+    /// <summary>Sends a request. If the sign-in has expired it is renewed silently, and the request goes out again.</summary>
+    /// <param name="acceptSignedOut">Also return an answer for somebody who is not signed in, for callers that ask just that.</param>
+    /// <exception cref="AuthExpiredException">The sign-in has expired and cannot be renewed.</exception>
     public async Task<JsonDocument> PostAsync(string endpoint, JsonObject? body = null, string? query = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default, bool acceptSignedOut = false)
     {
-        try { return await SendAsync(endpoint, body, query, ct).ConfigureAwait(false); }
+        var used = session.Current;
+        try { return await SendAsync(endpoint, body, query, acceptSignedOut, ct).ConfigureAwait(false); }
         catch (AuthExpiredException) when (session.Current is not null)
         {
-            if (!await session.TryRefreshAsync().ConfigureAwait(false)) throw;
+            // Another request may have renewed it while this one was on its way
+            if (session.Current == used && !await session.TryRefreshAsync().ConfigureAwait(false)) throw;
             Log.Info("Session renewed silently, retrying request");
-            return await SendAsync(endpoint, body, query, ct).ConfigureAwait(false);
+        }
+        try { return await SendAsync(endpoint, body, query, acceptSignedOut, ct).ConfigureAwait(false); }
+        catch (AuthExpiredException)
+        {
+            session.RenewalWasUseless();
+            throw;
         }
     }
 
-    private async Task<JsonDocument> SendAsync(string endpoint, JsonObject? body, string? query, CancellationToken ct)
+    private async Task<JsonDocument> SendAsync(string endpoint, JsonObject? body, string? query, bool acceptSignedOut,
+        CancellationToken ct)
     {
         body ??= [];
         body["context"] = Context();
@@ -87,8 +99,21 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
             var msg = TryErrorMessage(bytes) ?? res.ReasonPhrase ?? "Unknown error";
             throw new InnerTubeException($"YouTube Music returned {(int)res.StatusCode}: {msg}", res.StatusCode);
         }
-        return JsonDocument.Parse(bytes);
+        var answer = JsonDocument.Parse(bytes);
+        if (acceptSignedOut || s is not { HasAuthCookies: true } || !IsSignedOut(answer.RootElement)) return answer;
+        answer.Dispose();
+        Log.Info($"YouTube answered {endpoint} as if nobody was signed in");
+        throw new AuthExpiredException();
     }
+
+    /// <summary>
+    /// With cookies that have expired YouTube does not refuse a request. It answers with 200 and what somebody without an account
+    /// gets, for example an empty library, and only the tracking parameters tell. Without them the answer counts as signed in.
+    /// </summary>
+    internal static bool IsSignedOut(JsonElement root) =>
+        root.P("responseContext").P("serviceTrackingParams").Arr()
+            .SelectMany(service => service.P("params").Arr())
+            .Any(p => p.P("key").Str() == "logged_in" && p.P("value").Str() == "0");
 
     /// <summary>
     /// HttpClient reports its time limit as a cancellation. Callers ignore those, because they cancel requests themselves, and

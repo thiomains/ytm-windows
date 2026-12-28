@@ -27,7 +27,7 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
 
     public async Task<Account?> GetAccountAsync(CancellationToken ct = default)
     {
-        using var doc = await client.PostAsync("account/account_menu", ct: ct).ConfigureAwait(false);
+        using var doc = await client.PostAsync("account/account_menu", ct: ct, acceptSignedOut: true).ConfigureAwait(false);
         return MusicParser.ParseAccount(doc.RootElement);
     }
 

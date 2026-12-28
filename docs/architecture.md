@@ -23,6 +23,9 @@
 - "Play all" on song grids is only `videoId` + `params`; `next` must be called without `playlistId`.
 - Personal mixes (`RDTMAK...`) have no page of their own and are played through `next`.
 - Mix playlist IDs: `RDAMVM` + video ID, `RDAMPL` + playlist ID. An artist tile's play button (`RDAO...`) is the shuffle mix, not the radio.
+- With expired cookies YouTube does not answer 401 but 200, with what somebody without an account gets (an empty library, no statistics URLs).
+  Only `logged_in` = `0` in `responseContext.serviceTrackingParams` tells. `InnerTubeClient` then renews the sign-in like after a 401 and sends the
+  request again. `GetAccountAsync` is the exception: it is there to ask who is signed in.
 - Radio continuations are sent in the body of `next` together with `playlistId`.
 - Search filters use `params` as in ytmusicapi. Filtered lists continue with `nextContinuationData`.
 - A play is reported by calling `videostatsPlaybackUrl` and `videostatsWatchtimeUrl` from the `player` response after 10 seconds of listening.

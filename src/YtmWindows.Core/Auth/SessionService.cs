@@ -101,6 +101,12 @@ public sealed class SessionService(ISessionStore store)
         return false;
     }
 
+    /// <summary>The fresh session was refused as well: wait before the next attempt, as after one that failed.</summary>
+    public void RenewalWasUseless()
+    {
+        lock (_gate) _lastFailure = DateTimeOffset.UtcNow;
+    }
+
     public CookieSession? Load() => Current = store.Load();
 
     public void SignIn(CookieSession session)
