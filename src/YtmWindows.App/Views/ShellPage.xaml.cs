@@ -1846,6 +1846,8 @@ public sealed partial class ShellPage : Page
         PlaylistList.SelectedItem = playlist;
     }
 
+    private void PlaylistsRetry_Click(object sender, RoutedEventArgs e) => _ = VM.LoadPlaylistsAsync();
+
     // A reloaded or changed list loses the mark
     private void OnPlaylistsChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         DispatcherQueue.TryEnqueue(MarkSidebar);

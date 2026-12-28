@@ -25,7 +25,10 @@
 - Mix playlist IDs: `RDAMVM` + video ID, `RDAMPL` + playlist ID. An artist tile's play button (`RDAO...`) is the shuffle mix, not the radio.
 - With expired cookies YouTube does not answer 401 but 200, with what somebody without an account gets (an empty library, no statistics URLs).
   Only `logged_in` = `0` in `responseContext.serviceTrackingParams` tells. `InnerTubeClient` then renews the sign-in like after a 401 and sends the
-  request again. `GetAccountAsync` is the exception: it is there to ask who is signed in.
+  request again. `GetAccountAsync` is the exception: it is there to ask who is signed in. All other endpoints say `1` for a valid session, also
+  those that work without one. Changes (`like/…`, `subscription/…`, `playlist/…`) are refused with 401, so repeating them does nothing twice.
+  For some accounts this happens about two hours after every sign-in or renewal. Do not take it for an empty library: the log has
+  `YouTube answered browse liked_playlists as if nobody was signed in`, and for an answer without known entries `No entries for …` with its parts.
 - Radio continuations are sent in the body of `next` together with `playlistId`.
 - Search filters use `params` as in ytmusicapi. Filtered lists continue with `nextContinuationData`.
 - A play is reported by calling `videostatsPlaybackUrl` and `videostatsWatchtimeUrl` from the `player` response after 10 seconds of listening.

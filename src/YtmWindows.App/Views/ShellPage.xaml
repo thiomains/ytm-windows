@@ -230,6 +230,12 @@
                     <x:Double x:Key="ScrollBarTopGap">4</x:Double>
                     <StaticResource x:Key="ListViewItemSelectionIndicatorBrush" ResourceKey="SideMarkBrush" />
                 </ListView.Resources>
+                <ListView.Header>
+                    <StackPanel Style="{StaticResource SidePlaylistsFailedStyle}" Spacing="12" Visibility="{x:Bind h:Ui.Visible(VM.PlaylistsFailed), Mode=OneWay}">
+                        <TextBlock x:Uid="SidePlaylistsFailed" Style="{StaticResource SecondaryTextStyle}" MaxLines="0" TextWrapping="Wrap" />
+                        <Button x:Uid="Retry" Click="PlaylistsRetry_Click" Style="{StaticResource PillOutlineButtonStyle}" />
+                    </StackPanel>
+                </ListView.Header>
             </ListView>
         </Grid>
 

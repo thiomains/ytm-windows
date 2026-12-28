@@ -728,6 +728,9 @@
     <Style x:Key="SidePlaylistsTitleStyle" TargetType="TextBlock">
         <Setter Property="Visibility" Value="Collapsed" />
     </Style>
+    <Style x:Key="SidePlaylistsFailedStyle" TargetType="StackPanel">
+        <Setter Property="Margin" Value="24,0,24,12" />
+    </Style>
     <Style x:Key="NewPlaylistButtonStyle" TargetType="Button" BasedOn="{StaticResource PillButtonStyle}">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="MinHeight" Value="40" />

@@ -44,6 +44,20 @@ public class LibraryTests
     }
 
     [Fact]
+    public void The_outline_of_an_answer_names_its_parts_once_and_no_contents()
+    {
+        using var doc = JsonDocument.Parse("""
+            {"contents":{"singleColumnBrowseResultsRenderer":{"tabs":[
+                {"tabRenderer":{"title":"Secret","content":{"messageRenderer":{"text":{"runs":[{"text":"My list"}]}}}}},
+                {"tabRenderer":{"content":{"lockupViewModel":{}}}}]}}}
+            """);
+        Assert.Equal("singleColumnBrowseResultsRenderer, tabRenderer, messageRenderer, lockupViewModel", MusicParser.Outline(doc.RootElement));
+
+        using var nothing = JsonDocument.Parse("{}");
+        Assert.Equal("nothing", MusicParser.Outline(nothing.RootElement));
+    }
+
+    [Fact]
     public void Subscriptions_are_artists_with_their_own_pages()
     {
         using var doc = Load("library_subscriptions.json");

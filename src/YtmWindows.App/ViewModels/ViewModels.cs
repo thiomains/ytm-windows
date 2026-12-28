@@ -354,6 +354,9 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
     /// <summary>All of them are there; false after an error and until the answer has come.</summary>
     public bool HasPlaylists { get; private set; }
 
+    /// <summary>They could not be loaded, or not all of them. Without a word it would look as if the user had none.</summary>
+    [ObservableProperty] public partial bool PlaylistsFailed { get; private set; }
+
     /// <summary>Loads the playlists of the side bar (again), e.g. after a playlist was saved.</summary>
     public async Task LoadPlaylistsAsync()
     {
@@ -361,6 +364,7 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
         var cts = _playlistsCts = new CancellationTokenSource();
         Playlists.Clear();
         HasPlaylists = false;
+        PlaylistsFailed = false;
         try
         {
             await foreach (var page in api.GetAllLibraryAsync(LibrarySection.Playlists, ct: cts.Token))
@@ -372,7 +376,11 @@ public sealed partial class ShellViewModel(YouTubeMusicApi api, SessionService s
             HasPlaylists = !cts.IsCancellationRequested;
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { Ui.ErrorText(ex); }
+        catch (Exception ex)
+        {
+            Ui.ErrorText(ex);
+            PlaylistsFailed = !cts.IsCancellationRequested;
+        }
     }
 
     [RelayCommand]

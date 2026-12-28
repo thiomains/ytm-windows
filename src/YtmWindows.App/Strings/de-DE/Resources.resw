@@ -222,6 +222,7 @@
   <data name="Playback.Text" xml:space="preserve"><value>Wiedergabe</value></data>
   <data name="LibraryTab.Content" xml:space="preserve"><value>Mediathek</value></data>
   <data name="Queue_LyricsFromLrcLib" xml:space="preserve"><value>Quelle: LRCLIB</value></data>
+  <data name="SidePlaylistsFailed.Text" xml:space="preserve"><value>Die Playlists konnten nicht geladen werden.</value></data>
   <data name="SidePlaylists.Text" xml:space="preserve"><value>Playlists</value></data>
   <data name="SyncedLyricsHint.Text" xml:space="preserve"><value>Sucht Songtexte mit Zeitstempeln bei LRCLIB, einer freien Datenbank. Dorthin gehen Künstler, Titel und Länge des Songs, sobald du den Tab „Songtext“ öffnest. Aus: nur der Text von YouTube Music.</value></data>
   <data name="SyncedLyricsSetting.Header" xml:space="preserve"><value>Mitlaufende Songtexte</value></data>

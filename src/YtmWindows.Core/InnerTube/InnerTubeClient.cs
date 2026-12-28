@@ -107,6 +107,7 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         var bytes = await res.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
         Dump(endpoint, body, bytes);
 
+        if (!res.IsSuccessStatusCode) Log.Info($"YouTube answered {NameOf(endpoint, body)} with {(int)res.StatusCode}");
         if (res.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) throw new AuthExpiredException();
         if (!res.IsSuccessStatusCode)
         {
@@ -116,8 +117,15 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         var answer = JsonDocument.Parse(bytes);
         if (acceptSignedOut || s is not { HasAuthCookies: true } || !IsSignedOut(answer.RootElement)) return answer;
         answer.Dispose();
-        Log.Info($"YouTube answered {endpoint} as if nobody was signed in");
+        Log.Info($"YouTube answered {NameOf(endpoint, body)} as if nobody was signed in");
         throw new AuthExpiredException();
+    }
+
+    /// <summary>For the log: which request it was, without the ID of a list or an artist.</summary>
+    private static string NameOf(string endpoint, JsonObject body)
+    {
+        const string own = "FEmusic_";
+        return body["browseId"]?.GetValue<string>() is { } id && id.StartsWith(own, StringComparison.Ordinal) ? $"{endpoint} {id[own.Length..]}" : endpoint;
     }
 
     /// <summary>

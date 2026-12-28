@@ -40,6 +40,7 @@ public static partial class LogScrubber
     /// <summary>Songs have 11 characters, lists, artists, keys and checksums more.</summary>
     private static bool LooksLikeId(string token)
     {
+        if (PartOfAnswer().IsMatch(token)) return false;
         if (token.All(char.IsAsciiLetter)) return token.Length == 11 && token.Skip(1).Any(char.IsAsciiLetterUpper) && !CodeName().IsMatch(token);
         return (token.Any(char.IsAsciiLetterUpper) && token.Any(char.IsAsciiLetterLower)) || (token.Any(char.IsAsciiDigit) && token.Any(char.IsAsciiLetter));
     }
@@ -91,6 +92,10 @@ public static partial class LogScrubber
 
     [GeneratedRegex(@"(?<![\w-])[\w-]{11,}(?![\w-]|=<hidden>)")]
     private static partial Regex Token();
+
+    /// <summary>messageRenderer, musicResponsiveListItemRenderer</summary>
+    [GeneratedRegex(@"^[a-z]{3,}([A-Z][a-z]+)*(Renderer|ViewModel)$")]
+    private static partial Regex PartOfAnswer();
 
     /// <summary>MediaOpened, IOException, setPlaylist</summary>
     [GeneratedRegex(@"^(?:[A-Z]{1,4}[a-z]{2,}|on|get|set)([A-Z][a-z]{2,})*$")]

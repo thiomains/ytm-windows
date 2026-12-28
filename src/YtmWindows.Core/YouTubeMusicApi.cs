@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using YtmWindows.Core.InnerTube;
 using YtmWindows.Core.Models;
@@ -37,7 +38,18 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
         using var doc = continuation is null
             ? await client.BrowseAsync(BrowseIdFor(section), ct).ConfigureAwait(false)
             : await client.ContinueAsync("browse", continuation, ct).ConfigureAwait(false);
-        return MusicParser.ParseLibraryPage(doc.RootElement);
+        var page = MusicParser.ParseLibraryPage(doc.RootElement);
+        if (continuation is null) TellIfEmpty($"{section} in the library", page, doc);
+        return page;
+    }
+
+    /// <summary>
+    /// "My playlists are empty" can mean that there is nothing or that YouTube sends it in a way the parsers do not know. The log
+    /// tells which, with the names of the parts of the answer and nothing of what is in them.
+    /// </summary>
+    private static void TellIfEmpty<T>(string what, Page<T> page, JsonDocument doc)
+    {
+        if (page.Items.Count == 0 && page.Continuation is null) Log.Info($"No entries for {what}, the answer has: {MusicParser.Outline(doc.RootElement)}");
     }
 
     /// <summary>
@@ -169,9 +181,19 @@ public sealed class YouTubeMusicApi(InnerTubeClient client)
     public async Task<TrackListPage> GetTrackListAsync(string browseId, string? @params = null, CancellationToken ct = default)
     {
         using var doc = await client.BrowseAsync(browseId, @params, ct).ConfigureAwait(false);
-        return browseId == HistoryBrowseId
+        var page = browseId == HistoryBrowseId
             ? MusicParser.ParseHistory(doc.RootElement)
             : MusicParser.ParseTrackListPage(doc.RootElement);
+        TellIfEmpty(browseId switch
+        {
+            HistoryBrowseId => "the history",
+            LikedMusicBrowseId => "the liked songs",
+            LibraryTitlesBrowseId => "the saved songs",
+            _ when browseId.StartsWith("VL", StringComparison.Ordinal) => "a playlist",
+            _ when browseId.StartsWith("MPRE", StringComparison.Ordinal) => "an album",
+            _ => "a list of songs",
+        }, page.Tracks, doc);
+        return page;
     }
 
     /// <summary>Song list of the library ("Songs") in another order (<see cref="TrackListPage.Sorts"/>).</summary>

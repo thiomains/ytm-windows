@@ -54,6 +54,28 @@ public static partial class MusicParser
         return options;
     }
 
+    /// <summary>The kinds of parts an answer is made of, for the log: only names YouTube has given them, no contents.</summary>
+    internal static string Outline(JsonElement root)
+    {
+        var names = new List<string>();
+        Collect(root);
+        return names.Count == 0 ? "nothing" : string.Join(", ", names);
+
+        void Collect(JsonElement e)
+        {
+            if (names.Count >= 15) return;
+            if (e.ValueKind == JsonValueKind.Array)
+                foreach (var x in e.EnumerateArray()) Collect(x);
+            if (e.ValueKind != JsonValueKind.Object) return;
+            foreach (var p in e.EnumerateObject())
+            {
+                if ((p.Name.EndsWith("Renderer", StringComparison.Ordinal) || p.Name.EndsWith("ViewModel", StringComparison.Ordinal))
+                    && !names.Contains(p.Name)) names.Add(p.Name);
+                Collect(p.Value);
+            }
+        }
+    }
+
     private static List<LibraryItem> ParseLibraryItems(JsonElement scope)
     {
         var items = new List<LibraryItem>();
