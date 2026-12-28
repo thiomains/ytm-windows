@@ -226,8 +226,7 @@ public static class Ui
         switch (ex)
         {
             case AuthExpiredException:
-                App.MainWindow.DispatcherQueue.TryEnqueue(() =>
-                    App.MainWindow.ShowLogin(Loc.Get("Error.SessionExpired")));
+                App.MainWindow.DispatcherQueue.TryEnqueue(App.MainWindow.ShowExpired);
                 return Loc.Get("Error.SessionExpired");
             case HttpRequestException:
                 return Loc.Get("Error.NoConnection");

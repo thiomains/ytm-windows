@@ -61,20 +61,33 @@ public sealed class SessionService(ISessionStore store)
     /// <summary>Goes up with every sign-out, so that an attempt from before it does not sign in again.</summary>
     private int _signOuts;
     private DateTimeOffset _lastFailure = DateTimeOffset.MinValue;
+    /// <summary>The session in whose place the last renewal has put the current one.</summary>
+    private CookieSession? _renewed;
 
     /// <summary>
     /// Tries to renew the expired session silently. Simultaneous callers share one attempt;
     /// after a failure there is no new attempt for a minute.
     /// </summary>
-    public Task<bool> TryRefreshAsync()
+    /// <param name="refused">
+    /// The session a request was refused with. If it has been renewed while the answer was on its way, that is enough. false if the
+    /// user has signed out since then: whoever has signed in now may be somebody else.
+    /// </param>
+    public Task<bool> TryRefreshAsync(CookieSession? refused = null)
     {
         lock (_gate)
         {
             if (Current is null) return Task.FromResult(false); // signed out: only the user signs in again
+            if (refused is not null && refused != Current) return Task.FromResult(refused == _renewed);
             if (_refreshing is { } running) return running;
             if (Refresher is not { } refresher || DateTimeOffset.UtcNow - _lastFailure < TimeSpan.FromMinutes(1)) return Task.FromResult(false);
             return _refreshing = RunAsync(refresher, _signOuts);
         }
+    }
+
+    /// <summary>The user has signed out since this session was in use, and maybe in again. A renewal does not count.</summary>
+    public bool HasEnded(CookieSession used)
+    {
+        lock (_gate) return used != Current && used != _renewed;
     }
 
     private async Task<bool> RunAsync(Func<Task<CookieSession?>> refresher, int signOuts)
@@ -87,10 +100,13 @@ public sealed class SessionService(ISessionStore store)
                 lock (_gate)
                 {
                     if (signOuts != _signOuts) return false;
+                    _renewed = Current;
                     SignIn(fresh);
                 }
+                Log.Info("Session renewed silently");
                 return true;
             }
+            Log.Info("The session could not be renewed silently");
         }
         catch (Exception ex) { Log.Error("Could not renew session", ex); }
         finally
@@ -123,17 +139,18 @@ public sealed class SessionService(ISessionStore store)
         lock (_gate) // an answer that is just coming in would save its cookies again
         {
             _signOuts++;
-            Current = null;
+            Current = _renewed = null;
             store.Delete();
         }
         if (notify) SignedOut?.Invoke(this, EventArgs.Empty);
     }
 
-    public void ApplySetCookies(IEnumerable<string> headers)
+    /// <param name="sender">The session the request was sent with. Its cookies do not belong into the one that has replaced it.</param>
+    public void ApplySetCookies(IEnumerable<string> headers, CookieSession? sender)
     {
         lock (_gate)
         {
-            if (Current is { } s && s.Apply(headers)) store.Save(s);
+            if (Current is { } s && s == sender && s.Apply(headers)) store.Save(s);
         }
     }
 }

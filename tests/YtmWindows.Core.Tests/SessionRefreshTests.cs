@@ -61,13 +61,15 @@ public class SessionRefreshTests
     private sealed class SilentlySignedOutHandler : HttpMessageHandler
     {
         public int Calls;
-        public Action? OnCall;
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        public Func<Task>? OnCall;
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
             var isFresh = request.Headers.TryGetValues("Cookie", out var cookie) && cookie.Single().Contains("fresh");
-            OnCall?.Invoke();
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Answer(isFresh)) });
+            if (OnCall is not null) await OnCall();
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Answer(isFresh)) };
+            if (!isFresh) response.Headers.Add("Set-Cookie", "SAPISID=; Domain=.youtube.com");
+            return response;
         }
     }
 
@@ -114,12 +116,85 @@ public class SessionRefreshTests
         var refreshed = 0;
         session.Refresher = () => { refreshed++; return Task.FromResult<CookieSession?>(Fresh()); };
         var handler = new SilentlySignedOutHandler();
-        handler.OnCall = () => { if (handler.Calls == 1) session.SignIn(Fresh()); }; // by another request
+        handler.OnCall = async () => { if (handler.Calls == 1) await session.TryRefreshAsync(); }; // by another request
 
         (await new InnerTubeClient(new HttpClient(handler), session).PostAsync("browse")).Dispose();
 
-        Assert.Equal(0, refreshed);
+        Assert.Equal(1, refreshed);
         Assert.Equal(2, handler.Calls);
+        Assert.Equal("fresh", session.Current!.Get("SAPISID")); // the late answer to the old session has cookies as well
+    }
+
+    [Fact]
+    public async Task All_requests_of_a_page_share_one_renewal()
+    {
+        var session = new SessionService(new MemoryStore());
+        session.SignIn(WithAuth());
+        var refreshed = 0;
+        session.Refresher = async () => { refreshed++; await Task.Delay(20); return Fresh(); };
+        var handler = new SilentlySignedOutHandler();
+        var client = new InnerTubeClient(new HttpClient(handler), session);
+
+        var answers = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => client.PostAsync("browse")));
+
+        Assert.All(answers, a => Assert.False(InnerTubeClient.IsSignedOut(a.RootElement)));
+        Assert.Equal(1, refreshed);
+    }
+
+    /// <summary>For example a like: the account that has signed in since then may be somebody else's.</summary>
+    [Fact]
+    public async Task A_request_from_before_signing_out_is_not_repeated_for_the_next_account()
+    {
+        var session = new SessionService(new MemoryStore());
+        session.SignIn(WithAuth());
+        var refreshed = 0;
+        session.Refresher = () => { refreshed++; return Task.FromResult<CookieSession?>(Fresh()); };
+        var handler = new SilentlySignedOutHandler();
+        handler.OnCall = () => { session.SignOut(); session.SignIn(Fresh()); return Task.CompletedTask; };
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new InnerTubeClient(new HttpClient(handler), session).PostAsync("like/like"));
+
+        Assert.Equal(1, handler.Calls);
+        Assert.Equal(0, refreshed);
+    }
+
+    [Fact]
+    public async Task Signing_out_while_the_session_is_renewed_is_no_expired_sign_in()
+    {
+        var session = new SessionService(new MemoryStore());
+        session.SignIn(WithAuth());
+        session.Refresher = () => { session.SignOut(); return Task.FromResult<CookieSession?>(Fresh()); };
+        var handler = new SilentlySignedOutHandler();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new InnerTubeClient(new HttpClient(handler), session).PostAsync("browse"));
+
+        Assert.Null(session.Current);
+        Assert.Equal(1, handler.Calls);
+    }
+
+    /// <summary>YouTube refuses changes for somebody who is not signed in with 401, so nothing is done twice.</summary>
+    [Fact]
+    public async Task A_refused_change_goes_out_again_with_the_same_content()
+    {
+        var session = new SessionService(new MemoryStore());
+        session.SignIn(WithAuth());
+        session.Refresher = () => Task.FromResult<CookieSession?>(Fresh());
+        var handler = new Refusing();
+
+        await new YouTubeMusicApi(new InnerTubeClient(new HttpClient(handler), session)).RateAsync("vid00000001", Models.LikeStatus.Like);
+
+        Assert.Equal(2, handler.Bodies.Count);
+        Assert.Equal(handler.Bodies[0], handler.Bodies[1]);
+    }
+
+    private sealed class Refusing : HttpMessageHandler
+    {
+        public List<string> Bodies { get; } = [];
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Bodies.Add(await request.Content!.ReadAsStringAsync(ct));
+            return new HttpResponseMessage(Bodies.Count == 1 ? HttpStatusCode.Unauthorized : HttpStatusCode.OK) { Content = new StringContent("{}") };
+        }
     }
 
     [Fact]

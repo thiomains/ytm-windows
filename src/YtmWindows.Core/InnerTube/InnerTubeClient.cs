@@ -46,23 +46,38 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         CancellationToken ct = default, bool acceptSignedOut = false)
     {
         var used = session.Current;
-        try { return await SendAsync(endpoint, body, query, acceptSignedOut, ct).ConfigureAwait(false); }
-        catch (AuthExpiredException) when (session.Current is not null)
+        try { return await SendAsync(endpoint, body, query, used, acceptSignedOut, ct).ConfigureAwait(false); }
+        catch (AuthExpiredException) when (used is not null)
         {
-            // Another request may have renewed it while this one was on its way
-            if (session.Current == used && !await session.TryRefreshAsync().ConfigureAwait(false)) throw;
-            Log.Info("Session renewed silently, retrying request");
+            if (!await session.TryRefreshAsync(used).ConfigureAwait(false))
+            {
+                ThrowIfEnded(used);
+                throw;
+            }
         }
-        try { return await SendAsync(endpoint, body, query, acceptSignedOut, ct).ConfigureAwait(false); }
+        if (session.Current is not { } renewed) throw SignedOut();
+        try { return await SendAsync(endpoint, body, query, renewed, acceptSignedOut, ct).ConfigureAwait(false); }
         catch (AuthExpiredException)
         {
+            ThrowIfEnded(renewed);
             session.RenewalWasUseless();
             throw;
         }
     }
 
-    private async Task<JsonDocument> SendAsync(string endpoint, JsonObject? body, string? query, bool acceptSignedOut,
-        CancellationToken ct)
+    /// <summary>
+    /// The user has signed out while the request was on its way. Nobody waits for the answer any more, and "expired" would be wrong:
+    /// it would put the message over the sign-in page.
+    /// </summary>
+    private void ThrowIfEnded(CookieSession used)
+    {
+        if (session.HasEnded(used)) throw SignedOut();
+    }
+
+    private static OperationCanceledException SignedOut() => new("Signed out in the meantime.");
+
+    private async Task<JsonDocument> SendAsync(string endpoint, JsonObject? body, string? query, CookieSession? s,
+        bool acceptSignedOut, CancellationToken ct)
     {
         body ??= [];
         body["context"] = Context();
@@ -72,7 +87,6 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         {
             Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
         };
-        var s = session.Current;
         req.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
         req.Headers.TryAddWithoutValidation("Accept-Language", $"{Language},{Language}-{Region};q=0.9,en;q=0.8");
         req.Headers.TryAddWithoutValidation("Origin", CookieSession.Origin);
@@ -88,7 +102,7 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         }
 
         using var res = await RequestAsync(req, ct).ConfigureAwait(false);
-        if (res.Headers.TryGetValues("Set-Cookie", out var setCookies)) session.ApplySetCookies(setCookies);
+        if (res.Headers.TryGetValues("Set-Cookie", out var setCookies)) session.ApplySetCookies(setCookies, s);
 
         var bytes = await res.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
         Dump(endpoint, body, bytes);
@@ -138,10 +152,11 @@ public sealed class InnerTubeClient(HttpClient http, SessionService session)
         req.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
         req.Headers.TryAddWithoutValidation("Origin", CookieSession.Origin);
         req.Headers.TryAddWithoutValidation("Referer", CookieSession.Origin + "/");
-        if (session.Current is { } s) req.Headers.TryAddWithoutValidation("Cookie", s.CookieHeader(req.RequestUri!.Host));
+        var s = session.Current;
+        if (s is not null) req.Headers.TryAddWithoutValidation("Cookie", s.CookieHeader(req.RequestUri!.Host));
 
         using var res = await RequestAsync(req, ct).ConfigureAwait(false);
-        if (res.Headers.TryGetValues("Set-Cookie", out var setCookies)) session.ApplySetCookies(setCookies);
+        if (res.Headers.TryGetValues("Set-Cookie", out var setCookies)) session.ApplySetCookies(setCookies, s);
         if (res.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) throw new AuthExpiredException();
         if (!res.IsSuccessStatusCode)
             throw new InnerTubeException($"Stats request returned {(int)res.StatusCode}", res.StatusCode);

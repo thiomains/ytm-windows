@@ -341,6 +341,15 @@ public sealed partial class MainWindow : Window
         RootFrame.BackStack.Clear();
     }
 
+    /// <summary>
+    /// The sign-in has expired. All requests of a page find out, and the music that plays on asks for more songs: the second message must
+    /// not take away the browser in which the user is just signing in.
+    /// </summary>
+    public void ShowExpired()
+    {
+        if (!IsClosed && RootFrame.Content is not LoginPage) ShowLogin(Loc.Get("Error.SessionExpired"));
+    }
+
     /// <param name="place">Where the user was before the shell had to be built again.</param>
     public void ShowShell(Account? account, ShellPlace? place = null)
     {

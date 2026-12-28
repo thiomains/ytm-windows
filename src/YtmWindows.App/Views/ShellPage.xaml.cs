@@ -589,7 +589,7 @@ public sealed partial class ShellPage : Page
             var account = await App.MainWindow.AskAccountAsync(Timeout.InfiniteTimeSpan);
             if (Current != this) return;
             if (account is not null) VM.Account = account;
-            else App.MainWindow.ShowLogin(Loc.Get("Error.SessionExpired"));
+            else App.MainWindow.ShowExpired();
         }
         catch (Exception ex) { Ui.ErrorText(ex); } // lost again, or the sign-in page is already on its way
     });
