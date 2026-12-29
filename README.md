@@ -32,7 +32,7 @@ the language and region of Windows, or the ones you choose in the settings.
 - Mini player, taskbar buttons, media keys, volume normalisation and audio quality settings
 - Reports playback to your YouTube history, so recommendations keep learning
 - Shows the playing song on your Discord profile, if you turn it on
-- The YouTube Music app on your phone as a remote control, if you turn it on (a test, tried with an iPhone)
+- The YouTube Music app on your phone as a remote control, if you turn it on (a test, tried with an iPhone and an Android phone)
 - Installer with automatic updates; nothing else has to be installed by hand
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
@@ -191,7 +191,7 @@ once a month. You do not have to install anything yourself.
 | Windows 10 | **Not tried yet.** The code avoids what Windows 10 lacks, such as some symbols |
 | Account with Premium | Used every day |
 | Account without Premium | Only tried without an account, where YouTube makes the app wait for the ads as well (a few seconds before a song starts) |
-| Phone as remote control | iPhone. **Android not tried yet** |
+| Phone as remote control | iPhone, Android |
 
 If something does not work on your system, or if it does and is not in this table, please [open an issue](https://github.com/thiomains/ytm-windows/issues).
 
@@ -240,7 +240,8 @@ to Discord.
 If you turn on **Settings → Playback → Control with your phone (test)** (off by default), the YouTube Music app on a
 phone in the same network lists your computer in its cast menu and controls the playback. While it is on, everyone in
 your network can ask to do that, and the app asks you once for every new phone. What it calls itself and its ID are kept
-in `settings.json`. The app signs in to YouTube as a television, without your account; the commands, the playing
+in `settings.json`. A blocked phone can still connect, but nothing it does has an effect; as long as it stays connected, the
+other phones cannot control anything either. The app signs in to YouTube as a television, without your account; the commands, the playing
 song and the name in the cast menu go through YouTube's servers. That name is *YTM* and the name of your computer until
 you type in another one below the switch. YouTube does not document this, so it can stop working at any time. The
 ordinary YouTube app cannot connect.
@@ -255,7 +256,7 @@ Never attach a cookie header, raw dumps or `log.txt` itself to an issue: they gi
 
 ## Roadmap
 
-- [ ] Try the app on Windows 10, on a real ARM64 device and with an Android phone
+- [ ] Try the app on Windows 10 and on a real ARM64 device
 - [ ] Publish on winget
 - [ ] Signed installer and app, so that SmartScreen no longer warns
 - [ ] More languages (translations are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md#translations))
