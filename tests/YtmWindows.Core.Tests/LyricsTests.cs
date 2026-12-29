@@ -54,6 +54,9 @@ public class TrackPagesTests
         public string? LrcLib { get; set; }
         public List<string> Requests { get; } = [];
         public string? LrcLibUserAgent { get; private set; }
+        public string? LrcLibAppId { get; private set; }
+        /// <summary>LRCLIB has too many requests and names this time to wait.</summary>
+        public TimeSpan? RetryAfter { get; set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
@@ -62,6 +65,9 @@ public class TrackPagesTests
             {
                 Requests.Add(request.RequestUri.PathAndQuery);
                 LrcLibUserAgent = request.Headers.UserAgent.ToString();
+                LrcLibAppId = request.Headers.TryGetValues("Lrclib-App-Id", out var ids) ? ids.Single() : null;
+                if (RetryAfter is { } wait)
+                    return new HttpResponseMessage(System.Net.HttpStatusCode.TooManyRequests) { Headers = { RetryAfter = new(wait) } };
                 return new HttpResponseMessage(LrcLib is null ? System.Net.HttpStatusCode.NotFound
                     : LrcLib == "" ? System.Net.HttpStatusCode.InternalServerError : System.Net.HttpStatusCode.OK)
                 { Content = new StringContent(LrcLib ?? "{}") };
@@ -80,13 +86,19 @@ public class TrackPagesTests
 
     private const string UserAgent = "app/1.2.3 (https://example.org/app)";
 
-    private static (TrackPages Pages, Handler Handler) Create()
+    private sealed class Clock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    private static (TrackPages Pages, Handler Handler) Create(TimeProvider? time = null)
     {
         var handler = new Handler();
         var http = new HttpClient(handler);
         var api = new YouTubeMusicApi(new InnerTube.InnerTubeClient(http,
             new Auth.SessionService(new InnerTubeClientTests.NullStore())));
-        return (new TrackPages(api, new LrcLibClient(http, UserAgent)), handler);
+        return (new TrackPages(api, new LrcLibClient(http, UserAgent, "app-id", time)), handler);
     }
 
     private static Track Song(string videoId, TimeSpan? duration = null) =>
@@ -154,6 +166,30 @@ public class TrackPagesTests
         Assert.Same(lyrics, await pages.GetLyricsAsync(song, synced: true));
         Assert.Equal(["/api/get?track_name=Song%20A&artist_name=Artist%20A&duration=200"], handler.Requests);
         Assert.Equal(UserAgent, handler.LrcLibUserAgent);
+        Assert.Equal("app-id", handler.LrcLibAppId);
+    }
+
+    [Fact]
+    public async Task Too_many_requests_pause_lrclib_for_the_time_it_asks_for()
+    {
+        var clock = new Clock();
+        var (pages, handler) = Create(clock);
+        handler.LrcLib = Synced;
+        handler.RetryAfter = TimeSpan.FromSeconds(100);
+        var song = Song("vid1", TimeSpan.FromSeconds(200));
+        int Asked() => handler.Requests.Count(r => r.StartsWith("/api/"));
+
+        Assert.Null((await pages.GetLyricsAsync(song, synced: true))!.Lines);
+        Assert.Equal(1, Asked()); // no search after it
+
+        handler.RetryAfter = null;
+        clock.Now += TimeSpan.FromSeconds(99);
+        Assert.Null((await pages.GetLyricsAsync(song, synced: true))!.Lines);
+        Assert.Equal(1, Asked());
+
+        clock.Now += TimeSpan.FromSeconds(32); // 131 s, more than the 30 % on top
+        Assert.NotNull((await pages.GetLyricsAsync(song, synced: true))!.Lines);
+        Assert.Equal(2, Asked());
     }
 
     [Theory]

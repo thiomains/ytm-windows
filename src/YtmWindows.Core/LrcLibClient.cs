@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -13,9 +14,13 @@ namespace YtmWindows.Core;
 /// only gives them to its mobile apps. A request carries artist, title and length of the song, nothing about the user.
 /// </summary>
 /// <param name="userAgent">Name, version and project page of the app; LRCLIB asks every client to say who it is.</param>
-public sealed partial class LrcLibClient(HttpClient http, string userAgent)
+/// <param name="appId">ID of the app registered at LRCLIB, for higher limits; an ID it does not know gets a 401.</param>
+public sealed partial class LrcLibClient(HttpClient http, string userAgent, string? appId = null, TimeProvider? time = null)
 {
     private const string Api = "https://lrclib.net/api/";
+    private static readonly TimeSpan DefaultPause = TimeSpan.FromMinutes(1);
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private long _pausedUntil; // UTC ticks; LRCLIB had too many requests and wants none before
     /// <summary>Lyrics of a version with another length (live, video with intro) would run out of step.</summary>
     private const double MaxDifference = 2;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
@@ -93,13 +98,25 @@ public sealed partial class LrcLibClient(HttpClient http, string userAgent)
 
     private async Task<JsonDocument?> GetAsync(string path, CancellationToken ct)
     {
+        if (_time.GetUtcNow().UtcTicks < Interlocked.Read(ref _pausedUntil))
+            throw new HttpRequestException("LRCLIB had too many requests and is not asked for a while.", null, HttpStatusCode.TooManyRequests);
         using var request = new HttpRequestMessage(HttpMethod.Get, Api + path);
         request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
+        if (appId is not null) request.Headers.TryAddWithoutValidation("Lrclib-App-Id", appId);
         using var response = await http.SendAsync(request, ct).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        if (response.StatusCode == HttpStatusCode.TooManyRequests) Pause(response.Headers.RetryAfter);
         response.EnsureSuccessStatusCode();
         await using var body = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
         return await JsonDocument.ParseAsync(body, cancellationToken: ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Up to 30 % longer than asked for, as LRCLIB wants it, so that not all clients come back at once.</summary>
+    private void Pause(RetryConditionHeaderValue? retryAfter)
+    {
+        var now = _time.GetUtcNow();
+        var wait = retryAfter?.Delta ?? (retryAfter?.Date - now) ?? DefaultPause;
+        if (wait > TimeSpan.Zero) Interlocked.Exchange(ref _pausedUntil, (now + wait * (1 + Random.Shared.NextDouble() * 0.3)).UtcTicks);
     }
 
     [GeneratedRegex(@"\s*[\(\[][^\)\]]*\b(official|video|audio|lyrics?|visuali[sz]er|remaster(ed)?|feat|ft|featuring|hd|4k|musikvideo|offiziell(es)?)\b[^\)\]]*[\)\]]",

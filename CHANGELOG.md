@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Behind albums (*YouTube*, *Floating*) and on the player page of *Floating*, yellow, green and turquoise covers give a darker colour, so that
   grey texts can be read. The picture of an artist fades out a little earlier.
+- The app is registered at LRCLIB, where the synced lyrics come from, and sends its ID there (the same for everyone). When LRCLIB has too many
+  requests, the app waits for as long as it asks for and shows the plain text until then.
 
 ### Fixed
 

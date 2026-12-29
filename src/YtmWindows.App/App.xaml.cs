@@ -126,7 +126,8 @@ public partial class App : Application
         s.AddSingleton<YouTubeMusicApi>();
         s.AddSingleton<LikeService>();
         s.AddSingleton(sp => new LrcLibClient(sp.GetRequiredService<HttpClient>(),
-            $"ytm-windows/{Version} ({VelopackUpdateClient.RepositoryUrl})"));
+            $"ytm-windows/{Version} ({VelopackUpdateClient.RepositoryUrl})",
+            appId: "VAXr7ZGOzraD0BGywLT9_uOEFkn5PnozCe_nR-ULw28")); // public, from lrclib.net/developers
         s.AddSingleton<TrackPages>();
 
         s.AddSingleton(sp => new YtDlpManager(sp.GetRequiredService<HttpClient>(), Path.Combine(DataDirectory, "bin")));
