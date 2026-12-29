@@ -94,11 +94,12 @@ public sealed class PhoneRemoteService : IRemotePlayer
     public void Decide(ConnectedPhone phone, bool allow)
     {
         Log.Info(allow ? "A phone was allowed" : "A phone was blocked");
-        _settings.Update(s => s with { KnownPhones = [.. s.KnownPhones.Where(p => p.Id != phone.Id), new(phone.Id, phone.Name, allow)] });
+        // Arrays: WinRT wants a concrete type (CsWinRT1032)
+        _settings.Update(s => s with { KnownPhones = s.KnownPhones.Where(p => p.Id != phone.Id).Append(new(phone.Id, phone.Name, allow)).ToArray() });
     }
 
     /// <summary>The phone has to ask again.</summary>
-    public void Forget(string id) => _settings.Update(s => s with { KnownPhones = [.. s.KnownPhones.Where(p => p.Id != id)] });
+    public void Forget(string id) => _settings.Update(s => s with { KnownPhones = s.KnownPhones.Where(p => p.Id != id).ToArray() });
 
     private void LookAtDecisions()
     {
