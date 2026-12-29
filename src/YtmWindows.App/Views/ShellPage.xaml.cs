@@ -410,11 +410,14 @@ public sealed partial class ShellPage : Page
 
     /// <summary>
     /// What was clicked keeps the focus and would take Space as another click: the playlist starts again, the queue closes. After a
-    /// click Space therefore belongs to the player. Whoever has moved the focus with a key presses what has it, as everywhere.
+    /// click Space therefore belongs to the player. Whoever has moved the focus with a key presses what has it, as everywhere. Text fields,
+    /// switches and lists to choose from keep Space even after a click, and with a screen reader everything does.
     /// </summary>
+    /// <remarks>Sliders and tabs are not among them: Space does nothing on a slider or on a tab that a click has already chosen.</remarks>
     private bool IsSpaceForPlayer() =>
         FocusFrame.IsLeftByPointer && _playback.Current is not null && XamlRoot is { } root
-        && FocusManager.GetFocusedElement(root) is not (TextBox or PasswordBox or RichEditBox or ComboBoxItem);
+        && FocusManager.GetFocusedElement(root) is not (TextBox or PasswordBox or RichEditBox or ToggleSwitch or CheckBox or ComboBox or ComboBoxItem)
+        && !ScreenReader.IsRunning;
 
     private static Windows.System.VirtualKeyModifiers PressedModifiers()
     {

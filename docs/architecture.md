@@ -623,7 +623,11 @@ other desktop; on the usual one none of 200 did, read out in the same way. Run i
 - A focused list or slider handles arrow keys (also with Ctrl or Shift) and Space before any `KeyboardAccelerator`
   of the page runs. `ShellPage.Key` therefore also routes these shortcuts through `OnPreviewKeyDown`.
 - A clicked button keeps the focus and takes the next Space as another click. After a click Space goes to the player instead
-  (`ShellPage.IsSpaceForPlayer`), until a key has moved the focus (`FocusFrame.IsLeftByPointer`).
+  (`ShellPage.IsSpaceForPlayer`), until a key has moved the focus (`FocusFrame.IsLeftByPointer`). Exceptions: text fields,
+  `ToggleSwitch`, `CheckBox` and `ComboBox` keep Space after a click, as everywhere in Windows. Sliders and tabs (`RadioButton`) do not:
+  Space has no effect on them after a click. While a screen reader runs, Space always stays with the focused control, because
+  it can move the focus without a key that the app sees. Narrator does not set
+  `SPI_GETSCREENREADER`, so `Helpers/ScreenReader` also looks for it in the registry.
 - A `ListView` marks Enter as handled, so `KeyDown` in XAML never sees it. `Helpers/RowKeys` listens with
   `handledEventsToo`.
 - XAML also draws the focus frame when a program sets the focus. `Helpers/FocusFrame` keeps it for the keyboard: Tab, arrow
