@@ -3,6 +3,7 @@ using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
@@ -81,6 +82,10 @@ public sealed partial class SettingsPage : Page
         Loaded += (_, _) => { _discord.StatusChanged += ShowDiscordState; ShowDiscordState(); };
         Unloaded += (_, _) => _discord.StatusChanged -= ShowDiscordState;
         Loaded += (_, _) => { _phone.StatusChanged += ShowPhoneState; ShowPhoneState(); };
+        CastSign.Loaded += (_, _) =>
+        {
+            if (Ui.FindDescendant<Image>(CastSign) is { } sign) Ui.Unread(sign);
+        };
         Unloaded += (_, _) => _phone.StatusChanged -= ShowPhoneState;
         AccountText.Text = App.Services.GetRequiredService<ShellViewModel>().Account?.Name is { Length: > 0 } name
             ? Loc.Get("Settings_SignedInAs", name) : Loc.Get("Settings_Account");
@@ -119,53 +124,77 @@ public sealed partial class SettingsPage : Page
     {
         PhoneSwitch.IsOn = _settings.Current.PhoneRemote; // the menu in the header can turn it off
         PhoneState.Visibility = _settings.Current.PhoneRemote ? Visibility.Visible : Visibility.Collapsed;
-        PhoneState.Text = _phone.Phones.Count > 0 ? Loc.Get("Phone_Connected", _phone.PhoneNames)
-            : _phone.IsReady ? Loc.Get("Phone_Ready", _phone.ScreenName)
-            : Loc.Get("Phone_Waiting");
+        PhoneState.Text = !_phone.IsReady && _phone.Phones.Count == 0 ? Loc.Get("Phone_Waiting") : Loc.Get("Phone_Ready", _phone.ScreenName);
+        if (_settings.Current.KnownPhones.Count == 0) PhoneState.Text += " " + Loc.Get("Phone_FirstTime");
         ShowKnownPhones();
     }
 
-    private IReadOnlyList<KnownPhone> _shownPhones = [];
+    private sealed record PhoneRow(string Id, string Name, TextBlock Status, ComboBox Access);
+    private readonly List<PhoneRow> _phoneRows = [];
+    private bool _showingPhones;
 
+    /// <summary>Only a phone that comes or goes builds the table again: the focus stays in the row whose access changes.</summary>
     private void ShowKnownPhones()
     {
         var phones = _settings.Current.KnownPhones;
-        if (ReferenceEquals(phones, _shownPhones)) return;
-        _shownPhones = phones;
-        PhoneList.Children.Clear();
-        foreach (var phone in phones) PhoneList.Children.Add(PhoneRow(phone));
-        PhoneList.Visibility = phones.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _showingPhones = true;
+        if (!_phoneRows.Select(r => (r.Id, r.Name)).SequenceEqual(phones.Select(p => (p.Id, p.Name)))) BuildPhones(phones);
+        foreach (var (row, phone) in _phoneRows.Zip(phones))
+        {
+            var status = Loc.Get(_phone.IsConnected(phone.Id) ? "Phone_IsConnected" : "Phone_IsAway");
+            if (row.Status.Text != status) row.Status.Text = status; // read out only when it changes
+            row.Access.SelectedIndex = phone.IsAllowed ? 0 : 1;
+        }
+        _showingPhones = false;
+        PhoneTable.Visibility = phones.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private Grid PhoneRow(KnownPhone phone)
+    private void BuildPhones(IReadOnlyList<KnownPhone> phones)
     {
-        var name = PhoneRemoteService.NameOf(phone.Name);
-        var row = new Grid { ColumnSpacing = 8 };
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var text = new TextBlock
+        _phoneRows.Clear();
+        PhoneList.Children.Clear();
+        PhoneList.RowDefinitions.Clear();
+        PhoneList.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        foreach (var (column, title) in new[] { (0, "Phone_Device"), (1, "Phone_Status"), (2, "Phone_Access") })
+            Place(new TextBlock { Text = Loc.Get(title), FontSize = 12, Style = (Style)Application.Current.Resources["SecondaryTextStyle"] }, 0, column);
+        foreach (var phone in phones)
         {
-            Text = Loc.Get(phone.IsAllowed ? "Phone_IsAllowed" : "Phone_IsBlocked", name),
-            TextWrapping = TextWrapping.Wrap,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        row.Children.Add(text);
-        Add(1, phone.IsAllowed ? "PhoneBlock.Content" : "PhoneAllow.Content", () => _phone.Decide(new(phone.Id, phone.Name), !phone.IsAllowed));
-        Add(2, "Phone_Forget", () => _phone.Forget(phone.Id));
-        return row;
+            PhoneList.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var row = PhoneList.RowDefinitions.Count - 1;
+            var name = PhoneRemoteService.NameOf(phone.Name);
+            Place(new TextBlock { Text = name, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }, row, 0);
 
-        void Add(int column, string label, Action action)
-        {
-            var button = new Button { Content = Loc.Get(label), Style = (Style)Application.Current.Resources["PillButtonStyle"] };
-            AutomationProperties.SetName(button, $"{Loc.Get(label)}: {name}");
-            button.Click += (_, _) =>
+            var status = new TextBlock { FontSize = 12, Style = (Style)Application.Current.Resources["SecondaryTextStyle"], VerticalAlignment = VerticalAlignment.Center };
+            AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
+            Place(status, row, 1);
+
+            var access = new ComboBox { MinWidth = 130, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center };
+            access.Items.Add(Loc.Get("Phone_IsAllowed"));
+            access.Items.Add(Loc.Get("Phone_IsDeclined"));
+            AutomationProperties.SetName(access, $"{Loc.Get("Phone_Access")}: {name}");
+            access.SelectionChanged += (_, _) =>
             {
-                action();
-                if (!FocusFrame.IsByPointer) PhoneNameBox.Focus(FocusState.Programmatic); // the row with this button is replaced
+                if (!_showingPhones && access.SelectedIndex >= 0) _phone.Decide(new(phone.Id, phone.Name), access.SelectedIndex == 0);
             };
-            Grid.SetColumn(button, column);
-            row.Children.Add(button);
+            Place(access, row, 2);
+
+            var remove = new Button { Content = new FontIcon { Glyph = "\uE74D", FontSize = 16 }, Style = (Style)Application.Current.Resources["IconButtonStyle"] };
+            ToolTipService.SetToolTip(remove, Loc.Get("Phone_Remove"));
+            AutomationProperties.SetName(remove, $"{Loc.Get("Phone_Remove")}: {name}");
+            remove.Click += (_, _) =>
+            {
+                _phone.Forget(phone.Id);
+                if (!FocusFrame.IsByPointer) PhoneNameBox.Focus(FocusState.Programmatic); // the row with this button is gone
+            };
+            Place(remove, row, 3);
+            _phoneRows.Add(new(phone.Id, phone.Name, status, access));
+        }
+
+        void Place(FrameworkElement element, int row, int column)
+        {
+            Grid.SetRow(element, row);
+            Grid.SetColumn(element, column);
+            PhoneList.Children.Add(element);
         }
     }
 

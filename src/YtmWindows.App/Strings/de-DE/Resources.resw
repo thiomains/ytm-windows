@@ -176,22 +176,32 @@
   <data name="MiniPlayerTip.ToolTipService.ToolTip" xml:space="preserve"><value>Miniplayer (Strg+Umschalt+M)</value></data>
   <data name="Mix.Text" xml:space="preserve"><value>Mix</value></data>
   <data name="More.Content" xml:space="preserve"><value>Mehr</value></data>
-  <data name="PhoneAllow.Content" xml:space="preserve"><value>Zulassen</value></data>
-  <data name="PhoneBlock.Content" xml:space="preserve"><value>Sperren</value></data>
-  <data name="PhoneHint.Text" xml:space="preserve"><value>Der Computer erscheint unter dem Namen unten im Streamen-Menü der YouTube-Music-App; YouTube erfährt den Namen auch. Handy und Computer müssen im selben WLAN sein, und ein neues Handy dort musst du hier erst zulassen. Beim ersten Mal fragt Windows, ob die App im Netzwerk erreichbar sein darf.</value></data>
-  <data name="PhoneNameBox.Header" xml:space="preserve"><value>Name im Streamen-Menü</value></data>
-  <data name="PhoneOffMenuItem.Text" xml:space="preserve"><value>Handysteuerung ausschalten</value></data>
-  <data name="PhoneQuestion.Title" xml:space="preserve"><value>Ein neues Handy</value></data>
-  <data name="PhoneSetting.Header" xml:space="preserve"><value>Mit dem Handy steuern (Test)</value></data>
+  <data name="CastSection.Text" xml:space="preserve"><value>Cast</value></data>
+  <data name="PhoneAllow.Content" xml:space="preserve"><value>Erlauben</value></data>
+  <data name="PhoneBlock.Content" xml:space="preserve"><value>Ablehnen</value></data>
+  <data name="PhoneHint.Text" xml:space="preserve"><value>Musik aus der YouTube-Music-App auf diesem PC abspielen und steuern, im selben WLAN.</value></data>
+  <data name="PhoneNameBox.AutomationProperties.Name" xml:space="preserve"><value>Name dieses PCs</value></data>
+  <data name="PhoneNameHint.Text" xml:space="preserve"><value>So heißt er im Cast-Menü am Handy. YouTube sieht den Namen auch.</value></data>
+  <data name="PhoneNameTitle.Text" xml:space="preserve"><value>Name dieses PCs</value></data>
+  <data name="PhoneOffMenuItem.Text" xml:space="preserve"><value>Cast ausschalten</value></data>
+  <data name="PhoneQuestion.Message" xml:space="preserve"><value>Das Handy möchte auf diesem PC Musik abspielen und steuern.</value></data>
+  <data name="PhoneSetting.AutomationProperties.Name" xml:space="preserve"><value>Cast vom Handy empfangen</value></data>
   <data name="PhoneSetting.OffContent" xml:space="preserve"><value>Aus</value></data>
   <data name="PhoneSetting.OnContent" xml:space="preserve"><value>An</value></data>
-  <data name="Phone_Asks" xml:space="preserve"><value>„{0}“ möchte die Wiedergabe steuern.</value></data>
+  <data name="PhoneSettingTitle.Text" xml:space="preserve"><value>Cast vom Handy empfangen</value></data>
+  <data name="Phone_Access" xml:space="preserve"><value>Zugriff</value></data>
+  <data name="Phone_Asks" xml:space="preserve"><value>Cast-Anfrage von „{0}“</value></data>
   <data name="Phone_Connected" xml:space="preserve"><value>Verbunden: {0}</value></data>
-  <data name="Phone_Forget" xml:space="preserve"><value>Vergessen</value></data>
-  <data name="Phone_IsAllowed" xml:space="preserve"><value>{0}: zugelassen</value></data>
-  <data name="Phone_IsBlocked" xml:space="preserve"><value>{0}: gesperrt</value></data>
+  <data name="Phone_Device" xml:space="preserve"><value>Gerät</value></data>
+  <data name="Phone_FirstTime" xml:space="preserve"><value>Fragt Windows nach dem Netzwerk, erlaube den Zugriff.</value></data>
+  <data name="Phone_IsAllowed" xml:space="preserve"><value>Erlaubt</value></data>
+  <data name="Phone_IsAway" xml:space="preserve"><value>Nicht verbunden</value></data>
+  <data name="Phone_IsConnected" xml:space="preserve"><value>Verbunden</value></data>
+  <data name="Phone_IsDeclined" xml:space="preserve"><value>Abgelehnt</value></data>
   <data name="Phone_NoName" xml:space="preserve"><value>Handy</value></data>
-  <data name="Phone_Ready" xml:space="preserve"><value>Bereit. Am Handy „{0}“ auswählen.</value></data>
+  <data name="Phone_Ready" xml:space="preserve"><value>Bereit. Wähle am Handy „{0}“ aus.</value></data>
+  <data name="Phone_Remove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Phone_Status" xml:space="preserve"><value>Status</value></data>
   <data name="Phone_Waiting" xml:space="preserve"><value>Verbindet sich mit YouTube …</value></data>
   <data name="PlayTile.AutomationProperties.Name" xml:space="preserve"><value>Abspielen</value></data>
   <data name="PlayTile.ToolTipService.ToolTip" xml:space="preserve"><value>Abspielen</value></data>

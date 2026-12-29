@@ -94,9 +94,17 @@ public sealed class PhoneRemoteService : IRemotePlayer
     public void Decide(ConnectedPhone phone, bool allow)
     {
         Log.Info(allow ? "A phone was allowed" : "A phone was blocked");
-        // Arrays: WinRT wants a concrete type (CsWinRT1032)
-        _settings.Update(s => s with { KnownPhones = s.KnownPhones.Where(p => p.Id != phone.Id).Append(new(phone.Id, phone.Name, allow)).ToArray() });
+        var decided = new KnownPhone(phone.Id, phone.Name, allow);
+        // A known phone keeps its place in the list of the settings. Arrays: WinRT wants a concrete type (CsWinRT1032)
+        _settings.Update(s => s with
+        {
+            KnownPhones = s.KnownPhones.Any(p => p.Id == phone.Id) ? s.KnownPhones.Select(p => p.Id == phone.Id ? decided : p).ToArray()
+                : s.KnownPhones.Append(decided).ToArray(),
+        });
     }
+
+    /// <summary>Also true for a phone that may not control anything.</summary>
+    public bool IsConnected(string id) => DemoMode.NewPhone is null ? _receiver.IsConnected(id) : id == "demo" && _settings.Current.PhoneRemote;
 
     /// <summary>The phone has to ask again.</summary>
     public void Forget(string id) => _settings.Update(s => s with { KnownPhones = s.KnownPhones.Where(p => p.Id != id).ToArray() });

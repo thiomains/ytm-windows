@@ -122,18 +122,54 @@
                                AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>
+            <!-- One group with a line between its rows, the phones as a table -->
+            <TextBlock x:Uid="CastSection" Style="{StaticResource SectionTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
-                    <ToggleSwitch x:Uid="PhoneSetting" x:Name="PhoneSwitch"
-                                  Toggled="Phone_Toggled" />
-                    <TextBlock x:Uid="PhoneHint"
-                               FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="0" />
-                    <TextBox x:Uid="PhoneNameBox" x:Name="PhoneNameBox" Margin="0,12,0,0" Width="320" HorizontalAlignment="Left"
-                             IsSpellCheckEnabled="False" LostFocus="PhoneName_LostFocus" KeyDown="PhoneName_KeyDown" />
-                    <TextBlock x:Name="PhoneState" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
-                               AutomationProperties.LiveSetting="Polite" />
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <!-- The sign of the cast button on the phone; the symbols of Windows only have the one for wireless displays -->
+                        <BitmapIcon x:Name="CastSign" UriSource="ms-appx:///Assets/Cast.png" Width="20" Height="20" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Uid="PhoneSettingTitle" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="PhoneHint"
+                                       FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="0" />
+                            <TextBlock x:Name="PhoneState" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
+                                       AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                        <ToggleSwitch x:Uid="PhoneSetting" x:Name="PhoneSwitch" Grid.Column="2" MinWidth="0" VerticalAlignment="Center"
+                                      Toggled="Phone_Toggled" />
+                    </Grid>
+                    <Border Height="1" Margin="-16,12" Background="{StaticResource YtmLineBrush}" />
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Uid="PhoneNameTitle" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="PhoneNameHint"
+                                       FontSize="12" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}" MaxLines="0" />
+                        </StackPanel>
+                        <TextBox x:Uid="PhoneNameBox" x:Name="PhoneNameBox" Grid.Column="1" Width="200" VerticalAlignment="Center"
+                                 IsSpellCheckEnabled="False" LostFocus="PhoneName_LostFocus" KeyDown="PhoneName_KeyDown" />
+                    </Grid>
                     <!-- One row for each phone the user has decided about -->
-                    <StackPanel x:Name="PhoneList" Spacing="8" Margin="0,12,0,0" Visibility="Collapsed" />
+                    <StackPanel x:Name="PhoneTable" Visibility="Collapsed">
+                        <Border Height="1" Margin="-16,12" Background="{StaticResource YtmLineBrush}" />
+                        <Grid x:Name="PhoneList" ColumnSpacing="16" RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

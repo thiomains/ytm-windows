@@ -722,8 +722,10 @@ public sealed partial class ShellPage : Page
             PhoneBar.IsOpen = false;
             return;
         }
-        PhoneBar.Message = Loc.Get("Phone_Asks", PhoneRemoteService.NameOf(asking.Name));
+        PhoneBar.Title = Loc.Get("Phone_Asks", PhoneRemoteService.NameOf(asking.Name));
         ShowNotice(PhoneBar, fromBelow: false);
+        PhoneBar.UpdateLayout(); // makes the picture of the sign
+        if (Ui.FindDescendant<Image>(PhoneBar) is { } sign) Ui.Unread(sign);
     }
 
     private void PhoneAllow_Click(object sender, RoutedEventArgs e) => DecideAboutPhone(allow: true);

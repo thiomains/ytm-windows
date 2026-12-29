@@ -169,6 +169,9 @@ public class PhoneRemoteTests
         receiver.Handle([Phones("Mine"), Command("play"), Phones("Mine", "Guest"), Command("pause"), Phones("Mine"), Command("next")]);
         Assert.Equal(["resume", "next"], _player.Calls);
         Assert.Equal(["Mine"], receiver.Phones);
+        Assert.Equal((true, false), (receiver.IsConnected("Mine"), receiver.IsConnected("Guest")));
+        receiver.Handle([Phones("Mine", "Guest")]);
+        Assert.True(receiver.IsConnected("Guest")); // also a declined one
     }
 
     [Theory]

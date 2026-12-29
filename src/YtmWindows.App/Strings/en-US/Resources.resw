@@ -176,22 +176,32 @@
   <data name="MiniPlayerTip.ToolTipService.ToolTip" xml:space="preserve"><value>Miniplayer (Ctrl+Shift+M)</value></data>
   <data name="Mix.Text" xml:space="preserve"><value>Mix</value></data>
   <data name="More.Content" xml:space="preserve"><value>More</value></data>
+  <data name="CastSection.Text" xml:space="preserve"><value>Cast</value></data>
   <data name="PhoneAllow.Content" xml:space="preserve"><value>Allow</value></data>
-  <data name="PhoneBlock.Content" xml:space="preserve"><value>Block</value></data>
-  <data name="PhoneHint.Text" xml:space="preserve"><value>The computer appears under the name below in the cast menu of the YouTube Music app; YouTube gets to know the name too. Phone and computer have to be in the same Wi-Fi, and a new phone there has to be allowed here first. The first time, Windows asks whether the app may be reached from the network.</value></data>
-  <data name="PhoneNameBox.Header" xml:space="preserve"><value>Name in the cast menu</value></data>
-  <data name="PhoneOffMenuItem.Text" xml:space="preserve"><value>Turn off phone control</value></data>
-  <data name="PhoneQuestion.Title" xml:space="preserve"><value>A new phone</value></data>
-  <data name="PhoneSetting.Header" xml:space="preserve"><value>Control with your phone (test)</value></data>
+  <data name="PhoneBlock.Content" xml:space="preserve"><value>Decline</value></data>
+  <data name="PhoneHint.Text" xml:space="preserve"><value>Play and control music on this PC from the YouTube Music app, on the same Wi-Fi.</value></data>
+  <data name="PhoneNameBox.AutomationProperties.Name" xml:space="preserve"><value>Name of this PC</value></data>
+  <data name="PhoneNameHint.Text" xml:space="preserve"><value>Shown in the cast menu on your phone. YouTube sees this name too.</value></data>
+  <data name="PhoneNameTitle.Text" xml:space="preserve"><value>Name of this PC</value></data>
+  <data name="PhoneOffMenuItem.Text" xml:space="preserve"><value>Turn off Cast</value></data>
+  <data name="PhoneQuestion.Message" xml:space="preserve"><value>This phone wants to play and control music on this PC.</value></data>
+  <data name="PhoneSetting.AutomationProperties.Name" xml:space="preserve"><value>Receive Cast from your phone</value></data>
   <data name="PhoneSetting.OffContent" xml:space="preserve"><value>Off</value></data>
   <data name="PhoneSetting.OnContent" xml:space="preserve"><value>On</value></data>
-  <data name="Phone_Asks" xml:space="preserve"><value>“{0}” wants to control the playback.</value></data>
+  <data name="PhoneSettingTitle.Text" xml:space="preserve"><value>Receive Cast from your phone</value></data>
+  <data name="Phone_Access" xml:space="preserve"><value>Access</value></data>
+  <data name="Phone_Asks" xml:space="preserve"><value>Cast request from “{0}”</value></data>
   <data name="Phone_Connected" xml:space="preserve"><value>Connected: {0}</value></data>
-  <data name="Phone_Forget" xml:space="preserve"><value>Forget</value></data>
-  <data name="Phone_IsAllowed" xml:space="preserve"><value>{0}: allowed</value></data>
-  <data name="Phone_IsBlocked" xml:space="preserve"><value>{0}: blocked</value></data>
+  <data name="Phone_Device" xml:space="preserve"><value>Device</value></data>
+  <data name="Phone_FirstTime" xml:space="preserve"><value>If Windows asks about the network, allow access.</value></data>
+  <data name="Phone_IsAllowed" xml:space="preserve"><value>Allowed</value></data>
+  <data name="Phone_IsAway" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Phone_IsConnected" xml:space="preserve"><value>Connected</value></data>
+  <data name="Phone_IsDeclined" xml:space="preserve"><value>Declined</value></data>
   <data name="Phone_NoName" xml:space="preserve"><value>Phone</value></data>
   <data name="Phone_Ready" xml:space="preserve"><value>Ready. Choose “{0}” on your phone.</value></data>
+  <data name="Phone_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Phone_Status" xml:space="preserve"><value>Status</value></data>
   <data name="Phone_Waiting" xml:space="preserve"><value>Connecting to YouTube …</value></data>
   <data name="PlayTile.AutomationProperties.Name" xml:space="preserve"><value>Play</value></data>
   <data name="PlayTile.ToolTipService.ToolTip" xml:space="preserve"><value>Play</value></data>

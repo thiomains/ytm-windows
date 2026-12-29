@@ -66,6 +66,9 @@ public sealed class RemoteReceiver(IRemotePlayer player, Action<IReadOnlyList<Lo
     public ConnectedPhone? Asking =>
         _phones.Where(p => AccessOf(p.Key) == PhoneAccess.Unknown).Select(p => (ConnectedPhone?)new(p.Key, p.Value)).FirstOrDefault();
 
+    /// <summary>Whether the phone with this ID is there, allowed or not.</summary>
+    public bool IsConnected(string id) => _phones.ContainsKey(id);
+
     /// <summary>A phone has come or gone, or <see cref="Decided"/> has changed what one may do.</summary>
     public event Action? PhonesChanged;
 

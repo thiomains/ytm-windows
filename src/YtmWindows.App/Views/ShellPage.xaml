@@ -290,6 +290,8 @@
             </InfoBar>
             <!-- Closing it decides nothing: the phone asks again when it connects the next time -->
             <InfoBar x:Name="PhoneBar" x:Uid="PhoneQuestion" Severity="Informational" IsClosable="True">
+                <!-- The sign of the cast button on the phone. Not a PathIconSource: WinUI crashes with one in an InfoBar -->
+                <InfoBar.IconSource><BitmapIconSource UriSource="ms-appx:///Assets/Cast.png" /></InfoBar.IconSource>
                 <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,16">
                     <Button x:Uid="PhoneAllow" Click="PhoneAllow_Click" Style="{StaticResource PillPrimaryButtonStyle}" />
                     <Button x:Uid="PhoneBlock" Click="PhoneBlock_Click" Style="{StaticResource PillButtonStyle}" />

@@ -32,7 +32,7 @@ the language and region of Windows, or the ones you choose in the settings.
 - Mini player, taskbar buttons, media keys, volume normalisation and audio quality settings
 - Reports playback to your YouTube history, so recommendations keep learning
 - Shows the playing song on your Discord profile, if you turn it on
-- The YouTube Music app on your phone as a remote control, if you turn it on (a test, tried with an iPhone and an Android phone)
+- The YouTube Music app on your phone as a remote control, if you turn it on
 - Installer with automatic updates; nothing else has to be installed by hand
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
@@ -237,10 +237,10 @@ title, artist, album, cover address and song link of what is playing to the Disc
 Discord then shows them to the people who can see your activity. Nothing else is sent, and you do not sign in
 to Discord.
 
-If you turn on **Settings → Playback → Control with your phone (test)** (off by default), the YouTube Music app on a
+If you turn on **Settings → Cast → Receive Cast from your phone** (off by default), the YouTube Music app on a
 phone in the same network lists your computer in its cast menu and controls the playback. While it is on, everyone in
 your network can ask to do that, and the app asks you once for every new phone. What it calls itself and its ID are kept
-in `settings.json`. A blocked phone can still connect, but nothing it does has an effect; as long as it stays connected, the
+in `settings.json`. A declined phone can still connect, but nothing it does has an effect; as long as it stays connected, the
 other phones cannot control anything either. The app signs in to YouTube as a television, without your account; the commands, the playing
 song and the name in the cast menu go through YouTube's servers. That name is *YTM* and the name of your computer until
 you type in another one below the switch. YouTube does not document this, so it can stop working at any time. The
