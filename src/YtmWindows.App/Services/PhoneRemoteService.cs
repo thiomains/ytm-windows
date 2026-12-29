@@ -52,10 +52,11 @@ public sealed class PhoneRemoteService : IRemotePlayer
         _api = api;
         _http = http;
         _settings = settings;
-        _receiver = new RemoteReceiver(this, messages => _lounge?.Send(messages));
+        _decidedOn = settings.Current.KnownPhones;
+        _receiver = new RemoteReceiver(this, messages => _lounge?.Send(messages), access: AccessOf);
         _receiver.PhonesChanged += () =>
         {
-            Log.Info($"Phones connected: {_receiver.Phones.Count}");
+            Log.Info($"Phones connected: {_receiver.Phones.Count}{(_receiver.Asking is null ? "" : ", one more asks")}");
             StatusChanged?.Invoke();
         };
         _timer = _dispatcher.CreateTimer();
@@ -72,7 +73,40 @@ public sealed class PhoneRemoteService : IRemotePlayer
         : _receiver.Phones;
 
     /// <summary>For people; some phones do not say what they are called.</summary>
-    public string PhoneNames => string.Join(", ", Phones.Select(p => p.Length > 0 ? p : Helpers.Loc.Get("Phone_NoName")).Distinct());
+    public string PhoneNames => string.Join(", ", Phones.Select(NameOf).Distinct());
+
+    public static string NameOf(string phone) => AppSettings.CleanName(phone) ?? Helpers.Loc.Get("Phone_NoName");
+
+    /// <summary>A phone that waits until the user allows or blocks it.</summary>
+    public ConnectedPhone? Asking => DemoMode.NewPhone is not { } demo ? _receiver.Asking
+        : _settings.Current.PhoneRemote && AccessOf("demo") == PhoneAccess.Unknown ? new("demo", demo) : null;
+
+    private IReadOnlyList<KnownPhone> _decidedOn;
+
+    private PhoneAccess AccessOf(string id) => _settings.Current.KnownPhones.FirstOrDefault(p => p.Id == id) switch
+    {
+        null => PhoneAccess.Unknown,
+        { IsAllowed: true } => PhoneAccess.Allowed,
+        _ => PhoneAccess.Blocked,
+    };
+
+    /// <summary>Remembered until <see cref="Forget"/>.</summary>
+    public void Decide(ConnectedPhone phone, bool allow)
+    {
+        Log.Info(allow ? "A phone was allowed" : "A phone was blocked");
+        _settings.Update(s => s with { KnownPhones = [.. s.KnownPhones.Where(p => p.Id != phone.Id), new(phone.Id, phone.Name, allow)] });
+    }
+
+    /// <summary>The phone has to ask again.</summary>
+    public void Forget(string id) => _settings.Update(s => s with { KnownPhones = [.. s.KnownPhones.Where(p => p.Id != id)] });
+
+    private void LookAtDecisions()
+    {
+        if (_stopped || ReferenceEquals(_decidedOn, _settings.Current.KnownPhones)) return;
+        _decidedOn = _settings.Current.KnownPhones;
+        _receiver.Decided();
+        StatusChanged?.Invoke();
+    }
 
     /// <summary>Raised on the UI thread.</summary>
     public event Action? StatusChanged;
@@ -83,8 +117,8 @@ public sealed class PhoneRemoteService : IRemotePlayer
 
     public void Start()
     {
-        _settings.Changed += s => _dispatcher.TryEnqueue(() => _ = ApplyAsync());
-        if (DemoMode.Phone is not null) _settings.Changed += _ => _dispatcher.TryEnqueue(() => StatusChanged?.Invoke());
+        _settings.Changed += s => _dispatcher.TryEnqueue(() => { LookAtDecisions(); _ = ApplyAsync(); });
+        if (DemoMode.Phone is not null || DemoMode.NewPhone is not null) _settings.Changed += _ => _dispatcher.TryEnqueue(() => StatusChanged?.Invoke());
         _ = ApplyAsync();
     }
 

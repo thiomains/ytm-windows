@@ -239,7 +239,8 @@ to Discord.
 
 If you turn on **Settings → Playback → Control with your phone (test)** (off by default), the YouTube Music app on a
 phone in the same network lists your computer in its cast menu and controls the playback. While it is on, everyone in
-your network can do that. The app signs in to YouTube as a television, without your account; the commands, the playing
+your network can ask to do that, and the app asks you once for every new phone. What it calls itself and its ID are kept
+in `settings.json`. The app signs in to YouTube as a television, without your account; the commands, the playing
 song and the name in the cast menu go through YouTube's servers. That name is *YTM* and the name of your computer until
 you type in another one below the switch. YouTube does not document this, so it can stop working at any time. The
 ordinary YouTube app cannot connect.

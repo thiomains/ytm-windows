@@ -112,6 +112,75 @@ public class PhoneRemoteTests
         Assert.Equal(["play a+b 0 0", "queue a+x+b"], _player.Calls);
     }
 
+    private readonly Dictionary<string, PhoneAccess> _access = [];
+
+    private RemoteReceiver Guarded() => new(_player, _sent.AddRange, () => _now, id => _access.GetValueOrDefault(id));
+
+    private static readonly LoungeCommand List = Command("setPlaylist", new { videoIds = "a,b", videoId = "b", currentTime = "12" });
+
+    [Fact]
+    public void A_new_phone_waits_and_its_list_plays_once_it_is_allowed()
+    {
+        _player.State = new("x", true, false, 10, 200, 50, true);
+        var receiver = Guarded();
+        receiver.Handle([Phones("Guest"), List, Command("pause"), Command("setVolume", new { volume = "100" }), Command("getNowPlaying"), Command("getPartyGamesMode")]);
+        receiver.Look();
+        Assert.Empty(_player.Calls);
+        Assert.Empty(receiver.Phones);
+        Assert.Equal(new ConnectedPhone("Guest", "Guest"), receiver.Asking);
+        Assert.Equal(["nowPlaying", "onPartyGamesModeChanged"], _sent.Select(m => m.Name));
+        Assert.Null(Sent("nowPlaying", "videoId")); // does not learn what is playing
+
+        _access["Guest"] = PhoneAccess.Allowed;
+        receiver.Decided();
+        Assert.Equal(["play a+b 1 12"], _player.Calls);
+        Assert.Equal(["Guest"], receiver.Phones);
+        Assert.Null(receiver.Asking);
+        Assert.Equal("x", Sent("nowPlaying", "videoId"));
+        receiver.Decided();
+        receiver.Handle([Command("pause")]);
+        Assert.Equal(["play a+b 1 12", "pause"], _player.Calls);
+    }
+
+    [Fact]
+    public void A_blocked_phone_does_nothing_and_does_not_ask_again()
+    {
+        var receiver = Guarded();
+        receiver.Handle([Phones("Guest"), List]);
+        _access["Guest"] = PhoneAccess.Blocked;
+        receiver.Decided();
+        receiver.Handle([Phones(), Phones("Guest"), List, Command("play")]);
+        Assert.Null(receiver.Asking);
+        Assert.Empty(receiver.Phones);
+        // Allowed later in the settings: the list from before is not wanted any more
+        _access["Guest"] = PhoneAccess.Allowed;
+        receiver.Decided();
+        Assert.Empty(_player.Calls);
+        receiver.Handle([Command("play")]);
+        Assert.Equal(["resume"], _player.Calls);
+    }
+
+    /// <summary>Nothing in a command says which of the two it is from.</summary>
+    [Fact]
+    public void Next_to_a_blocked_phone_an_allowed_one_has_to_wait()
+    {
+        (_access["Mine"], _access["Guest"]) = (PhoneAccess.Allowed, PhoneAccess.Blocked);
+        var receiver = Guarded();
+        receiver.Handle([Phones("Mine"), Command("play"), Phones("Mine", "Guest"), Command("pause"), Phones("Mine"), Command("next")]);
+        Assert.Equal(["resume", "next"], _player.Calls);
+        Assert.Equal(["Mine"], receiver.Phones);
+    }
+
+    [Theory]
+    [InlineData(PhoneAccess.Allowed, true)]
+    [InlineData(PhoneAccess.Blocked, false)]
+    public void A_list_that_comes_before_the_name_of_the_phone_waits_for_it(PhoneAccess access, bool plays)
+    {
+        _access["Phone"] = access;
+        Guarded().Handle([List, Phones("Phone")]);
+        Assert.Equal(plays ? ["play a+b 1 12"] : [], _player.Calls);
+    }
+
     [Fact]
     public void Nothing_is_sent_without_a_phone_and_everything_to_a_new_one()
     {

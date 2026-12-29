@@ -17,6 +17,7 @@ using YtmWindows.Core;
 using YtmWindows.Core.Demo;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Playback;
+using YtmWindows.Core.Remote;
 using YtmWindows.Core.Settings;
 using YtmWindows.Core.Streams;
 using YtmWindows.Core.Updates;
@@ -106,7 +107,7 @@ public sealed partial class ShellPage : Page
             Fade.To(ErrorBar, 0, done: () => { ErrorBar.IsOpen = false; ErrorBar.Opacity = 1; });
         };
 
-        foreach (var bar in new[] { ErrorBar, UpdateBar, RuntimeProgressBar, RuntimeBar })
+        foreach (var bar in new[] { ErrorBar, UpdateBar, PhoneBar, RuntimeProgressBar, RuntimeBar })
             bar.Closing += (_, _) => { if (HasFocus(bar)) LeaveNotice(); };
 
         AddHandler(PointerPressedEvent, new PointerEventHandler((_, e) =>
@@ -517,6 +518,7 @@ public sealed partial class ShellPage : Page
         _updates.UpdateReady += OnUpdateReady;
         _phone.StatusChanged += OnPhones;
         ShowPhone(news: false);
+        AskAboutPhone();
         if (_updates.ReadyVersion is { } ready) ShowUpdate(ready);
         UpdateTitleBar();
         App.MainWindow.Activated += OnWindowActivated;
@@ -701,7 +703,38 @@ public sealed partial class ShellPage : Page
     private readonly DispatcherQueueTimer _phoneGlow;
     private int _phones;
 
-    private void OnPhones() => ShowPhone(news: true);
+    private void OnPhones()
+    {
+        ShowPhone(news: true);
+        AskAboutPhone();
+    }
+
+    private ConnectedPhone? _askedAbout;
+
+    /// <summary>Once for every phone: the user may have closed the question.</summary>
+    private void AskAboutPhone()
+    {
+        var phone = _phone.Asking;
+        if (phone?.Id == _askedAbout?.Id) return;
+        _askedAbout = phone;
+        if (phone is not { } asking)
+        {
+            PhoneBar.IsOpen = false;
+            return;
+        }
+        PhoneBar.Message = Loc.Get("Phone_Asks", PhoneRemoteService.NameOf(asking.Name));
+        ShowNotice(PhoneBar, fromBelow: false);
+    }
+
+    private void PhoneAllow_Click(object sender, RoutedEventArgs e) => DecideAboutPhone(allow: true);
+    private void PhoneBlock_Click(object sender, RoutedEventArgs e) => DecideAboutPhone(allow: false);
+
+    private void DecideAboutPhone(bool allow)
+    {
+        if (HasFocus(PhoneBar)) LeaveNotice(); // closing it from here does not raise Closing in time
+        PhoneBar.IsOpen = false;
+        if (_askedAbout is { } phone) _phone.Decide(phone, allow);
+    }
 
     /// <summary>The mark in the header that a phone controls the player; its menu names the phone and ends that.</summary>
     /// <param name="news">It lights up for a while, also when the phone goes, so that it catches the eye.</param>

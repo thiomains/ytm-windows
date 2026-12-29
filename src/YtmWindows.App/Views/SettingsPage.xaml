@@ -132,6 +132,8 @@
                              IsSpellCheckEnabled="False" LostFocus="PhoneName_LostFocus" KeyDown="PhoneName_KeyDown" />
                     <TextBlock x:Name="PhoneState" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
                                AutomationProperties.LiveSetting="Polite" />
+                    <!-- One row for each phone the user has decided about -->
+                    <StackPanel x:Name="PhoneList" Spacing="8" Margin="0,12,0,0" Visibility="Collapsed" />
                 </StackPanel>
             </Border>
 

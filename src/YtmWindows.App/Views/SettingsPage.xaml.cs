@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
@@ -10,6 +11,7 @@ using YtmWindows.App.Services;
 using YtmWindows.App.ViewModels;
 using YtmWindows.Core;
 using YtmWindows.Core.Discord;
+using YtmWindows.Core.Remote;
 using YtmWindows.Core.Settings;
 using YtmWindows.Core.Streams;
 using YtmWindows.Core.Updates;
@@ -120,6 +122,51 @@ public sealed partial class SettingsPage : Page
         PhoneState.Text = _phone.Phones.Count > 0 ? Loc.Get("Phone_Connected", _phone.PhoneNames)
             : _phone.IsReady ? Loc.Get("Phone_Ready", _phone.ScreenName)
             : Loc.Get("Phone_Waiting");
+        ShowKnownPhones();
+    }
+
+    private IReadOnlyList<KnownPhone> _shownPhones = [];
+
+    private void ShowKnownPhones()
+    {
+        var phones = _settings.Current.KnownPhones;
+        if (ReferenceEquals(phones, _shownPhones)) return;
+        _shownPhones = phones;
+        PhoneList.Children.Clear();
+        foreach (var phone in phones) PhoneList.Children.Add(PhoneRow(phone));
+        PhoneList.Visibility = phones.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private Grid PhoneRow(KnownPhone phone)
+    {
+        var name = PhoneRemoteService.NameOf(phone.Name);
+        var row = new Grid { ColumnSpacing = 8 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var text = new TextBlock
+        {
+            Text = Loc.Get(phone.IsAllowed ? "Phone_IsAllowed" : "Phone_IsBlocked", name),
+            TextWrapping = TextWrapping.Wrap,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        row.Children.Add(text);
+        Add(1, phone.IsAllowed ? "PhoneBlock.Content" : "PhoneAllow.Content", () => _phone.Decide(new(phone.Id, phone.Name), !phone.IsAllowed));
+        Add(2, "Phone_Forget", () => _phone.Forget(phone.Id));
+        return row;
+
+        void Add(int column, string label, Action action)
+        {
+            var button = new Button { Content = Loc.Get(label), Style = (Style)Application.Current.Resources["PillButtonStyle"] };
+            AutomationProperties.SetName(button, $"{Loc.Get(label)}: {name}");
+            button.Click += (_, _) =>
+            {
+                action();
+                if (!FocusFrame.IsByPointer) PhoneNameBox.Focus(FocusState.Programmatic); // the row with this button is replaced
+            };
+            Grid.SetColumn(button, column);
+            row.Children.Add(button);
+        }
     }
 
     private void ShowDiscordState()

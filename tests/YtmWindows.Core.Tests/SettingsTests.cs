@@ -1,6 +1,7 @@
 using System.Text.Json;
 using YtmWindows.Core.Models;
 using YtmWindows.Core.Parsing;
+using YtmWindows.Core.Remote;
 using YtmWindows.Core.Settings;
 using YtmWindows.Core.Streams;
 
@@ -270,5 +271,27 @@ public class SettingsTests : IDisposable
     private sealed class FuncResolver(Func<string, Task<StreamInfo>> f) : IStreamResolver
     {
         public Task<StreamInfo> ResolveAsync(string videoId, CancellationToken ct = default) => f(videoId);
+    }
+
+    [Fact]
+    public void Known_phones_survive_a_restart_and_other_changes()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var store = new SettingsStore(path);
+            store.Update(s => s with { KnownPhones = [new("1", " My\nphone ", true), new("", "no ID", true), new("2", "", false)] });
+            KnownPhone[] expected = [new("1", "Myphone", true), new("2", "", false)];
+            Assert.Equal(expected, store.Current.KnownPhones);
+
+            var before = store.Current.KnownPhones;
+            store.Update(s => s with { Autoplay = !s.Autoplay });
+            Assert.Same(before, store.Current.KnownPhones); // otherwise every change would look like a decision
+
+            Assert.Equal(expected, new SettingsStore(path).Load().KnownPhones);
+            store.Update(s => s with { KnownPhones = [.. Enumerable.Range(0, 60).Select(i => new KnownPhone($"{i}", "", true))] });
+            Assert.Equal(("10", 50), (store.Current.KnownPhones[0].Id, store.Current.KnownPhones.Count));
+        }
+        finally { File.Delete(path); }
     }
 }

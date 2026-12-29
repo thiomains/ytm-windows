@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using YtmWindows.Core.Remote;
 
 namespace YtmWindows.Core.Settings;
 
@@ -88,11 +89,15 @@ public sealed record AppSettings
     public bool AutoUpdate { get; init; } = true;
     /// <summary>Show the playing song on the Discord profile. Off by default: other people see it.</summary>
     public bool DiscordPresence { get; init; }
-    /// <summary>Let phones in the same network control the player with the YouTube Music app. Off by default: anyone there can.</summary>
+    /// <summary>Let phones in the same network control the player with the YouTube Music app. Off by default: anyone there can ask to.</summary>
     public bool PhoneRemote { get; init; }
     /// <summary>What phones list in their cast menu. Null means: <see cref="DefaultPhoneName"/>.</summary>
     public string? PhoneName { get; init; }
     public const int MaxPhoneName = 40;
+    /// <summary>Phones that may control the player, and those that may not even ask.</summary>
+    public IReadOnlyList<KnownPhone> KnownPhones { get; init; } = [];
+    /// <summary>The oldest ones go first. IDs may change with a new installation of the app on the phone.</summary>
+    public const int MaxKnownPhones = 50;
 
     public static string DefaultPhoneName(string computer) => CleanName($"YTM {computer}")!;
     /// <summary>Side bar shown as the narrow strip (icons over text) in wide windows; narrow windows always use it.</summary>
@@ -114,13 +119,22 @@ public sealed record AppSettings
         Language = Clean(Language),
         Region = Clean(Region),
         PhoneName = CleanName(PhoneName),
+        KnownPhones = CleanPhones(KnownPhones),
         UiLanguage = UiLanguage is { Length: >= 2 and <= 12 } u && u.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ? u : null,
         Volume = double.IsFinite(Volume) ? Math.Clamp(Volume, 0, 100) : 80,
         MixerVolume = double.IsFinite(MixerVolume) ? Math.Clamp(MixerVolume, 0, 1) : 1,
     };
 
+    /// <summary>The same list when nothing is wrong with it: a new one would count as a change.</summary>
+    private static IReadOnlyList<KnownPhone> CleanPhones(IReadOnlyList<KnownPhone>? phones)
+    {
+        if (phones is null) return [];
+        if (phones.Count <= MaxKnownPhones && phones.All(p => p is { Id.Length: > 0, Name: not null } && p.Name == (CleanName(p.Name) ?? ""))) return phones;
+        return [.. phones.Where(p => p is { Id.Length: > 0 }).Select(p => p with { Name = CleanName(p.Name) ?? "" }).TakeLast(MaxKnownPhones)];
+    }
+
     /// <summary>One line without odd characters, as it also goes into the answer to the search of the phone.</summary>
-    private static string? CleanName(string? name)
+    public static string? CleanName(string? name)
     {
         if (name is null) return null;
         var text = string.Concat(name.EnumerateRunes().Where(r => !Rune.IsControl(r) && r != Rune.ReplacementChar).Take(MaxPhoneName)).Trim();

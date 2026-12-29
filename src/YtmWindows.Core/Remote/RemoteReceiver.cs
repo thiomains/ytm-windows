@@ -30,7 +30,9 @@ public interface IRemotePlayer
 /// The part of a television: carries out the commands of the phones and tells them what is playing. Not thread safe, the
 /// app calls it on the UI thread only.
 /// </summary>
-public sealed class RemoteReceiver(IRemotePlayer player, Action<IReadOnlyList<LoungeMessage>> send, Func<DateTime>? now = null)
+/// <param name="access">What the user has decided about the phone with this ID. Without it every phone is allowed.</param>
+public sealed class RemoteReceiver(IRemotePlayer player, Action<IReadOnlyList<LoungeMessage>> send, Func<DateTime>? now = null,
+    Func<string, PhoneAccess>? access = null)
 {
     // Numbers of YouTube's player
     private const int Idle = -1, Playing = 1, Paused = 2, Loading = 3;
@@ -53,11 +55,55 @@ public sealed class RemoteReceiver(IRemotePlayer player, Action<IReadOnlyList<Lo
     private DateTime _toldAt;
     private string? _nonceOf;
     private string _nonce = "";
+    private bool _wasTrusted;
+    /// <summary>The list that a phone came with while it had to wait: it plays as soon as the phone is allowed.</summary>
+    private LoungeCommand? _held;
 
-    /// <summary>Names of the connected phones, as YouTube reports them.</summary>
-    public IReadOnlyCollection<string> Phones => _phones.Values;
+    /// <summary>Names of the connected phones that may control the player, as YouTube reports them.</summary>
+    public IReadOnlyCollection<string> Phones => [.. _phones.Where(p => AccessOf(p.Key) == PhoneAccess.Allowed).Select(p => p.Value)];
 
+    /// <summary>The connected phone that the user has to decide about next.</summary>
+    public ConnectedPhone? Asking =>
+        _phones.Where(p => AccessOf(p.Key) == PhoneAccess.Unknown).Select(p => (ConnectedPhone?)new(p.Key, p.Value)).FirstOrDefault();
+
+    /// <summary>A phone has come or gone, or <see cref="Decided"/> has changed what one may do.</summary>
     public event Action? PhonesChanged;
+
+    private PhoneAccess AccessOf(string id) => access?.Invoke(id) ?? PhoneAccess.Allowed;
+
+    /// <summary>
+    /// A command does not say which phone it is from. So all connected phones have to be allowed; otherwise a blocked one could
+    /// control the player whenever an allowed one is there.
+    /// </summary>
+    private bool IsTrusted => access is null || (_phones.Count > 0 && _phones.Keys.All(id => AccessOf(id) == PhoneAccess.Allowed));
+
+    /// <summary>Call after the user has decided about a phone.</summary>
+    public void Decided()
+    {
+        if (_phones.Count == 0) return;
+        PhonesChanged?.Invoke();
+        Welcome(isNew: false);
+    }
+
+    /// <summary>Tells the phones everything once they may know it, and plays what they came with.</summary>
+    private void Welcome(bool isNew)
+    {
+        var (trusted, before) = (IsTrusted, _wasTrusted);
+        _wasTrusted = trusted;
+        if (!trusted)
+        {
+            if (Asking is null) _held = null; // it came from a blocked phone
+            return;
+        }
+        if (before && !isNew) return;
+        if (_held is { } held)
+        {
+            _held = null;
+            SetPlaylist(held);
+        }
+        Tell(player.State);
+        TellModes(player.State);
+    }
 
     public void Handle(IEnumerable<LoungeCommand> commands)
     {
@@ -87,6 +133,11 @@ public sealed class RemoteReceiver(IRemotePlayer player, Action<IReadOnlyList<Lo
     private void Handle(LoungeCommand command)
     {
         Note(command);
+        if (command.Name is not ("loungeStatus" or "remoteConnected" or "remoteDisconnected") && !IsTrusted)
+        {
+            PutOff(command);
+            return;
+        }
         switch (command.Name)
         {
             case "loungeStatus": UpdatePhones(command); break;
@@ -128,10 +179,26 @@ public sealed class RemoteReceiver(IRemotePlayer player, Action<IReadOnlyList<Lo
         }
     }
 
+    /// <summary>
+    /// The answer to a phone that may not control anything (yet). It gets the answers it needs to stay connected while the user
+    /// decides, but does not learn what is playing.
+    /// </summary>
+    private void PutOff(LoungeCommand command)
+    {
+        switch (command.Name)
+        {
+            // On connecting this can come before YouTube says which phone it is
+            case "setPlaylist" when _phones.Count == 0 || Asking is not null: _held = command; break;
+            case "getNowPlaying": send([new LoungeMessage("nowPlaying")]); break;
+            case "getPartyGamesMode": send([new LoungeMessage("onPartyGamesModeChanged", ("isActive", false))]); break;
+            case "getSubtitlesTrack": send([new LoungeMessage("onSubtitlesTrackChanged", ("videoId", ""))]); break;
+        }
+    }
+
     /// <summary>Call twice a second: tells the phone about whatever has changed since.</summary>
     public void Look()
     {
-        if (_phones.Count == 0) return;
+        if (_phones.Count == 0 || !IsTrusted) return;
         var state = player.State;
         if (state.IsShuffle != _told.IsShuffle || state.Repeat != _told.Repeat)
             TellModes(state, shuffle: state.IsShuffle != _told.IsShuffle);
@@ -151,6 +218,8 @@ public sealed class RemoteReceiver(IRemotePlayer player, Action<IReadOnlyList<Lo
     /// <summary>A new session does not know anything about the one before.</summary>
     public void Forget()
     {
+        _held = null;
+        _wasTrusted = false;
         if (_phones.Count == 0) return;
         _phones.Clear();
         PhonesChanged?.Invoke();
@@ -174,10 +243,9 @@ public sealed class RemoteReceiver(IRemotePlayer player, Action<IReadOnlyList<Lo
         var changed = isNew || phones.Count != _phones.Count;
         _phones.Clear();
         foreach (var (id, name) in phones) _phones[id] = name;
+        if (phones.Count == 0) _held = null;
         if (changed) PhonesChanged?.Invoke();
-        if (!isNew) return;
-        Tell(player.State);
-        TellModes(player.State);
+        Welcome(isNew);
 
         static string? Str(JsonElement e, string key) =>
             e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

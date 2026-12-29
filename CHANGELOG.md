@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A new phone has to be allowed before it can control the playback. A blocked one is ignored and does not ask again; both can be changed under
+  *Settings → Playback*. Phones that were used before have to be allowed once.
 - Contrast themes of Windows: all three designs take the colours of the theme, without those of a cover, and follow a change at once.
   The installer does so as well.
 - Everything can be reached with the keyboard. F6 goes from area to area, Alt+Shift+↑/↓ moves a song in the queue and in your

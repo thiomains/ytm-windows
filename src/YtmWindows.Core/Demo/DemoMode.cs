@@ -45,6 +45,9 @@ public static class DemoMode
     /// <summary><c>YTM_DEMO_PHONE=&lt;name&gt;</c> shows a phone with this name as connected while the setting is on.</summary>
     public static string? Phone { get; } = IsOn && Environment.GetEnvironmentVariable("YTM_DEMO_PHONE") is { Length: > 0 } phone ? phone : null;
 
+    /// <summary><c>YTM_DEMO_NEW_PHONE=&lt;name&gt;</c> lets a phone with this name ask for permission while the setting is on.</summary>
+    public static string? NewPhone { get; } = IsOn && Environment.GetEnvironmentVariable("YTM_DEMO_NEW_PHONE") is { Length: > 0 } phone ? phone : null;
+
     /// <summary>
     /// <c>YTM_DEMO_TRAY=&lt;what&gt;</c> opens the <c>menu</c> of the symbol in the notification area or the <c>hint</c> of the first
     /// time a few seconds after the start, or closes the window (<c>hide</c>). Turns the setting on.
